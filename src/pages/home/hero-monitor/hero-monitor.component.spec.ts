@@ -90,9 +90,13 @@ describe('HeroMonitorComponent', () => {
 			const component = fixture.componentInstance;
 			component.selectEarthTexture('model-elephant', new Event('click'));
 			component.showEarthInFront(new MouseEvent('click'));
+			fixture.detectChanges();
+			const scrim = (fixture.nativeElement as HTMLElement).querySelector('.hero-monitor__globe-scrim');
+			expect(scrim?.classList.contains('is-active')).toBe(false);
 			vi.runAllTimers();
 			fixture.detectChanges();
 			expect(component.earthDepth()).toBe('front');
+			expect(scrim?.classList.contains('is-active')).toBe(true);
 			component.dismissEarth(new MouseEvent('click'));
 			expect(component.earthTexture()).toBe('model-elephant');
 			vi.runAllTimers();
@@ -104,6 +108,23 @@ describe('HeroMonitorComponent', () => {
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+
+	it('opens immediately on mouse pointerdown but leaves touch to click', async () => {
+		await TestBed.configureTestingModule({ imports: [HeroMonitorComponent] }).compileComponents();
+		const fixture = TestBed.createComponent(HeroMonitorComponent);
+		fixture.componentRef.setInput('locale', 'es');
+		fixture.componentRef.setInput('technologies', []);
+		fixture.detectChanges();
+		const component = fixture.componentInstance;
+		component.showEarthFromPointer({ pointerType: 'touch' } as PointerEvent);
+		expect(component.earthDepth()).toBe('behind');
+		component.showEarthFromPointer({
+			pointerType: 'mouse',
+			stopPropagation: vi.fn(),
+		} as unknown as PointerEvent);
+		expect(component.earthDepth()).toBe('out-behind');
+		fixture.destroy();
 	});
 
 	it('keeps specific platform and technology definitions with useful portfolio context', async () => {

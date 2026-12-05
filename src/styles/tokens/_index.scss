@@ -6,6 +6,7 @@
 @forward './themes';
 @forward './scale';
 @forward './durations';
+@forward './iconography';
 // The typography partial exposes both namespaced members ($font-body,
 // $font-mono, $font-accent) and two helper mixins (mono, mono-mixed).
 // Forward with 'show' so the mixins land directly on the 'tokens'

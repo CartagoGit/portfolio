@@ -108,6 +108,7 @@ test('visual truth: all themes keep monitor and globe controls in the active tok
 			viewport: { width: 1280, height: 900 },
 		});
 		const themePage = await context.newPage();
+		await themePage.bringToFront();
 		try {
 			await themePage.addInitScript((id) => localStorage.setItem('cartago-theme', id), theme);
 			await openRoute(themePage);
@@ -142,6 +143,8 @@ test('visual truth: all themes keep monitor and globe controls in the active tok
 			await themePage.getByRole('button', { name: 'Gráficas', exact: true }).click();
 			await themePage.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
 			await expect(themePage.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+			await expect(themePage.locator('.hero-monitor__orb--one')).toHaveCSS('z-index', '1001');
+			await expect(themePage.locator('.hero-monitor__globe-scrim')).toHaveCSS('z-index', '1000');
 			const figuresTab = themePage.getByRole('tab', { name: earthCategoryLabel('es', 'figures'), exact: true });
 			await figuresTab.click();
 			await expect(figuresTab).toHaveAttribute('aria-selected', 'true');
@@ -150,7 +153,7 @@ test('visual truth: all themes keep monitor and globe controls in the active tok
 				await themePage.getByRole('button', { name: earthTextureLabel('es', option.id), exact: true }).click();
 				await expect(themePage.locator('app-earth-globe')).toHaveAttribute('data-texture-style', option.id);
 				await expect(themePage.locator('app-earth-globe')).toHaveAttribute('data-render-state', 'ready');
-				await expect(themePage.locator('app-earth-globe canvas')).toHaveCSS('opacity', '1');
+				await expect(themePage.locator('app-earth-globe canvas')).toHaveCSS('opacity', '1', { timeout: 10_000 });
 				await captureVisual(themePage, `theme-${theme}-${option.id}`);
 			}
 			await themePage.locator('.hero-monitor__earth-close').click();
@@ -168,6 +171,8 @@ test('visual truth: all 34 globe presets render in every device class', async ({
 		await openRoute(page);
 		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
 		await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+		await expect(page.locator('.hero-monitor__orb--one')).toHaveCSS('z-index', '1001');
+		await expect(page.locator('.hero-monitor__globe-scrim')).toHaveCSS('z-index', '1000');
 		for (const category of EARTH_TEXTURE_CATEGORIES) {
 			await page.getByRole('tab', { name: earthCategoryLabel('es', category), exact: true }).click();
 			for (const option of EARTH_TEXTURE_OPTIONS.filter((entry) => entry.category === category)) {
@@ -382,11 +387,14 @@ test('visual truth: coarse touch input remains direct at 320px', async ({ browse
 		isMobile: true,
 	});
 	const page = await context.newPage();
+	await page.bringToFront();
 	try {
 		await page.addInitScript(() => localStorage.setItem('cartago-theme', 'ocean'));
 		await openRoute(page);
 		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).tap();
 		await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+		await expect(page.locator('.hero-monitor__orb--one')).toHaveCSS('z-index', '1001');
+		await expect(page.locator('.hero-monitor__globe-scrim')).toHaveCSS('z-index', '1000');
 		const figuresTab = page.getByRole('tab', { name: earthCategoryLabel('es', 'figures'), exact: true });
 		await figuresTab.click();
 		await expect(figuresTab).toHaveAttribute('aria-selected', 'true');

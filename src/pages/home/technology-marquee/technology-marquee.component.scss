@@ -63,6 +63,7 @@
 		transition: width 0.25s ease;
 
 		& svg {
+			@include tokens.adaptive-icon-outline;
 			width: 22px;
 			height: 22px;
 			transition:

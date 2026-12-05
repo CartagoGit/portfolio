@@ -19,7 +19,9 @@
 					const match = document.cookie.match(/(?:^|;\s*)cartago_theme=([^;]+)/);
 					theme = match?.[1] ?? null;
 				}
-				if (theme && supported.has(theme)) document.documentElement.dataset.theme = theme;
+				if (!theme || !supported.has(theme))
+					theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+				document.documentElement.dataset.theme = theme;
 			})()
 		</script>
 		<meta

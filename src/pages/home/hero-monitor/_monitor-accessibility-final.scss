@@ -440,9 +440,9 @@ app-hero-monitor {
 			}
 		}
 
-		&--front-ready,
-		&--front,
-		&--out-front {
+		&__orb--front-ready,
+		&__orb--front,
+		&__orb--out-front {
 			@extend %accessibility-orb-front-state !optional;
 		}
 
@@ -909,9 +909,6 @@ app-hero-monitor {
 					top: 0;
 				}
 			}
-		}
-
-		&__header {
 		}
 
 		&__platform-rail {

@@ -1,10 +1,10 @@
 {
 	"servers": {
-		"DelendAI:Portfolio": {
+		"DelendAI:portfolio": {
 			"type": "stdio",
 			"command": "delendai",
 			"args": [
-				"__serve",
+				"mcp",
 				"--workspace=${workspaceFolder}",
 				"--config=${workspaceFolder}/delendai.config.json",
 				"--preset=swarm"

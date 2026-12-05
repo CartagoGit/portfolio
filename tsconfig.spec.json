@@ -6,7 +6,7 @@
 		"composite": true,
 		"rootDir": "src",
 		"outDir": "./out-tsc/spec",
-		"types": ["vitest/globals"]
+		"types": ["node", "vitest/globals"]
 	},
 	"include": ["src/**/*.ts", "src/**/*.d.ts"]
 }

@@ -9,10 +9,10 @@
 	[attr.aria-label]="'pages.home.monitorAriaLabel' | translate">
 	<button
 		class="hero-monitor__globe-scrim"
-		[class.is-active]="earthBlocksMonitor()"
+		[class.is-active]="earthControlsVisible()"
 		type="button"
-		[tabindex]="earthBlocksMonitor() ? 0 : -1"
-		[attr.aria-hidden]="earthBlocksMonitor() ? null : 'true'"
+		[tabindex]="earthControlsVisible() ? 0 : -1"
+		[attr.aria-hidden]="earthControlsVisible() ? null : 'true'"
 		(click)="dismissEarth($event)"
 		[attr.aria-label]="closeSphereLabel()"></button>
 	<div
@@ -70,7 +70,7 @@
 				class="hero-monitor__motion-control"
 				type="button"
 				[attr.aria-pressed]="earthDepth() === 'front'"
-				(pointerdown)="showEarthInFront($event)"
+				(pointerdown)="showEarthFromPointer($event)"
 				(click)="earth.changeMotion(); showEarthInFront($event)"
 				[attr.aria-label]="'pages.home.earthOpen' | translate"></button>
 			<a

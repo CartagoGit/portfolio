@@ -100,6 +100,10 @@ export function isTheme(value: unknown): value is IThemeId {
 
 export const DEFAULT_THEME: IThemeId = 'dark';
 
+export function defaultThemeForSystem(prefersLight: boolean): IThemeId {
+	return prefersLight ? 'light' : DEFAULT_THEME;
+}
+
 /**
  * Resolves the theme that should be active on first paint. Reads
  * from localStorage, then the SSR cookie, then falls back to the

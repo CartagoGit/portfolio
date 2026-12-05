@@ -9,6 +9,7 @@
 		"noFallthroughCasesInSwitch": true,
 		"skipLibCheck": true,
 		"isolatedModules": true,
+		"types": ["node", "vitest/globals"],
 		"experimentalDecorators": true,
 		"importHelpers": true,
 		"target": "ES2022",
@@ -26,6 +27,8 @@
 	"include": [
 		"src/**/*.ts",
 		"src/**/*.d.ts",
+		"e2e/**/*.ts",
+		"playwright.config.ts",
 		"config/**/*.ts",
 		"tools/**/*.ts"
 	],

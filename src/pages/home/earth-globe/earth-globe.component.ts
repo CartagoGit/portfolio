@@ -135,6 +135,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 	private readonly _loadingTextures = new Set<IEarthTextureStyle>();
 	private readonly _loadingModels = new Set<IEarthTextureStyle>();
 	private _destroyed = false;
+	private _loadingIndicatorTimer?: number;
 	private _preparedStyle?: IEarthTextureStyle;
 	private _frame?: number;
 	private _lastAt?: number;
@@ -151,6 +152,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 	};
 	readonly active = signal(false);
 	readonly renderState = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
+	readonly loadingVisible = signal(false);
 	readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 	private readonly _depthSync = effect(() => {
 		if (this.depth() === 'front-ready' || this.depth() === 'front' || this.preview())
@@ -178,6 +180,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 
 	stop(): void {
 		this._spinning = false;
+		this._clearLoadingIndicator();
 		this.active.set(false);
 		if (this._frame !== undefined) cancelAnimationFrame(this._frame);
 		this._frame = undefined;
@@ -220,7 +223,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 		if (Math.hypot(deltaX, deltaY) < 0.25) return;
 		const elapsed = Math.max(6, event.timeStamp - this._drag.at);
 		const yaw = deltaX / this._drag.radius;
-		const pitch = -deltaY / this._drag.radius;
+		const pitch = -deltaY / this._drag.radius * VERTICAL_DRAG_GAIN;
 		const immediateX = this._clampVelocity({ value: pitch / elapsed });
 		const immediateY = this._clampVelocity({ value: yaw / elapsed });
 		this._angularVelocity.x = this._angularVelocity.x * 0.32 + immediateX * 0.68;
@@ -271,7 +274,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 	onContextLost(event: Event): void {
 		event.preventDefault();
 		this.stop();
-		this.renderState.set('loading');
+		this._beginLoading();
 	}
 
 	onContextRestored(): void {
@@ -282,6 +285,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 	private _prepare(style: IEarthTextureStyle): void {
 		if (!isPlatformBrowser(this._platformId) || this._destroyed) return;
 		if (this._preparedStyle !== style) {
+			this._clearLoadingIndicator();
 			this._preparedStyle = style;
 			this._rotation = [0, 0, 0, 1];
 			this._angularVelocity = { x: 0, y: this._idleSpeed };
@@ -296,14 +300,11 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 		if (cached) {
 			this._texture = cached;
 			this._textureOrder = [...this._textureOrder.filter((item) => item !== style), style];
-			this.renderState.set('loading');
-			this.active.set(false);
 			this._resumeAnimation();
 			return;
 		}
 		this._texture = undefined;
-		this.active.set(false);
-		this.renderState.set('loading');
+		this._beginLoading();
 		if (this._loadingTextures.has(style)) return;
 		this._loadTexture(style);
 	}
@@ -311,8 +312,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 	private _loadTexture(style: IEarthTextureStyle): void {
 		const sourceUrl = TEXTURE_SOURCES[style];
 		if (!sourceUrl) {
-			this.active.set(false);
-			this.renderState.set('error');
+			this._setRenderError();
 			console.error(`Missing globe texture source: ${style}`);
 			return;
 		}
@@ -329,7 +329,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 			const context = source.getContext('2d');
 			if (!context) {
 				this._loadingTextures.delete(style);
-				if (this.textureStyle() === style) this.renderState.set('error');
+				if (this.textureStyle() === style) this._setRenderError();
 				return;
 			}
 			context.imageSmoothingEnabled = true;
@@ -344,14 +344,12 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 			}
 			if (this.textureStyle() === style) {
 				this._texture = source;
-				this.renderState.set('loading');
-				this.active.set(false);
 				this._resumeAnimation();
 			}
 		};
 		image.onerror = () => {
 			this._loadingTextures.delete(style);
-			if (this.textureStyle() === style) this.renderState.set('error');
+			if (this.textureStyle() === style) this._setRenderError();
 			console.error(`Unable to load globe texture: ${sourceUrl}`);
 		};
 		image.src = sourceUrl;
@@ -363,16 +361,13 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 			this._model = cached;
 			this._texture = undefined;
 			this._modelOrder = [...this._modelOrder.filter((item) => item !== style), style];
-			this.renderState.set('loading');
-			this.active.set(false);
 			this._resumeAnimation();
 			return;
 		}
+		this._beginLoading();
 		if (this._loadingModels.has(style)) return;
 		this._model = undefined;
 		this._texture = undefined;
-		this.active.set(false);
-		this.renderState.set('loading');
 		void this._loadModel(style, source);
 	}
 
@@ -394,8 +389,7 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 			}
 		} catch (error) {
 			if (this.textureStyle() === style) {
-				this.active.set(false);
-				this.renderState.set('error');
+				this._setRenderError();
 			}
 			console.error(`Unable to load 3D figure: ${source}`, error);
 		} finally {
@@ -406,6 +400,37 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 	private _resumeAnimation(): void {
 		if (this._spinning && (this._texture || this._model) && this._frame === undefined)
 			this._animate(performance.now());
+	}
+
+	private _beginLoading(): void {
+		this.active.set(false);
+		this.renderState.set('loading');
+		if (this._loadingIndicatorTimer !== undefined) return;
+		this.loadingVisible.set(false);
+		this._loadingIndicatorTimer = window.setTimeout(() => {
+			this._loadingIndicatorTimer = undefined;
+			if (this.renderState() === 'loading' && this._spinning)
+				this.loadingVisible.set(true);
+		}, LOADING_INDICATOR_DELAY_MS);
+	}
+
+	private _setRenderReady(): void {
+		this._clearLoadingIndicator();
+		if (this.renderState() !== 'ready') this.renderState.set('ready');
+		if (!this.active()) this.active.set(true);
+	}
+
+	private _setRenderError(): void {
+		this._clearLoadingIndicator();
+		this.renderState.set('error');
+		this.active.set(false);
+	}
+
+	private _clearLoadingIndicator(): void {
+		if (this._loadingIndicatorTimer !== undefined)
+			window.clearTimeout(this._loadingIndicatorTimer);
+		this._loadingIndicatorTimer = undefined;
+		this.loadingVisible.set(false);
 	}
 
 	private _animate(now: number): void {
@@ -437,13 +462,8 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 					)),
 				},
 			});
-			if (rendered) {
-				if (this.renderState() !== 'ready') this.renderState.set('ready');
-				if (!this.active()) this.active.set(true);
-			} else {
-				this.renderState.set('error');
-				this.active.set(false);
-			}
+			if (rendered) this._setRenderReady();
+			else this._setRenderError();
 		} else if (this._canvas && this._texture) {
 			const rendered = renderEarthFrame({
 				canvas: this._canvas,
@@ -458,13 +478,8 @@ export class EarthGlobeComponent implements AfterViewInit, OnDestroy {
 					foreground: ['front-ready', 'front', 'out-front'].includes(this.depth()),
 				},
 			});
-			if (rendered) {
-				if (this.renderState() !== 'ready') this.renderState.set('ready');
-				if (!this.active()) this.active.set(true);
-			} else {
-				this.renderState.set('error');
-				this.active.set(false);
-			}
+			if (rendered) this._setRenderReady();
+			else this._setRenderError();
 		}
 		this._frame = requestAnimationFrame((time) => this._animate(time));
 	}

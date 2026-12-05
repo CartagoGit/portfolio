@@ -244,6 +244,11 @@ export class HeroMonitorComponent implements OnDestroy {
 		this._earth.showInFront();
 	}
 
+	showEarthFromPointer(event: PointerEvent): void {
+		if (event.pointerType !== 'mouse') return;
+		this.showEarthInFront(event);
+	}
+
 	/**
 	 * Click on the orb itself — same effect as the motion control: bring it
 	 * forward and the underlying EarthGlobeComponent will pick up the spin

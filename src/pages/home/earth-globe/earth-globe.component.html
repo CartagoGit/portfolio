@@ -6,9 +6,9 @@
 		(webglcontextlost)="onContextLost($event)"
 		(webglcontextrestored)="onContextRestored()"
 		aria-hidden="true"></canvas>
-		@if (renderState() === 'loading' || renderState() === 'error') {
+		@if ((renderState() === 'loading' && loadingVisible()) || renderState() === 'error') {
 			<div class="earth-globe__status" [class.is-error]="renderState() === 'error'" role="status">
-				@if (renderState() === 'loading') {
+				@if (renderState() === 'loading' && loadingVisible()) {
 					<span class="earth-globe__status-loader" aria-hidden="true"></span>
 				} @else {
 					<svg class="earth-globe__status-fallback" viewBox="0 0 64 64" aria-hidden="true">

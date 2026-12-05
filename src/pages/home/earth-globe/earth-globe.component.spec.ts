@@ -28,4 +28,23 @@ describe('EarthGlobeComponent', () => {
 		expect(component.renderState()).toBe('loading');
 		fixture.destroy();
 	});
+	it('shows the loading status only after 500 ms of real pending work', async () => {
+		vi.useFakeTimers();
+		try {
+			await TestBed.configureTestingModule({ imports: [EarthGlobeComponent] }).compileComponents();
+			const fixture = TestBed.createComponent(EarthGlobeComponent);
+			fixture.componentRef.setInput('depth', 'front');
+			fixture.detectChanges();
+			const component = fixture.componentInstance;
+			expect(component.renderState()).toBe('loading');
+			expect(component.loadingVisible()).toBe(false);
+			vi.advanceTimersByTime(499);
+			expect(component.loadingVisible()).toBe(false);
+			vi.advanceTimersByTime(1);
+			expect(component.loadingVisible()).toBe(true);
+			fixture.destroy();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });

@@ -1,0 +1,23 @@
+/// Gives brand SVG marks an opposite-colour silhouette so white marks remain
+/// visible on light palettes and dark marks remain visible on dark palettes.
+@mixin adaptive-icon-outline {
+	overflow: visible;
+
+	path {
+		stroke: var(--ink);
+		stroke-opacity: 0.72;
+		stroke-width: 0.7;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		paint-order: stroke fill;
+		vector-effect: non-scaling-stroke;
+	}
+}
+
+/// Raster marks cannot receive an SVG stroke; a token-derived double halo gives
+/// the same light/dark silhouette without rewriting the source asset.
+@mixin adaptive-raster-icon {
+	filter:
+		drop-shadow(0 0 0.45px var(--ink))
+		drop-shadow(0 0 1.8px color-mix(in srgb, var(--ink) 34%, transparent));
+}

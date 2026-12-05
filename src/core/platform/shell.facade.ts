@@ -16,6 +16,7 @@ import { buildDescription, buildTitle } from './seo.helper';
 import { PAGE_ORDER, routeFor, transitionDirection } from './routing.helper';
 import {
 	DEFAULT_THEME,
+	defaultThemeForSystem,
 	detectPreferredTheme,
 	isTheme,
 	type IThemeDefinition,
@@ -105,7 +106,7 @@ export class ShellFacade {
 
 	constructor() {
 		this.theme.set(this._detectInitialTheme());
-		this._applyTheme(this.theme(), { animate: false });
+		this._applyTheme(this.theme(), { animate: false, persist: false });
 		this._route.paramMap.subscribe((params) => {
 			const raw = params.get('locale');
 			const locale: ILocale = resolveLocale(raw) ?? 'en';
@@ -148,9 +149,12 @@ export class ShellFacade {
 		if (!isTheme(id)) return;
 		this.themeMenuOpen.set(false);
 		this.themeMenuClosing.set(false);
-		if (id === this.theme()) return;
+		if (id === this.theme()) {
+			persistTheme(id);
+			return;
+		}
 		this.theme.set(id);
-		this._applyTheme(id, { animate: true });
+		this._applyTheme(id, { animate: true, persist: true });
 	}
 
 	toggleThemeMenu(): void {
@@ -248,24 +252,27 @@ export class ShellFacade {
 
 	private _detectInitialTheme(): IThemeId {
 		if (!isPlatformBrowser(this._platformId)) return DEFAULT_THEME;
+		const systemDefault = defaultThemeForSystem(
+			window.matchMedia('(prefers-color-scheme: light)').matches,
+		);
 		return detectPreferredTheme(
 			window.localStorage,
 			document.cookie,
-			DEFAULT_THEME
+			systemDefault,
 		);
 	}
 
-	private _applyTheme(id: IThemeId, { animate }: { animate: boolean }): void {
+	private _applyTheme(id: IThemeId, options: { animate: boolean; persist: boolean }): void {
 		const root = this._document.documentElement;
 		root.setAttribute('data-theme', id);
-		if (!animate || !isPlatformBrowser(this._platformId)) {
-			persistTheme(id);
+		if (!options.animate || !isPlatformBrowser(this._platformId)) {
+			if (options.persist) persistTheme(id);
 			return;
 		}
 		root.setAttribute('data-theme-transition', '1');
 		window.setTimeout(() => {
 			root.removeAttribute('data-theme-transition');
 		}, THEME_TRANSITION_MS);
-		persistTheme(id);
+		if (options.persist) persistTheme(id);
 	}
 }
