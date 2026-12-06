@@ -81,7 +81,7 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 
 ### S3 — Refine monitor hierarchy, controls and interaction choreography
 - **Status**: review
-- **Files**: `src/pages/home/hero-monitor/hero-monitor.component.ts`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.scss`, `src/pages/home/hero-monitor/hero-monitor.component.spec.ts`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.spec.ts`, `src/pages/home/hero-monitor/hero-monitor-motion.helper.ts`, `src/pages/home/hero-monitor/hero-monitor-motion.spec.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/_home-refinement.scss`, `src/pages/home/hero-monitor/_console-header-final.scss`, `src/pages/home/hero-monitor/_monitor-laptop-final.scss`, `src/pages/home/earth-globe/earth-depth.facade.ts`, `src/pages/home/earth-globe/earth-depth.facade.spec.ts`, `e2e/portfolio.spec.ts`, `e2e/visual-truth.spec.ts`, `playwright.config.ts`, `tools/scripts/visual-audit.script.ts`, `docs/portfolio-visual-truth.md`
+- **Files**: `src/pages/home/hero-monitor/hero-monitor.component.ts`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.scss`, `src/pages/home/hero-monitor/hero-monitor.component.spec.ts`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.spec.ts`, `src/pages/home/hero-monitor/hero-monitor-motion.helper.ts`, `src/pages/home/hero-monitor/hero-monitor-motion.spec.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/_home-refinement.scss`, `src/pages/home/hero-monitor/_console-header-final.scss`, `src/pages/home/hero-monitor/_monitor-laptop-final.scss`, `src/pages/home/earth-globe/**`, `src/core/platform/theme.config.ts`, `src/core/platform/theme.config.spec.ts`, `src/core/platform/shell.facade.ts`, `src/index.html`, `src/styles/tokens/_iconography.scss`, `src/styles/tokens/_index.scss`, `src/pages/home/technology-marquee/technology-marquee.component.scss`, `tsconfig.json`, `tsconfig.spec.json`, `e2e/portfolio.spec.ts`, `e2e/visual-truth.spec.ts`, `playwright.config.ts`, `tools/scripts/visual-audit.script.ts`, `docs/portfolio-visual-truth.md`
 - **Gate**: e2e
 - acceptance:
   - "The home introduction uses concise commercial copy centred on 'show me examples' as proof, with the portfolio positioned as evidence rather than a generic slogan."
@@ -95,12 +95,16 @@ The accepted proposal history and automated evidence did not fully satisfy the h
   - "Every control has purposeful hover, focus, press, selection and transition behaviour with reduced-motion parity."
   - "Opening, changing and closing the globe preserves layout and orientation without jumps."
   - "Desktop pointer affordances degrade into explicit touch controls instead of becoming dead interactions."
+  - "The loading status appears only after 500 ms of genuinely pending texture/model work; cached textures, cached models and drag rotation remain ready without flashing a loading label."
+  - "3D models rotate on both horizontal and vertical drag with matching sensitivity, inertia and pitch/yaw limits; native touch and pointer tests prove pixel changes on both axes."
+  - "Initial theme follows the browser colour scheme: prefers-color-scheme light selects Paper/light and dark selects Midnight/dark; any stored/cookie selection still wins and only an explicit user choice is persisted."
+  - "Technology and brand marks keep a token-derived opposite-colour outline or halo in every palette so white-on-white and black-on-black icons never disappear."
 - review-state: in_review
 - review-implementer: microsoft-mai-code-2
 
 ### S4 — Build premium interactive showcases and a purposeful mini-game arcade
 - **Status**: pending
-- **Files**: `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/showcase/**`, `src/pages/demos/games/**`, `src/lang/types.interface.ts`, `src/lang/en.content.ts`, `src/lang/es.content.ts`, `src/lang/fr.content.ts`, `src/lang/de.content.ts`
+- **Files**: `package.json`, `bun.lock`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/showcase/**`, `src/pages/demos/games/**`, `new:src/pages/demos/technology-lab/three-js/**`, `new:src/pages/demos/technology-lab/excalidraw/**`, `new:src/pages/demos/technology-lab/monaco/**`, `new:src/pages/demos/technology-lab/echarts/**`, `new:src/pages/demos/technology-lab/d3/**`, `new:src/pages/demos/technology-lab/gsap/**`, `new:src/pages/demos/technology-lab/phaser-2d/**`, `new:src/pages/demos/technology-lab/phaser-3d/**`, `src/lang/types.interface.ts`, `src/lang/en.content.ts`, `src/lang/es.content.ts`, `src/lang/fr.content.ts`, `src/lang/de.content.ts`, `src/lang/secondary-locales/**`, `e2e/**`, `docs/portfolio-visual-truth.md`
 - **Gate**: e2e
 - acceptance:
   - "A premium showcase tab system appears above the compact demo and game layers."
@@ -113,10 +117,15 @@ The accepted proposal history and automated evidence did not fully satisfy the h
   - "Project-like game cards use animated backgrounds with the same quality bar as Work while preserving a distinct game identity."
   - "All visible and ARIA copy stays in EN/ES/FR/DE parity; missing copy fails parity checks."
   - "All visible and ARIA game/showcase copy owns native strings or reviewed locale overlays for all 20 shipped locales; RTL and CJK layout receive explicit visual coverage rather than translation fallbacks."
+  - "A named technology-lab panel exposes one interactive demo for each requested library: Three.js, Excalidraw, Monaco, ECharts, D3 and GSAP; each tile identifies the technology, a concrete user problem, the live control and reset/fullscreen actions."
+  - "Three.js ships a real WebGL scene with orbit/zoom/reframe input and teardown; Excalidraw ships a persistent editable canvas; Monaco ships syntax-highlighted editable code with a visible preview/output; ECharts and D3 each ship a manipulable data visual; GSAP ships a scrub/reset timeline rather than a passive animation."
+  - "Phaser ships two distinct games: one native 2D arcade game and one true 3D game. The 3D game uses Phaser for gameplay/state/input and a real 3D renderer/camera/projection for objects and targeting; it does not claim CSS perspective as 3D."
+  - "The technology demos load lazily behind the Demos route, stay SSR-safe, release canvases/workers/listeners on teardown, expose reduced-motion and keyboard/touch alternatives, and remain inside bundle budgets."
+  - "Every technology demo shares the same visible top-right action rail: information, reset/restart, start/stop where applicable and enter/exit fullscreen with the same icons, ordering, hit target and tooltip contract."
 
 ### S5 — Create one canonical icon and visual-identity system
 - **Status**: pending
-- **Files**: `src/shared/ui/icons/**`, `src/domain/visual-icons.constant.ts`, `src/pages/work/work-visuals.constant.ts`, `src/pages/work/work-project-visual.component.ts`, `src/pages/work/work-project-visual.component.scss`, `src/pages/docker/docker.page.html`, `src/pages/docker/docker.page.scss`, `src/shared/ui/footer/footer.component.html`, `src/pages/demos/demo-visuals.constant.ts`, `public/images/projects/**`, `public/images/ATTRIBUTION.md`
+- **Files**: `src/shared/ui/icons/**`, `src/domain/visual-icons.constant.ts`, `src/pages/work/work-visuals.constant.ts`, `src/pages/work/work-project-visual.component.ts`, `src/pages/work/work-project-visual.component.scss`, `src/pages/docker/docker.page.html`, `src/pages/docker/docker.page.scss`, `src/shared/ui/footer/footer.component.html`, `src/pages/demos/demo-visuals.constant.ts`, `src/styles/tokens/_iconography.scss`, `src/styles/tokens/_index.scss`, `src/pages/home/technology-marquee/technology-marquee.component.scss`, `src/pages/home/technology-marquee/technology-marquee.component.spec.ts`, `public/images/projects/**`, `public/images/ATTRIBUTION.md`
 - **Gate**: type
 - acceptance:
   - "Docker, GitHub, platform, project and game identities resolve through one canonical registry rather than ad hoc icon variants."
@@ -124,10 +133,12 @@ The accepted proposal history and automated evidence did not fully satisfy the h
   - "The same project/platform uses the same mark, colour, stroke and accessible label everywhere."
   - "No icon is duplicated, mirrored incorrectly or detached from its destination context."
   - "Missing registry entries fail tests instead of silently rendering fallback glyphs."
+  - "Very light and very dark icons include the appropriate dark/light counterpart, token-derived outline or halo; the technology marquee, platform rails, project cards and action controls remain visible in every one of the eight themes."
+  - "Raster and SVG assets share one adaptive-icon contract and preserve their canonical brand colour instead of being permanently inverted or recoloured."
 
 ### S6 — Adapt every interaction for desktop, laptop, tablet and touchscreen
 - **Status**: pending
-- **Files**: `src/core/platform/device-capabilities.helper.ts`, `src/core/platform/device-capabilities.spec.ts`, `src/styles/motion/_device-interaction.scss`, `src/shared/ui/fullscreen/**`, `src/app/page.ts`, `src/app/page.html`, `src/app/page.scss`, `e2e/device-matrix.spec.ts`
+- **Files**: `src/core/platform/device-capabilities.helper.ts`, `src/core/platform/device-capabilities.spec.ts`, `src/styles/motion/_device-interaction.scss`, `src/shared/ui/fullscreen/**`, `new:src/shared/ui/panel-action-rail/**`, `src/shared/ui/lab-fullscreen-evidence/**`, `src/pages/lab/**/*.ts`, `src/pages/lab/**/*.html`, `src/pages/lab/**/*.spec.ts`, `src/app/page.ts`, `src/app/page.html`, `src/app/page.scss`, `e2e/device-matrix.spec.ts`
 - **Gate**: e2e
 - acceptance:
   - "Pointer, hover, coarse-touch and viewport class contracts are testable and deterministic."
@@ -138,6 +149,9 @@ The accepted proposal history and automated evidence did not fully satisfy the h
   - "Named tests cover laptop, tablet portrait, 390px smartphone and a very-small/coarse-touch state without horizontal overflow or inaccessible actions."
   - "Named tests also cover tablet landscape and 320px coarse touch; button geometry, control overlap, touch hit targets and vertical page scroll are observed in both normal and fullscreen states."
   - "All themes are exercised with the same controls and no contrast/legibility regressions."
+  - "Every focus panel owns one canonical top-right action rail. Enter/exit fullscreen shares one icon pair and position; reset/restart, start/stop and information use one Lucide-style mark, tooltip, 44px touch target and consistent left-to-right ordering."
+  - "Actions never live only at the bottom of a game, showcase or experiment. Primary content fits the available viewport in fullscreen, while labels and explanatory copy stay in the focused panel without forcing scroll merely to reach controls."
+  - "Only the active panel becomes fullscreen; shell chrome and unrelated route controls are inert, the action rail remains inside the panel, and the exit control is always visible at keyboard, pointer and coarse-touch focus distances."
 
 ### S7 — Extend intentional, route-specific motion across every portfolio page
 - **Status**: pending
@@ -179,8 +193,9 @@ The earlier implementation improved test volume and structure, but human review 
 - Work, Demos, package/code cards and project-related badges share the same canonical identity registry and animated-card vocabulary, including the real Tetris mark and project-specific motions.
 - Docker status badges are one legible component with distinct Docker-native hover motion per image; animation must explain state and identity rather than decorate text.
 - Lab experiments must be useful and manipulable, not static illustrations. Every displayed control exposes meaningful state, resets and a result. Empty/simple demos are replaced with purposeful interactions.
-- Demos has functional premium showcases and a genuine arcade section with varied games, scores/lives, tabs and working inputs. No showcase or game ships as animation-only.
-- Monitor previews explain every technology/project substantively, expose complete destinations in a scroll-safe rail and use the active theme. Labels never fall below the visible information; generic “badge at top right” styling is forbidden.
+- Demos has functional premium showcases and a genuine arcade section with varied games, scores/lives, tabs and working inputs. No showcase or game ships as animation-only. The technology panel includes real Three.js, Excalidraw, Monaco, ECharts, D3 and GSAP examples, plus two separate Phaser games: 2D and true 3D.
+- Fullscreen, reset/restart, start/stop and information are one shared action language at the top-right of the active panel, not scattered through every card, footer or parent. Phaser and all technology demos use the same rail.
+- Monitor previews explain every technology/project substantively, expose complete destinations in a scroll-safe rail and use the active theme. Labels never fall below the visible information; generic “badge at top right” styling is forbidden. Cached globe/3D work never flashes a loading message; slow pending work does after 500 ms only.
 - Globe objects are not texture names around one sphere. Rugby, balls, planets, Saturn, brand marks and portrait have explicit geometry/projection/lighting/input contracts; the visible object returns to Earth after close while preserving the last figure during exit motion.
 
 ## additional slices
