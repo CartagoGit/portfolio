@@ -53,6 +53,12 @@ const TEXTURE_SOURCES: Partial<Readonly<Record<IEarthTextureStyle, string>>> = {
 	portrait: '/images/profile/mario-cabrero-sf.png',
 };
 
+/** The loading overlay only appears once real work has been pending this long. */
+const LOADING_INDICATOR_DELAY_MS = 500;
+
+/** Vertical drag needs slightly more travel than yaw to feel equivalent. */
+const VERTICAL_DRAG_GAIN = 1.12;
+
 const GLTF_MODEL_SOURCES: Partial<Readonly<Record<IEarthTextureStyle, string>>> = {
 	'model-gamepad': '/images/globe/models/gamepad/gamepad_1k.gltf',
 	'model-football': '/images/globe/models/american-football/american_football_1k.gltf',
