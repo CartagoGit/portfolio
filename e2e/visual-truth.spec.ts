@@ -242,13 +242,13 @@ test('visual truth: interactive product surfaces keep an explicit fullscreen exi
 	await page.locator('.hero-monitor__fullscreen').click();
 	await page.locator('.hero-monitor__fullscreen').click();
 	await openRoute(page, { route: 'demos' });
-	await expect(page.locator('.showcase__controls .showcase__fullscreen')).toHaveCount(1);
-	await expect(page.locator('.showcase__stage .showcase__fullscreen svg')).toHaveCount(1);
-	await page.locator('.showcase__fullscreen').click();
+	await expect(page.locator('app-demos-showcase app-panel-fullscreen')).toHaveCount(1);
+	await expect(page.locator('app-demos-showcase app-panel-fullscreen .panel-shell__utility svg')).toHaveCount(1);
+	await page.locator('app-demos-showcase app-panel-fullscreen .panel-shell__utility').click();
 	await expectAspectRatio(page.locator('.showcase__fullscreen-frame'), 16 / 9);
 	await page.keyboard.press('Escape');
-	await expect(page.locator('.demo-games__fullscreen svg')).toHaveCount(1);
-	await page.locator('.demo-games__fullscreen').click();
+	await expect(page.locator('app-demo-games app-panel-fullscreen .panel-shell__utility svg')).toHaveCount(1);
+	await page.locator('app-demo-games app-panel-fullscreen .panel-shell__utility').click();
 	await expectAspectRatio(page.locator('.demo-games__fullscreen-frame'), 8 / 5);
 	await page.keyboard.press('Escape');
 	await openRoute(page, { route: 'lab' });
@@ -452,7 +452,7 @@ test('visual truth: coarse touch input remains direct at 320px', async ({ browse
 
 		await openRoute(page, { route: 'demos' });
 		await page.locator('#showcase-tab-flow').tap();
-		await page.locator('.showcase__activate').tap();
+		await page.locator('app-demos-showcase').getByRole('button', { name: 'Cambiar el experimento' }).tap();
 		await expect(page.locator('.showcase__stage')).toHaveAttribute('data-scene', 'flow');
 		await page.locator('#demo-tab-dice').tap();
 		await page.locator('.dice-game__die').tap();

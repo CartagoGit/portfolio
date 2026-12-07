@@ -1,0 +1,212 @@
+import { expect, type Page, test } from '@playwright/test';
+
+const TILES = ['three', 'excalidraw', 'monaco', 'echarts', 'd3', 'gsap', 'phaser2d', 'phaser3d'] as const;
+
+/** Number of pixels that differ between two captures of the same canvas. */
+async function changedPixels(page: Page, captures: { before: Buffer; after: Buffer }): Promise<number> {
+	return page.evaluate(
+		async ([left, right]) => {
+			const load = async (data: string): Promise<ImageData> => {
+				const image = new Image();
+				image.src = `data:image/png;base64,${data}`;
+				await image.decode();
+				const canvas = document.createElement('canvas');
+				canvas.width = image.width;
+				canvas.height = image.height;
+				const context = canvas.getContext('2d');
+				if (!context) throw new Error('2D context unavailable');
+				context.drawImage(image, 0, 0);
+				return context.getImageData(0, 0, canvas.width, canvas.height);
+			};
+			const first = await load(left);
+			const second = await load(right);
+			let changed = 0;
+			for (let index = 0; index < first.data.length; index += 4) {
+				const delta =
+					Math.abs((first.data[index] ?? 0) - (second.data[index] ?? 0)) +
+					Math.abs((first.data[index + 1] ?? 0) - (second.data[index + 1] ?? 0)) +
+					Math.abs((first.data[index + 2] ?? 0) - (second.data[index + 2] ?? 0));
+				if (delta > 90) changed += 1;
+			}
+			return changed;
+		},
+		[captures.before.toString('base64'), captures.after.toString('base64')] as const,
+	);
+}
+
+test('every demos panel shares the canonical shell, tabs and action rail', async ({ page }) => {
+	test.setTimeout(240_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const shells = page.locator('app-panel-shell');
+	await expect(shells).toHaveCount(4);
+
+	for (let index = 0; index < 4; index += 1) {
+		const shell = shells.nth(index);
+		await expect(shell.locator('.panel-shell__eyebrow')).toHaveCount(1);
+		await expect(shell.locator('.panel-shell__intro h2')).toHaveCount(1);
+		await expect(shell.locator('.panel-shell__utilities')).toHaveCount(1);
+		await expect(shell.locator('.panel-shell__stage')).toHaveCount(1);
+
+		// The action rail sits to the right of the description and never stretches.
+		const geometry = await shell.evaluate((element) => {
+			const intro = element.querySelector('.panel-shell__intro');
+			const utilities = element.querySelector('.panel-shell__utilities');
+			if (!intro || !utilities) throw new Error('Missing panel shell parts');
+			const introBox = intro.getBoundingClientRect();
+			const utilitiesBox = utilities.getBoundingClientRect();
+			const chips = [...utilities.querySelectorAll('.panel-shell__utility')];
+			return {
+				railRightOfIntro: utilitiesBox.left >= introBox.left,
+				railHeight: Math.round(utilitiesBox.height),
+				chipHeights: chips.map((chip) => Math.round(chip.getBoundingClientRect().height)),
+				chipCount: chips.length,
+			};
+		});
+		expect(geometry.railRightOfIntro).toBe(true);
+		expect(geometry.chipCount).toBeGreaterThan(0);
+		expect(new Set(geometry.chipHeights).size).toBe(1);
+		expect(geometry.chipHeights[0]).toBe(44);
+		expect(geometry.railHeight).toBe(44);
+	}
+
+	// One fullscreen action per panel, always reachable, with one shared icon.
+	for (const selector of [
+		'app-arcade-games',
+		'app-technology-lab',
+		'app-demos-showcase',
+		'app-demo-games',
+	]) {
+		const action = page.locator(`${selector} app-panel-fullscreen .panel-shell__utility`);
+		await expect(action).toHaveCount(1);
+		await action.click();
+		const shell = page.locator(`${selector} .panel-shell`);
+		await expect(shell).toHaveClass(/is-fallback-fullscreen/);
+		await expect(action).toBeVisible();
+		await expect(action).toHaveAttribute('aria-pressed', 'true');
+		await action.click();
+		await expect(shell).not.toHaveClass(/is-fallback-fullscreen/);
+	}
+});
+
+test('technology lab mounts every tile without an error state', async ({ page }) => {
+	test.setTimeout(300_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await expect(lab).toBeVisible();
+	await expect(lab.locator('.tech-lab__grid [role="tab"]')).toHaveCount(TILES.length);
+	await expect(lab.locator('.panel-shell__utilities .panel-shell__utility')).toHaveCount(3);
+
+	for (const id of TILES) {
+		await lab.locator(`#tech-tab-${id}`).click();
+		const stage = lab.locator('.tech-lab__stage');
+		await expect(
+			stage.locator('.tech-lab__status.is-error, .tech-tile__status.is-error'),
+			`${id} must not reach an error state`,
+		).toHaveCount(0, { timeout: 90_000 });
+		await expect(
+			stage.locator('.tech-tile__status'),
+			`${id} must finish loading its library`,
+		).toHaveCount(0, { timeout: 90_000 });
+		await expect(stage.locator('.tech-tile'), `${id} must mount its tile`).toBeVisible();
+	}
+});
+
+test('technology lab tiles expose real, distinct surfaces', async ({ page }) => {
+	test.setTimeout(300_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+	const lab = page.locator('app-technology-lab');
+	await expect(lab).toBeVisible();
+
+	const expectations: Record<string, string> = {
+		three: '.tech-tile__canvas',
+		excalidraw: '.excalidraw',
+		monaco: '.monaco-editor',
+		echarts: '.tech-tile__canvas',
+		d3: 'svg.tech-tile__canvas',
+		gsap: '.tech-tile__bars i',
+		phaser2d: '.tech-tile__canvas-host canvas',
+		phaser3d: '.tech-tile__canvas--below',
+	};
+
+	for (const [id, selector] of Object.entries(expectations)) {
+		await lab.locator(`#tech-tab-${id}`).click();
+		await expect(lab.locator(`.tech-lab__stage ${selector}`).first()).toBeVisible({ timeout: 90_000 });
+	}
+});
+
+test('phaser 3D game renders a scene and follows the pointer on both axes', async ({ page }) => {
+	test.setTimeout(300_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+	const lab = page.locator('app-technology-lab');
+	await expect(lab).toBeVisible();
+	await lab.locator('#tech-tab-phaser3d').click();
+
+	const canvas = lab.locator('.tech-tile__canvas--below');
+	await expect(canvas).toBeVisible({ timeout: 90_000 });
+	await expect(lab.locator('.tech-tile__canvas-host canvas')).toBeVisible({ timeout: 90_000 });
+
+	// The Phaser layer and the WebGL layer must cover exactly the same box.
+	const gl = await canvas.boundingBox();
+	const hud = await lab.locator('.tech-tile__canvas-host canvas').boundingBox();
+	expect(gl).not.toBeNull();
+	expect(hud).not.toBeNull();
+	expect(Math.round(hud!.width)).toBe(Math.round(gl!.width));
+	expect(Math.round(hud!.x)).toBe(Math.round(gl!.x));
+
+	await lab.locator('.tech-tile__controls button').first().click();
+	await expect(lab.locator('.tech-tile__controls button').first()).toContainText(/Reiniciar|Restart/i);
+
+	const box = await canvas.boundingBox();
+	if (!box) throw new Error('3D canvas has no box');
+
+	await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.2, { steps: 8 });
+	await page.waitForTimeout(900);
+	const left = await canvas.screenshot();
+
+	await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2, { steps: 8 });
+	await page.waitForTimeout(900);
+	const right = await canvas.screenshot();
+	const horizontal = await changedPixels(page, { before: left, after: right });
+
+	await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.85, { steps: 8 });
+	await page.waitForTimeout(900);
+	const down = await canvas.screenshot();
+	const vertical = await changedPixels(page, { before: right, after: down });
+
+	expect(horizontal, 'moving the pointer sideways must move the 3D view').toBeGreaterThan(1500);
+	expect(vertical, 'moving the pointer vertically must move the 3D view').toBeGreaterThan(1500);
+});
+
+test('phaser 2D game starts, scores and keeps keyboard control', async ({ page }) => {
+	test.setTimeout(300_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+	const lab = page.locator('app-technology-lab');
+	await expect(lab).toBeVisible();
+	await lab.locator('#tech-tab-phaser2d').click();
+	await expect(lab.locator('.tech-tile__canvas-host canvas')).toBeVisible({ timeout: 90_000 });
+
+	const start = lab.locator('.tech-tile__controls button').first();
+	await expect(start).toContainText(/Empezar|Start/i);
+	await start.click();
+	await expect(start).toContainText(/Reiniciar|Restart/i);
+
+	const hud = lab.locator('.tech-tile__hud');
+	await expect(hud).toContainText(/Puntos|Score/i);
+	await expect(hud).toContainText(/Vidas|Lives/i);
+
+	const board = lab.locator('.tech-tile__canvas-host canvas');
+	const before = await board.screenshot();
+	await page.keyboard.down('ArrowRight');
+	await page.waitForTimeout(1200);
+	await page.keyboard.up('ArrowRight');
+	await page.waitForTimeout(300);
+	const after = await board.screenshot();
+	expect(await changedPixels(page, { before, after })).toBeGreaterThan(400);
+});

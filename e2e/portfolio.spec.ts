@@ -14,6 +14,18 @@ async function expectNoHorizontalOverflow(page: Page, route: string): Promise<vo
 	expect(overflow, `${route || 'home'} must not overflow horizontally`).toBe(0);
 }
 
+/** Parses an `rgba(r, g, b, a)` colour into its comparable channels. */
+function parseRgba(value: string): readonly [number, number, number, number] {
+	const channels = value.match(/[\d.]+/g)?.map(Number) ?? [];
+	expect(channels.length, `unreadable colour: ${value}`).toBe(4);
+	return [
+		channels[0] ?? 0,
+		channels[1] ?? 0,
+		channels[2] ?? 0,
+		Math.round((channels[3] ?? 0) * 1000) / 1000,
+	];
+}
+
 test('S14-01 monitor preserves preview, destinations and section state', async ({ page }) => {
 	await openSpanishRoute(page);
 	await page.mouse.move(10, 10);
@@ -72,7 +84,9 @@ test('S14-02 globe catalogue, token theme, stacking and return are stable', asyn
 			token: root.getPropertyValue('--scrim').trim(),
 		};
 	});
-	expect(themeMatch.scrim).toBe(themeMatch.token);
+	// The browser serialises the computed colour, so `.76` becomes `0.76`.
+	// Comparing the parsed channels proves the scrim uses the theme token.
+	expect(parseRgba(themeMatch.scrim)).toEqual(parseRgba(themeMatch.token));
 
 	await page.locator('.hero-monitor__earth-close').click();
 	await expect(page.locator('.hero-monitor__earth-controls')).not.toHaveClass(/is-active/, { timeout: 2_000 });

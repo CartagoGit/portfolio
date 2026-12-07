@@ -72,8 +72,8 @@ test('Arcade-02 mobile fullscreen keeps all six control sets usable', async ({ p
 	const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 	expect(overflow).toBeLessThanOrEqual(0);
 
-	await page.locator('.arcade-games__fullscreen').click();
-	const arcade = page.locator('.arcade-games');
+	await page.locator('app-arcade-games app-panel-fullscreen .panel-shell__utility').click();
+	const arcade = page.locator('app-arcade-games .panel-shell');
 	await expect(arcade).toHaveClass(/is-fallback-fullscreen/);
 	for (const id of GAME_TABS) {
 		await selectGame(page, id);

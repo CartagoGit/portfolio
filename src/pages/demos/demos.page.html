@@ -16,6 +16,12 @@
 		<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
 	}
 
+	@defer (on immediate) {
+		<app-technology-lab />
+	} @placeholder {
+		<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
+	}
+
 	<section class="demos-page__laboratory" aria-labelledby="demos-laboratory-title">
 		<header class="demos-page__laboratory-heading">
 			<p>{{ 'pages.lab.experimentsEyebrow' | translate }}</p>

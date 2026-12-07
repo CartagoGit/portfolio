@@ -1,0 +1,101 @@
+@use 'tokens/index' as tokens;
+
+/* The shell owns the panel chrome; the lab only styles its own grid and stage. */
+.tech-lab {
+	&__grid {
+		display: flex;
+		min-width: 0;
+		gap: 0.4rem;
+		padding: 0.48rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+		border: var(--border-thin) solid
+			color-mix(in srgb, var(--cyan) 18%, var(--line));
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--canvas) 82%, var(--surface-2));
+		button {
+			display: inline-flex;
+			min-height: 44px;
+			flex: 0 0 auto;
+			align-items: center;
+			gap: 0.45rem;
+			padding: 0.4rem 0.7rem;
+			border: var(--border-thin) solid transparent;
+			border-radius: 10px;
+			background: transparent;
+			color: var(--muted);
+			font-size: 0.74rem;
+			white-space: nowrap;
+			transition:
+				border-color 0.2s ease,
+				background 0.2s ease,
+				color 0.2s ease;
+			span {
+				color: var(--cyan);
+				@include tokens.mono(0.58rem);
+			}
+			&:hover {
+				border-color: color-mix(in srgb, var(--cyan) 44%, var(--line));
+				color: var(--ink);
+			}
+			&:focus-visible {
+				border-color: color-mix(in srgb, var(--cyan) 44%, var(--line));
+				color: var(--ink);
+			}
+			&.is-active {
+				border-color: var(--cyan);
+				background: color-mix(
+					in srgb,
+					var(--cyan) 13%,
+					var(--surface-2)
+				);
+				color: var(--ink);
+			}
+		}
+	}
+	&__stage {
+		position: relative;
+		display: grid;
+		min-height: 420px;
+		padding: 0.65rem;
+		border: var(--border-thin) solid var(--line);
+		border-radius: 12px;
+		background: color-mix(in srgb, var(--canvas) 82%, var(--surface));
+	}
+	&__status {
+		display: grid;
+		place-content: center;
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.8rem;
+		text-align: center;
+		&.is-error {
+			color: var(--danger);
+		}
+	}
+	&__info {
+		position: absolute;
+		z-index: 4;
+		top: 0.65rem;
+		left: 0.65rem;
+		max-width: min(40ch, calc(100% - 1.3rem));
+		margin: 0;
+		padding: 0.55rem 0.7rem;
+		border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--surface) 96%, transparent);
+		color: var(--ink);
+		font-size: 0.72rem;
+		line-height: 1.5;
+	}
+	:host(.is-panel-fullscreen) &__stage {
+		height: 100%;
+		min-height: 0;
+		overflow: hidden;
+	}
+}
+/*
+ * Fallback fullscreen: the shared shell owns the isolated surface, so the
+ * lab only has to give the whole area to the mounted tile.
+ */

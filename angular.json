@@ -24,26 +24,45 @@
 						"tsConfig": "tsconfig.app.json",
 						"inlineStyleLanguage": "scss",
 						"loader": {
-							".glsl": "text"
+							".glsl": "text",
+							".woff2": "file",
+							".woff": "file"
 						},
 						"stylePreprocessorOptions": {
-							"includePaths": ["src/styles"]
+							"includePaths": [
+								"src/styles"
+							]
 						},
 						"assets": [
 							{
 								"glob": "**/*",
 								"input": "public"
+							},
+							{
+								"glob": "index.css",
+								"input": "node_modules/@excalidraw/excalidraw/dist/prod",
+								"output": "vendor/excalidraw"
+							},
+							{
+								"glob": "fonts/**",
+								"input": "node_modules/@excalidraw/excalidraw/dist/prod",
+								"output": "vendor/excalidraw"
 							}
 						],
-						"styles": ["src/styles.scss"],
+						"styles": [
+							"src/styles.scss"
+						],
 						"server": "src/main.server.ts",
 						"outputMode": "server",
 						"security": {
-							"allowedHosts": ["localhost"]
+							"allowedHosts": [
+								"localhost"
+							]
 						},
 						"ssr": {
 							"entry": "src/server.entrypoint.ts"
-						}
+						},
+						"namedChunks": true
 					},
 					"configurations": {
 						"production": {
@@ -82,7 +101,10 @@
 					"defaultConfiguration": "development"
 				},
 				"test": {
-					"builder": "@angular/build:unit-test"
+					"builder": "@angular/build:unit-test",
+					"options": {
+						"runnerConfig": true
+					}
 				}
 			}
 		}

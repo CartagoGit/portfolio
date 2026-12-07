@@ -1,7 +1,19 @@
-<section
-	class="demo-games"
-	[attr.aria-label]="'pages.demos.gamesAria' | translate">
-	<header
+<app-panel-shell
+	[eyebrow]="'pages.demos.gamesEyebrow' | translate"
+	[title]="'pages.demos.gamesTitle' | translate"
+	[detail]="'pages.demos.gamesDetail' | translate"
+	titleId="demo-games-title"
+	[utilitiesLabel]="'pages.demos.gameTabsAria' | translate"
+	fallbackRatio="8 / 5">
+	<app-panel-fullscreen
+		panel-utility
+		enterLabel="pages.demos.gamesFullscreen"
+		exitLabel="pages.demos.gamesExitFullscreen"
+		detailEnter="pages.demos.gamesFullscreenDetail"
+		detailExit="pages.demos.gamesExitFullscreenDetail" />
+
+	<div
+		panel-tabs
 		class="demo-games__tabs"
 		role="tablist"
 		[attr.aria-label]="'pages.demos.gameTabsAria' | translate">
@@ -19,23 +31,13 @@
 				{{ game.labelKey | translate }}
 			</button>
 		}
-	</header>
+	</div>
 	<div
+		#stage
 		class="demo-games__stage"
 		[attr.data-game]="activeGame()"
 		[class.is-alternate]="transitionAlternate()"
-		[style.--demo-entry-direction]="transitionDirection()"
-		[class.is-fallback-fullscreen]="fullscreen()">
-		<div class="demo-games__control-cluster">
-			<button
-				class="demo-games__fullscreen"
-				type="button"
-				[attr.aria-label]="(fullscreen() ? 'pages.demos.gamesExitFullscreen' : 'pages.demos.gamesFullscreen') | translate"
-				[attr.aria-pressed]="fullscreen()"
-				(click)="toggleFullscreen($event)">
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" /></svg>
-			</button>
-		</div>
+		[style.--demo-entry-direction]="transitionDirection()">
 		<div class="demo-games__fullscreen-frame">
 			<div class="demo-games__panel" id="demo-panel-reflex" role="tabpanel" aria-labelledby="demo-tab-reflex" [hidden]="activeGame() !== 'reflex'"><app-reflex-game /></div>
 			<div class="demo-games__panel" id="demo-panel-reaction" role="tabpanel" aria-labelledby="demo-tab-reaction" [hidden]="activeGame() !== 'reaction'"><app-reaction-game /></div>
@@ -47,4 +49,4 @@
 			<div class="demo-games__panel" id="demo-panel-guess" role="tabpanel" aria-labelledby="demo-tab-guess" [hidden]="activeGame() !== 'guess'"><app-guess-game /></div>
 		</div>
 	</div>
-</section>
+</app-panel-shell>
