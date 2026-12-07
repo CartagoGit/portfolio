@@ -318,6 +318,34 @@ test('S16-01 mobile monitor and globe controls are readable and touchable', asyn
 	await expect(controls).toHaveCount(0);
 });
 
+test('initial theme follows the browser colour scheme until the visitor chooses one', async ({ browser }) => {
+	for (const scheme of ['light', 'dark'] as const) {
+		const context = await browser.newContext({
+			baseURL: E2E_BASE_URL,
+			viewport: { width: 1280, height: 900 },
+			colorScheme: scheme,
+		});
+		const page = await context.newPage();
+		await page.bringToFront();
+		try {
+			await openRoute(page);
+			await expect(page.locator('html')).toHaveAttribute('data-theme', scheme === 'light' ? 'light' : 'dark');
+			expect(await page.evaluate(() => window.localStorage.getItem('cartago-theme'))).toBeNull();
+
+			await page.getByRole('button', { name: 'Abrir menú de temas' }).click();
+			// Theme order is fixed by THEMES: dark, light, midnight, ocean, …
+			await page.locator('.header__theme-menu [role="option"]').nth(3).click();
+			await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean');
+			expect(await page.evaluate(() => window.localStorage.getItem('cartago-theme'))).toBe('ocean');
+
+			await page.reload({ waitUntil: 'networkidle' });
+			await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocean');
+		} finally {
+			await context.close();
+		}
+	}
+});
+
 test('monitor header keeps the intrinsic banner ratio without covering the controls', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await openRoute(page);
