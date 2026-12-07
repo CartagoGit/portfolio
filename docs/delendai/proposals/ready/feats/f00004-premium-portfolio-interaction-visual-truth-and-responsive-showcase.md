@@ -123,10 +123,10 @@ The accepted proposal history and automated evidence did not fully satisfy the h
   - "The technology demos load lazily behind the Demos route, stay SSR-safe, release canvases/workers/listeners on teardown, expose reduced-motion and keyboard/touch alternatives, and remain inside bundle budgets."
   - "Every technology demo shares the same visible top-right action rail: information, reset/restart, start/stop where applicable and enter/exit fullscreen with the same icons, ordering, hit target and tooltip contract."
 - review-state: in_review
-- review-implementer: mai-code-2
+- review-implementer: minimax-m3.1-flash
 - shipped-evidence:
   - "The technology lab ships one lazy tile per requested library — Three.js, Excalidraw, Monaco, ECharts, D3, GSAP, Phaser 2D and Phaser 3D — each a real integration, not a screenshot or a stub."
-  - "Every tile is a separate 10–14 kB chunk behind a dynamic import, so the heavy vendor is only fetched when the visitor opens that tile; the bundle budget stays green."
+  - "Every tile is a separate chunk behind a dynamic import, so the heavy vendor is only fetched when the visitor opens that tile; the bundle budget classifies each chunk as initial, product, locale corpus or vendor and stays green."
   - "Phaser 3D drives gameplay, state and input from Phaser while the world, camera and projection come from a real Three.js renderer; the pointer is normalised against the visible canvas box so both axes move the scene."
   - "47 localized keys cover the panel in all 20 shipped locales with no English fallback outside the documented exceptions."
   - "Named browser evidence mounts every tile without error, proves each one paints a distinct real surface, and measures pixel change on both pointer axes of the 3D game."

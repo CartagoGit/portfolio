@@ -81,7 +81,7 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
   - "Repeated 600px/landscape/mobile rules are represented once in the demos interaction primitives."
   - "All games, fullscreen owners and the future 3D game preserve direct pointer, keyboard and touch controls."
 - review-state: in_review
-- review-implementer: mai-code-2
+- review-implementer: minimax-m3.1-flash
 - shipped-evidence:
   - "Every Demos stylesheet now nests its rules under their block: `block { &__element / &--modifier }`, with no flat BEM selector left in the whole `src/pages/demos` tree."
   - "The compiled CSS is provably unchanged: the stylesheet was compared selector by selector, and the computed declaration set of every rule is identical to the pre-refactor build."
