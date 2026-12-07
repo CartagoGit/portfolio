@@ -1,17 +1,33 @@
-<section class="showcase" aria-labelledby="showcase-title">
-	<header class="showcase__heading">
-		<div>
-			<p>{{ 'pages.demos.showcaseEyebrow' | translate }}</p>
-			<h3 id="showcase-title">
-				{{ 'pages.demos.showcaseTitleLead' | translate }}
-				<em>{{ 'pages.demos.showcaseTitleEmphasis' | translate }}</em>
-				{{ 'pages.demos.showcaseTitleTail' | translate }}
-			</h3>
-		</div>
-		<p>{{ 'pages.demos.showcaseSubtitle' | translate }}</p>
-	</header>
+<app-panel-shell
+	[eyebrow]="'pages.demos.showcaseEyebrow' | translate"
+	[title]="titleText()"
+	[detail]="'pages.demos.showcaseSubtitle' | translate"
+	titleId="showcase-title"
+	[utilitiesLabel]="'pages.demos.showcaseTabsAria' | translate"
+	fallbackRatio="16 / 9">
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.showcaseInteract' | translate"
+		[detail]="'pages.demos.showcaseInteractDetail' | translate"
+		[iconPath]="INTERACT_ICON"
+		(activated)="interactScene()" />
+
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.showcaseReset' | translate"
+		[detail]="'pages.demos.showcaseResetDetail' | translate"
+		[iconPath]="RESET_ICON"
+		(activated)="resetScene()" />
+
+	<app-panel-fullscreen
+		panel-utility
+		enterLabel="pages.demos.showcaseFullscreen"
+		exitLabel="pages.demos.showcaseExitFullscreen"
+		detailEnter="pages.demos.showcaseFullscreenDetail"
+		detailExit="pages.demos.showcaseExitFullscreenDetail" />
 
 	<div
+		panel-tabs
 		class="showcase__tabs"
 		role="tablist"
 		[attr.aria-label]="'pages.demos.showcaseTabsAria' | translate">
@@ -33,8 +49,8 @@
 	</div>
 
 	<div
+		#stage
 		class="showcase__stage"
-		[class.is-fallback-fullscreen]="fullscreen()"
 		[attr.data-scene]="activeScene()"
 		[attr.data-revision]="signalRevision()"
 		[style.--showcase-rx]="rotateX()"
@@ -136,24 +152,6 @@
 					<span>{{ 'pages.demos.showcaseDepthDetail' | translate }}</span>
 				</div>
 			}
-
-			<div class="showcase__controls" (pointerdown)="$event.stopPropagation()">
-				<button class="showcase__activate" type="button" (click)="interactScene()">
-					{{ 'pages.demos.showcaseInteract' | translate }}
-				</button>
-				<button type="button" (click)="resetScene()">
-					<span aria-hidden="true">↻</span>
-					{{ 'pages.demos.showcaseReset' | translate }}
-				</button>
-				<button
-					class="showcase__fullscreen"
-					type="button"
-					[attr.aria-label]="(fullscreen() ? 'pages.demos.showcaseExitFullscreen' : 'pages.demos.showcaseFullscreen') | translate"
-					[attr.aria-pressed]="fullscreen()"
-					(click)="toggleFullscreen($event)">
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" /></svg>
-				</button>
-			</div>
 			<p class="showcase__status" id="showcase-scene-status" aria-live="polite">
 				<span>{{ sceneLabelKey() | translate }}</span>
 				<strong>{{ sceneReadout() }}</strong>
@@ -161,4 +159,4 @@
 			<p class="showcase__hint" id="showcase-hint">{{ 'pages.demos.showcaseHint' | translate }}</p>
 		</div>
 	</div>
-</section>
+</app-panel-shell>

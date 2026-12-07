@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, type OnDestroy, signal } from '@angular/core';
-import { FullscreenCoordinatorService } from '../../../core/platform/fullscreen-coordinator.service';
+import { ChangeDetectionStrategy, Component, computed, inject, type OnDestroy, signal } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import { TranslateService } from '../../../lang/translate.service';
+import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
+import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
+import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
+import { PanelUtilityComponent } from '../../../shared/ui/panel-shell/panel-utility.component';
 
 type IShowcaseScene = 'depth' | 'flow' | 'signal' | 'latency' | 'particles' | 'orbits';
 
@@ -20,15 +24,19 @@ const SHOWCASE_TABS: readonly IShowcaseTab[] = [
 ];
 const INITIAL_SIGNAL_BARS = [42, 68, 36, 84, 57, 76, 48, 92] as const;
 
+/** 24×24 path data for the shared panel actions. */
+const INTERACT_ICON = 'M12 8h.01M11 12h1v5h1';
+const RESET_ICON = 'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5';
+
 @Component({
 	selector: 'app-demos-showcase',
-	imports: [TranslatePipe],
+	imports: [PanelFullscreenComponent, PanelShellComponent, PanelUtilityComponent, TranslatePipe],
 	templateUrl: './showcase.component.html',
 	styleUrl: './showcase.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	host: { '(document:fullscreenchange)': 'syncFullscreen()' },
+	host: { '[class.is-panel-fullscreen]': 'fullscreen()' },
 })
-export class ShowcaseComponent implements OnDestroy {
+export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy {
 	readonly tabs = SHOWCASE_TABS;
 	readonly activeScene = signal<IShowcaseScene>('depth');
 	readonly pointer = signal({ x: 0, y: 0 });
@@ -38,7 +46,13 @@ export class ShowcaseComponent implements OnDestroy {
 	readonly latency = signal(48);
 	readonly particleSeed = signal(0);
 	readonly orbitTilt = signal(0);
-	readonly fullscreen = signal(false);
+	/** 24×24 path data for the shared panel actions. */
+	readonly INTERACT_ICON = INTERACT_ICON;
+	readonly RESET_ICON = RESET_ICON;
+	/** Panel title: lead and emphasis read as one sentence. */
+	readonly titleText = computed(
+		() => `${this._translate.instant('pages.demos.showcaseTitleLead')} ${this._translate.instant('pages.demos.showcaseTitleEmphasis')}`,
+	);
 	readonly rotateX = computed(() => `${-this.pointer().y * 13}deg`);
 	readonly rotateY = computed(() => `${this.pointer().x * 15}deg`);
 	readonly sceneLabelKey = computed(() =>
@@ -64,19 +78,11 @@ export class ShowcaseComponent implements OnDestroy {
 		}
 	});
 
-	private readonly _fullscreenCoordinator = inject(FullscreenCoordinatorService);
-	private _fullscreenTarget?: HTMLElement;
-	private readonly _fullscreenSync = effect(() => {
-		const activeTarget = this._fullscreenCoordinator.active();
-		const target = this._fullscreenTarget;
-		if (target) this.fullscreen.set(activeTarget === target);
-	});
+	private readonly _translate = inject(TranslateService);
 	private _dragging = false;
 
-	ngOnDestroy(): void {
-		if (this._fullscreenTarget)
-			this._fullscreenCoordinator.deactivate(this._fullscreenTarget);
-		this._fullscreenSync.destroy();
+	override ngOnDestroy(): void {
+		super.ngOnDestroy();
 	}
 
 	selectScene(scene: IShowcaseScene): void {
@@ -177,22 +183,6 @@ export class ShowcaseComponent implements OnDestroy {
 				break;
 		}
 		this.signalRevision.update((revision) => revision + 1);
-	}
-
-	async toggleFullscreen(event: MouseEvent): Promise<void> {
-		const showcase = (event.currentTarget as Element | null)?.closest<HTMLElement>('.showcase__stage');
-		if (!showcase) return;
-		this._fullscreenTarget = showcase;
-		if (this._fullscreenCoordinator.active() === showcase)
-			this._fullscreenCoordinator.deactivate(showcase);
-		else
-			this._fullscreenCoordinator.activate(showcase);
-		this.fullscreen.set(this._fullscreenCoordinator.active() === showcase);
-	}
-
-	syncFullscreen(): void {
-		if (this._fullscreenTarget)
-			this.fullscreen.set(this._fullscreenCoordinator.active() === this._fullscreenTarget);
 	}
 
 	resetPointer(): void {

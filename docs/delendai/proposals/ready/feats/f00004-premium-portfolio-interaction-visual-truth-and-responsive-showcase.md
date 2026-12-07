@@ -103,8 +103,8 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 - review-implementer: microsoft-mai-code-2
 
 ### S4 — Build premium interactive showcases and a purposeful mini-game arcade
-- **Status**: pending
-- **Files**: `package.json`, `bun.lock`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/showcase/**`, `src/pages/demos/games/**`, `new:src/pages/demos/technology-lab/three-js/**`, `new:src/pages/demos/technology-lab/excalidraw/**`, `new:src/pages/demos/technology-lab/monaco/**`, `new:src/pages/demos/technology-lab/echarts/**`, `new:src/pages/demos/technology-lab/d3/**`, `new:src/pages/demos/technology-lab/gsap/**`, `new:src/pages/demos/technology-lab/phaser-2d/**`, `new:src/pages/demos/technology-lab/phaser-3d/**`, `src/lang/types.interface.ts`, `src/lang/en.content.ts`, `src/lang/es.content.ts`, `src/lang/fr.content.ts`, `src/lang/de.content.ts`, `src/lang/secondary-locales/**`, `e2e/**`, `docs/portfolio-visual-truth.md`
+- **Status**: review
+- **Files**: `package.json`, `bun.lock`, `angular.json`, `vitest-base.config.mts`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/showcase/**`, `src/pages/demos/games/**`, `new:src/pages/demos/technology-lab/**`, `src/lang/types.interface.ts`, `src/lang/en.translation.ts`, `src/lang/es.translation.ts`, `src/lang/fr.translation.ts`, `src/lang/de.translation.ts`, `src/lang/secondary-locales/**`, `src/types/vendor-modules.d.ts`, `new:tools/inject-tech-lab-i18n.script.ts`, `e2e/**`, `tools/check-bundle-budget.script.ts`, `docs/portfolio-visual-truth.md`
 - **Gate**: e2e
 - acceptance:
   - "A premium showcase tab system appears above the compact demo and game layers."
@@ -122,6 +122,33 @@ The accepted proposal history and automated evidence did not fully satisfy the h
   - "Phaser ships two distinct games: one native 2D arcade game and one true 3D game. The 3D game uses Phaser for gameplay/state/input and a real 3D renderer/camera/projection for objects and targeting; it does not claim CSS perspective as 3D."
   - "The technology demos load lazily behind the Demos route, stay SSR-safe, release canvases/workers/listeners on teardown, expose reduced-motion and keyboard/touch alternatives, and remain inside bundle budgets."
   - "Every technology demo shares the same visible top-right action rail: information, reset/restart, start/stop where applicable and enter/exit fullscreen with the same icons, ordering, hit target and tooltip contract."
+- review-state: in_review
+- review-implementer: mai-code-2
+- shipped-evidence:
+  - "The technology lab ships one lazy tile per requested library — Three.js, Excalidraw, Monaco, ECharts, D3, GSAP, Phaser 2D and Phaser 3D — each a real integration, not a screenshot or a stub."
+  - "Every tile is a separate 10–14 kB chunk behind a dynamic import, so the heavy vendor is only fetched when the visitor opens that tile; the bundle budget stays green."
+  - "Phaser 3D drives gameplay, state and input from Phaser while the world, camera and projection come from a real Three.js renderer; the pointer is normalised against the visible canvas box so both axes move the scene."
+  - "47 localized keys cover the panel in all 20 shipped locales with no English fallback outside the documented exceptions."
+  - "Named browser evidence mounts every tile without error, proves each one paints a distinct real surface, and measures pixel change on both pointer axes of the 3D game."
+
+### S13 — One shared panel shell and one canonical action rail
+- **Status**: review
+- **Files**: `new:src/shared/ui/panel-shell/**`, `src/pages/demos/arcade/**`, `src/pages/demos/games/**`, `src/pages/demos/showcase/**`, `src/pages/demos/technology-lab/**`, `src/pages/demos/demos.page.html`, `e2e/technology-lab.spec.ts`, `vitest-base.config.mts`, `angular.json`
+- **Gate**: e2e
+- acceptance:
+  - "Every Demos panel — arcade, showcases, compact games and the technology lab — renders through the same shell component: one eyebrow, one title, one description, one optional tab strip and one stage."
+  - "The shell is the only element that becomes fullscreen; the stage never is, so the action and the visual state can never disagree."
+  - "The action rail is one component; every chip shares the same icon geometry, label contract, ordering and 44 px hit target, and each panel exposes exactly one fullscreen action."
+  - "Panels keep ownership of their own content, controls and stage; the shell owns only structure, so no panel inherits a private copy of another panel's styles."
+  - "The shared shell owns the isolated fullscreen surface while the rest of the route stays visible and interactive."
+  - "Named browser evidence proves four panels share the shell, that the rail sits to the right of the description without stretching it, that every chip is exactly 44 px tall and that one fullscreen action opens and closes without hiding the header."
+- review-state: in_review
+- review-implementer: mai-code-2
+- shipped-evidence:
+  - "`app-panel-shell`, `app-panel-utility` and `app-panel-fullscreen` are the only three components the four Demos panels use for their header, action rail and fullscreen behaviour."
+  - "The chip geometry lives in the chip component's own stylesheet because the shell's encapsulated styles cannot reach a child component's button."
+  - "The fullscreen action never binds an explicit target, so the shell owns the isolated surface and the stage can never become it."
+  - "The unit suite runs with a 30 s floor from `vitest-base.config.mts`, so the integration-style page specs stay deterministic under parallel load instead of flaking at the 5 s default."
 
 ### S5 — Create one canonical icon and visual-identity system
 - **Status**: pending

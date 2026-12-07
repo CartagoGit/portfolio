@@ -1,13 +1,13 @@
 import {
 	ChangeDetectionStrategy,
 	Component,
-	effect,
-	inject,
 	type OnDestroy,
 	signal,
 } from '@angular/core';
-import { FullscreenCoordinatorService } from '../../../core/platform/fullscreen-coordinator.service';
-import { TranslatePipe } from '../../../lang/translate.pipe';
+import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
+import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
+import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
+import { PanelUtilityComponent } from '../../../shared/ui/panel-shell/panel-utility.component';
 import { ArcadeTextPipe } from './arcade-text.pipe';
 import type { IArcadeGameId, IArcadeTab } from './arcade.types';
 import { LaneRushGameComponent } from './games/lane-rush-game.component';
@@ -26,11 +26,17 @@ const ARCADE_TABS: readonly IArcadeTab[] = [
 	{ id: 'maze', labelKey: 'maze' },
 ];
 
+/** 24×24 path data for the informational arcade chips. */
+const GAMEPAD_ICON = 'M8 8h8a5 5 0 0 1 5 5v3a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-3a5 5 0 0 1 5-5ZM8 12v4m-2-2h4m7-1h.01m2 2h.01M9 8l1-3h4l1 3';
+const KEYBOARD_ICON = 'M3 6h18v12H3zM7 10h2m2 0h2m2 0h2M7 14h2m2 0h6';
+
 @Component({
 	selector: 'app-arcade-games',
 	imports: [
 		ArcadeTextPipe,
-		TranslatePipe,
+		PanelFullscreenComponent,
+		PanelShellComponent,
+		PanelUtilityComponent,
 		LaneRushGameComponent,
 		MazeCollectorGameComponent,
 		PenaltyGameComponent,
@@ -41,19 +47,14 @@ const ARCADE_TABS: readonly IArcadeTab[] = [
 	templateUrl: './arcade-games.component.html',
 	styleUrl: './arcade-games.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	host: { '(document:fullscreenchange)': 'syncFullscreen()' },
+	host: { '[class.is-panel-fullscreen]': 'fullscreen()' },
 })
-export class ArcadeGamesComponent implements OnDestroy {
+export class ArcadeGamesComponent extends PanelFullscreenHost implements OnDestroy {
 	readonly tabs = ARCADE_TABS;
 	readonly activeGame = signal<IArcadeGameId>('runner');
-	readonly fullscreen = signal(false);
-	private readonly _fullscreenCoordinator = inject(FullscreenCoordinatorService);
-	private _fullscreenTarget?: HTMLElement;
-	private readonly _fullscreenSync = effect(() => {
-		const activeTarget = this._fullscreenCoordinator.active();
-		if (this._fullscreenTarget)
-			this.fullscreen.set(activeTarget === this._fullscreenTarget);
-	});
+	/** 24×24 path data for the informational arcade chips. */
+	readonly GAMEPAD_ICON = GAMEPAD_ICON;
+	readonly KEYBOARD_ICON = KEYBOARD_ICON;
 
 	select(id: IArcadeGameId): void {
 		this.activeGame.set(id);
@@ -76,27 +77,7 @@ export class ArcadeGamesComponent implements OnDestroy {
 		queueMicrotask(() => tabs?.[nextIndex]?.focus());
 	}
 
-	toggleFullscreen(event: MouseEvent): void {
-		event.stopPropagation();
-		const target = (event.currentTarget as Element | null)
-			?.closest<HTMLElement>('.arcade-games');
-		if (!target) return;
-		this._fullscreenTarget = target;
-		if (this._fullscreenCoordinator.active() === target)
-			this._fullscreenCoordinator.deactivate(target);
-		else
-			this._fullscreenCoordinator.activate(target);
-		this.fullscreen.set(this._fullscreenCoordinator.active() === target);
-	}
-
-	syncFullscreen(): void {
-		if (this._fullscreenTarget)
-			this.fullscreen.set(this._fullscreenCoordinator.active() === this._fullscreenTarget);
-	}
-
-	ngOnDestroy(): void {
-		if (this._fullscreenTarget)
-			this._fullscreenCoordinator.deactivate(this._fullscreenTarget);
-		this._fullscreenSync.destroy();
+	override ngOnDestroy(): void {
+		super.ngOnDestroy();
 	}
 }

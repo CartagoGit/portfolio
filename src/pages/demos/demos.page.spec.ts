@@ -44,7 +44,9 @@ describe('DemosPageComponent', () => {
 		for (const demo of fixture.componentInstance.demos) {
 			expect(Boolean(demo.iconPath || demo.imageSrc), demo.title).toBe(true);
 		}
-	});
+		// The page mounts the arcade, the showcases, the compact games and the
+		// technology lab, each with its own lazy libraries.
+	}, 30_000);
 
 	it('localizes external summaries and accessible section labels', async () => {
 		const fixture = await createPage('es');

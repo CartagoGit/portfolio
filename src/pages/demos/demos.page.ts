@@ -6,13 +6,14 @@ import { TranslatePipe } from '../../lang/translate.pipe';
 import { ArcadeGamesComponent } from './arcade/arcade-games.component';
 import { DemoGamesComponent } from './games/demo-games.component';
 import { ShowcaseComponent } from './showcase/showcase.component';
+import { TechnologyLabComponent } from './technology-lab/technology-lab.component';
 import { EvidenceCardComponent } from '../../shared/ui/evidence-card/evidence-card.component';
 
 interface IDemoCard extends IDemo, IDemoVisual {}
 
 @Component({
 	selector: 'app-demos-page',
-	imports: [ArcadeGamesComponent, DemoGamesComponent, ShowcaseComponent, TranslatePipe, EvidenceCardComponent],
+	imports: [ArcadeGamesComponent, DemoGamesComponent, ShowcaseComponent, TechnologyLabComponent, TranslatePipe, EvidenceCardComponent],
 	templateUrl: './demos.page.html',
 	styleUrl: './demos.page.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,

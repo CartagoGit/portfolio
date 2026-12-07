@@ -59,13 +59,14 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 
 test('Demos lab-02 all showcase scenes expose a changing readout and reset', async ({ page }) => {
 	await openDemos(page);
+	const showcase = page.locator('app-demos-showcase');
 	const scenes = ['depth', 'flow', 'signal', 'latency', 'particles', 'orbits'] as const;
 	for (const scene of scenes) {
 		await page.locator(`#showcase-tab-${scene}`).click();
 		const before = await page.locator('#showcase-scene-status strong').textContent();
-		await page.locator('.showcase__activate').click();
+		await showcase.getByRole('button', { name: 'Cambiar el experimento' }).click();
 		await expect(page.locator('#showcase-scene-status strong')).not.toHaveText(before ?? '');
-		await page.locator('.showcase__controls button').nth(1).click();
+		await showcase.getByRole('button', { name: 'Reiniciar interacción' }).click();
 		await expect(page.locator('.showcase__stage')).toHaveAttribute('data-scene', scene);
 	}
 });
@@ -73,9 +74,10 @@ test('Demos lab-02 all showcase scenes expose a changing readout and reset', asy
 test('Demos lab-03 mobile controls remain visible in fullscreen', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await openDemos(page);
-	await page.locator('.demo-games__fullscreen').click();
+	await page.locator('app-demo-games app-panel-fullscreen .panel-shell__utility').click();
+	const shell = page.locator('app-demo-games .panel-shell');
+	await expect(shell).toHaveClass(/is-fallback-fullscreen/);
 	const stage = page.locator('.demo-games__stage');
-	await expect(stage).toHaveClass(/is-fallback-fullscreen/);
 	const buttons = stage.locator('.demo-games__panel:not([hidden]) button:visible');
 	const sizes = await buttons.evaluateAll((elements) => elements.map((element) => {
 		const bounds = element.getBoundingClientRect();
@@ -86,5 +88,5 @@ test('Demos lab-03 mobile controls remain visible in fullscreen', async ({ page 
 		expect(size.height).toBeGreaterThanOrEqual(44);
 	}
 	await page.keyboard.press('Escape');
-	await expect(stage).not.toHaveClass(/is-fallback-fullscreen/);
+	await expect(shell).not.toHaveClass(/is-fallback-fullscreen/);
 });

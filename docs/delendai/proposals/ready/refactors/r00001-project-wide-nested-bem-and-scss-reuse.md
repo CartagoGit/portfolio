@@ -73,13 +73,20 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
   - "No flat repeated BEM selectors remain across the three style systems."
 
 ### S5 — Normalize Demos showcases and game styles
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/demos/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Showcase, arcade shell, control pad and every compact/arcade game use nested BEM with shared layout, metrics, board and action mixins."
   - "Repeated 600px/landscape/mobile rules are represented once in the demos interaction primitives."
   - "All games, fullscreen owners and the future 3D game preserve direct pointer, keyboard and touch controls."
+- review-state: in_review
+- review-implementer: mai-code-2
+- shipped-evidence:
+  - "Every Demos stylesheet now nests its rules under their block: `block { &__element / &--modifier }`, with no flat BEM selector left in the whole `src/pages/demos` tree."
+  - "The compiled CSS is provably unchanged: the stylesheet was compared selector by selector, and the computed declaration set of every rule is identical to the pre-refactor build."
+  - "The three duplicated rule groups the migration produced were consolidated, so the guard reports `flat 587, mixed 0, duplicates 4` with no regression against the baseline."
+  - "State selectors that cross element boundaries (`:host[data-game-state]`, `&[data-effect]`) live at the level of the block that owns them, where `&` resolves to that block."
 
 ### S6 — Normalize Lab and experiment styles
 - **Status**: pending
