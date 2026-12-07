@@ -1,0 +1,176 @@
+@use 'tokens/index' as tokens;
+
+/* Shared geometry for every technology-lab tile. */
+.tech-tile {
+	position: relative;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	gap: 0.5rem;
+	min-height: 400px;
+	height: 100%;
+	&__viewport {
+		position: relative;
+		display: grid;
+		min-height: 340px;
+		overflow: hidden;
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--canvas) 70%, var(--surface-2));
+	}
+	&__canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+		min-height: 340px;
+		touch-action: none;
+		&--below {
+			position: absolute;
+			inset: 0;
+		}
+	}
+	&__status {
+		position: absolute;
+		z-index: 2;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		margin: 0;
+		padding: 1rem;
+		color: var(--muted);
+		font-size: 0.8rem;
+		text-align: center;
+		&.is-error {
+			color: var(--danger);
+		}
+	}
+	&__hint {
+		margin: 0;
+		color: var(--muted);
+		@include tokens.mono(0.62rem);
+		&.is-error {
+			color: var(--danger);
+		}
+	}
+	&__controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		align-items: center;
+		button {
+			min-height: 44px;
+			padding: 0 0.75rem;
+			border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+			border-radius: 9px;
+			background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+			color: var(--ink);
+			font-size: 0.74rem;
+			transition:
+				border-color 0.2s ease,
+				background 0.2s ease;
+			&:hover {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+				color: var(--cyan);
+			}
+			&:focus-visible {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+				color: var(--cyan);
+			}
+			&[aria-pressed='true'] {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+				color: var(--cyan);
+			}
+		}
+		input[type='range'] {
+			flex: 1 1 160px;
+			min-width: 120px;
+			min-height: 44px;
+			accent-color: var(--cyan);
+		}
+	}
+	&__hud {
+		display: flex;
+		gap: 0.9rem;
+		align-items: center;
+		color: var(--ink);
+		@include tokens.mono(0.7rem);
+	}
+	&__editor {
+		min-height: 340px;
+		border-radius: 10px;
+		overflow: hidden;
+	}
+	&__bars {
+		display: flex;
+		align-items: flex-end;
+		gap: 0.5rem;
+		padding: 1.2rem 1rem;
+		i {
+			flex: 1 1 0;
+			min-height: 40px;
+			border-radius: 6px 6px 0 0;
+			background: linear-gradient(
+				to top,
+				color-mix(in srgb, var(--cyan) 34%, var(--surface-2)),
+				var(--cyan)
+			);
+			transform-origin: 50% 100%;
+		}
+	}
+	&__split {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+		gap: 0.6rem;
+	}
+	&__preview {
+		display: grid;
+		place-items: center;
+		padding: 0.8rem;
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--canvas) 70%, var(--surface-2));
+	}
+	&__card {
+		display: grid;
+		gap: 0.45rem;
+		width: min(100%, 240px);
+		padding: 0.9rem;
+		border: 1px solid var(--cyan);
+		background: var(--surface);
+		color: var(--ink);
+		transition:
+			border-radius 0.2s ease,
+			border-color 0.2s ease;
+		&[data-accent='lime'] {
+			border-color: var(--lime);
+		}
+		h4 {
+			margin: 0;
+			font-size: 1rem;
+		}
+		ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.3rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		li {
+			padding: 0.2rem 0.45rem;
+			border-radius: 999px;
+			background: color-mix(in srgb, var(--cyan) 14%, var(--surface-2));
+			font-size: 0.68rem;
+		}
+	}
+	&__canvas-host {
+		position: absolute;
+		inset: 0;
+	}
+}
+@media (max-width: 760px) {
+	.tech-tile {
+		&__split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}
