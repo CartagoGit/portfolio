@@ -1,0 +1,176 @@
+@use 'tokens/index' as tokens;
+
+/**
+ * Canonical panel visuals.
+ *
+ * The arcade proved this composition; every panel now renders from the same
+ * tokens, radii, borders and action geometry instead of owning a private copy.
+ */
+:host {
+	display: block;
+	min-width: 0;
+}
+
+.panel-shell {
+	position: relative;
+	isolation: isolate;
+	margin-top: clamp(2.5rem, 5vw, 4.5rem);
+	padding: clamp(.75rem, 2vw, 1.25rem);
+	overflow: hidden;
+	border: var(--border-thin) solid color-mix(in srgb, var(--cyan) 34%, var(--line));
+	border-radius: 24px;
+	background:
+		radial-gradient(circle at 84% 0, color-mix(in srgb, var(--cyan) 17%, transparent), transparent 27%),
+		radial-gradient(circle at 4% 100%, color-mix(in srgb, var(--blue) 16%, transparent), transparent 32%),
+		linear-gradient(145deg, color-mix(in srgb, var(--surface-2) 96%, var(--surface)), var(--canvas));
+	box-shadow:
+		0 28px 90px color-mix(in srgb, var(--shadow-strong) 64%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+
+	&::before {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		background-image:
+			linear-gradient(90deg, color-mix(in srgb, var(--ink) 2%, transparent) 1px, transparent 1px),
+			linear-gradient(color-mix(in srgb, var(--ink) 2%, transparent) 1px, transparent 1px);
+		background-size: 24px 24px;
+		content: '';
+		mask-image: linear-gradient(black, transparent 78%);
+		pointer-events: none;
+	}
+
+	&::after {
+		position: absolute;
+		z-index: -1;
+		top: 0;
+		left: 5%;
+		width: 38%;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+		box-shadow: 0 0 18px var(--cyan);
+		content: '';
+		opacity: .58;
+	}
+
+	&__screen {
+		display: grid;
+		grid-template-rows: auto auto minmax(0, 1fr);
+		gap: .65rem;
+		min-width: 0;
+		min-height: 42rem;
+	}
+
+	&__heading {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: .7rem 1rem;
+		align-items: end;
+		padding: clamp(.35rem, 1vw, .65rem);
+	}
+
+	&__eyebrow {
+		grid-column: 1 / -1;
+		margin: 0;
+		color: var(--cyan);
+		font: 800 .68rem tokens.$font-mono, monospace;
+		letter-spacing: .11em;
+		text-transform: uppercase;
+	}
+
+	&__intro {
+		display: flex;
+		align-items: end;
+		gap: 1.25rem;
+		min-width: 0;
+
+		h2 {
+			margin: 0;
+			color: var(--ink);
+			font-size: clamp(1.6rem, 3.4vw, 3rem);
+			line-height: .92;
+			letter-spacing: -.05em;
+			text-shadow: 0 0 30px color-mix(in srgb, var(--cyan) 8%, transparent);
+		}
+
+		p {
+			max-width: 46ch;
+			margin: 0 0 .15rem;
+			color: var(--muted);
+			font-size: .8rem;
+			line-height: 1.55;
+		}
+	}
+
+	&__utilities {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		align-self: end;
+		justify-content: flex-end;
+		gap: .35rem;
+		min-width: 0;
+	}
+
+	&__stage {
+		min-width: 0;
+		min-height: 0;
+	}
+
+	/*
+	 * The shell is the one isolated fullscreen surface: the panel header, its
+	 * action rail and its tabs stay visible, and the panel content is centred
+	 * inside the remaining area.
+	 */
+	&.is-fallback-fullscreen {
+		position: fixed;
+		z-index: 9999;
+		inset: 0;
+		display: grid;
+		width: 100vw;
+		height: 100dvh;
+		min-height: 0;
+		margin: 0;
+		padding: clamp(.75rem, 2.5vw, 1.5rem);
+		place-items: start center;
+		overflow-y: auto;
+		border-radius: 0;
+		background: var(--canvas);
+	}
+
+	&.is-fallback-fullscreen &__screen {
+		display: grid;
+		grid-template-rows: auto auto minmax(0, 1fr);
+		width: min(1180px, 100%);
+		height: 100%;
+		min-height: 0;
+		max-height: 100%;
+		align-content: start;
+		overflow: hidden;
+	}
+
+	/*
+	 * The stage is a size container so every panel can keep its own aspect
+	 * ratio while it fills the focused surface.
+	 */
+	&.is-fallback-fullscreen &__stage {
+		container-type: size;
+		display: grid;
+		place-items: center;
+		min-height: 0;
+		max-height: 100%;
+		overflow: hidden;
+	}
+}
+
+@media (max-width: 760px) {
+	.panel-shell {
+		&__heading {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		&__utilities {
+			justify-content: flex-start;
+		}
+	}
+}

@@ -1,0 +1,70 @@
+<app-panel-shell
+	[eyebrow]="'pages.demos.techLabEyebrow' | translate"
+	[title]="titleText()"
+	[detail]="'pages.demos.techLabSubtitle' | translate"
+	titleId="tech-lab-title"
+	[utilitiesLabel]="'pages.demos.techLabTabsAria' | translate">
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.techLabInfo' | translate"
+		[detail]="activeTile().name"
+		[iconPath]="INFO_ICON"
+		[pressed]="infoOpen()"
+		(activated)="toggleInfo()" />
+
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.resetButton' | translate"
+		[detail]="'pages.demos.techLabResetDetail' | translate"
+		[iconPath]="RESET_ICON"
+		(activated)="reset()" />
+
+	<app-panel-fullscreen
+		panel-utility
+		enterLabel="pages.demos.techLabFullscreen"
+		exitLabel="pages.demos.techLabExitFullscreen"
+		detailEnter="pages.demos.techLabFullscreenDetail"
+		detailExit="pages.demos.techLabExitFullscreenDetail" />
+
+	<div
+		panel-tabs
+		class="tech-lab__grid"
+		role="tablist"
+		[attr.aria-label]="'pages.demos.techLabTabsAria' | translate">
+		@for (tile of tiles; track tile.id; let index = $index) {
+			<button
+				type="button"
+				role="tab"
+				[class.is-active]="active() === tile.id"
+				[id]="'tech-tab-' + tile.id"
+				[attr.aria-selected]="active() === tile.id"
+				[attr.aria-controls]="'tech-panel-' + tile.id"
+				[attr.tabindex]="active() === tile.id ? 0 : -1"
+				(click)="select(tile.id)"
+				(keydown)="navigate($event, tile.id)">
+				<span>{{ (index + 1).toString().padStart(2, '0') }}</span>
+				{{ tile.name }}
+			</button>
+		}
+	</div>
+
+	<div
+		#stage
+		class="tech-lab__stage"
+		role="tabpanel"
+		[attr.id]="'tech-panel-' + active()"
+		[attr.aria-labelledby]="'tech-tab-' + active()">
+		@if (infoOpen()) {
+			<p class="tech-lab__info">{{ activeTile().detailKey | translate }}</p>
+		}
+
+		@if (tileComponent(); as tile) {
+			<ng-container
+				*ngComponentOutlet="tile; inputs: { resetToken: resetToken(), locale: locale() }" />
+		} @else if (tileFailed()) {
+			<p class="tech-lab__status is-error">{{ 'pages.demos.techLabError' | translate }}</p>
+		} @else {
+			<p class="tech-lab__status">{{ 'pages.demos.techLabLoading' | translate }}</p>
+		}
+	</div>
+</app-panel-shell>
