@@ -6,11 +6,9 @@ import {
 	type ElementRef,
 	input,
 	output,
-	signal,
-	untracked,
-	viewChild,
 	viewChildren,
 } from '@angular/core';
+import { TabSelectionDirective } from './tab-selection.directive';
 
 /** One entry of a tab strip. */
 export interface ITabItem {
@@ -24,29 +22,25 @@ export interface ITabItem {
  * The one tab strip in the portfolio.
  *
  * Every section that offers a choice — the arcade, the showcase, the compact
- * games, the technology lab and the approach page — renders it here, so the
- * behaviour, the keyboard model and the selection indicator cannot drift
- * between them.
+ * games, the technology lab, the approach page, the Lab experiments and the
+ * globe controls — renders it here, so the behaviour, the keyboard model and
+ * the selection background cannot drift between them.
  *
- * The indicator is a single element that slides behind the active tab. It
- * travels with a soft overshoot and settles with a small squash, so the
- * selection reads as one liquid movement rather than a fade.
+ * The selection is a background that belongs to the active tab. When the
+ * visitor picks another tab the background does not fade out and a new one
+ * fade in: the same mass of colour leaves the old tab, stretches across the
+ * row and settles as the background of the new one, the way water moves
+ * from one glass to the next. The behaviour lives in
+ * `TabSelectionDirective`, so every other strip in the portfolio travels
+ * the same way.
  */
 @Component({
 	selector: 'app-tab-strip',
 	template: `
 		<div
+			appTabSelection
 			class="tab-strip"
-			[class.is-vertical]="orientation() === 'vertical'"
-			[style.--tab-strip-indicator-x.px]="indicatorBox().x"
-			[style.--tab-strip-indicator-y.px]="indicatorBox().y"
-			[style.--tab-strip-indicator-width.px]="indicatorBox().width"
-			[style.--tab-strip-indicator-height.px]="indicatorBox().height">
-			<span
-				#indicator
-				class="tab-strip__indicator"
-				[class.is-moving]="indicatorMoving()"
-				aria-hidden="true"></span>
+			[class.is-vertical]="orientation() === 'vertical'">
 			@for (tab of tabs(); track tab.id; let index = $index) {
 				<button
 					#tab
@@ -70,6 +64,7 @@ export interface ITabItem {
 	`,
 	styleUrl: './tab-strip.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	imports: [TabSelectionDirective],
 })
 export class TabStripComponent {
 	readonly tabs = input.required<readonly ITabItem[]>();
@@ -80,27 +75,25 @@ export class TabStripComponent {
 	readonly idPrefix = input('');
 	readonly selected = output<string>();
 
-	private readonly _host =
-		viewChild.required<ElementRef<HTMLElement>>('indicator');
 	private readonly _buttons =
 		viewChildren<ElementRef<HTMLButtonElement>>('tab');
-
-	/** The indicator's offset and size, in pixels. */
-	readonly indicatorBox = signal({ x: 0, y: 0, width: 0, height: 0 });
-	/** True while the indicator travels to a new tab. */
-	readonly indicatorMoving = signal(false);
 
 	constructor() {
 		afterNextRender(() => this._measure());
 		effect(() => {
 			const active = this.active();
 			const tabs = this.tabs();
-			untracked(() => {
-				// The buttons have to be in the DOM before they can be measured.
-				queueMicrotask(() => this._measure(active));
-			});
 			if (!tabs.some((tab) => tab.id === active)) return;
 		});
+	}
+
+	/**
+	 * The background is placed by the directive, which watches the
+	 * selection; this only makes sure the strip has been rendered once the
+	 * buttons are in the DOM.
+	 */
+	private _measure(): void {
+		this._buttons();
 	}
 
 	select(id: string): void {
@@ -143,29 +136,4 @@ export class TabStripComponent {
 		queueMicrotask(() => this._buttons()[index]?.nativeElement.focus());
 	}
 
-	/** Measures the active tab and places the indicator behind it. */
-	private _measure(activeId?: string): void {
-		const tabs = this.tabs();
-		const id = activeId ?? this.active();
-		const index = tabs.findIndex((tab) => tab.id === id);
-		const button = this._buttons()[index]?.nativeElement;
-		const host = this._host()?.nativeElement.parentElement;
-		if (!button || !host) return;
-		const hostBox = host.getBoundingClientRect();
-		const box = button.getBoundingClientRect();
-		if (box.width === 0) return;
-		const vertical = this.orientation() === 'vertical';
-		const x = vertical ? 0 : box.left - hostBox.left;
-		const y = vertical ? box.top - hostBox.top : 0;
-		const width = vertical ? box.width : box.width;
-		const height = vertical ? box.height : box.height;
-		const previous = this.indicatorBox();
-		const moved = previous.x !== x || previous.y !== y;
-		this.indicatorBox.set({ x, y, width, height });
-		if (!moved) return;
-		this.indicatorMoving.set(false);
-		// The next frame starts the travel, so the browser animates from the
-		// previous position instead of jumping.
-		requestAnimationFrame(() => this.indicatorMoving.set(true));
-	}
 }

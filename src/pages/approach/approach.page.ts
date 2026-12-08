@@ -14,6 +14,7 @@ import type { ICapability, ICapabilityId, ILocale } from '../../domain/types.int
 import { TranslatePipe } from '../../lang/translate.pipe';
 import { TranslateService } from '../../lang/translate.service';
 import { contentKey } from '../../lang/content-key.helper';
+import { TabSelectionDirective } from '../../shared/ui/tab-strip/tab-selection.directive';
 
 interface ICapabilityVisual {
 	iconPath: string;
@@ -72,7 +73,7 @@ const INTERACTIVE_HINTS: Readonly<Record<ILocale, Readonly<Record<ICapabilityId,
 
 @Component({
 	selector: 'app-approach-page',
-	imports: [TranslatePipe],
+	imports: [TabSelectionDirective, TranslatePipe],
 	templateUrl: './approach.page.html',
 	styleUrl: './approach.page.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,

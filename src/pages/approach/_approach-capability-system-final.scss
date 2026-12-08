@@ -13,8 +13,14 @@
   align-content: start;
   gap: .42rem;
 }
+/*
+ * The selected capability owns the background that travels along the
+ * column, so the button itself paints no surface of its own: a solid
+ * fill would hide the travelling one.
+ */
 .approach-page__tabs button {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   display: grid;
   min-width: 0;
@@ -25,9 +31,9 @@
   gap: .68rem;
   overflow: hidden;
   padding: .55rem .68rem;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  background: transparent;
   color: var(--muted);
   text-align: left;
   transition: min-height .38s tokens.$ease-standard, height .38s tokens.$ease-standard, padding .3s ease, transform .25s ease, border-color .25s ease, background .3s ease;
@@ -41,17 +47,16 @@
   pointer-events: none;
   transition: opacity .3s ease, transform .4s tokens.$ease-standard;
 }
+/*
+ * The selection is the travelling background, so the button itself keeps
+ * one geometry: a button that grows or slides would leave the background
+ * behind, and the two would disagree about where the selection is.
+ */
 .approach-page__tabs button.is-active {
-  min-height: 96px;
-  height: 96px;
-  padding-block: .82rem;
-  border-color: var(--cyan);
-  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
   color: var(--ink);
-  transform: translateX(5px);
 }
 .approach-page__tabs button:hover,
-.approach-page__tabs button:focus-visible { border-color: var(--cyan); color: var(--ink); transform: translateX(4px); }
+.approach-page__tabs button:focus-visible { border-color: var(--cyan); color: var(--ink); }
 .approach-page__tabs button.is-active::after,
 .approach-page__tabs button:hover::after,
 .approach-page__tabs button:focus-visible::after { opacity: 1; transform: none; }

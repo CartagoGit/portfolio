@@ -634,6 +634,8 @@ app-hero-monitor {
 		&__earth-categories,
 		&__earth-textures {
 			button {
+				position: relative;
+				z-index: 1;
 				appearance: none;
 				min-height: 38px;
 				padding: 0.45rem 0.55rem;
@@ -681,7 +683,12 @@ app-hero-monitor {
 			}
 		}
 
-		&__earth-categories button[aria-selected='true'],
+		/*
+		 * The selected category owns the background that travels along the
+		 * row, so the button itself carries no ring of its own. The
+		 * textures are a different control — they are a gallery, not a
+		 * strip — and they keep their own pressed state.
+		 */
 		&__earth-textures button[aria-pressed='true'] {
 			border-color: var(--cyan);
 			background: color-mix(in srgb, var(--cyan) 20%, var(--surface));

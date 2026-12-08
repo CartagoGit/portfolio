@@ -11,6 +11,7 @@ import type {
 	ILocale,
 } from '../../../domain/types.interface';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import { TabSelectionDirective } from '../../../shared/ui/tab-strip/tab-selection.directive';
 import { nextRovingIndex } from './hero-monitor-motion.helper';
 import {
 	closeSphereLabel,
@@ -23,7 +24,7 @@ import {
 
 @Component({
 	selector: 'app-earth-globe-controls',
-	imports: [TranslatePipe],
+	imports: [TabSelectionDirective, TranslatePipe],
 	templateUrl: './earth-globe-controls.component.html',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })

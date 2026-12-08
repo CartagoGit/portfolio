@@ -33,19 +33,28 @@
 		display: grid;
 		gap: 0.4rem;
 	}
+	/*
+	 * The selected capability owns the background that travels along the
+	 * column, so the button itself carries no ring of its own.
+	 */
 	&__tabs button {
+		position: relative;
+		z-index: 1;
 		display: grid;
 		grid-template-columns: 2.4rem 1fr auto;
 		padding: 0.8rem;
-		border: var(--border-thin) solid var(--line);
+		border: var(--border-thin) solid transparent;
+		border-radius: 10px;
 		background: transparent;
 		color: var(--muted);
 		text-align: left;
+		transition: color 0.22s ease;
 	}
-	&__tabs button.is-active,
+	&__tabs button.is-active {
+		color: var(--ink);
+	}
 	&__tabs button:hover {
-		border-color: var(--cyan);
-		color: var(--cyan);
+		color: var(--ink);
 	}
 	&__detail {
 		padding: clamp(1.2rem, 4vw, var(--space-12));
