@@ -96,3 +96,84 @@ test('Arcade-02 mobile fullscreen keeps all six control sets usable', async ({ p
 	await page.keyboard.press('Escape');
 	await expect(arcade).not.toHaveClass(/is-fallback-fullscreen/);
 });
+
+interface IMazeCellBox {
+	readonly x: number;
+	readonly y: number;
+	readonly width: number;
+	readonly height: number;
+}
+
+/**
+ * The geometry of the board, read from the DOM.
+ *
+ * The cells come back in the order the grid paints them, so the first one
+ * is the top-left corner and the tenth is the first cell of the second row.
+ */
+async function mazeCells(page: Page): Promise<readonly IMazeCellBox[]> {
+	return page.locator('.maze-collector-game__cell').evaluateAll((cells) =>
+		cells.map((cell) => {
+			const bounds = cell.getBoundingClientRect();
+			return {
+				x: bounds.x,
+				y: bounds.y,
+				width: bounds.width,
+				height: bounds.height,
+			};
+		})
+	);
+}
+
+function overlappingCells(cells: readonly IMazeCellBox[]): number {
+	let overlaps = 0;
+	for (let first = 0; first < cells.length; first += 1) {
+		for (let second = first + 1; second < cells.length; second += 1) {
+			const a = cells[first];
+			const b = cells[second];
+			if (!a || !b) continue;
+			const sharesX = a.x < b.x + b.width && b.x < a.x + a.width;
+			const sharesY = a.y < b.y + b.height && b.y < a.y + a.height;
+			if (sharesX && sharesY) overlaps += 1;
+		}
+	}
+	return overlaps;
+}
+
+test('Arcade-03 the maze keeps a constant grid at every width', async ({ page }) => {
+	for (const viewport of [
+		{ width: 1280, height: 900 },
+		{ width: 390, height: 844 },
+		{ width: 320, height: 640 },
+	]) {
+		await page.setViewportSize(viewport);
+		await openDemos(page);
+		await selectGame(page, 'maze');
+		const maze = page.locator('app-maze-collector-game');
+		await expect(maze.locator('.maze-collector-game__cell')).toHaveCount(63);
+
+		const cells = await mazeCells(page);
+		const first = cells[0];
+		expect(first).toBeDefined();
+		for (const cell of cells) {
+			expect(Math.abs(cell.width - (first?.width ?? 0))).toBeLessThanOrEqual(1);
+			expect(Math.abs(cell.height - (first?.height ?? 0))).toBeLessThanOrEqual(1);
+		}
+		expect(overlappingCells(cells)).toBe(0);
+
+		const playerInside = await maze
+			.locator('.maze-collector-game__player')
+			.evaluate((player) => {
+				const cell = player.closest('.maze-collector-game__cell');
+				if (!cell) return false;
+				const figure = player.getBoundingClientRect();
+				const bounds = cell.getBoundingClientRect();
+				return (
+					figure.x >= bounds.x - 1 &&
+					figure.x <= bounds.x + bounds.width + 1 &&
+					figure.y >= bounds.y - 1 &&
+					figure.y <= bounds.y + bounds.height + 1
+				);
+			});
+		expect(playerInside).toBe(true);
+	}
+});

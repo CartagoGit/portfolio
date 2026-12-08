@@ -122,12 +122,20 @@
 			font-size: 0.66rem;
 		}
 	}
+	/*
+	 * The board is flat on purpose: a perspective on the grid would make the
+	 * cells of a row measure differently from the cells of the next one, and
+	 * the maze would read as a picture of a maze instead of a board. The
+	 * rows are one fraction each, so every cell keeps the same size no
+	 * matter what stands on it — the player, the guardian or a crystal.
+	 */
 	&__grid {
 		position: relative;
 		z-index: 3;
 		display: grid;
 		width: min(78%, 440px);
 		grid-template-columns: repeat(9, minmax(0, 1fr));
+		grid-template-rows: repeat(7, minmax(0, 1fr));
 		aspect-ratio: 9 / 7;
 		overflow: hidden;
 		border: 4px solid color-mix(in srgb, var(--cyan) 42%, var(--line));
@@ -139,7 +147,6 @@
 			0 0 32px color-mix(in srgb, var(--cyan) 8%, transparent),
 			inset 0 0 18px
 				color-mix(in srgb, var(--shadow-strong) 54%, transparent);
-		transform: perspective(900px) rotateX(2deg);
 	}
 	&__cell {
 		position: relative;
