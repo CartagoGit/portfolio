@@ -101,23 +101,122 @@
 		border-radius: 10px;
 		overflow: hidden;
 	}
-	&__bars {
-		display: flex;
-		align-items: flex-end;
-		gap: 0.5rem;
-		padding: 1.2rem 1rem;
-		i {
-			flex: 1 1 0;
-			min-height: 40px;
-			border-radius: 6px 6px 0 0;
-			background: linear-gradient(
-				to top,
-				color-mix(in srgb, var(--cyan) 34%, var(--surface-2)),
-				var(--cyan)
-			);
-			transform-origin: 50% 100%;
-		}
-	}
+    /*
+     * The motion scene.
+     *
+     * The scene is composed in its final state, so the stage is never
+     * empty: the title, the chart and the cards are all there before the
+     * timeline touches them.
+     */
+    &__scene {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            gap: 1rem;
+            padding: 1.4rem 1.6rem;
+            overflow: hidden;
+            background:
+                    radial-gradient(
+                            circle at 18% 8%,
+                            color-mix(in srgb, var(--cyan) 16%, transparent),
+                            transparent 46%
+                    ),
+                    color-mix(in srgb, var(--canvas) 82%, var(--surface-2));
+    }
+    /*
+     * The head is the mask: the lines travel inside it and are revealed
+     * as they rise. The lines themselves keep their own overflow, or the
+     * mask would cut the ascenders of the text.
+     */
+    &__scene-head {
+            display: grid;
+            gap: 0.35rem;
+            padding-block: 0.2rem;
+            overflow: hidden;
+    }
+    &__scene-kicker {
+            margin: 0;
+            color: var(--cyan);
+            @include tokens.mono(0.6rem);
+            letter-spacing: 0.14em;
+            line-height: 1.4;
+            text-transform: uppercase;
+    }
+    &__scene-title {
+            margin: 0;
+            max-width: 18ch;
+            font-size: clamp(1.35rem, 3.2vw, 2.1rem);
+            font-weight: 700;
+            line-height: 1.25;
+    }
+    &__scene-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            min-height: 0;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+            i {
+                    flex: 1 1 0;
+                    height: var(--bar-height, 50%);
+                    min-height: 8px;
+                    border-radius: 6px 6px 0 0;
+                    background: linear-gradient(
+                            to top,
+                            color-mix(in srgb, var(--cyan) 26%, var(--surface-2)),
+                            var(--cyan)
+                    );
+                    transform-origin: 50% 100%;
+            }
+    }
+    &__scene-cards {
+            display: grid;
+            gap: 0.5rem;
+    }
+    &__scene-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            width: var(--card-width, 100%);
+            padding: 0.55rem 0.8rem;
+            border: 1px solid color-mix(in srgb, var(--cyan) 34%, var(--line));
+            border-radius: 9px;
+            background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+            b {
+                    font-size: 0.76rem;
+                    font-weight: 600;
+            }
+            span {
+                    color: var(--muted);
+                    @include tokens.mono(0.62rem);
+            }
+    }
+    /* The chapters of the timeline, shown next to the scrub control. */
+    &__chapters {
+            display: flex;
+            flex: 1 1 100%;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+    }
+    &__chapter {
+            padding: 0.28rem 0.5rem;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            color: var(--muted);
+            @include tokens.mono(0.56rem);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            transition:
+                    border-color 0.2s ease,
+                    color 0.2s ease;
+            &.is-current {
+                    border-color: color-mix(in srgb, var(--cyan) 46%, transparent);
+                    color: var(--ink);
+            }
+    }
 	&__split {
 		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
 		gap: 0.6rem;

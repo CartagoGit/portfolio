@@ -128,7 +128,7 @@ test('technology lab tiles expose real, distinct surfaces', async ({ page }) => 
 		monaco: '.monaco-editor',
 		echarts: '.tech-tile__canvas',
 		d3: 'svg.tech-tile__canvas',
-		gsap: '.tech-tile__bars i',
+		gsap: '.tech-tile__scene-chart > i',
 		phaser2d: '.tech-tile__canvas-host canvas',
 		phaser3d: '.tech-tile__canvas--below',
 	};
@@ -137,6 +137,51 @@ test('technology lab tiles expose real, distinct surfaces', async ({ page }) => 
 		await lab.locator(`#tech-tab-${id}`).click();
 		await expect(lab.locator(`.tech-lab__stage ${selector}`).first()).toBeVisible({ timeout: 90_000 });
 	}
+});
+
+test('the motion tile shows a scene that runs and can be scrubbed', async ({ page }) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-gsap').click();
+	const scene = lab.locator('.tech-tile__scene');
+	await expect(scene).toBeVisible({ timeout: 90_000 });
+
+	// The scene is never empty: it is composed before the visitor touches
+	// anything, so the title, the chart and the cards are all there.
+	await expect(scene.locator('.tech-tile__scene-title')).toBeVisible();
+	await expect(scene.locator('.tech-tile__scene-chart > i')).toHaveCount(8);
+	await expect(scene.locator('.tech-tile__scene-card')).toHaveCount(3);
+
+	// The scrub control moves the timeline, and the chapter it is in
+	// follows it.
+	const scrub = lab.locator('.tech-tile__controls input[type="range"]');
+	await expect(scrub).toBeVisible();
+	await scrub.fill('0');
+	await expect(
+		lab.locator('.tech-tile__chapter.is-current'),
+	).toHaveCount(1);
+	await scrub.fill('100');
+	await expect(
+		lab.locator('.tech-tile__chapter.is-current'),
+	).toHaveCount(1);
+
+	// Playing the timeline moves the scene: the bars grow.
+	const scaleBefore = await scene
+		.locator('.tech-tile__scene-chart > i')
+		.first()
+		.evaluate((node) => getComputedStyle(node).transform);
+	await lab.locator('.tech-tile__controls button').click();
+	await page.waitForTimeout(600);
+	const scaleDuring = await scene
+		.locator('.tech-tile__scene-chart > i')
+		.first()
+		.evaluate((node) => getComputedStyle(node).transform);
+	expect(scaleDuring, 'the chart grows while the timeline runs').not.toBe(
+		scaleBefore,
+	);
 });
 
 test('phaser 3D game renders a scene and follows the pointer on both axes', async ({ page }) => {

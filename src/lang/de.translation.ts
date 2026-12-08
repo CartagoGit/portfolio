@@ -388,6 +388,13 @@ export const de: ITranslationMap = {
 			techLabThreeTorus: 'Torus',
 			techLabThreeDodecahedron: 'Dodekaeder',
 			techLabHintScrub: 'Zeitleiste durchspulen',
+                techLabGsapKicker: 'Bewegung, komponiert.',
+                techLabGsapTitle: 'Eine Zeitleiste zum Spulen.',
+                techLabGsapCardLabel: 'Latenz',
+                techLabGsapCardValue: 'p95 · 142 ms',
+                techLabGsapChapterIntro: 'Einführung',
+                techLabGsapChapterChart: 'Diagramm',
+                techLabGsapChapterCards: 'Karten',
 			techLabHintEdit:
 				'JSON bearbeiten — die Vorschau aktualisiert sich live',
 			techLabHintDraw: 'Direkt auf der Fläche zeichnen',

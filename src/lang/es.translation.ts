@@ -540,6 +540,13 @@ export const es: ITranslationMap = {
 			techLabThreeTorus: 'Toro',
 			techLabThreeDodecahedron: 'Dodecaedro',
 			techLabHintScrub: 'Desliza la línea de tiempo',
+                techLabGsapKicker: 'Movimiento, compuesto.',
+                techLabGsapTitle: 'Una línea de tiempo que puedes deslizar.',
+                techLabGsapCardLabel: 'Latencia',
+                techLabGsapCardValue: 'p95 · 142 ms',
+                techLabGsapChapterIntro: 'Introducción',
+                techLabGsapChapterChart: 'Gráfico',
+                techLabGsapChapterCards: 'Tarjetas',
 			techLabHintEdit:
 				'Edita el JSON: la vista previa se actualiza en vivo',
 			techLabHintDraw: 'Dibuja directamente en el lienzo',

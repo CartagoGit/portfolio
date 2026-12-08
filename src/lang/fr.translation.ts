@@ -386,6 +386,13 @@ export const fr: ITranslationMap = {
 			techLabThreeTorus: 'Tore',
 			techLabThreeDodecahedron: 'Dodécaèdre',
 			techLabHintScrub: 'Parcourir la chronologie',
+                techLabGsapKicker: 'Mouvement, composé.',
+                techLabGsapTitle: 'Une chronologie à parcourir.',
+                techLabGsapCardLabel: 'Latence',
+                techLabGsapCardValue: 'p95 · 142 ms',
+                techLabGsapChapterIntro: 'Introduction',
+                techLabGsapChapterChart: 'Graphique',
+                techLabGsapChapterCards: 'Cartes',
 			techLabHintEdit:
 				'Modifiez le JSON : l’aperçu se met à jour en direct',
 			techLabHintDraw: 'Dessinez directement sur le canevas',

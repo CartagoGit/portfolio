@@ -480,6 +480,13 @@ export interface ITranslationMap {
 			gameRange: string;
 			techLabHintOrbit: string;
 			techLabHintScrub: string;
+			techLabGsapKicker: string;
+			techLabGsapTitle: string;
+			techLabGsapCardLabel: string;
+			techLabGsapCardValue: string;
+			techLabGsapChapterIntro: string;
+			techLabGsapChapterChart: string;
+			techLabGsapChapterCards: string;
 			techLabHintEdit: string;
 			techLabHintDraw: string;
 			techLabHintMove: string;
