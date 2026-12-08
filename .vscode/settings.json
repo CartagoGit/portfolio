@@ -9,6 +9,48 @@
 	"terminal.integrated.defaultProfile.linux": "Bash (login)",
 
 	// ─────────────────────────────────────────────────────────────────────────
+	// Rendimiento del servidor de TypeScript
+	//
+	// El workspace genera casi 350 MB de ficheros derivados (la caché de
+	// Angular, las cachés de ESLint y Playwright y el build de producción).
+	// El watcher de VS Code los recorría en cada compilación y el servidor
+	// de TS se quedaba sin memoria mirando folders que nunca son código
+	// fuente. Estas exclusiones lo cortan de raíz.
+	// ─────────────────────────────────────────────────────────────────────────
+	"files.watcherExclude": {
+		"**/.angular/**": true,
+		"**/.cache/**": true,
+		"**/dist/**": true,
+		"**/out-tsc/**": true,
+		"**/coverage/**": true,
+		"**/node_modules/**": true,
+		"**/.git/objects/**": true,
+		"**/plugins/portfolio-content/node_modules/**": true
+	},
+	"search.exclude": {
+		"**/.angular": true,
+		"**/.cache": true,
+		"**/dist": true,
+		"**/out-tsc": true,
+		"**/coverage": true,
+		"**/node_modules": true,
+		"**/public/images": true
+	},
+	"files.exclude": {
+		"**/.angular": true,
+		"**/.cache": true,
+		"**/out-tsc": true,
+		"**/coverage": true
+	},
+	// El plugin de contenido es un proyecto propio con su tsconfig; que el
+	// servidor raíz lo cargue duplica el trabajo sin aportar nada.
+	"typescript.tsserver.experimental.enableProjectDiagnostics": false,
+	"typescript.disableAutomaticTypeAcquisition": false,
+	"eslint.workingDirectories": [
+		{ "mode": "auto" }
+	],
+
+	// ─────────────────────────────────────────────────────────────────────────
 	// Peacock — color de marca del proyecto Portfolio
 	//
 	// Base: #1678ff (el `--blue` de la paleta "Midnight" en

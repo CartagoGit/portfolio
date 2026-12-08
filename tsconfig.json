@@ -32,6 +32,16 @@
 		"config/**/*.ts",
 		"tools/**/*.ts"
 	],
+	"exclude": [
+		"node_modules",
+		"dist",
+		".cache",
+		".angular",
+		"out-tsc",
+		"plugins",
+		"coverage",
+		"docs"
+	],
 	"references": [
 		{
 			"path": "./tsconfig.app.json"
