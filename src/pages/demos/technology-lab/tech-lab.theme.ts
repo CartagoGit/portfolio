@@ -10,6 +10,7 @@ export interface ITechLabPalette {
 	readonly line: string;
 	readonly cyan: string;
 	readonly lime: string;
+	readonly ice: string;
 	readonly danger: string;
 }
 
@@ -21,6 +22,7 @@ const FALLBACK: ITechLabPalette = {
 	line: 'rgba(81, 157, 255, 0.2)',
 	cyan: '#32c8ff',
 	lime: '#b9ef73',
+	ice: '#9aeaff',
 	danger: '#ff7a59',
 };
 
@@ -43,6 +45,7 @@ export function readTechLabPalette(host: Element): ITechLabPalette {
 		line: token('--line', FALLBACK.line),
 		cyan: token('--cyan', FALLBACK.cyan),
 		lime: token('--lime', FALLBACK.lime),
+		ice: token('--ice', FALLBACK.ice),
 		danger: token('--danger', FALLBACK.danger),
 	};
 }

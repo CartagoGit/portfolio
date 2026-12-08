@@ -55,6 +55,7 @@ const immutablePath = (path: string): boolean =>
 	 */
 	/^pages\.demos\.techLabThree(Torus|Knot)$/.test(path) ||
 	path === 'pages.demos.techLabGsapCardValue' ||
+	path === 'pages.demos.techLabEchartsP95' ||
 	/^content\.capabilities\.(tooling)\.proof$/.test(path) ||
 	/^content\.terms\.(angular|scss|angular-22|zoneless|ionic|capacitor|android|vitest|performance|cdk|storybook|typescript|mcp|docker|ci|openapi|solid|npm|cli|vue|zod|tauri-2|sqlite)$/.test(
 		path

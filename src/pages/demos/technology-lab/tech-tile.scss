@@ -229,6 +229,10 @@
 		background: color-mix(in srgb, var(--canvas) 70%, var(--surface-2));
 	}
 	/* The choices of the editor tile: the sample and the theme. */
+	/* The distribution chart sits beside the comparison. */
+	&__distribution {
+		min-height: 340px;
+	}
 	&__choices {
 		display: flex;
 		flex-wrap: wrap;

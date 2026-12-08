@@ -184,6 +184,53 @@ test('the motion tile shows a scene that runs and can be scrubbed', async ({ pag
 	);
 });
 
+test('the chart tile compares the periods and shows the distribution', async ({
+	page,
+}) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-echarts').click();
+	const stage = lab.locator('.tech-lab__stage');
+	await expect(
+		stage.locator('canvas'),
+		'the analysis draws two charts',
+	).toHaveCount(2, { timeout: 90_000 });
+
+	// The legend names the series and the marked incident.
+	const legend = await stage
+		.locator('canvas')
+		.first()
+		.evaluate((node) => {
+			const canvas = node as HTMLCanvasElement;
+			const context = canvas.getContext('2d');
+			if (!context) return '';
+			const pixels = context.getImageData(
+				0,
+				0,
+				canvas.width,
+				Math.min(canvas.height, 40),
+			).data;
+			let painted = 0;
+			for (let index = 3; index < pixels.length; index += 4) {
+				if ((pixels[index] ?? 0) > 8) painted += 1;
+			}
+			return String(painted);
+		});
+	expect(Number(legend), 'the legend is painted').toBeGreaterThan(100);
+
+	// Switching the metric changes the rendered chart.
+	const before = await stage.locator('canvas').first().screenshot();
+	await lab.locator('.tech-tile__controls button').nth(1).click();
+	await page.waitForTimeout(900);
+	const after = await stage.locator('canvas').first().screenshot();
+	expect(after.equals(before), 'the chart changed with the metric').toBe(
+		false,
+	);
+});
+
 test('the editor tile offers samples and themes that change the editor', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });

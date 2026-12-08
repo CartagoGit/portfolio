@@ -185,9 +185,16 @@ it works.
   - "Named browser evidence proves the canvas is not blank, and that it has more than one element."
 
 ### S3 — Monaco offers choices and shows the result
-- **Status**: pending
-- **Files**: `src/pages/demos/technology-lab/tiles/monaco-tile.component.ts`, `src/pages/demos/technology-lab/tiles/card-schema.parser.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
+- **Status**: done
+- **Files**: `new:src/pages/demos/technology-lab/tiles/monaco-sample.model.ts`, `src/pages/demos/technology-lab/tiles/monaco-tile.component.ts`, `src/pages/demos/technology-lab/tiles/monaco.loader.ts`, `src/pages/demos/technology-lab/tiles/card-schema.parser.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit f184671 — the tile offers three samples in three languages and two editor themes, and the result panel changes with the sample."
+  - "The JSON sample parses into the card the tile already drew. The typed sample declares an interface and a value, and the panel shows the card the value declares next to the fields the interface declares. The plain text becomes the count of its words, its lines and its characters."
+  - "Breaking the file still names the problem in the same panel."
+  - "The editor theme is the visitor's choice and not the page's theme: the two palettes are the portfolio's own Midnight and Paper ones, so the choice means the same thing in every theme of the site. The first attempt read the page's tokens, which made the choice depend on the page."
+  - "The ten new copy keys reach all twenty shipped locales."
+  - "`e2e/technology-lab.spec.ts` changes the sample and the theme and proves the rendered editor changed in each case: the line count of the typed sample, the four declared fields and the surface colour of the editor."
 - acceptance:
   - "The visitor can pick the language, the theme and the sample, and each choice changes the editor and the result."
   - "The editor shows the syntax of the selected language, and the result panel shows what the library parsed out of the file."

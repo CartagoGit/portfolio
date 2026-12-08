@@ -518,6 +518,13 @@ export interface ITranslationMap {
 			techLabEchartsLatency: string;
 			techLabEchartsThroughput: string;
 			techLabEchartsErrors: string;
+			techLabEchartsCurrent: string;
+			techLabEchartsPrevious: string;
+			techLabEchartsAverage: string;
+			techLabEchartsIncident: string;
+			techLabEchartsDistribution: string;
+			techLabEchartsP95: string;
+			techLabHintChart: string;
 			techLabD3Steady: string;
 			techLabD3Burst: string;
 			techLabD3Decay: string;
