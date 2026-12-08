@@ -203,9 +203,17 @@ it works.
   - "Named browser evidence changes the language and the theme and proves the rendered editor changed in both cases."
 
 ### S4 — ECharts shows an analysis, not one series
-- **Status**: pending
-- **Files**: `src/pages/demos/technology-lab/tiles/echarts-tile.component.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
+- **Status**: done
+- **Files**: `src/pages/demos/technology-lab/tiles/echarts-tile.component.ts`, `src/pages/demos/technology-lab/tech-lab.theme.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit c455ba9 — the main chart compares this period with the one before it and draws the moving average over both, so a spike reads as a spike."
+  - "The deploy is marked on the time axis with a pin and named in the legend; the legend is left to the library so it lists the series and the incident with their own names."
+  - "Beside it, the distribution of the latency is drawn as a histogram with its p95 marked — the view a percentile is made for."
+  - "Both charts animate when the data changes, and the switch of metric animates the update instead of replacing the drawing."
+  - "The palette gained the `ice` token, so the moving average has a colour of its own."
+  - "The seven new copy keys reach all twenty shipped locales; `p95` is declared as a technical term in the parity check."
+  - "`e2e/technology-lab.spec.ts` proves the tile draws two charts, that the legend is painted, and that switching the metric changes the rendered chart."
 - acceptance:
   - "The chart compares two series and shows a moving average over them."
   - "An incident is marked on the time axis and named in the legend."

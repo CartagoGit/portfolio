@@ -184,6 +184,57 @@ test('the motion tile shows a scene that runs and can be scrubbed', async ({ pag
 	);
 });
 
+test('the layout tile computes a graph the visitor can reshape', async ({ page }) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-d3').click();
+	const svg = lab.locator('app-d3-tile svg');
+	await expect(svg, 'the graph is drawn').toBeVisible({ timeout: 90_000 });
+	await expect(svg.locator('circle'), 'the nodes are drawn').toHaveCount(12);
+	await expect(svg.locator('line'), 'the edges are drawn').toHaveCount(15);
+
+	// The graph fills the frame it is given: every node is inside the
+	// view box, so the visitor sees the whole layout.
+	const inside = await svg.evaluate((node) => {
+		const surface = node as SVGSVGElement;
+		const box = surface.getBoundingClientRect();
+		const circles = [...surface.querySelectorAll('circle')];
+		return circles.every((circle) => {
+			const x = Number(circle.getAttribute('cx'));
+			const y = Number(circle.getAttribute('cy'));
+			const radius = Number(circle.getAttribute('r'));
+			return (
+				x - radius >= 0 &&
+				x + radius <= box.width &&
+				y - radius >= 0 &&
+				y + radius <= box.height
+			);
+		});
+	});
+	expect(inside, 'every node is inside the frame').toBe(true);
+
+	// The highlight dims the nodes that do not match.
+	const opacity = async (): Promise<readonly number[]> =>
+		svg.evaluate((node) =>
+			[...node.querySelectorAll('circle')].map((circle) =>
+				Number(getComputedStyle(circle).opacity)
+			)
+		);
+	const before = await opacity();
+	await lab.locator('.tech-tile__choices button').first().click();
+	await page.waitForTimeout(900);
+	const after = await opacity();
+	expect(after.some((value) => value < 1), 'nodes are dimmed').toBe(true);
+	expect(
+		after.filter((value) => value === 1).length,
+		'the highlighted group stays lit',
+	).toBeGreaterThan(0);
+	expect(after.length).toBe(before.length);
+});
+
 test('the chart tile compares the periods and shows the distribution', async ({
 	page,
 }) => {

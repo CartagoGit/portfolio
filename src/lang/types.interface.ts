@@ -528,6 +528,11 @@ export interface ITranslationMap {
 			techLabD3Steady: string;
 			techLabD3Burst: string;
 			techLabD3Decay: string;
+			techLabD3Filter: string;
+			techLabD3GroupCore: string;
+			techLabD3GroupInterface: string;
+			techLabD3GroupData: string;
+			techLabHintDrag: string;
 			arcade: IArcadeTranslationMap;
 			eyebrow: string;
 			titleLead: string;

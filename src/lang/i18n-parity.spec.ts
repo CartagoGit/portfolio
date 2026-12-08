@@ -56,6 +56,11 @@ const immutablePath = (path: string): boolean =>
 	/^pages\.demos\.techLabThree(Torus|Knot)$/.test(path) ||
 	path === 'pages.demos.techLabGsapCardValue' ||
 	path === 'pages.demos.techLabEchartsP95' ||
+	/*
+	 * The layers of a front-end carry the same names in every language,
+	 * the way `Docker` or `TypeScript` do.
+	 */
+	path === 'pages.demos.techLabD3GroupInterface' ||
 	/^content\.capabilities\.(tooling)\.proof$/.test(path) ||
 	/^content\.terms\.(angular|scss|angular-22|zoneless|ionic|capacitor|android|vitest|performance|cdk|storybook|typescript|mcp|docker|ci|openapi|solid|npm|cli|vue|zod|tauri-2|sqlite)$/.test(
 		path
