@@ -1,0 +1,222 @@
+---
+id: f00005
+title: "Demos: the technology lab first, visible loading, honest tiles and one uniform tab language"
+kind: feat
+status: ready
+type: proposal
+track: portfolio-experience
+date: 2026-12-08
+---
+
+# f00005 — Demos: the technology lab first, visible loading, honest tiles and one uniform tab language
+
+## goal
+
+Make the Demos route lead with the technology lab and make every interactive
+panel in the site honest about what it is doing: a library that is loading says
+so, a library that fails says so and can be retried, a library that loaded
+shows content that proves the library is really working, and every tab strip
+in the portfolio behaves the same way with one shared selection indicator.
+
+## why
+
+The technology lab is the strongest evidence the portfolio has — eight real
+integrations with Three.js, Excalidraw, Monaco, ECharts, D3, GSAP and Phaser —
+but it is currently the last thing a visitor scrolls to, behind two game
+sections that carry less proof. Inside it, the experience fails in four ways
+that undercut its value:
+
+- **Loading is invisible.** A tile shows a blank canvas while its library
+  downloads. Nothing in the tile says "loading", so a slow network looks like
+  a broken page.
+- **Failures are silent or opaque.** Some tiles land in an error state without
+  naming the library, the reason, or offering a way to try again.
+- **Some tiles prove nothing.** A tile can finish loading and still show an
+  empty or trivial surface, so the visitor cannot tell that a real library is
+  driving it.
+- **Three.js is unreadable in half the themes.** The 3D content is lit with
+  theme-derived colours, so on the dark themes the geometry disappears into
+  the background.
+
+The panel is also slow: every library is a multi-hundred-kilobyte download
+that starts only when the visitor opens the tile.
+
+Separately, the site has no shared tab language. The arcade, the showcase, the
+compact games, the technology lab, the approach page and the Lab each draw
+their own tab strip, and they behave differently: different hover, different
+active state, different transition. The visitor has to relearn the control
+on every section. The numbers printed on each section ("01", "02"…) are
+leftovers from a design where the sections were a sequence; these are
+independent demos and the numbering misleads.
+
+Finally, the Demos route and the site as a whole load too much up front. The
+route eagerly mounts several heavy interactive panels and the heavy vendor
+libraries behind them, so the first meaningful paint is late.
+
+## why this design
+
+The tab language has to be one component, not one look-and-feel copied six
+times: six copies drift. A shared `app-tab-strip` owns the selection
+indicator, the roving focus, the keyboard model and the motion, and each
+section only supplies its items.
+
+The selection indicator is a single element that slides behind the active
+tab, with a liquid/"bubble" transition: it stretches towards the incoming
+tab and settles. Because it is one element that moves, the eye follows the
+selection instead of re-learning a per-section fade. It respects
+`prefers-reduced-motion` by moving without the stretch.
+
+The technology lab leads the route because it carries the most proof per
+pixel. The game sections follow it, and the interactive-lab gallery moves off
+the Lab route where it does not contribute.
+
+Every tile owns its own status: `idle`, `loading` (with the library name and
+the bytes or the phase), `ready` and `failed` (with the reason and a retry).
+The status is rendered inside the tile, never as a global overlay, so a
+visitor who opens three tiles sees three independent states.
+
+Tile content must be self-evident. A tile that loaded a charting library
+shows data; a tile that loaded a 3D engine shows geometry lit against a
+surface that guarantees contrast; a tile that loaded a code editor shows
+highlighted code and its output.
+
+Three.js gets a neutral stage of its own so the geometry reads in every
+theme, and it gets sub-tabs so one tile can show several figures instead of a
+single one.
+
+Loading is prefetched, not hidden: the tile's chunk is requested when the
+visitor points at or focuses the tab, and the heavy libraries are decoded
+off the main thread where the browser allows it.
+
+## non-goals
+
+- Adding more libraries to the lab; the eight requested ones are enough.
+- Changing the arcade's game roster or the showcase's six scenes; `f00006`
+  owns their behaviour.
+- Rewriting the design system or the theme tokens.
+- Turning the whole site into a single-page application; the route-level lazy
+  loading is the scope.
+
+## architecture
+
+- `src/shared/ui/tab-strip/` — the shared tab component: items, roving focus,
+  keyboard model and the sliding selection indicator. One instance per strip.
+- `src/pages/demos/technology-lab/` — the panel that leads the route, its tile
+  catalogue and its per-tile status machine.
+- `src/pages/demos/technology-lab/tiles/` — one tile per library, each owning
+  its loading, ready and failed states and its own teardown.
+- `src/pages/demos/demos.page.html` — the section order: laboratory first.
+- `src/pages/lab/lab.page.html` — the signal gallery leaves the Lab route.
+- `src/app/app.routes.ts` — every route loads its own chunk; the heavy panels
+  behind a route are deferred until the route is requested.
+
+## slices
+
+- global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
+
+### S1 — One shared tab strip with a liquid selection indicator
+- **Status**: pending
+- **Files**: `new:src/shared/ui/tab-strip/**`, `src/pages/demos/arcade/arcade-games.component.html`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/technology-lab/technology-lab.component.html`, `src/pages/approach/approach.page.html`, `src/pages/lab/lab.page.html`, `src/styles/tokens/**`, `e2e/tab-strip.spec.ts`
+- **Gate**: e2e
+- acceptance:
+  - "One `app-tab-strip` component owns every tab strip in the portfolio; no page draws its own tab buttons."
+  - "The selected tab is marked by one element that slides behind the tab row, and the transition stretches it towards the incoming tab before it settles, so the movement reads as one continuous liquid motion."
+  - "The indicator reaches the active tab on first render, on keyboard navigation and after the strip is re-rendered, and never lags one interaction behind."
+  - "The indicator is sized to the active tab and moves with the same duration and easing everywhere."
+  - "With `prefers-reduced-motion: reduce` the indicator still moves to the active tab but without the stretch or the transition."
+  - "Every strip keeps a roving tabindex, arrow-key navigation, Home/End, and `aria-selected` on the active tab."
+  - "Named browser evidence measures the indicator's position before and after a click and after an arrow key, and proves the indicator is never left on the previous tab."
+
+### S2 — The technology lab leads the Demos route
+- **Status**: pending
+- **Files**: `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/technology-lab/**`, `e2e/demos-laboratory.spec.ts`
+- **Gate**: e2e
+- acceptance:
+  - "The technology lab is the first interactive section of the Demos route, above the arcade and the compact games, and it is visible without scrolling past another interactive panel."
+  - "The arcade, the showcase and the compact games keep their own order among themselves."
+  - "The section numbers are removed from every Demos section; the sections are independent demos and the numbering is not shown anywhere in the route."
+  - "The removed numbers do not leave an orphan marker, an empty rule or a dangling reference in the stylesheet."
+  - "Named browser evidence reads the order of the Demos sections from the DOM and asserts the laboratory is first."
+
+### S3 — Honest tile status: loading, ready and failed
+- **Status**: pending
+- **Files**: `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/**`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
+- **Gate**: e2e
+- acceptance:
+  - "A tile that is loading says so inside the tile: the library's name and the phase it is in, so a slow download never looks like an empty canvas."
+  - "A tile that fails names the library and the reason, and offers a retry action that reloads that tile only."
+  - "The loading, ready and failed states are visually distinct and never rely on colour alone."
+  - "A tile that is loading never shows a half-drawn scene that could be mistaken for the finished one."
+  - "The status survives the tile being scrolled out of view and back, and survives the panel being closed and reopened."
+  - "Named browser evidence throttles the network, proves the loading state is visible, forces a failure, proves the error names the library, and proves the retry recovers."
+
+### S4 — Every tile proves the library it loads
+- **Status**: pending
+- **Files**: `src/pages/demos/technology-lab/tiles/**`, `src/pages/demos/technology-lab/technology-lab.component.html`, `e2e/technology-lab.spec.ts`
+- **Gate**: e2e
+- acceptance:
+  - "Every tile, once ready, shows content that could only come from its library: the charting tiles plot data, the editor tile shows highlighted code and its output, the 3D tiles show geometry, the drawing tile shows a canvas."
+  - "No tile reaches its ready state with an empty or placeholder surface."
+  - "Named browser evidence proves each tile's surface differs from the others and is not blank."
+
+### S5 — The Three.js tile reads in every theme and shows several figures
+- **Status**: pending
+- **Files**: `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.html`, `src/pages/demos/technology-lab/tech-tile.scss`, `e2e/technology-lab.spec.ts`
+- **Gate**: e2e
+- acceptance:
+  - "The 3D stage uses a neutral surface of its own that guarantees the geometry reads against the background in all eight themes; the geometry's lighting is derived from the stage, not from the page theme."
+  - "The 3D tile offers sub-tabs inside the same frame, each showing a different figure, so one tile demonstrates the library with more than one model."
+  - "The sub-tabs use the shared tab strip, so the selection indicator and the keyboard model are the same as everywhere else."
+  - "Each sub-tab has its own camera framing, so every figure is legible rather than cropped."
+  - "Named browser evidence measures the contrast between the rendered geometry and its background in the lightest and the darkest theme, and proves each sub-tab renders a different figure."
+
+### S6 — Faster loading: prefetch on intent, defer the rest
+- **Status**: pending
+- **Files**: `src/pages/demos/technology-lab/**`, `src/pages/demos/demos.page.html`, `src/app/app.routes.ts`, `src/app/app.config.ts`, `src/app/app.routes.server.ts`, `e2e/technology-lab.spec.ts`
+- **Gate**: e2e
+- acceptance:
+  - "The route loads its interactive panels deferred; no heavy panel is instantiated until the route asks for it."
+  - "A tile's chunk is requested when the visitor points at or focuses its tab, so the library is already downloading when they click."
+  - "Prefetching never blocks the interaction and never happens for a tile the visitor has not shown any intent towards."
+  - "The three.js and Excalidraw textures and fonts are served with the caching the build already declares."
+  - "Named browser evidence measures that the page's first paint does not wait for any library chunk, and that a tab request starts its download before the click completes."
+
+### S7 — Remove the Lab signal gallery
+- **Status**: pending
+- **Files**: `src/pages/lab/lab.page.html`, `src/pages/lab/lab.page.scss`, `src/pages/lab/lab.page.ts`, `src/pages/lab/lab.page.spec.ts`, `src/lang/**`, `e2e/visual-truth.spec.ts`
+- **Gate**: e2e
+- acceptance:
+  - "The `Sistemas de interacción` gallery — the tune, route and queue cards with the 'Pequeños experimentos, problemas reales' copy — is removed from the Lab route."
+  - "The Lab route keeps its dashboard and its seven experiments, and the experiments still cover ordering, motion, form accessibility and cancellable concurrent work."
+  - "The removed gallery leaves no orphan stylesheet, no unused translation key and no dangling test."
+  - "The gallery's copy is not reworded somewhere else; the point of the removal is that the section does not earn its space."
+  - "Named browser evidence proves the gallery is absent and the seven experiments are still present."
+
+## acceptance
+
+- [ ] The technology lab is the first interactive section of the Demos route and no section shows a number.
+- [ ] Every tab strip in the portfolio is the same component and its selection indicator slides as one liquid motion.
+- [ ] Every library tile states what it is doing, names any failure and can retry it.
+- [ ] Every ready tile shows content that proves its library is working.
+- [ ] The 3D content reads in all eight themes and one tile shows several figures.
+- [ ] The Lab route no longer carries the `Sistemas de interacción` gallery.
+- [ ] The first paint of the Demos route waits for no library chunk.
+
+## risks
+
+- A shared tab strip touches four routes; the visual difference between them
+  is small but the behaviour differences (vertical orientation on the approach
+  page, the arcade's numeric prefixes) must survive.
+- The selection indicator has to measure the active tab on first render, and
+  the approach page's vertical strip needs a vertical variant of the same
+  indicator.
+- Prefetching on intent can fetch more than the visitor needs; the intent
+  signal has to be pointer-over or focus, not merely being in the viewport.
+- Prefetching a tile means downloading a library the visitor may never open,
+  which interacts with the bundle budget; the budget counts the total, so the
+  prefetch does not change it, but the timing does.
+
+## notes
+
+- The user reported these observations directly against the running site, and
+  every one of them is reproduced here as a named acceptance line.
