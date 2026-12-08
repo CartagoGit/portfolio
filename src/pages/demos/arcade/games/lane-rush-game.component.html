@@ -27,15 +27,18 @@
 			<span class="lane-rush-game__shoulder lane-rush-game__shoulder--left"></span>
 			<span class="lane-rush-game__shoulder lane-rush-game__shoulder--right"></span>
 			@for (laneId of lanes; track laneId) {
-				<span class="lane-rush-game__marker" [style.left.%]="lanePosition(laneId)"></span>
+				<span
+					class="lane-rush-game__marker"
+					[style.clip-path]="laneMarkerClip(laneId)"></span>
 			}
 			<div class="lane-rush-game__dash-field"><i></i><i></i><i></i><i></i></div>
 			@for (entity of entities(); track entity.id) {
 				<span
 					class="lane-rush-game__entity"
 					[attr.data-kind]="entity.kind"
-					[style.left.%]="lanePosition(entity.lane)"
-					[style.top.%]="entity.y">
+					[style.left.%]="lanePosition(entity.lane, entity.y)"
+					[style.top.%]="entity.y"
+					[style.--lane-scale]="depthScale(entity.y)">
 					@if (entity.kind === 'traffic') {
 						<span class="lane-rush-game__car"><i></i><b></b><em></em><small></small></span>
 					} @else {
