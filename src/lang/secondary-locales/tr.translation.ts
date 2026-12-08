@@ -327,6 +327,7 @@ export const tr: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'Kartlar',
 				techLabHintEdit: 'JSON’u düzenle — önizleme canlı güncellenir',
 				techLabHintDraw: 'Doğrudan tuvalde çiz',
+                techLabExcalidrawReset: 'Örneği sıfırla',
 				techLabHintMove: '← → veya işaretçiyle hareket et',
 				techLabHintFly: 'İşaretçi veya oklarla yönet · ateş için dokun',
 				techLabScore: 'Skor',

@@ -184,6 +184,61 @@ test('the motion tile shows a scene that runs and can be scrubbed', async ({ pag
 	);
 });
 
+test('the drawing tile opens with a sample the visitor can change', async ({ page }) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-excalidraw').click();
+	const canvas = lab.locator('.excalidraw canvas').first();
+	await expect(canvas, 'the canvas is mounted').toBeVisible({ timeout: 90_000 });
+	await page.waitForTimeout(1500);
+
+	/**
+	 * Counts the pixels of the drawing's own colours on the canvas. The
+	 * sample is drawn with the theme's accents, so an empty canvas has
+	 * none of them.
+	 */
+	const paintedAccents = async (): Promise<number> =>
+		canvas.evaluate((node) => {
+			const surface = node as HTMLCanvasElement;
+			const context = surface.getContext('2d');
+			if (!context) return 0;
+			const pixels = context.getImageData(
+				0,
+				0,
+				surface.width,
+				surface.height,
+			).data;
+			let accents = 0;
+			for (let index = 0; index < pixels.length; index += 4) {
+				const r = pixels[index] ?? 0;
+				const g = pixels[index + 1] ?? 0;
+				const b = pixels[index + 2] ?? 0;
+				const isCyan = b > 140 && g > 110 && r < 120;
+				const isLime = g > 180 && r > 140 && b < 140;
+				if (isCyan || isLime) accents += 1;
+			}
+			return accents;
+		});
+
+	const withSample = await paintedAccents();
+	expect(
+		withSample,
+		'the canvas opens with the sample drawing',
+	).toBeGreaterThan(300);
+
+	// The reset action puts the sample back, so the visitor can experiment
+	// without leaving the tile broken.
+	await lab.locator('.tech-tile__controls button').click();
+	await page.waitForTimeout(600);
+	expect(
+		await paintedAccents(),
+		'the reset action restores the sample',
+	).toBeGreaterThan(300);
+});
+
 test('phaser 3D game renders a scene and follows the pointer on both axes', async ({ page }) => {
 	test.setTimeout(300_000);
 	await page.setViewportSize({ width: 1280, height: 900 });

@@ -396,6 +396,7 @@ export const fr: ITranslationMap = {
 			techLabHintEdit:
 				'Modifiez le JSON : l’aperçu se met à jour en direct',
 			techLabHintDraw: 'Dessinez directement sur le canevas',
+                techLabExcalidrawReset: 'Réinitialiser l’exemple',
 			techLabHintMove: 'Déplacez-vous avec ← → ou le pointeur',
 			techLabHintFly:
 				'Pilotez au pointeur ou aux flèches · touchez pour tirer',

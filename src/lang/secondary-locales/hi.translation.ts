@@ -93,6 +93,7 @@ export const hi: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'कार्ड',
 				techLabHintEdit: 'JSON संपादित करें — प्रीव्यू लाइव अपडेट होता है',
 				techLabHintDraw: 'सीधे कैनवास पर बनाएँ',
+                techLabExcalidrawReset: 'नमूना रीसेट करें',
 				techLabHintMove: '← → या पॉइंटर से चलें',
 				techLabHintFly: 'पॉइंटर या तीरों से चलाएँ · गोली के लिए टैप करें',
 				techLabScore: 'स्कोर',

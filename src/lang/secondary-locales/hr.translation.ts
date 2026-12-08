@@ -68,6 +68,7 @@ export const hr: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'Kartice',
 				techLabHintEdit: 'Uredi JSON — pregled se ažurira uživo',
 				techLabHintDraw: 'Crtaj izravno na platnu',
+                techLabExcalidrawReset: 'Vrati uzorak',
 				techLabHintMove: 'Pomiči se s ← → ili pokazivačem',
 				techLabHintFly: 'Upravljaj pokazivačem ili strelicama · dodirni za pucanje',
 				techLabScore: 'Rezultat',

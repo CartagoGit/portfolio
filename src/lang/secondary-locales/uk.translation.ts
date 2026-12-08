@@ -77,6 +77,7 @@ export const uk: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'Картки',
 				techLabHintEdit: 'Редагуйте JSON — прев’ю оновлюється наживо',
 				techLabHintDraw: 'Малюйте просто на полотні',
+                techLabExcalidrawReset: 'Скинути приклад',
 				techLabHintMove: 'Рухайтесь стрілками ← → або вказівником',
 				techLabHintFly: 'Керуйте вказівником або стрілками · натисніть для пострілу',
 				techLabScore: 'Рахунок',

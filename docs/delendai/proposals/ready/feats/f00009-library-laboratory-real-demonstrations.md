@@ -148,9 +148,16 @@ it works.
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
 ### S1 — The GSAP tile shows a timeline that runs
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/demos/technology-lab/tiles/gsap-tile.component.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 8e5ffd0 — the scene is composed in its final state before the timeline touches it, so the stage is never empty: a title that resolves, a chart that draws itself and three cards that cascade in."
+  - "The root cause was the library's own behaviour: a `fromTo` tween renders its \"from\" state immediately, so on a paused timeline the eight bars sat at `scaleY: 0.04` and `opacity: 0.3` — a hairline — until the visitor pressed start."
+  - "The timeline has three chapters and the scrub control moves that same timeline; the chapters are listed next to the scrub and the current one follows the playhead."
+  - "The eight new copy keys reach all twenty shipped locales; the metric that reads the same in every language is declared as a technical term in the parity check, the way the other measurements are."
+  - "`e2e/technology-lab.spec.ts` proves the scene is never empty (a title, eight bars and three cards), that the scrub moves the chapter, and that the chart grows while the timeline runs."
+  - "The compact games read-out stopped stretching the action rail: the label and the value sit on one line and the host is exactly one row tall, so every panel's rail measures 44 pixels again."
 - acceptance:
   - "The tile never shows an empty stage: the scene is composed in its final state before the visitor touches anything."
   - "The eight bars that were invisible are gone; the scene is a composition with more than one element and more than one property in motion."

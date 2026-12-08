@@ -82,6 +82,7 @@ export const ja: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'カード',
 				techLabHintEdit: 'JSON を編集するとプレビューが即時更新されます',
 				techLabHintDraw: 'キャンバスに直接描画',
+                techLabExcalidrawReset: 'サンプルをリセット',
 				techLabHintMove: '← → またはポインターで移動',
 				techLabHintFly: 'ポインターまたは矢印で操縦 · タップで発射',
 				techLabScore: 'スコア',

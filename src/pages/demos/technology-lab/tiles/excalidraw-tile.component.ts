@@ -13,6 +13,10 @@ import { THEMES } from '../../../../core/platform/theme.config';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
+import {
+	excalidrawSample,
+	excalidrawSampleTitle,
+} from './excalidraw-sample.model';
 
 type IExcalidrawApi = Parameters<
 	NonNullable<ComponentProps<typeof Excalidraw>['excalidrawAPI']>
@@ -92,6 +96,9 @@ function linkStylesheet(): void {
 				<p class="tech-tile__hint">
 					{{ 'pages.demos.techLabHintDraw' | translate }}
 				</p>
+				<button type="button" (click)="restore()">
+					{{ 'pages.demos.techLabExcalidrawReset' | translate }}
+				</button>
 			</div>
 		</div>
 	`,
@@ -104,15 +111,20 @@ export class ExcalidrawTileComponent extends TechTileBase {
 	readonly library = 'Excalidraw';
 
 	private readonly _host = viewChild<ElementRef<HTMLDivElement>>('host');
-	private _clear?: () => void;
+	private _restore?: () => void;
 
 	constructor() {
 		super();
 		afterNextRender(() => void this._boot());
 		effect(() => {
 			this.resetToken();
-			this._clear?.();
+			this._restore?.();
 		});
+	}
+
+	/** Puts the sample drawing back on the canvas. */
+	restore(): void {
+		this._restore?.();
 	}
 
 	private _scheme(): 'dark' | 'light' {
@@ -161,20 +173,40 @@ export class ExcalidrawTileComponent extends TechTileBase {
 				throw new Error('React DOM interop unavailable');
 			const root = createRoot(host);
 			let api: IExcalidrawApi | undefined;
+			/*
+			 * The canvas opens with the sample drawing already on it.
+			 *
+			 * The library converts the skeletons into its own elements, so
+			 * the drawing is made of real Excalidraw elements: the visitor
+			 * can select them, move them, edit a label and undo, exactly
+			 * as with any other drawing.
+			 *
+			 * The scene is seeded through `initialData`, because the API
+			 * arrives before the component is mounted and a scene update
+			 * at that moment is a no-op.
+			 */
+			const scheme = this._scheme();
+			const elements = excalidraw.convertToExcalidrawElements([
+				...excalidrawSample(scheme),
+				excalidrawSampleTitle(scheme),
+			] as never);
 			root.render(
 				createElement(excalidraw.Excalidraw, {
-					theme: this._scheme(),
+					theme: scheme,
 					langCode: EXCALIDRAW_LANGUAGES.has(this.locale())
 						? this.locale()
 						: 'en',
+					initialData: { elements },
 					excalidrawAPI: (next: IExcalidrawApi) => {
 						api = next;
 					},
 				})
 			);
-			this._clear = (): void => {
-				api?.updateScene({ elements: [] });
-				api?.history.clear();
+			this._restore = (): void => {
+				if (!api) return;
+				api.updateScene({ elements });
+				api.scrollToContent();
+				api.history.clear();
 			};
 			this.track(() => root.unmount());
 			this.markReady();

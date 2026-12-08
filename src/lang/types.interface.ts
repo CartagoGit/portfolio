@@ -489,6 +489,7 @@ export interface ITranslationMap {
 			techLabGsapChapterCards: string;
 			techLabHintEdit: string;
 			techLabHintDraw: string;
+			techLabExcalidrawReset: string;
 			techLabHintMove: string;
 			techLabHintFly: string;
 			techLabScore: string;

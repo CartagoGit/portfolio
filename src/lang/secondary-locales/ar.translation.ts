@@ -96,6 +96,7 @@ export const ar: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'البطاقات',
 				techLabHintEdit: 'حرّر ملف JSON — تتحدّث المعاينة مباشرة',
 				techLabHintDraw: 'ارسم مباشرة على اللوحة',
+                techLabExcalidrawReset: 'إعادة تعيين المثال',
 				techLabHintMove: 'تحرّك بالأسهم ← → أو بالمؤشر',
 				techLabHintFly: 'وجّه بالمؤشر أو الأسهم · انقر للإطلاق',
 				techLabScore: 'النقاط',

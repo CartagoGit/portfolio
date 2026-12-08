@@ -80,6 +80,7 @@ export const id: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'Kartu',
 				techLabHintEdit: 'Edit JSON — pratinjau diperbarui langsung',
 				techLabHintDraw: 'Gambar langsung di kanvas',
+                techLabExcalidrawReset: 'Atur ulang contoh',
 				techLabHintMove: 'Gerak dengan ← → atau penunjuk',
 				techLabHintFly: 'Kemudikan dengan penunjuk atau panah · ketuk untuk menembak',
 				techLabScore: 'Skor',

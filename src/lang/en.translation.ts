@@ -546,6 +546,7 @@ export const en: ITranslationMap = {
                 techLabGsapChapterCards: 'Cards',
 			techLabHintEdit: 'Edit the JSON — the preview updates live',
 			techLabHintDraw: 'Draw directly on the canvas',
+                techLabExcalidrawReset: 'Reset the sample',
 			techLabHintMove: 'Move with ← → or the pointer',
 			techLabHintFly: 'Steer with the pointer or arrows · tap to fire',
 			techLabScore: 'Score',

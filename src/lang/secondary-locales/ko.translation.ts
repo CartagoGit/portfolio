@@ -81,6 +81,7 @@ export const ko: ISecondaryLocalePack = {
                 techLabGsapChapterChart: '차트',
 				techLabHintEdit: 'JSON을 편집하면 미리보기가 실시간 갱신됩니다',
 				techLabHintDraw: '캔버스에 직접 그리기',
+                techLabExcalidrawReset: '샘플 초기화',
 				techLabHintMove: '← → 또는 포인터로 이동',
 				techLabHintFly: '포인터나 화살표로 조종 · 탭하여 발사',
 				techLabScore: '점수',

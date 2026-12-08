@@ -93,6 +93,7 @@ export const ptPt: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'Cartões',
 				techLabHintEdit: 'Edita o JSON: a pré-visualização atualiza ao vivo',
 				techLabHintDraw: 'Desenha diretamente na tela',
+                techLabExcalidrawReset: 'Repor o exemplo',
 				techLabHintMove: 'Move-te com ← → ou o ponteiro',
 				techLabHintFly: 'Pilota com o ponteiro ou setas · toca para disparar',
 				techLabScore: 'Pontos',

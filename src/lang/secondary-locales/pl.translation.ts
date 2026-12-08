@@ -72,6 +72,7 @@ export const pl: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'Karty',
 				techLabHintEdit: 'Edytuj JSON — podgląd aktualizuje się na żywo',
 				techLabHintDraw: 'Rysuj bezpośrednio na płótnie',
+                techLabExcalidrawReset: 'Przywróć przykład',
 				techLabHintMove: 'Poruszaj się ← → lub wskaźnikiem',
 				techLabHintFly: 'Steruj wskaźnikiem lub strzałkami · dotknij, by strzelać',
 				techLabScore: 'Wynik',

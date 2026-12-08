@@ -86,6 +86,7 @@ export const bn: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'কার্ড',
 				techLabHintEdit: 'JSON সম্পাদনা করুন — প্রিভিউ সরাসরি আপডেট হয়',
 				techLabHintDraw: 'সরাসরি ক্যানভাসে আঁকুন',
+                techLabExcalidrawReset: 'নমুনা রিসেট করুন',
 				techLabHintMove: '← → বা পয়েন্টার দিয়ে চলুন',
 				techLabHintFly: 'পয়েন্টার বা তীর দিয়ে চালান · গুলির জন্য ট্যাপ করুন',
 				techLabScore: 'স্কোর',

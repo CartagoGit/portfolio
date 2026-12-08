@@ -398,6 +398,7 @@ export const de: ITranslationMap = {
 			techLabHintEdit:
 				'JSON bearbeiten — die Vorschau aktualisiert sich live',
 			techLabHintDraw: 'Direkt auf der Fläche zeichnen',
+                techLabExcalidrawReset: 'Beispiel zurücksetzen',
 			techLabHintMove: 'Mit ← → oder dem Zeiger bewegen',
 			techLabHintFly:
 				'Mit Zeiger oder Pfeilen steuern · tippen zum Feuern',

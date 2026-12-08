@@ -80,6 +80,7 @@ export const ru: ISecondaryLocalePack = {
                 techLabGsapChapterCards: 'Карточки',
 				techLabHintEdit: 'Правьте JSON — превью обновляется на лету',
 				techLabHintDraw: 'Рисуйте прямо на холсте',
+                techLabExcalidrawReset: 'Сбросить пример',
 				techLabHintMove: 'Двигайтесь стрелками ← → или указателем',
 				techLabHintFly: 'Управляйте указателем или стрелками · нажмите для выстрела',
 				techLabScore: 'Счёт',

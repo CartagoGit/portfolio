@@ -82,6 +82,7 @@ export const zhCn: ISecondaryLocalePack = {
                 techLabGsapChapterCards: '卡片',
 				techLabHintEdit: '编辑 JSON — 预览实时更新',
 				techLabHintDraw: '直接在画布上绘制',
+                techLabExcalidrawReset: '重置示例',
 				techLabHintMove: '用 ← → 或指针移动',
 				techLabHintFly: '用指针或方向键操控 · 点击开火',
 				techLabScore: '得分',
