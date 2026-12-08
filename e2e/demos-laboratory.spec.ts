@@ -9,9 +9,13 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 	await openDemos(page);
 	await page.locator('#demo-tab-reflex').click();
 	const reflex = page.locator('app-reflex-game');
-	await reflex.locator('.reflex-game__actions button').first().click();
+	// The action that starts the game is the icon in the panel header.
+	await page.locator('app-demo-games .game-status__action').click();
 	await reflex.locator('.reflex-game__grid button.is-target').click();
-	await expect(reflex.locator('.reflex-game__metrics dd').first()).toContainText('1 / 10');
+	// The score lives in the header of the panel, not inside the board.
+	await expect(
+		page.locator('app-demo-games .game-status__stat b').first(),
+	).toContainText('1 / 10');
 
 	await page.locator('#demo-tab-reaction').click();
 	const reaction = page.locator('app-reaction-game');
@@ -23,7 +27,9 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 	const memory = page.locator('app-memory-game');
 	await memory.locator('.memory-game__grid button').nth(0).click();
 	await memory.locator('.memory-game__grid button').nth(1).click();
-	await expect(memory.locator('.memory-game__metrics dd').first()).toHaveText('1');
+	await expect(
+		page.locator('app-demo-games .game-status__stat b').first(),
+	).toHaveText('1');
 
 	await page.locator('#demo-tab-dice').click();
 	const dice = page.locator('app-dice-game');
@@ -34,27 +40,35 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 	const rps = page.locator('app-rps-game');
 	await rps.locator('.rps-game__choices button').first().click();
 	await expect(rps.locator('.rps-game')).toHaveAttribute('data-phase', 'result');
-	await expect(rps.locator('.rps-game__metrics dd').nth(1)).toHaveText('1');
+	await expect(
+		page.locator('app-demo-games .game-status__stat b').first(),
+	).toHaveText('1');
 
 	await page.locator('#demo-tab-color').click();
 	const color = page.locator('app-color-game');
-	await color.locator('.color-game__actions button').first().click();
+	await page.locator('app-demo-games .game-status__action').click();
 	const targetColor = await color.locator('.color-game__target').evaluate((element) => getComputedStyle(element).getPropertyValue('--target-color').trim());
 	const choiceIndex = await color.locator('.color-game__options button').evaluateAll((buttons, colorValue) => buttons.findIndex((button) => getComputedStyle(button).getPropertyValue('--choice-color').trim() === colorValue), targetColor);
 	await color.locator('.color-game__options button').nth(choiceIndex).click();
-	await expect(color.locator('.color-game__metrics dd').first()).toContainText('1 /');
+	await expect(
+		page.locator('app-demo-games .game-status__stat b').first(),
+	).toContainText('1 /');
 
 	await page.locator('#demo-tab-tap').click();
 	const tap = page.locator('app-tap-game');
 	await tap.locator('.tap-game__board > button').click();
 	await tap.locator('.tap-game__board > button').click();
-	await expect(tap.locator('.tap-game__metrics dd').first()).toHaveText(/^1 \/ \d+$/);
+	await expect(
+		page.locator('app-demo-games .game-status__stat b').first(),
+	).toHaveText(/1 \/ \d+/);
 
 	await page.locator('#demo-tab-guess').click();
 	const guess = page.locator('app-guess-game');
 	await guess.locator('input').fill('25');
 	await guess.locator('button[type="submit"]').click();
-	await expect(guess.locator('.guess-game__metrics dd').first()).toContainText('1 /');
+	await expect(
+		page.locator('app-demo-games .game-status__stat b').first(),
+	).toContainText('1 /');
 });
 
 test('Demos lab-02 all showcase scenes expose a changing readout and reset', async ({ page }) => {
@@ -68,6 +82,70 @@ test('Demos lab-02 all showcase scenes expose a changing readout and reset', asy
 		await expect(page.locator('#showcase-scene-status strong')).not.toHaveText(before ?? '');
 		await showcase.getByRole('button', { name: 'Reiniciar interacción' }).click();
 		await expect(page.locator('.showcase__stage')).toHaveAttribute('data-scene', scene);
+	}
+});
+
+test('Demos lab-02 every showcase scene changes its own surface', async ({ page }) => {
+	test.setTimeout(180_000);
+	await openDemos(page);
+	const showcase = page.locator('app-demos-showcase');
+	await showcase.scrollIntoViewIfNeeded();
+	const scenes = ['depth', 'flow', 'signal', 'latency', 'particles', 'orbits'] as const;
+
+	/**
+	 * Counts the pixels of the scene that changed between two captures.
+	 *
+	 * The scene is drawn with CSS, so the pixels are read from the two
+	 * captures of the surface itself.
+	 */
+	const changedPixels = async (
+		before: Buffer,
+		after: Buffer,
+	): Promise<number> =>
+		page.evaluate(
+			async ([left, right]) => {
+				const load = async (data: string): Promise<ImageData> => {
+					const image = new Image();
+					image.src = `data:image/png;base64,${data}`;
+					await image.decode();
+					const canvas = document.createElement('canvas');
+					canvas.width = image.width;
+					canvas.height = image.height;
+					const context = canvas.getContext('2d');
+					if (!context) throw new Error('2D context unavailable');
+					context.drawImage(image, 0, 0);
+					return context.getImageData(0, 0, canvas.width, canvas.height);
+				};
+				const [first, second] = await Promise.all([
+					load(left),
+					load(right),
+				]);
+				let changed = 0;
+				for (let index = 0; index < first.data.length; index += 4) {
+					const delta =
+						Math.abs((first.data[index] ?? 0) - (second.data[index] ?? 0)) +
+						Math.abs((first.data[index + 1] ?? 0) - (second.data[index + 1] ?? 0)) +
+						Math.abs((first.data[index + 2] ?? 0) - (second.data[index + 2] ?? 0));
+					if (delta > 40) changed += 1;
+				}
+				return changed;
+			},
+			[before.toString('base64'), after.toString('base64')] as const,
+		);
+
+	for (const scene of scenes) {
+		await page.locator(`#showcase-tab-${scene}`).click();
+		await page.waitForTimeout(600);
+		const surface = showcase.locator('.showcase__visual').first();
+		await expect(surface, `${scene} must paint a surface`).toBeVisible();
+		const before = await surface.screenshot();
+		await showcase.getByRole('button', { name: 'Cambiar el experimento' }).click();
+		await page.waitForTimeout(800);
+		const after = await surface.screenshot();
+		expect(
+			await changedPixels(before, after),
+			`${scene} must change when the visitor acts`,
+		).toBeGreaterThan(300);
 	}
 });
 

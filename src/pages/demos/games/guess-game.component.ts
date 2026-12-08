@@ -97,6 +97,10 @@ export class GuessGameComponent {
 	restart(): void {
 		this.reset();
 	}
+	/** Starts the game, or starts it over when it has begun. */
+	start(): void {
+		this.reset();
+	}
 	reset(): void {
 		this.secret.set(1 + Math.floor(Math.random() * 50));
 		this.guessValue.set(null);

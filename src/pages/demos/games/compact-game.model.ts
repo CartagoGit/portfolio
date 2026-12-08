@@ -22,4 +22,12 @@ export interface ICompactGame {
 	readonly status: Signal<readonly ICompactGameStat[]>;
 	/** Starts the game over. */
 	restart(): void;
+	/**
+	 * Starts the game.
+	 *
+	 * The action of the header is one control, and it does the thing the
+	 * player expects: it starts the game when it has not begun and it
+	 * starts it over when it has.
+	 */
+	start(): void;
 }

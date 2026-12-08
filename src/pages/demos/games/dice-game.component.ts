@@ -57,6 +57,10 @@ export class DiceGameComponent implements OnDestroy {
 	restart(): void {
 		this.reset();
 	}
+	/** Starts the game, or starts it over when it has begun. */
+	start(): void {
+		this.reset();
+	}
 	reset(): void {
 		clearTimeout(this._timer);
 		this.value.set(1);

@@ -117,31 +117,38 @@ export class DemoGamesComponent
 	});
 
 	/** Starts the game the visitor is playing over. */
+	/**
+	 * The action of the header.
+	 *
+	 * It starts the game when it has not begun and it starts it over
+	 * when it has, so the one control does the thing the player
+	 * expects.
+	 */
 	restartActive(): void {
 		switch (this.activeGame()) {
 			case 'reflex':
-				this._reflex()?.restart();
+				this._reflex()?.start();
 				break;
 			case 'reaction':
-				this._reaction()?.restart();
+				this._reaction()?.start();
 				break;
 			case 'memory':
-				this._memory()?.restart();
+				this._memory()?.start();
 				break;
 			case 'dice':
-				this._dice()?.restart();
+				this._dice()?.start();
 				break;
 			case 'rps':
-				this._rps()?.restart();
+				this._rps()?.start();
 				break;
 			case 'color':
-				this._color()?.restart();
+				this._color()?.start();
 				break;
 			case 'tap':
-				this._tap()?.restart();
+				this._tap()?.start();
 				break;
 			case 'guess':
-				this._guess()?.restart();
+				this._guess()?.start();
 				break;
 		}
 	}

@@ -2,7 +2,7 @@
 id: f00005
 title: "Demos: the technology lab first, visible loading, honest tiles and one uniform tab language"
 kind: feat
-status: ready
+status: done
 type: proposal
 track: portfolio-experience
 date: 2026-12-08
@@ -188,9 +188,14 @@ off the main thread where the browser allows it.
   - "Named browser evidence measures the contrast between the rendered geometry and its background in the lightest and the darkest theme, and proves each sub-tab renders a different figure."
 
 ### S6 — Faster loading: prefetch on intent, defer the rest
-- **Status**: pending
-- **Files**: `src/pages/demos/technology-lab/**`, `src/pages/demos/demos.page.html`, `src/app/app.routes.ts`, `src/app/app.config.ts`, `src/app/app.routes.server.ts`, `e2e/technology-lab.spec.ts`
+- **Status**: done
+- **Files**: `src/pages/demos/technology-lab/**`, `src/shared/ui/tab-strip/tab-strip.component.ts`, `src/pages/demos/demos.page.html`, `src/app/app.routes.ts`, `src/app/app.config.ts`, `src/app/app.routes.server.ts`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 679a00a — pointing at a tab starts the chunk of that tile right then, so the library is already downloading when the visitor clicks."
+  - "The tab strip emits the intent — the pointer entering a tab or the focus moving onto it — and the laboratory starts the chunk in the background."
+  - "The prefetch never blocks: it awaits the chunk without touching the state of the tile, and a failed prefetch is not a failure because the tile retries on its own when it is chosen."
+  - "`e2e/technology-lab.spec.ts` watches the network and proves the first paint waits for no library chunk, that pointing at the GSAP tab requests its chunk, and that the rest of the strip still answers while the download is in flight."
 - acceptance:
   - "The route loads its interactive panels deferred; no heavy panel is instantiated until the route asks for it."
   - "A tile's chunk is requested when the visitor points at or focuses its tab, so the library is already downloading when they click."
@@ -199,9 +204,14 @@ off the main thread where the browser allows it.
   - "Named browser evidence measures that the page's first paint does not wait for any library chunk, and that a tab request starts its download before the click completes."
 
 ### S7 — Remove the Lab signal gallery
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/lab/lab.page.html`, `src/pages/lab/lab.page.scss`, `src/pages/lab/lab.page.ts`, `src/pages/lab/lab.page.spec.ts`, `src/lang/**`, `e2e/visual-truth.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 679a00a — the `Sistemas de interacción` gallery is gone: the section, the tune, route and queue cards, the logic that drove them and their stylesheet."
+  - "The Lab keeps its dashboard and its seven experiments, and the copy of the gallery is not reworded somewhere else: every key it used is still used by the playground that owns it."
+  - "The BEM boundary check drops from 598 to 539 flat rules, which is the stylesheet of the gallery leaving with it."
+  - "`e2e/visual-truth.spec.ts` proves the gallery is absent and that the seven experiments and the dashboard are still there."
 - acceptance:
   - "The `Sistemas de interacción` gallery — the tune, route and queue cards with the 'Pequeños experimentos, problemas reales' copy — is removed from the Lab route."
   - "The Lab route keeps its dashboard and its seven experiments, and the experiments still cover ordering, motion, form accessibility and cancellable concurrent work."
@@ -211,13 +221,13 @@ off the main thread where the browser allows it.
 
 ## acceptance
 
-- [ ] The technology lab is the first interactive section of the Demos route and no section shows a number.
-- [ ] Every tab strip in the portfolio is the same component and its selection indicator slides as one liquid motion.
-- [ ] Every library tile states what it is doing, names any failure and can retry it.
-- [ ] Every ready tile shows content that proves its library is working.
-- [ ] The 3D content reads in all eight themes and one tile shows several figures.
-- [ ] The Lab route no longer carries the `Sistemas de interacción` gallery.
-- [ ] The first paint of the Demos route waits for no library chunk.
+- [x] The technology lab is the first interactive section of the Demos route and no section shows a number.
+- [x] Every tab strip in the portfolio is the same component and its selection indicator slides as one liquid motion.
+- [x] Every library tile states what it is doing, names any failure and can retry it.
+- [x] Every ready tile shows content that proves its library is working.
+- [x] The 3D content reads in all eight themes and one tile shows several figures.
+- [x] The Lab route no longer carries the `Sistemas de interacción` gallery.
+- [x] The first paint of the Demos route waits for no library chunk.
 
 ## risks
 
