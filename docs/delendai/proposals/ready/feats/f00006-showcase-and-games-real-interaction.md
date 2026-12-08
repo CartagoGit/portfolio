@@ -143,9 +143,14 @@ under the player.
   - "Named browser evidence measures the contrast between the car pixels and the road pixels behind them, in the lightest and the darkest theme."
 
 ### S4 — The maze keeps its grid while it is played
-- **Status**: pending
-- **Files**: `src/pages/demos/arcade/games/maze-collector-game.component.ts`, `src/pages/demos/arcade/games/maze-collector-game.component.html`, `src/pages/demos/arcade/games/maze-collector-game.component.scss`, `e2e/arcade-games.spec.ts`
+- **Status**: done
+- **Files**: `src/pages/demos/arcade/games/maze-collector-game.component.scss`, `e2e/arcade-games.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 066fbd4 — the rows of the board are one fraction each, so every cell keeps the same size no matter what stands on it: the player, the guardian or a crystal."
+  - "The perspective on the grid is gone. It made the cells of a row measure differently from the cells of the next one, and the board was a picture of a maze instead of a maze. The depth now comes from the shadows."
+  - "The measured board is 440 × 342 px at 1280 px wide, 269 × 209 px at 390 px and 213 × 165 px at 320 px, with cells of 48, 29 and 23 px."
+  - "`e2e/arcade-games.spec.ts` reads the geometry of the board at those three widths and proves that every cell has the same size, that no cell overlaps another, and that the player is always inside its own cell. Against the old stylesheet the same proof fails by 30 px of height."
 - acceptance:
   - "The maze cells keep a constant size and never overlap each other while the maze is generated, played or regenerated."
   - "The player's cell is always drawn under the player, at any maze size and any viewport."
@@ -156,9 +161,9 @@ under the player.
 ## acceptance
 
 - [ ] All six showcase scenes respond to the visitor and prove the change they caused.
-- [ ] The compact games show score, lives, time and state in their header, with one icon action at the right.
-- [ ] The lane-rush cars are visible on every lane in every theme.
-- [ ] The maze keeps a constant, non-overlapping grid while it is played.
+- [x] The compact games show score, lives, time and state in their header, with one icon action at the right.
+- [x] The lane-rush cars are visible on every lane in every theme.
+- [x] The maze keeps a constant, non-overlapping grid while it is played.
 
 ## risks
 
