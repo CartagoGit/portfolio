@@ -252,12 +252,19 @@ test('visual truth: interactive product surfaces keep an explicit fullscreen exi
 	await expectAspectRatio(page.locator('.demo-games__fullscreen-frame'), 8 / 5);
 	await page.keyboard.press('Escape');
 	await openRoute(page, { route: 'lab' });
-	await expect(page.locator('.lab-page__signal-card > .lab-page__fullscreen')).toHaveCount(3);
+	// The signal gallery is gone; the Lab keeps its dashboard and its seven
+	// experiments.
+	await expect(page.locator('.lab-page__signal-gallery')).toHaveCount(0);
+	await expect(page.locator('.lab-page__signal-card')).toHaveCount(0);
 	await expect(page.locator('.lab-page__experiment-grid > * > .interactive-fullscreen-control')).toHaveCount(7);
 	await expect(page.locator('app-lab-dashboard > .interactive-fullscreen-control')).toHaveCount(1);
-	await page.locator('.lab-page__signal-card .lab-page__fullscreen').first().click();
-	await expectAspectRatio(page.locator('.lab-page__signal-card .lab-page__fullscreen-frame').first(), 8 / 5);
-	await expect(page.locator('.lab-page__signal-card.is-fullscreen .lab-page__fullscreen-evidence > div')).toHaveCount(3);
+	await page.locator('.lab-page__experiment-grid > * > .interactive-fullscreen-control').first().click();
+	// The panel that opens is the playground itself: the directive isolates
+	// the host it is on.
+	await expectAspectRatio(
+		page.locator('.lab-page__experiment-grid > *').first(),
+		8 / 5,
+	);
 	await page.keyboard.press('Escape');
 });
 

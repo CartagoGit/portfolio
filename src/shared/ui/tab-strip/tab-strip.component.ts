@@ -53,6 +53,8 @@ export interface ITabItem {
 					[attr.id]="tabDomId(tab)"
 					[attr.aria-controls]="tabPanelId(tab)"
 					(click)="select(tab.id)"
+					(mouseenter)="intent.emit(tab.id)"
+					(focusin)="intent.emit(tab.id)"
 					(keydown)="onKeydown($event, index)">
 					@if (tab.badge) {
 						<span class="tab-strip__badge">{{ tab.badge }}</span>
@@ -74,6 +76,14 @@ export class TabStripComponent {
 	/** The id prefix used for the tab and its panel, for `aria-controls`. */
 	readonly idPrefix = input('');
 	readonly selected = output<string>();
+	/**
+	 * The tab the visitor shows an interest in.
+	 *
+	 * Pointing at a tab or moving the focus onto it is the earliest sign
+	 * that they are about to choose it, and it is the moment its chunk can
+	 * start downloading.
+	 */
+	readonly intent = output<string>();
 
 	private readonly _buttons =
 		viewChildren<ElementRef<HTMLButtonElement>>('tab');

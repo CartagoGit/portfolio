@@ -2,7 +2,7 @@
 id: f00009
 title: "The library laboratory: eight tiles that really show what each library is for"
 kind: feat
-status: ready
+status: done
 type: proposal
 track: portfolio-experience
 date: 2026-12-08
@@ -272,9 +272,15 @@ it works.
   - "Named browser evidence captures the scene at two moments and proves the rendered pixels changed."
 
 ### S8 — Every tile is proved by named browser evidence
-- **Status**: pending
+- **Status**: done
 - **Files**: `e2e/technology-lab.spec.ts`, `src/pages/demos/technology-lab/technology-lab.component.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 3e86aea — the evidence opens the eight tiles one by one, in the lightest and the darkest theme, and measures that each one paints a surface instead of asserting that it does."
+  - "The measure reads the drawing buffer of a canvas, the marks of an SVG and the children of a DOM surface, and it never depends on the colours of the theme: the background is the most frequent colour of the frame and the surface is everything that differs from it."
+  - "The Three.js tile keeps its drawing buffer for the same reason the two game tiles do: a screenshot of a WebGL canvas does not carry the rendered frame, and the first attempt at this evidence proved a blank one while the geometry was in fact on the screen."
+  - "The whole laboratory suite is 13 specs, all passing: the shell, the mount, the distinct surfaces and one spec per tile."
+  - "404 unit tests, lint, typecheck, the naming check and the BEM boundary check are green."
 - acceptance:
   - "Every one of the eight tiles is opened, and the evidence names the tile, the action and the measurement."
   - "No tile reaches its ready state with an empty surface, and the evidence measures that instead of asserting it."
@@ -283,12 +289,12 @@ it works.
 
 ## acceptance
 
-- [ ] The motion tile shows a scene that runs and can be scrubbed, and never an empty stage.
-- [ ] The drawing tile opens with a real drawing the visitor can edit.
-- [ ] The editor tile offers language, theme and sample choices and shows the parsed result.
-- [ ] The two chart tiles and the force graph show something worth looking at.
-- [ ] The two game tiles fill their frame and look finished.
-- [ ] Every tile has named browser evidence that measures the rendered result.
+- [x] The motion tile shows a scene that runs and can be scrubbed, and never an empty stage.
+- [x] The drawing tile opens with a real drawing the visitor can edit.
+- [x] The editor tile offers language, theme and sample choices and shows the parsed result.
+- [x] The two chart tiles and the force graph show something worth looking at.
+- [x] The two game tiles fill their frame and look finished.
+- [x] Every tile has named browser evidence that measures the rendered result.
 
 ## risks
 

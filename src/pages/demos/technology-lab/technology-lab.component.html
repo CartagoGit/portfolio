@@ -32,7 +32,8 @@
 		[tabs]="tabItems()"
 		[active]="active()"
 		idPrefix="tech-tab"
-		(selected)="select($event)" />
+		(selected)="select($event)"
+		(intent)="prefetch($event)" />
 
 	<div
 		#stage

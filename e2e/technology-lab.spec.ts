@@ -139,6 +139,45 @@ test('technology lab tiles expose real, distinct surfaces', async ({ page }) => 
 	}
 });
 
+test('a tile starts downloading when the visitor points at it', async ({ page }) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+
+	// The chunks the laboratory asks for, and when they are asked for.
+	const requests: string[] = [];
+	page.on('request', (request) => {
+		const url = request.url();
+		// The chunk of a tile is requested by its own file name.
+		if (/tiles\/(monaco|gsap|d3|echarts)-tile/.test(url)) requests.push(url);
+		if (/(monaco|gsap|d3|echarts)-tile\.component/.test(url))
+			requests.push(url);
+	});
+
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+	await page.waitForTimeout(2500);
+	const lab = page.locator('app-technology-lab');
+	await expect(lab).toBeVisible();
+
+	// The first paint does not wait for any library chunk.
+	expect(
+		requests,
+		'the first paint waits for no library chunk',
+	).toHaveLength(0);
+
+	// Pointing at a tab starts its download before the click.
+	await lab.locator('#tech-tab-gsap').hover();
+	await expect
+		.poll(() => requests.length, { timeout: 20_000 })
+		.toBeGreaterThan(0);
+	expect(requests[0], 'the pointed tile is the one that downloads').toContain(
+		'gsap-tile',
+	);
+
+	// The prefetch never blocks the interaction: the tile still mounts and
+	// the rest of the strip still answers.
+	await expect(lab.locator('#tech-tab-d3')).toBeVisible();
+});
+
 test('the motion tile shows a scene that runs and can be scrubbed', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });

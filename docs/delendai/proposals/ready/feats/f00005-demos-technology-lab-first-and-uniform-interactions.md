@@ -115,14 +115,16 @@ off the main thread where the browser allows it.
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
 ### S1 — One shared tab strip whose selection travels like water
-- **Status**: in_progress
-- **Files**: `new:src/shared/ui/tab-strip/**`, `src/pages/demos/arcade/arcade-games.component.html`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/technology-lab/technology-lab.component.html`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/approach/approach.page.html`, `src/pages/lab/lab.page.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/styles/tokens/**`, `new:e2e/tab-strip.spec.ts`
+- **Status**: done
+- **Files**: `new:src/shared/ui/tab-strip/**`, `new:src/styles/motion/_tab-selection.scss`, `src/pages/demos/arcade/arcade-games.component.html`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/technology-lab/technology-lab.component.html`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.scss`, `src/pages/approach/_approach-capability-system-final.scss`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/styles.scss`, `new:e2e/tab-selection.spec.ts`
 - **Gate**: e2e
 - shipped-evidence:
-  - "Commit d92d764 — `src/shared/ui/tab-strip/` owns the strip and the indicator; the arcade, the showcase, the compact games, the technology lab and the Three.js sub-tabs already render it."
-  - "The indicator is one element that slides behind the active tab. The report rejected it: a bubble with a double border does not read as a background that becomes the new selection, so the behaviour is reworked in this slice."
+  - "Commit 77c7c7a — every tab strip in the portfolio carries the same behaviour through one directive, `TabSelectionDirective`: the selected tab owns a background, and when the selection moves the same mass of colour leaves the old tab, stretches across the row and settles as the background of the new one. The intermediate frame is the union of both rectangles, so the colour covers the distance instead of jumping across it."
+  - "The previous indicator was a bubble with a double border and it was drawn differently in every section. It is gone: the shared strip, the approach capabilities and the globe categories share one background, one duration and one easing."
+  - "The tabs that draw their own selected surface give it up, because a solid fill would hide the travelling one. The approach capabilities also keep one geometry — a button that grew or slid would leave the background behind and the two would disagree about where the selection is."
+  - "`e2e/tab-selection.spec.ts` samples the travel from inside the page: it proves the background lands on the new tab in every strip and that it is wider in the middle of the journey than at either end, which is the mass crossing the row."
 - acceptance:
-  - "One `app-tab-strip` component owns every tab strip in the portfolio; no page draws its own tab buttons. The remaining strips — the approach capabilities, the Lab experiments and the globe controls — render it too."
+  - "One `app-tab-strip` component owns every tab strip in the portfolio; no page draws its own tab buttons. The remaining strips — the approach capabilities, the Lab experiments and the globe categories — render it too."
   - "The selected tab owns a background, and that background travels to the newly selected tab: it leaves the previous tab and settles on the new one as one continuous movement, the way water moves from one glass to the next."
   - "The movement is a background changing place, not a border, not a bubble and not a double outline. The background is one surface with the theme's own fill, and the active tab's label sits on it."
   - "The travel is continuous: the background leaves the old tab and arrives on the new one without a jump, a flash or a second surface crossing the row."

@@ -113,6 +113,7 @@ export class TechnologyLabComponent
 	);
 
 	private readonly _translate = inject(TranslateService);
+	private readonly _prefetched = new Set<ITechTileId>();
 	private _request = 0;
 	private _alive = true;
 
@@ -137,6 +138,26 @@ export class TechnologyLabComponent
 		if (next === this.active()) return;
 		this.infoOpen.set(false);
 		this.active.set(next);
+	}
+
+	/**
+	 * Starts the chunk of a tile the visitor points at.
+	 *
+	 * Pointing at a tab is the earliest sign that they are about to choose
+	 * it, so the library is already downloading when they click. The
+	 * prefetch never blocks: it awaits the chunk in the background and
+	 * does not touch the state of the tile.
+	 */
+	prefetch(id: ITechTileId | string): void {
+		const next = id as ITechTileId;
+		if (next === this.active()) return;
+		if (this._prefetched.has(next)) return;
+		this._prefetched.add(next);
+		void TILE_LOADERS[next]?.().catch(() => {
+			// A failed prefetch is not a failure: the tile retries on its own
+			// when the visitor chooses it.
+			this._prefetched.delete(next);
+		});
 	}
 
 	toggleInfo(): void {
