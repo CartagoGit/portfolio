@@ -1,35 +1,63 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, effect, type ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+	afterNextRender,
+	ChangeDetectionStrategy,
+	Component,
+	effect,
+	type ElementRef,
+	input,
+	signal,
+	viewChild,
+} from '@angular/core';
 import type * as ThreeTypes from 'three';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TechTileBase } from '../tech-tile.directive';
-import { readTechLabPalette } from '../tech-lab.theme';
+import { TechTileStatusComponent } from '../tech-tile-status.component';
+import { readTechLabStage } from '../tech-lab.theme';
 
 type IGameState = 'ready' | 'running' | 'over';
 
 @Component({
 	selector: 'app-phaser-3d-tile',
-	imports: [TranslatePipe],
+	imports: [TranslatePipe, TechTileStatusComponent],
 	template: `
-		<div class="tech-tile">
+		<div class="tech-tile tech-tile--stage">
 			<div class="tech-tile__viewport">
-				<canvas #gl class="tech-tile__canvas tech-tile__canvas--below"></canvas>
-				<div #hud class="tech-tile__canvas-host"></div>
-				@if (loading()) {
-					<p class="tech-tile__status">{{ 'pages.demos.techLabLoading' | translate }}</p>
-				}
-				@if (failed()) {
-					<p class="tech-tile__status is-error">{{ 'pages.demos.techLabError' | translate }}</p>
-				}
+				<canvas
+					#gl
+					class="tech-tile__canvas tech-tile__canvas--below"></canvas>
+				<div
+					#hud
+					class="tech-tile__canvas-host"></div>
+				<app-tech-tile-status
+					[status]="status()"
+					[library]="library"
+					[reason]="failure()"
+					(retry)="retry()" />
 			</div>
 			<div class="tech-tile__controls">
 				<div class="tech-tile__hud">
-					<span>{{ 'pages.demos.techLabScore' | translate }}: {{ score() }}</span>
-					<span>{{ 'pages.demos.techLabLives' | translate }}: {{ lives() }}</span>
+					<span>
+						{{ 'pages.demos.techLabScore' | translate }}:
+						{{ score() }}
+					</span>
+					<span>
+						{{ 'pages.demos.techLabLives' | translate }}:
+						{{ lives() }}
+					</span>
 				</div>
-				<button type="button" (click)="start()">
-					{{ (state() === 'running' ? 'pages.demos.techLabRestart' : 'pages.demos.techLabStart') | translate }}
+				<button
+					type="button"
+					(click)="start()">
+					{{
+						(state() === 'running'
+							? 'pages.demos.techLabRestart'
+							: 'pages.demos.techLabStart'
+						) | translate
+					}}
 				</button>
-				<p class="tech-tile__hint">{{ 'pages.demos.techLabHintFly' | translate }}</p>
+				<p class="tech-tile__hint">
+					{{ 'pages.demos.techLabHintFly' | translate }}
+				</p>
 			</div>
 		</div>
 	`,
@@ -38,8 +66,8 @@ type IGameState = 'ready' | 'running' | 'over';
 })
 export class Phaser3dTileComponent extends TechTileBase {
 	readonly resetToken = input.required<number>();
-	readonly loading = signal(true);
-	readonly failed = signal(false);
+	/** The library this tile demonstrates. */
+	readonly library = 'Phaser 3D';
 	readonly score = signal(0);
 	readonly lives = signal(3);
 	readonly state = signal<IGameState>('ready');
@@ -63,42 +91,73 @@ export class Phaser3dTileComponent extends TechTileBase {
 		this._start?.();
 	}
 
+	/** Boots the library again after a failure. */
+	retry(): void {
+		this.status.set('loading');
+		void this._boot();
+	}
+
 	private async _boot(): Promise<void> {
 		const canvas = this._gl()?.nativeElement;
 		const hud = this._hud()?.nativeElement;
 		if (!canvas || !hud) return;
 		try {
-			const [module, THREE] = await Promise.all([import('phaser'), import('three')]);
+			const [module, THREE] = await Promise.all([
+				import('phaser'),
+				import('three'),
+			]);
 			if (this.destroyed) return;
 			const phaser = module.default ?? module;
-			const palette = readTechLabPalette(canvas);
+			const stage = readTechLabStage();
 			const owner = this;
 			const width = 640;
 			const height = 360;
 
 			/* Real 3D world: camera, projection, lights, ship, bolts and targets. */
-			const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-			renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
+			const renderer = new THREE.WebGLRenderer({
+				canvas,
+				antialias: true,
+				alpha: false,
+			});
+			renderer.setPixelRatio(
+				Math.min(globalThis.devicePixelRatio || 1, 2)
+			);
 			const world = new THREE.Scene();
-			const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 120);
+			const camera = new THREE.PerspectiveCamera(
+				60,
+				width / height,
+				0.1,
+				120
+			);
 			camera.position.set(0, 0.6, 5);
 			camera.lookAt(0, 0, -6);
-			world.add(new THREE.HemisphereLight(palette.ink, palette.surface, 1.2));
-			const sun = new THREE.DirectionalLight(palette.lime, 2);
+			world.add(
+				new THREE.HemisphereLight(stage.light, stage.ground, 1.2)
+			);
+			const sun = new THREE.DirectionalLight(stage.accent, 2);
 			sun.position.set(3, 6, 4);
 			world.add(sun);
 
 			const ship = new THREE.Mesh(
 				new THREE.ConeGeometry(0.45, 1.2, 4),
-				new THREE.MeshStandardMaterial({ color: palette.cyan, roughness: 0.3, metalness: 0.6 }),
+				new THREE.MeshStandardMaterial({
+					color: stage.figure,
+					roughness: 0.3,
+					metalness: 0.6,
+				})
 			);
 			ship.rotation.x = -Math.PI / 2;
 			world.add(ship);
 
 			const targetGeometry = new THREE.BoxGeometry(1, 1, 1);
-			const targetMaterial = new THREE.MeshStandardMaterial({ color: palette.lime, roughness: 0.4 });
+			const targetMaterial = new THREE.MeshStandardMaterial({
+				color: stage.accent,
+				roughness: 0.4,
+			});
 			const boltGeometry = new THREE.SphereGeometry(0.14, 8, 8);
-			const boltMaterial = new THREE.MeshBasicMaterial({ color: palette.ink });
+			const boltMaterial = new THREE.MeshBasicMaterial({
+				color: stage.light,
+			});
 			const targets: ThreeTypes.Mesh[] = [];
 			const bolts: ThreeTypes.Mesh[] = [];
 
@@ -122,7 +181,9 @@ export class Phaser3dTileComponent extends TechTileBase {
 
 				create(): void {
 					this._cursors = this.input.keyboard?.createCursorKeys();
-					this._space = this.input.keyboard?.addKey(phaser.Input.Keyboard.KeyCodes.SPACE);
+					this._space = this.input.keyboard?.addKey(
+						phaser.Input.Keyboard.KeyCodes.SPACE
+					);
 				}
 
 				/**
@@ -167,8 +228,15 @@ export class Phaser3dTileComponent extends TechTileBase {
 
 					if (this._running && time > this._spawnAt) {
 						this._spawnAt = time + 620;
-						const mesh = new THREE.Mesh(targetGeometry, targetMaterial);
-						mesh.position.set(phaser.Math.Between(-34, 34) / 10, phaser.Math.Between(-20, 20) / 10, -34);
+						const mesh = new THREE.Mesh(
+							targetGeometry,
+							targetMaterial
+						);
+						mesh.position.set(
+							phaser.Math.Between(-34, 34) / 10,
+							phaser.Math.Between(-20, 20) / 10,
+							-34
+						);
 						world.add(mesh);
 						targets.push(mesh);
 					}
@@ -178,7 +246,8 @@ export class Phaser3dTileComponent extends TechTileBase {
 						if (!bolt) continue;
 						bolt.position.z -= 0.75 * step;
 						const hit = targets.find(
-							(target) => target.position.distanceTo(bolt.position) < 1.1,
+							(target) =>
+								target.position.distanceTo(bolt.position) < 1.1
 						);
 						if (hit) {
 							world.remove(hit);
@@ -191,7 +260,11 @@ export class Phaser3dTileComponent extends TechTileBase {
 						}
 					}
 
-					for (let index = targets.length - 1; index >= 0; index -= 1) {
+					for (
+						let index = targets.length - 1;
+						index >= 0;
+						index -= 1
+					) {
 						const target = targets[index];
 						if (!target) continue;
 						target.position.z += 0.16 * step;
@@ -199,8 +272,10 @@ export class Phaser3dTileComponent extends TechTileBase {
 						target.rotation.y += 0.03 * step;
 						if (this._running && target.position.z > -0.6) {
 							const close =
-								Math.abs(target.position.x - ship.position.x) < 1 &&
-								Math.abs(target.position.y - ship.position.y) < 1;
+								Math.abs(target.position.x - ship.position.x) <
+									1 &&
+								Math.abs(target.position.y - ship.position.y) <
+									1;
 							if (close) {
 								const lives = owner.lives() - 1;
 								owner.lives.set(lives);
@@ -251,10 +326,11 @@ export class Phaser3dTileComponent extends TechTileBase {
 				if (rect.width === 0 || rect.height === 0) return;
 				scene.aimAt(
 					(event.clientX - rect.left) / rect.width,
-					(event.clientY - rect.top) / rect.height,
+					(event.clientY - rect.top) / rect.height
 				);
 			};
-			const onPointerMove = (event: PointerEvent): void => aimFromEvent(event);
+			const onPointerMove = (event: PointerEvent): void =>
+				aimFromEvent(event);
 			const onPointerDown = (event: PointerEvent): void => {
 				aimFromEvent(event);
 				scene.fire();
@@ -277,11 +353,10 @@ export class Phaser3dTileComponent extends TechTileBase {
 				boltMaterial.dispose();
 				renderer.dispose();
 			});
-			this.loading.set(false);
-		} catch {
+			this.markReady();
+		} catch (reason) {
 			if (this.destroyed) return;
-			this.loading.set(false);
-			this.failed.set(true);
+			this.markFailed(reason);
 		}
 	}
 }

@@ -25,27 +25,13 @@
 		detailEnter="expandView"
 		detailExit="exitView" />
 
-	<div
+	<app-tab-strip
 		panel-tabs
 		class="arcade-games__tabs"
-		role="tablist"
-		[attr.aria-label]="'tabsAria' | arcadeText">
-		@for (tab of tabs; track tab.id; let index = $index) {
-			<button
-				type="button"
-				role="tab"
-				[id]="'arcade-tab-' + tab.id"
-				[attr.aria-controls]="'arcade-panel-' + tab.id"
-				[attr.aria-selected]="activeGame() === tab.id"
-				[attr.tabindex]="activeGame() === tab.id ? 0 : -1"
-				[class.is-active]="activeGame() === tab.id"
-				(click)="select(tab.id)"
-				(keydown)="onTabKeydown($event, index)">
-				<span>0{{ index + 1 }}</span>
-				{{ tab.labelKey | arcadeText }}
-			</button>
-		}
-	</div>
+		[tabs]="tabItems()"
+		[active]="activeGame()"
+		idPrefix="arcade-tab"
+		(selected)="select($event)" />
 
 	<div
 		#screen

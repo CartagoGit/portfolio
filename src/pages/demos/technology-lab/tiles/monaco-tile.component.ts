@@ -1,6 +1,17 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, type ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+	afterNextRender,
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	effect,
+	type ElementRef,
+	input,
+	signal,
+	viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TechTileBase } from '../tech-tile.directive';
+import { TechTileStatusComponent } from '../tech-tile-status.component';
 import { readTechLabPalette } from '../tech-lab.theme';
 import { type ICardData, parseCard } from './card-schema.parser';
 import { loadMonacoEditor } from './monaco.loader';
@@ -32,11 +43,13 @@ function toMonacoColor(value: string, fallback: string): string {
 
 @Component({
 	selector: 'app-monaco-tile',
-	imports: [TranslatePipe],
+	imports: [TranslatePipe, TechTileStatusComponent],
 	template: `
 		<div class="tech-tile">
 			<div class="tech-tile__viewport tech-tile__split">
-				<div #editor class="tech-tile__editor"></div>
+				<div
+					#editor
+					class="tech-tile__editor"></div>
 				<div class="tech-tile__preview">
 					@if (card(); as value) {
 						<article
@@ -50,16 +63,18 @@ function toMonacoColor(value: string, fallback: string): string {
 								}
 							</ul>
 						</article>
-					} @else {
-						<p class="tech-tile__status is-error">{{ 'pages.demos.techLabError' | translate }}</p>
 					}
 				</div>
-				@if (loading()) {
-					<p class="tech-tile__status">{{ 'pages.demos.techLabLoading' | translate }}</p>
-				}
 			</div>
+			<app-tech-tile-status
+				[status]="status()"
+				[library]="library"
+				[reason]="failure()"
+				(retry)="retry()" />
 			<div class="tech-tile__controls">
-				<p class="tech-tile__hint">{{ 'pages.demos.techLabHintEdit' | translate }}</p>
+				<p class="tech-tile__hint">
+					{{ 'pages.demos.techLabHintEdit' | translate }}
+				</p>
 				@if (problem(); as message) {
 					<p class="tech-tile__hint is-error">{{ message }}</p>
 				}
@@ -71,8 +86,8 @@ function toMonacoColor(value: string, fallback: string): string {
 })
 export class MonacoTileComponent extends TechTileBase {
 	readonly resetToken = input.required<number>();
-	readonly loading = signal(true);
-	readonly failed = signal(false);
+	/** The library this tile demonstrates. */
+	readonly library = 'Monaco Editor';
 	readonly problem = signal<string | null>(null);
 	private readonly _card = signal<ICardData | null>(null);
 	readonly card = computed(() => this._card());
@@ -95,6 +110,12 @@ export class MonacoTileComponent extends TechTileBase {
 		this.problem.set(parsed.ok ? null : parsed.message);
 	}
 
+	/** Boots the library again after a failure. */
+	retry(): void {
+		this.status.set('loading');
+		void this._boot();
+	}
+
 	private async _boot(): Promise<void> {
 		const host = this._editor()?.nativeElement;
 		if (!host) return;
@@ -102,15 +123,26 @@ export class MonacoTileComponent extends TechTileBase {
 			const monaco = await loadMonacoEditor();
 			if (this.destroyed) return;
 			const palette = readTechLabPalette(host);
-			(globalThis as { MonacoEnvironment?: unknown }).MonacoEnvironment ??= {
+			(
+				globalThis as { MonacoEnvironment?: unknown }
+			).MonacoEnvironment ??= {
 				getWorker: () =>
-					new Worker(URL.createObjectURL(new Blob([''], { type: 'text/javascript' }))),
+					new Worker(
+						URL.createObjectURL(
+							new Blob([''], { type: 'text/javascript' })
+						)
+					),
 			};
 
 			monaco.editor.defineTheme('portfolio', {
 				base: 'vs-dark',
 				inherit: true,
-				rules: [{ token: 'string', foreground: toMonacoColor(palette.cyan, '#32c8ff') }],
+				rules: [
+					{
+						token: 'string',
+						foreground: toMonacoColor(palette.cyan, '#32c8ff'),
+					},
+				],
 				colors: {
 					'editor.background': `#${toMonacoColor(palette.surface, '#08111d')}`,
 					'editor.foreground': `#${toMonacoColor(palette.ink, '#eff7ff')}`,
@@ -118,7 +150,10 @@ export class MonacoTileComponent extends TechTileBase {
 				},
 			});
 
-			const model = monaco.editor.createModel(DEFAULT_SOURCE, 'javascript');
+			const model = monaco.editor.createModel(
+				DEFAULT_SOURCE,
+				'javascript'
+			);
 			const editor = monaco.editor.create(host, {
 				model,
 				theme: 'portfolio',
@@ -128,7 +163,9 @@ export class MonacoTileComponent extends TechTileBase {
 				fontSize: 13,
 				tabSize: 2,
 			});
-			const listener = model.onDidChangeContent(() => this._validate(model.getValue()));
+			const listener = model.onDidChangeContent(() =>
+				this._validate(model.getValue())
+			);
 			this._validate(model.getValue());
 
 			this._apply = (source: string): void => {
@@ -140,12 +177,11 @@ export class MonacoTileComponent extends TechTileBase {
 				editor.dispose();
 				model.dispose();
 			});
-			this.loading.set(false);
+			this.markReady();
 		} catch (error) {
 			console.error('Unable to start the Monaco demo', error);
 			if (this.destroyed) return;
-			this.loading.set(false);
-			this.failed.set(true);
+			this.markFailed(error);
 		}
 	}
 }

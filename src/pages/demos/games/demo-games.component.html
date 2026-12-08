@@ -12,26 +12,13 @@
 		detailEnter="pages.demos.gamesFullscreenDetail"
 		detailExit="pages.demos.gamesExitFullscreenDetail" />
 
-	<div
+	<app-tab-strip
 		panel-tabs
 		class="demo-games__tabs"
-		role="tablist"
-		[attr.aria-label]="'pages.demos.gameTabsAria' | translate">
-		@for (game of games; track game.id; let index = $index) {
-			<button
-				id="demo-tab-{{ game.id }}"
-				type="button"
-				role="tab"
-				[attr.tabindex]="activeGame() === game.id ? 0 : -1"
-				[attr.aria-selected]="activeGame() === game.id"
-				[attr.aria-controls]="'demo-panel-' + game.id"
-				[class.is-active]="activeGame() === game.id"
-				(click)="select(game.id)"
-				(keydown)="onTabKeydown($event, index)">
-				{{ game.labelKey | translate }}
-			</button>
-		}
-	</div>
+		[tabs]="tabItems()"
+		[active]="activeGame()"
+		idPrefix="demo-tab"
+		(selected)="select($event)" />
 	<div
 		#stage
 		class="demo-games__stage"

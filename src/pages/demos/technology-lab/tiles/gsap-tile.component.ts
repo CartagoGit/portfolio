@@ -1,41 +1,59 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, effect, type ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+	afterNextRender,
+	ChangeDetectionStrategy,
+	Component,
+	effect,
+	type ElementRef,
+	input,
+	signal,
+	viewChild,
+} from '@angular/core';
 import type { gsap } from 'gsap';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TechTileBase } from '../tech-tile.directive';
+import { TechTileStatusComponent } from '../tech-tile-status.component';
 
 const BARS: readonly number[] = [34, 58, 46, 72, 64, 88, 52, 76] as const;
 
 @Component({
 	selector: 'app-gsap-tile',
-	imports: [TranslatePipe],
+	imports: [TranslatePipe, TechTileStatusComponent],
 	template: `
 		<div class="tech-tile">
 			<div class="tech-tile__viewport">
-				<div #stage class="tech-tile__canvas tech-tile__bars">
+				<div
+					#stage
+					class="tech-tile__canvas tech-tile__bars">
 					@for (bar of bars; track $index) {
 						<i [attr.data-target]="bar"></i>
 					}
 				</div>
-				@if (loading()) {
-					<p class="tech-tile__status">{{ 'pages.demos.techLabLoading' | translate }}</p>
-				}
-				@if (failed()) {
-					<p class="tech-tile__status is-error">{{ 'pages.demos.techLabError' | translate }}</p>
-				}
+				<app-tech-tile-status
+					[status]="status()"
+					[library]="library"
+					[reason]="failure()"
+					(retry)="retry()" />
 			</div>
 			<div class="tech-tile__controls">
 				<button
 					type="button"
 					[attr.aria-pressed]="playing()"
 					(click)="toggle()">
-					{{ (playing() ? 'pages.demos.techLabPause' : 'pages.demos.techLabStart') | translate }}
+					{{
+						(playing()
+							? 'pages.demos.techLabPause'
+							: 'pages.demos.techLabStart'
+						) | translate
+					}}
 				</button>
 				<input
 					type="range"
 					min="0"
 					max="100"
 					step="1"
-					[attr.aria-label]="'pages.demos.techLabHintScrub' | translate"
+					[attr.aria-label]="
+						'pages.demos.techLabHintScrub' | translate
+					"
 					[value]="progress()"
 					(input)="scrub($event)" />
 			</div>
@@ -46,9 +64,9 @@ const BARS: readonly number[] = [34, 58, 46, 72, 64, 88, 52, 76] as const;
 })
 export class GsapTileComponent extends TechTileBase {
 	readonly resetToken = input.required<number>();
+	/** The library this tile demonstrates. */
+	readonly library = 'GSAP';
 	readonly bars = BARS;
-	readonly loading = signal(true);
-	readonly failed = signal(false);
 	readonly playing = signal(false);
 	readonly progress = signal(0);
 
@@ -92,6 +110,12 @@ export class GsapTileComponent extends TechTileBase {
 		this.progress.set(value);
 	}
 
+	/** Boots the library again after a failure. */
+	retry(): void {
+		this.status.set('loading');
+		void this._boot();
+	}
+
 	private async _boot(): Promise<void> {
 		const stage = this._stage()?.nativeElement;
 		if (!stage) return;
@@ -112,18 +136,33 @@ export class GsapTileComponent extends TechTileBase {
 			this._timeline.fromTo(
 				targets,
 				{ scaleY: 0.04, opacity: 0.3 },
-				{ scaleY: 1, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.08 },
+				{
+					scaleY: 1,
+					opacity: 1,
+					duration: 0.7,
+					ease: 'power3.out',
+					stagger: 0.08,
+				}
 			);
-			this._timeline.to(targets, { yPercent: -8, duration: 0.3, ease: 'sine.inOut', stagger: 0.04 });
-			this._timeline.to(targets, { yPercent: 0, duration: 0.3, ease: 'sine.inOut', stagger: 0.04 });
+			this._timeline.to(targets, {
+				yPercent: -8,
+				duration: 0.3,
+				ease: 'sine.inOut',
+				stagger: 0.04,
+			});
+			this._timeline.to(targets, {
+				yPercent: 0,
+				duration: 0.3,
+				ease: 'sine.inOut',
+				stagger: 0.04,
+			});
 			this.track(() => {
 				this._timeline?.kill();
 			});
-			this.loading.set(false);
-		} catch {
+			this.markReady();
+		} catch (reason) {
 			if (this.destroyed) return;
-			this.loading.set(false);
-			this.failed.set(true);
+			this.markFailed(reason);
 		}
 	}
 }

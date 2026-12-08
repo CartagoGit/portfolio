@@ -26,27 +26,13 @@
 		detailEnter="pages.demos.techLabFullscreenDetail"
 		detailExit="pages.demos.techLabExitFullscreenDetail" />
 
-	<div
+	<app-tab-strip
 		panel-tabs
 		class="tech-lab__grid"
-		role="tablist"
-		[attr.aria-label]="'pages.demos.techLabTabsAria' | translate">
-		@for (tile of tiles; track tile.id; let index = $index) {
-			<button
-				type="button"
-				role="tab"
-				[class.is-active]="active() === tile.id"
-				[id]="'tech-tab-' + tile.id"
-				[attr.aria-selected]="active() === tile.id"
-				[attr.aria-controls]="'tech-panel-' + tile.id"
-				[attr.tabindex]="active() === tile.id ? 0 : -1"
-				(click)="select(tile.id)"
-				(keydown)="navigate($event, tile.id)">
-				<span>{{ (index + 1).toString().padStart(2, '0') }}</span>
-				{{ tile.name }}
-			</button>
-		}
-	</div>
+		[tabs]="tabItems()"
+		[active]="active()"
+		idPrefix="tech-tab"
+		(selected)="select($event)" />
 
 	<div
 		#stage
@@ -62,9 +48,20 @@
 			<ng-container
 				*ngComponentOutlet="tile; inputs: { resetToken: resetToken(), locale: locale() }" />
 		} @else if (tileFailed()) {
-			<p class="tech-lab__status is-error">{{ 'pages.demos.techLabError' | translate }}</p>
+			<div class="tech-lab__status is-error" role="alert">
+				<p class="tech-lab__status-title">
+					{{ 'pages.demos.techLabErrorLibrary' | translate: { library: activeTile().name } }}
+				</p>
+				<button type="button" class="tech-lab__retry" (click)="reload()">
+					{{ 'pages.demos.techLabRetry' | translate }}
+				</button>
+			</div>
 		} @else {
-			<p class="tech-lab__status">{{ 'pages.demos.techLabLoading' | translate }}</p>
+			<div class="tech-lab__status" role="status">
+				<p class="tech-lab__status-title">
+					{{ 'pages.demos.techLabLoadingLibrary' | translate: { library: activeTile().name } }}
+				</p>
+			</div>
 		}
 	</div>
 </app-panel-shell>

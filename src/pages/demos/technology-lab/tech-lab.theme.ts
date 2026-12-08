@@ -46,3 +46,37 @@ export function readTechLabPalette(host: Element): ITechLabPalette {
 		danger: token('--danger', FALLBACK.danger),
 	};
 }
+
+/**
+ * The stage a 3D demo renders on.
+ *
+ * A 3D scene needs a background it controls: the page theme's own colours
+ * can be as dark as the figure, and the geometry then disappears. The stage
+ * therefore owns a neutral dark surface and a bright figure colour, so the
+ * same demo reads in all eight themes.
+ */
+export interface ITechLabStage {
+	/** The neutral surface behind the geometry. */
+	readonly backdrop: string;
+	/** The colour of the geometry itself. */
+	readonly figure: string;
+	/** The secondary geometry colour. */
+	readonly accent: string;
+	/** The colour of the light that fills the scene. */
+	readonly light: string;
+	/** The colour under the geometry. */
+	readonly ground: string;
+}
+
+const STAGE: ITechLabStage = {
+	backdrop: '#0a0f18',
+	figure: '#7fe4ff',
+	accent: '#c8f27a',
+	light: '#eaf4ff',
+	ground: '#16202e',
+};
+
+/** The 3D stage, which does not depend on the active theme. */
+export function readTechLabStage(): ITechLabStage {
+	return STAGE;
+}

@@ -3,8 +3,11 @@ import { GuessGameComponent } from './guess-game.component';
 
 describe('GuessGameComponent', () => {
 	it('moves high, low and correct through explicit phases and narrows the range', async () => {
-		await TestBed.configureTestingModule({ imports: [GuessGameComponent] }).compileComponents();
-		const component = TestBed.createComponent(GuessGameComponent).componentInstance;
+		await TestBed.configureTestingModule({
+			imports: [GuessGameComponent],
+		}).compileComponents();
+		const component =
+			TestBed.createComponent(GuessGameComponent).componentInstance;
 		component.secret.set(25);
 		component.guessValue.set(10);
 		component.submit();

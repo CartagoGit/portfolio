@@ -1,0 +1,149 @@
+@use 'tokens/index' as tokens;
+
+/*
+ * The one tab strip in the portfolio.
+ *
+ * The selection is one element that slides behind the active tab. It travels
+ * with a soft overshoot and settles with a small squash, so the movement
+ * reads as one liquid gesture instead of a per-section fade.
+ */
+.tab-strip {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	min-width: 0;
+	gap: 0.35rem;
+	padding: 0.35rem;
+	border: var(--border-thin) solid
+		color-mix(in srgb, var(--cyan) 18%, var(--line));
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--canvas) 84%, var(--surface-2));
+
+	&.is-vertical {
+		flex-direction: column;
+		flex-wrap: nowrap;
+	}
+
+	&__indicator {
+		position: absolute;
+		z-index: 0;
+		top: 0;
+		left: 0;
+		width: var(--tab-strip-indicator-width, 0px);
+		height: var(--tab-strip-indicator-height, 100%);
+		border-radius: 10px;
+		background: radial-gradient(
+			120% 140% at 50% 0%,
+			color-mix(in srgb, var(--cyan) 26%, transparent),
+			color-mix(in srgb, var(--cyan) 7%, transparent) 70%
+		);
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, var(--cyan) 46%, transparent),
+			0 6px 18px color-mix(in srgb, var(--cyan) 12%, transparent);
+		transform: translate3d(
+			var(--tab-strip-indicator-x, 0px),
+			var(--tab-strip-indicator-y, 0px),
+			0
+		);
+		transition:
+			transform 0.44s cubic-bezier(0.32, 1.24, 0.4, 1),
+			width 0.44s cubic-bezier(0.32, 1.24, 0.4, 1),
+			height 0.44s cubic-bezier(0.32, 1.24, 0.4, 1),
+			scale 0.44s cubic-bezier(0.32, 1.24, 0.4, 1);
+		pointer-events: none;
+
+		/*
+		 * The travel is a liquid gesture: the indicator stretches a little as
+		 * it leaves and settles as it arrives. `scale` is a separate property
+		 * from `transform`, so both animate without fighting each other.
+		 */
+		&.is-moving {
+			animation: tab-strip-bubble 0.44s cubic-bezier(0.32, 1.24, 0.4, 1);
+		}
+	}
+
+	&__tab {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		min-width: 0;
+		min-height: 44px;
+		flex: 1 1 auto;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		padding: 0.5rem 0.85rem;
+		border: var(--border-thin) solid transparent;
+		border-radius: 10px;
+		background: transparent;
+		color: var(--muted);
+		font-size: 0.74rem;
+		line-height: 1.2;
+		cursor: pointer;
+		transition:
+			border-color 0.22s ease,
+			background 0.22s ease,
+			color 0.22s ease,
+			transform 0.22s ease;
+
+		&:hover {
+			border-color: color-mix(in srgb, var(--cyan) 40%, var(--line));
+			color: var(--ink);
+		}
+
+		&:focus-visible {
+			outline: 2px solid color-mix(in srgb, var(--cyan) 60%, transparent);
+			outline-offset: 2px;
+		}
+
+		&.is-active {
+			border-color: color-mix(in srgb, var(--cyan) 52%, var(--line));
+			color: var(--ink);
+		}
+
+		&:active {
+			transform: translateY(1px) scale(0.99);
+		}
+	}
+
+	&__badge {
+		color: color-mix(in srgb, var(--cyan) 72%, var(--muted));
+		font:
+			800 0.58rem tokens.$font-mono,
+			monospace;
+	}
+
+	&__label {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
+@keyframes tab-strip-bubble {
+	0% {
+		scale: 1 1;
+	}
+	40% {
+		scale: 1.06 1.14;
+	}
+	100% {
+		scale: 1 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tab-strip {
+		&__indicator {
+			transition-duration: 0.01ms;
+
+			&.is-moving {
+				animation: none;
+			}
+		}
+		&__tab {
+			transition-duration: 0.01ms;
+		}
+	}
+}

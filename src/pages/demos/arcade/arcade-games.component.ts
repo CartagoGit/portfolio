@@ -1,12 +1,19 @@
 import {
 	ChangeDetectionStrategy,
 	Component,
+	computed,
+	inject,
 	type OnDestroy,
 	signal,
 } from '@angular/core';
+import { TranslateService } from '../../../lang/translate.service';
 import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
 import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
 import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
+import {
+	type ITabItem,
+	TabStripComponent,
+} from '../../../shared/ui/tab-strip/tab-strip.component';
 import { PanelUtilityComponent } from '../../../shared/ui/panel-shell/panel-utility.component';
 import { ArcadeTextPipe } from './arcade-text.pipe';
 import type { IArcadeGameId, IArcadeTab } from './arcade.types';
@@ -27,7 +34,8 @@ const ARCADE_TABS: readonly IArcadeTab[] = [
 ];
 
 /** 24×24 path data for the informational arcade chips. */
-const GAMEPAD_ICON = 'M8 8h8a5 5 0 0 1 5 5v3a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-3a5 5 0 0 1 5-5ZM8 12v4m-2-2h4m7-1h.01m2 2h.01M9 8l1-3h4l1 3';
+const GAMEPAD_ICON =
+	'M8 8h8a5 5 0 0 1 5 5v3a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-3a5 5 0 0 1 5-5ZM8 12v4m-2-2h4m7-1h.01m2 2h.01M9 8l1-3h4l1 3';
 const KEYBOARD_ICON = 'M3 6h18v12H3zM7 10h2m2 0h2m2 0h2M7 14h2m2 0h6';
 
 @Component({
@@ -43,36 +51,54 @@ const KEYBOARD_ICON = 'M3 6h18v12H3zM7 10h2m2 0h2m2 0h2M7 14h2m2 0h6';
 		RunnerGameComponent,
 		RpgBattleGameComponent,
 		ShooterGameComponent,
+		TabStripComponent,
 	],
 	templateUrl: './arcade-games.component.html',
 	styleUrl: './arcade-games.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { '[class.is-panel-fullscreen]': 'fullscreen()' },
 })
-export class ArcadeGamesComponent extends PanelFullscreenHost implements OnDestroy {
+export class ArcadeGamesComponent
+	extends PanelFullscreenHost
+	implements OnDestroy
+{
+	private readonly _translate = inject(TranslateService);
 	readonly tabs = ARCADE_TABS;
+	/** The tab items the shared strip renders. */
+	readonly tabItems = computed<readonly ITabItem[]>(() =>
+		this.tabs.map((tab, index) => ({
+			id: tab.id,
+			label: this._translate.instant(tab.labelKey),
+			badge: (index + 1).toString().padStart(2, '0'),
+		}))
+	);
 	readonly activeGame = signal<IArcadeGameId>('runner');
 	/** 24×24 path data for the informational arcade chips. */
 	readonly GAMEPAD_ICON = GAMEPAD_ICON;
 	readonly KEYBOARD_ICON = KEYBOARD_ICON;
 
-	select(id: IArcadeGameId): void {
-		this.activeGame.set(id);
+	select(id: IArcadeGameId | string): void {
+		const next = id as IArcadeGameId;
+		if (next === this.activeGame()) return;
+		this.activeGame.set(next);
 	}
 
 	onTabKeydown(event: KeyboardEvent, index: number): void {
-		const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+		const delta =
+			event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
 		if (!delta && event.key !== 'Home' && event.key !== 'End') return;
 		event.preventDefault();
-		const nextIndex = event.key === 'Home'
-			? 0
-			: event.key === 'End'
-				? this.tabs.length - 1
-				: (index + delta + this.tabs.length) % this.tabs.length;
+		const nextIndex =
+			event.key === 'Home'
+				? 0
+				: event.key === 'End'
+					? this.tabs.length - 1
+					: (index + delta + this.tabs.length) % this.tabs.length;
 		const next = this.tabs[nextIndex];
 		if (!next) return;
-		const tabs = (event.currentTarget as HTMLElement)
-			.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+		const tabs = (
+			event.currentTarget as HTMLElement
+		).parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
 		this.select(next.id);
 		queueMicrotask(() => tabs?.[nextIndex]?.focus());
 	}

@@ -1,33 +1,59 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, effect, type ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+	afterNextRender,
+	ChangeDetectionStrategy,
+	Component,
+	effect,
+	type ElementRef,
+	input,
+	signal,
+	viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TechTileBase } from '../tech-tile.directive';
+import { TechTileStatusComponent } from '../tech-tile-status.component';
 import { readTechLabPalette } from '../tech-lab.theme';
 
 type IGameState = 'ready' | 'running' | 'over';
 
 @Component({
 	selector: 'app-phaser-2d-tile',
-	imports: [TranslatePipe],
+	imports: [TranslatePipe, TechTileStatusComponent],
 	template: `
 		<div class="tech-tile">
 			<div class="tech-tile__viewport">
-				<div #host class="tech-tile__canvas-host"></div>
-				@if (loading()) {
-					<p class="tech-tile__status">{{ 'pages.demos.techLabLoading' | translate }}</p>
-				}
-				@if (failed()) {
-					<p class="tech-tile__status is-error">{{ 'pages.demos.techLabError' | translate }}</p>
-				}
+				<div
+					#host
+					class="tech-tile__canvas-host"></div>
+				<app-tech-tile-status
+					[status]="status()"
+					[library]="library"
+					[reason]="failure()"
+					(retry)="retry()" />
 			</div>
 			<div class="tech-tile__controls">
 				<div class="tech-tile__hud">
-					<span>{{ 'pages.demos.techLabScore' | translate }}: {{ score() }}</span>
-					<span>{{ 'pages.demos.techLabLives' | translate }}: {{ lives() }}</span>
+					<span>
+						{{ 'pages.demos.techLabScore' | translate }}:
+						{{ score() }}
+					</span>
+					<span>
+						{{ 'pages.demos.techLabLives' | translate }}:
+						{{ lives() }}
+					</span>
 				</div>
-				<button type="button" (click)="start()">
-					{{ (state() === 'running' ? 'pages.demos.techLabRestart' : 'pages.demos.techLabStart') | translate }}
+				<button
+					type="button"
+					(click)="start()">
+					{{
+						(state() === 'running'
+							? 'pages.demos.techLabRestart'
+							: 'pages.demos.techLabStart'
+						) | translate
+					}}
 				</button>
-				<p class="tech-tile__hint">{{ 'pages.demos.techLabHintMove' | translate }}</p>
+				<p class="tech-tile__hint">
+					{{ 'pages.demos.techLabHintMove' | translate }}
+				</p>
 			</div>
 		</div>
 	`,
@@ -36,8 +62,8 @@ type IGameState = 'ready' | 'running' | 'over';
 })
 export class Phaser2dTileComponent extends TechTileBase {
 	readonly resetToken = input.required<number>();
-	readonly loading = signal(true);
-	readonly failed = signal(false);
+	/** The library this tile demonstrates. */
+	readonly library = 'Phaser 2D';
 	readonly score = signal(0);
 	readonly lives = signal(3);
 	readonly state = signal<IGameState>('ready');
@@ -58,6 +84,12 @@ export class Phaser2dTileComponent extends TechTileBase {
 
 	start(): void {
 		this._start?.();
+	}
+
+	/** Boots the library again after a failure. */
+	retry(): void {
+		this.status.set('loading');
+		void this._boot();
 	}
 
 	private async _boot(): Promise<void> {
@@ -86,13 +118,26 @@ export class Phaser2dTileComponent extends TechTileBase {
 				}
 
 				create(): void {
-					this._player = this.add.rectangle(width / 2, height - 26, 96, 16, 0x32c8ff);
+					this._player = this.add.rectangle(
+						width / 2,
+						height - 26,
+						96,
+						16,
+						0x32c8ff
+					);
 					this._cursors = this.input.keyboard?.createCursorKeys();
-					this._keyA = this.input.keyboard?.addKey(phaser.Input.Keyboard.KeyCodes.A);
-					this._keyD = this.input.keyboard?.addKey(phaser.Input.Keyboard.KeyCodes.D);
-					this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-						this._pointerX = pointer.x;
-					});
+					this._keyA = this.input.keyboard?.addKey(
+						phaser.Input.Keyboard.KeyCodes.A
+					);
+					this._keyD = this.input.keyboard?.addKey(
+						phaser.Input.Keyboard.KeyCodes.D
+					);
+					this.input.on(
+						'pointermove',
+						(pointer: Phaser.Input.Pointer) => {
+							this._pointerX = pointer.x;
+						}
+					);
 				}
 
 				begin(): void {
@@ -108,20 +153,39 @@ export class Phaser2dTileComponent extends TechTileBase {
 				override update(time: number, delta: number): void {
 					if (!this._running || !this._player) return;
 					const speed = 0.32 * delta;
-					if (this._cursors?.left.isDown || this._keyA?.isDown) this._player.x -= speed;
-					if (this._cursors?.right.isDown || this._keyD?.isDown) this._player.x += speed;
-					if (this._pointerX !== undefined) this._player.x = this._pointerX;
-					this._player.x = phaser.Math.Clamp(this._player.x, 48, width - 48);
+					if (this._cursors?.left.isDown || this._keyA?.isDown)
+						this._player.x -= speed;
+					if (this._cursors?.right.isDown || this._keyD?.isDown)
+						this._player.x += speed;
+					if (this._pointerX !== undefined)
+						this._player.x = this._pointerX;
+					this._player.x = phaser.Math.Clamp(
+						this._player.x,
+						48,
+						width - 48
+					);
 
 					if (time > this._spawnAt) {
 						this._spawnAt = time + 680;
-						this._orbs.push(this.add.circle(phaser.Math.Between(40, width - 40), -12, 11, 0xb9ef73));
+						this._orbs.push(
+							this.add.circle(
+								phaser.Math.Between(40, width - 40),
+								-12,
+								11,
+								0xb9ef73
+							)
+						);
 					}
 
 					const bounds = this._player.getBounds();
 					this._orbs = this._orbs.filter((orb) => {
 						orb.y += 0.2 * delta;
-						if (phaser.Geom.Intersects.RectangleToRectangle(bounds, orb.getBounds())) {
+						if (
+							phaser.Geom.Intersects.RectangleToRectangle(
+								bounds,
+								orb.getBounds()
+							)
+						) {
 							orb.destroy();
 							owner.score.update((value) => value + 1);
 							return false;
@@ -149,16 +213,18 @@ export class Phaser2dTileComponent extends TechTileBase {
 				width,
 				height,
 				backgroundColor: palette.surface,
-				scale: { mode: phaser.Scale.FIT, autoCenter: phaser.Scale.CENTER_BOTH },
+				scale: {
+					mode: phaser.Scale.FIT,
+					autoCenter: phaser.Scale.CENTER_BOTH,
+				},
 				scene: [scene],
 			});
 			this._start = (): void => scene.begin();
 			this.track(() => game.destroy(true));
-			this.loading.set(false);
-		} catch {
+			this.markReady();
+		} catch (reason) {
 			if (this.destroyed) return;
-			this.loading.set(false);
-			this.failed.set(true);
+			this.markFailed(reason);
 		}
 	}
 }

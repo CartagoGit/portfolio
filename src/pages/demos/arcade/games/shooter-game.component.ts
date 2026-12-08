@@ -5,7 +5,10 @@ import {
 	signal,
 } from '@angular/core';
 import type { IArcadeCopyKey } from '../../../../lang/arcade.translation';
-import { ArcadeControlPadComponent, type IArcadeControlDirection } from '../arcade-control-pad.component';
+import {
+	ArcadeControlPadComponent,
+	type IArcadeControlDirection,
+} from '../arcade-control-pad.component';
 import { ArcadeGameShellComponent } from '../arcade-game-shell.component';
 import { ArcadeRafLoop } from '../arcade-raf-loop.helper';
 import { ArcadeTextPipe } from '../arcade-text.pipe';
@@ -34,7 +37,11 @@ const AIM_STEP = 6;
 @Component({
 	selector: 'app-shooter-game',
 	standalone: true,
-	imports: [ArcadeControlPadComponent, ArcadeGameShellComponent, ArcadeTextPipe],
+	imports: [
+		ArcadeControlPadComponent,
+		ArcadeGameShellComponent,
+		ArcadeTextPipe,
+	],
 	templateUrl: './shooter-game.component.html',
 	styleUrl: './shooter-game.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,10 +57,17 @@ export class ShooterGameComponent implements OnDestroy {
 	readonly hits = signal(0);
 	readonly shots = signal(0);
 	readonly aim = signal<IArcadePoint>({ x: 50, y: 50 });
-	readonly target = signal<IShooterTarget>({ id: 0, x: 50, y: 38, remainingMs: TARGET_DURATION_MS });
+	readonly target = signal<IShooterTarget>({
+		id: 0,
+		x: 50,
+		y: 38,
+		remainingMs: TARGET_DURATION_MS,
+	});
 	readonly impacts = signal<readonly IShooterImpact[]>([]);
 
-	private readonly _loop = new ArcadeRafLoop((deltaMs) => this.advance(deltaMs));
+	private readonly _loop = new ArcadeRafLoop((deltaMs) =>
+		this.advance(deltaMs)
+	);
 	private _elapsedMs = 0;
 	private _nextTargetId = 1;
 	private _nextImpactId = 1;
@@ -75,7 +89,9 @@ export class ShooterGameComponent implements OnDestroy {
 		if (this.phase() !== 'running') return;
 		const elapsed = Math.max(0, deltaMs);
 		this._elapsedMs += elapsed;
-		this.time.set(Math.max(0, Math.ceil((GAME_DURATION_MS - this._elapsedMs) / 1000)));
+		this.time.set(
+			Math.max(0, Math.ceil((GAME_DURATION_MS - this._elapsedMs) / 1000))
+		);
 
 		const target = this.target();
 		const remainingMs = target.remainingMs - elapsed;
@@ -113,16 +129,17 @@ export class ShooterGameComponent implements OnDestroy {
 			this.fire();
 			return;
 		}
-		const directions: Readonly<Record<string, readonly [number, number]>> = {
-			ArrowLeft: [-AIM_STEP, 0],
-			ArrowRight: [AIM_STEP, 0],
-			ArrowUp: [0, -AIM_STEP],
-			ArrowDown: [0, AIM_STEP],
-			a: [-AIM_STEP, 0],
-			d: [AIM_STEP, 0],
-			w: [0, -AIM_STEP],
-			s: [0, AIM_STEP],
-		};
+		const directions: Readonly<Record<string, readonly [number, number]>> =
+			{
+				ArrowLeft: [-AIM_STEP, 0],
+				ArrowRight: [AIM_STEP, 0],
+				ArrowUp: [0, -AIM_STEP],
+				ArrowDown: [0, AIM_STEP],
+				a: [-AIM_STEP, 0],
+				d: [AIM_STEP, 0],
+				w: [0, -AIM_STEP],
+				s: [0, AIM_STEP],
+			};
 		const direction = directions[event.key];
 		if (!direction) return;
 		event.preventDefault();
@@ -135,15 +152,33 @@ export class ShooterGameComponent implements OnDestroy {
 		if (!(target instanceof HTMLElement)) return;
 		const bounds = target.getBoundingClientRect();
 		const point = {
-			x: Math.min(100, Math.max(0, ((event.clientX - bounds.left) / Math.max(1, bounds.width)) * 100)),
-			y: Math.min(100, Math.max(0, ((event.clientY - bounds.top) / Math.max(1, bounds.height)) * 100)),
+			x: Math.min(
+				100,
+				Math.max(
+					0,
+					((event.clientX - bounds.left) /
+						Math.max(1, bounds.width)) *
+						100
+				)
+			),
+			y: Math.min(
+				100,
+				Math.max(
+					0,
+					((event.clientY - bounds.top) /
+						Math.max(1, bounds.height)) *
+						100
+				)
+			),
 		};
 		this.aim.set(point);
 		this._fireAt(point);
 	}
 
 	onControlDirection(direction: IArcadeControlDirection): void {
-		const moves: Readonly<Record<IArcadeControlDirection, readonly [number, number]>> = {
+		const moves: Readonly<
+			Record<IArcadeControlDirection, readonly [number, number]>
+		> = {
 			up: [0, -AIM_STEP],
 			down: [0, AIM_STEP],
 			left: [-AIM_STEP, 0],
@@ -172,7 +207,9 @@ export class ShooterGameComponent implements OnDestroy {
 
 		const nextHits = this.hits() + 1;
 		this.hits.set(nextHits);
-		this.score.update((score) => score + 100 + Math.round(target.remainingMs / 50));
+		this.score.update(
+			(score) => score + 100 + Math.round(target.remainingMs / 50)
+		);
 		this.statusKey.set('hit');
 		if (nextHits >= TARGET_GOAL) {
 			this.score.update((score) => score + 500 + this.lives() * 100);

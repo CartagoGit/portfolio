@@ -7,8 +7,11 @@ describe('RpsGameComponent', () => {
 		vi.useFakeTimers();
 		vi.spyOn(Math, 'random').mockReturnValue(0.7);
 		try {
-			await TestBed.configureTestingModule({ imports: [RpsGameComponent] }).compileComponents();
-			const component = TestBed.createComponent(RpsGameComponent).componentInstance;
+			await TestBed.configureTestingModule({
+				imports: [RpsGameComponent],
+			}).compileComponents();
+			const component =
+				TestBed.createComponent(RpsGameComponent).componentInstance;
 			component.play('rock');
 			component.play('paper');
 			expect(component.phase()).toBe('running');

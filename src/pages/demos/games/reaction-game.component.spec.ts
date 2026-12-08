@@ -6,7 +6,9 @@ describe('ReactionGameComponent', () => {
 	it('supports early, go, result and reset reaction phases', async () => {
 		vi.useFakeTimers();
 		try {
-			await TestBed.configureTestingModule({ imports: [ReactionGameComponent] }).compileComponents();
+			await TestBed.configureTestingModule({
+				imports: [ReactionGameComponent],
+			}).compileComponents();
 			const fixture = TestBed.createComponent(ReactionGameComponent);
 			const component = fixture.componentInstance;
 			component.start();

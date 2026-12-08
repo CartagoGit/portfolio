@@ -166,7 +166,23 @@
 		position: absolute;
 		inset: 0;
 	}
+	/*
+	 * A 3D demo owns its stage: the surface behind the geometry does not
+	 * follow the page theme, so the figure reads in every one of them.
+	 */
+	/*
+	 * A modifier and an element do not concatenate: the stage reaches the
+	 * elements of the block it modifies as a descendant.
+	 */
+	&--stage &__viewport,
+	&--stage &__canvas {
+		background: #0a0f18;
+	}
+	&__figure-tabs {
+		width: 100%;
+	}
 }
+
 @media (max-width: 760px) {
 	.tech-tile {
 		&__split {

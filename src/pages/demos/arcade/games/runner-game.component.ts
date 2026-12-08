@@ -5,7 +5,10 @@ import {
 	signal,
 } from '@angular/core';
 import type { IArcadeCopyKey } from '../../../../lang/arcade.translation';
-import { ArcadeControlPadComponent, type IArcadeControlDirection } from '../arcade-control-pad.component';
+import {
+	ArcadeControlPadComponent,
+	type IArcadeControlDirection,
+} from '../arcade-control-pad.component';
 import { ArcadeGameShellComponent } from '../arcade-game-shell.component';
 import { ArcadeRafLoop } from '../arcade-raf-loop.helper';
 import { ArcadeTextPipe } from '../arcade-text.pipe';
@@ -26,7 +29,11 @@ const GRAVITY = 1_080;
 @Component({
 	selector: 'app-runner-game',
 	standalone: true,
-	imports: [ArcadeControlPadComponent, ArcadeGameShellComponent, ArcadeTextPipe],
+	imports: [
+		ArcadeControlPadComponent,
+		ArcadeGameShellComponent,
+		ArcadeTextPipe,
+	],
 	templateUrl: './runner-game.component.html',
 	styleUrl: './runner-game.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,9 +49,13 @@ export class RunnerGameComponent implements OnDestroy {
 	readonly playerY = signal(0);
 	readonly hit = signal(false);
 	readonly hitSequence = signal(0);
-	readonly obstacles = signal<readonly IRunnerObstacle[]>(this._initialObstacles());
+	readonly obstacles = signal<readonly IRunnerObstacle[]>(
+		this._initialObstacles()
+	);
 
-	private readonly _loop = new ArcadeRafLoop((deltaMs) => this.advance(deltaMs));
+	private readonly _loop = new ArcadeRafLoop((deltaMs) =>
+		this.advance(deltaMs)
+	);
 	private _elapsedMs = 0;
 	private _spawnElapsedMs = 0;
 	private _nextObstacleId = 1;
@@ -74,11 +85,16 @@ export class RunnerGameComponent implements OnDestroy {
 		const elapsed = Math.max(0, deltaMs);
 		const seconds = Math.min(50, elapsed) / 1000;
 		this._elapsedMs += elapsed;
-		this.time.set(Math.max(0, Math.ceil((RUN_DURATION_MS - this._elapsedMs) / 1000)));
+		this.time.set(
+			Math.max(0, Math.ceil((RUN_DURATION_MS - this._elapsedMs) / 1000))
+		);
 
 		if (this._jumpVelocity !== 0 || this.playerY() > 0) {
 			this._jumpVelocity -= GRAVITY * seconds;
-			const nextY = Math.max(0, this.playerY() + this._jumpVelocity * seconds);
+			const nextY = Math.max(
+				0,
+				this.playerY() + this._jumpVelocity * seconds
+			);
 			this.playerY.set(nextY);
 			if (nextY === 0) this._jumpVelocity = 0;
 		}
@@ -95,13 +111,22 @@ export class RunnerGameComponent implements OnDestroy {
 		const nextObstacles: IRunnerObstacle[] = [];
 		for (const obstacle of this.obstacles()) {
 			const x = obstacle.x - speed * seconds;
-			const overlapsPlayer = x < PLAYER_X + 3.2 && x + obstacle.width > PLAYER_X - 2.6;
-			const collides = overlapsPlayer && !obstacle.passed && this.playerY() < 32;
-			const hasPassed = !obstacle.passed && x + obstacle.width < PLAYER_X - 2.6 && !collides;
+			const overlapsPlayer =
+				x < PLAYER_X + 3.2 && x + obstacle.width > PLAYER_X - 2.6;
+			const collides =
+				overlapsPlayer && !obstacle.passed && this.playerY() < 32;
+			const hasPassed =
+				!obstacle.passed &&
+				x + obstacle.width < PLAYER_X - 2.6 &&
+				!collides;
 			if (collides) collisions += 1;
 			if (hasPassed) passed += 1;
 			if (!collides && x + obstacle.width > -6) {
-				nextObstacles.push({ ...obstacle, x, passed: obstacle.passed || hasPassed });
+				nextObstacles.push({
+					...obstacle,
+					x,
+					passed: obstacle.passed || hasPassed,
+				});
 			}
 		}
 		this.obstacles.set(nextObstacles);

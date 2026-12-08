@@ -9,16 +9,27 @@ describe('MemoryGameComponent', () => {
 	it('matches pairs and completes an explicit round before reset', async () => {
 		vi.useFakeTimers();
 		try {
-			await TestBed.configureTestingModule({ imports: [MemoryGameComponent] }).compileComponents();
+			await TestBed.configureTestingModule({
+				imports: [MemoryGameComponent],
+			}).compileComponents();
 			const fixture = TestBed.createComponent(MemoryGameComponent);
 			const component = fixture.componentInstance;
 			for (const first of [0, 1, 2, 3, 4, 5]) {
-				const firstIndex = component.values().findIndex(
-					(value, index) => value === first && !component.matched().includes(index)
-				);
-				const secondIndex = component.values().findIndex(
-					(value, index) => index !== firstIndex && value === first && !component.matched().includes(index)
-				);
+				const firstIndex = component
+					.values()
+					.findIndex(
+						(value, index) =>
+							value === first &&
+							!component.matched().includes(index)
+					);
+				const secondIndex = component
+					.values()
+					.findIndex(
+						(value, index) =>
+							index !== firstIndex &&
+							value === first &&
+							!component.matched().includes(index)
+					);
 				component.openCard(firstIndex);
 				component.openCard(secondIndex);
 				vi.advanceTimersByTime(300);
@@ -30,7 +41,9 @@ describe('MemoryGameComponent', () => {
 			component.reset();
 			expect(component.phase()).toBe('ready');
 			expect(component.matched()).toEqual([]);
-			expect([...component.values()].sort((a, b) => a - b)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+			expect([...component.values()].sort((a, b) => a - b)).toEqual([
+				0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5,
+			]);
 			fixture.destroy();
 		} finally {
 			vi.useRealTimers();
@@ -38,9 +51,12 @@ describe('MemoryGameComponent', () => {
 	});
 
 	it('localizes state-specific card labels', async () => {
-		await TestBed.configureTestingModule({ imports: [MemoryGameComponent] }).compileComponents();
+		await TestBed.configureTestingModule({
+			imports: [MemoryGameComponent],
+		}).compileComponents();
 		TestBed.inject(TranslateService).setLocale('es');
-		const component = TestBed.createComponent(MemoryGameComponent).componentInstance;
+		const component =
+			TestBed.createComponent(MemoryGameComponent).componentInstance;
 		expect(component.label(0, 2)).toBe('Carta oculta de memoria 1');
 		component.open.set([0]);
 		expect(component.label(0, 2)).toBe('Carta abierta 3');

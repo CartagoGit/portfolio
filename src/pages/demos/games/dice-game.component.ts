@@ -23,7 +23,9 @@ export class DiceGameComponent implements OnDestroy {
 	readonly round = signal(0);
 	readonly total = signal(0);
 	readonly faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'] as const;
-	readonly average = computed(() => this.round() === 0 ? null : (this.total() / this.round()).toFixed(1));
+	readonly average = computed(() =>
+		this.round() === 0 ? null : (this.total() / this.round()).toFixed(1)
+	);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';

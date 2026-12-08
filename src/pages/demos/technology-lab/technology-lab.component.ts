@@ -1,39 +1,55 @@
-import { isPlatformBrowser, NgComponentOutlet } from '@angular/common';
+import { NgComponentOutlet } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
 	effect,
-	type ElementRef,
 	inject,
 	type OnDestroy,
-	PLATFORM_ID,
 	signal,
 	type Type,
-	viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { TranslateService } from '../../../lang/translate.service';
 import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
 import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
 import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
+import {
+	type ITabItem,
+	TabStripComponent,
+} from '../../../shared/ui/tab-strip/tab-strip.component';
 import { PanelUtilityComponent } from '../../../shared/ui/panel-shell/panel-utility.component';
-import { nextRovingIndex } from '../../home/hero-monitor/hero-monitor-motion.helper';
-import { type ITechTile, type ITechTileId, TECH_TILES } from './technology-lab.catalog';
+import {
+	type ITechTile,
+	type ITechTileId,
+	TECH_TILES,
+} from './technology-lab.catalog';
 
 /**
  * Every tile lives in its own lazy chunk: the host stays small and only the
  * visible demo (plus its vendor library) is fetched.
  */
-const TILE_LOADERS: Readonly<Record<ITechTileId, () => Promise<Type<unknown>>>> = {
-	three: async () => (await import('./tiles/three-tile.component')).ThreeTileComponent,
-	excalidraw: async () => (await import('./tiles/excalidraw-tile.component')).ExcalidrawTileComponent,
-	monaco: async () => (await import('./tiles/monaco-tile.component')).MonacoTileComponent,
-	echarts: async () => (await import('./tiles/echarts-tile.component')).EChartsTileComponent,
+const TILE_LOADERS: Readonly<
+	Record<ITechTileId, () => Promise<Type<unknown>>>
+> = {
+	three: async () =>
+		(await import('./tiles/three-tile.component')).ThreeTileComponent,
+	excalidraw: async () =>
+		(await import('./tiles/excalidraw-tile.component'))
+			.ExcalidrawTileComponent,
+	monaco: async () =>
+		(await import('./tiles/monaco-tile.component')).MonacoTileComponent,
+	echarts: async () =>
+		(await import('./tiles/echarts-tile.component')).EChartsTileComponent,
 	d3: async () => (await import('./tiles/d3-tile.component')).D3TileComponent,
-	gsap: async () => (await import('./tiles/gsap-tile.component')).GsapTileComponent,
-	phaser2d: async () => (await import('./tiles/phaser-2d-tile.component')).Phaser2dTileComponent,
-	phaser3d: async () => (await import('./tiles/phaser-3d-tile.component')).Phaser3dTileComponent,
+	gsap: async () =>
+		(await import('./tiles/gsap-tile.component')).GsapTileComponent,
+	phaser2d: async () =>
+		(await import('./tiles/phaser-2d-tile.component'))
+			.Phaser2dTileComponent,
+	phaser3d: async () =>
+		(await import('./tiles/phaser-3d-tile.component'))
+			.Phaser3dTileComponent,
 };
 
 const FALLBACK_TILE: ITechTile = {
@@ -50,13 +66,23 @@ const RESET_ICON = 'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5';
 
 @Component({
 	selector: 'app-technology-lab',
-	imports: [NgComponentOutlet, PanelFullscreenComponent, PanelShellComponent, PanelUtilityComponent, TranslatePipe],
+	imports: [
+		NgComponentOutlet,
+		PanelFullscreenComponent,
+		PanelShellComponent,
+		PanelUtilityComponent,
+		TranslatePipe,
+		TabStripComponent,
+	],
 	templateUrl: './technology-lab.component.html',
 	styleUrl: './technology-lab.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { '[class.is-panel-fullscreen]': 'fullscreen()' },
 })
-export class TechnologyLabComponent extends PanelFullscreenHost implements OnDestroy {
+export class TechnologyLabComponent
+	extends PanelFullscreenHost
+	implements OnDestroy
+{
 	readonly tiles = TECH_TILES;
 	readonly active = signal<ITechTileId>('three');
 	readonly infoOpen = signal(false);
@@ -70,15 +96,23 @@ export class TechnologyLabComponent extends PanelFullscreenHost implements OnDes
 	readonly locale = signal('en');
 	/** Panel title: lead and emphasis read as one sentence. */
 	readonly titleText = computed(
-		() => `${this._translate.instant('pages.demos.techLabTitleLead')} ${this._translate.instant('pages.demos.techLabTitleEmphasis')}`,
+		() =>
+			`${this._translate.instant('pages.demos.techLabTitleLead')} ${this._translate.instant('pages.demos.techLabTitleEmphasis')}`
+	);
+	/** The tab items the shared strip renders. */
+	readonly tabItems = computed<readonly ITabItem[]>(() =>
+		this.tiles.map((tile, index) => ({
+			id: tile.id,
+			label: tile.name,
+			badge: (index + 1).toString().padStart(2, '0'),
+		}))
 	);
 	readonly activeTile = computed(
-		(): ITechTile => TECH_TILES.find(({ id }) => id === this.active()) ?? FALLBACK_TILE,
+		(): ITechTile =>
+			TECH_TILES.find(({ id }) => id === this.active()) ?? FALLBACK_TILE
 	);
 
-	private readonly _platformId = inject(PLATFORM_ID);
 	private readonly _translate = inject(TranslateService);
-	private readonly _stage = viewChild<ElementRef<HTMLElement>>('stage');
 	private _request = 0;
 	private _alive = true;
 
@@ -98,29 +132,11 @@ export class TechnologyLabComponent extends PanelFullscreenHost implements OnDes
 		this._alive = false;
 	}
 
-	select(id: ITechTileId): void {
-		if (id === this.active()) return;
+	select(id: ITechTileId | string): void {
+		const next = id as ITechTileId;
+		if (next === this.active()) return;
 		this.infoOpen.set(false);
-		this.active.set(id);
-	}
-
-	navigate(event: KeyboardEvent, id: ITechTileId): void {
-		const index = nextRovingIndex({
-			key: event.key,
-			current: TECH_TILES.findIndex((tile) => tile.id === id),
-			count: TECH_TILES.length,
-			columns: 4,
-		});
-		const next = index === null ? undefined : TECH_TILES[index];
-		if (!next) return;
-		event.preventDefault();
-		this.select(next.id);
-		if (!isPlatformBrowser(this._platformId)) return;
-		queueMicrotask(() => {
-			this._stage()?.nativeElement.ownerDocument
-				.getElementById(`tech-tab-${next.id}`)
-				?.focus();
-		});
+		this.active.set(next);
 	}
 
 	toggleInfo(): void {
@@ -133,6 +149,12 @@ export class TechnologyLabComponent extends PanelFullscreenHost implements OnDes
 			return;
 		}
 		this.resetToken.update((token) => token + 1);
+	}
+
+	/** Loads the active tile again, after the chunk failed to arrive. */
+	reload(): void {
+		this.tileComponent.set(null);
+		void this._loadTile(this.active());
 	}
 
 	private async _loadTile(id: ITechTileId): Promise<void> {

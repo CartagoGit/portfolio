@@ -3,7 +3,9 @@ import { RunnerGameComponent } from './runner-game.component';
 
 describe('RunnerGameComponent', () => {
 	it('jumps obstacles and loses a life on a grounded collision', async () => {
-		await TestBed.configureTestingModule({ imports: [RunnerGameComponent] }).compileComponents();
+		await TestBed.configureTestingModule({
+			imports: [RunnerGameComponent],
+		}).compileComponents();
 		const fixture = TestBed.createComponent(RunnerGameComponent);
 		const component = fixture.componentInstance;
 		component.start();
@@ -19,16 +21,26 @@ describe('RunnerGameComponent', () => {
 	});
 
 	it('exposes its phase on the host and awards cleared obstacles', async () => {
-		await TestBed.configureTestingModule({ imports: [RunnerGameComponent] }).compileComponents();
+		await TestBed.configureTestingModule({
+			imports: [RunnerGameComponent],
+		}).compileComponents();
 		const fixture = TestBed.createComponent(RunnerGameComponent);
 		fixture.detectChanges();
 		const component = fixture.componentInstance;
-		expect((fixture.nativeElement as HTMLElement).getAttribute('data-game-state')).toBe('ready');
+		expect(
+			(fixture.nativeElement as HTMLElement).getAttribute(
+				'data-game-state'
+			)
+		).toBe('ready');
 		component.start();
 		component.obstacles.set([{ id: 8, x: 5, width: 4, passed: false }]);
 		component.advance(16);
 		fixture.detectChanges();
 		expect(component.score()).toBe(100);
-		expect((fixture.nativeElement as HTMLElement).getAttribute('data-game-state')).toBe('running');
+		expect(
+			(fixture.nativeElement as HTMLElement).getAttribute(
+				'data-game-state'
+			)
+		).toBe('running');
 	});
 });

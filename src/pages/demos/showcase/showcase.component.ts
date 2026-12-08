@@ -1,12 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type OnDestroy, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	inject,
+	type OnDestroy,
+	signal,
+} from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { TranslateService } from '../../../lang/translate.service';
 import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
 import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
 import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
+import {
+	type ITabItem,
+	TabStripComponent,
+} from '../../../shared/ui/tab-strip/tab-strip.component';
 import { PanelUtilityComponent } from '../../../shared/ui/panel-shell/panel-utility.component';
 
-type IShowcaseScene = 'depth' | 'flow' | 'signal' | 'latency' | 'particles' | 'orbits';
+type IShowcaseScene =
+	'depth' | 'flow' | 'signal' | 'latency' | 'particles' | 'orbits';
 
 interface IShowcaseTab {
 	readonly id: IShowcaseScene;
@@ -19,7 +31,11 @@ const SHOWCASE_TABS: readonly IShowcaseTab[] = [
 	{ id: 'flow', index: '02', labelKey: 'pages.demos.showcaseTabFlow' },
 	{ id: 'signal', index: '03', labelKey: 'pages.demos.showcaseTabSignal' },
 	{ id: 'latency', index: '04', labelKey: 'pages.demos.showcaseTabLatency' },
-	{ id: 'particles', index: '05', labelKey: 'pages.demos.showcaseTabParticles' },
+	{
+		id: 'particles',
+		index: '05',
+		labelKey: 'pages.demos.showcaseTabParticles',
+	},
 	{ id: 'orbits', index: '06', labelKey: 'pages.demos.showcaseTabOrbits' },
 ];
 const INITIAL_SIGNAL_BARS = [42, 68, 36, 84, 57, 76, 48, 92] as const;
@@ -30,14 +46,31 @@ const RESET_ICON = 'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5';
 
 @Component({
 	selector: 'app-demos-showcase',
-	imports: [PanelFullscreenComponent, PanelShellComponent, PanelUtilityComponent, TranslatePipe],
+	imports: [
+		PanelFullscreenComponent,
+		PanelShellComponent,
+		PanelUtilityComponent,
+		TranslatePipe,
+		TabStripComponent,
+	],
 	templateUrl: './showcase.component.html',
 	styleUrl: './showcase.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { '[class.is-panel-fullscreen]': 'fullscreen()' },
 })
-export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy {
+export class ShowcaseComponent
+	extends PanelFullscreenHost
+	implements OnDestroy
+{
 	readonly tabs = SHOWCASE_TABS;
+	/** The tab items the shared strip renders. */
+	readonly tabItems = computed<readonly ITabItem[]>(() =>
+		this.tabs.map((tab) => ({
+			id: tab.id,
+			label: this._translate.instant(tab.labelKey),
+			badge: tab.index,
+		}))
+	);
 	readonly activeScene = signal<IShowcaseScene>('depth');
 	readonly pointer = signal({ x: 0, y: 0 });
 	readonly signalRevision = signal(0);
@@ -51,13 +84,15 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 	readonly RESET_ICON = RESET_ICON;
 	/** Panel title: lead and emphasis read as one sentence. */
 	readonly titleText = computed(
-		() => `${this._translate.instant('pages.demos.showcaseTitleLead')} ${this._translate.instant('pages.demos.showcaseTitleEmphasis')}`,
+		() =>
+			`${this._translate.instant('pages.demos.showcaseTitleLead')} ${this._translate.instant('pages.demos.showcaseTitleEmphasis')}`
 	);
 	readonly rotateX = computed(() => `${-this.pointer().y * 13}deg`);
 	readonly rotateY = computed(() => `${this.pointer().x * 15}deg`);
-	readonly sceneLabelKey = computed(() =>
-		SHOWCASE_TABS.find(({ id }) => id === this.activeScene())?.labelKey
-		?? 'pages.demos.showcaseTabDepth',
+	readonly sceneLabelKey = computed(
+		() =>
+			SHOWCASE_TABS.find(({ id }) => id === this.activeScene())
+				?.labelKey ?? 'pages.demos.showcaseTabDepth'
 	);
 	readonly sceneReadout = computed(() => {
 		switch (this.activeScene()) {
@@ -66,7 +101,11 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 			case 'flow':
 				return `${String(this.flowVariant() + 1).padStart(2, '0')} / 03`;
 			case 'signal': {
-				const average = this.signalBars().reduce((total, value) => total + value, 0) / this.signalBars().length;
+				const average =
+					this.signalBars().reduce(
+						(total, value) => total + value,
+						0
+					) / this.signalBars().length;
 				return `AVG ${Math.round(average)}%`;
 			}
 			case 'latency':
@@ -85,8 +124,10 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 		super.ngOnDestroy();
 	}
 
-	selectScene(scene: IShowcaseScene): void {
-		this.activeScene.set(scene);
+	selectScene(scene: IShowcaseScene | string): void {
+		const next = scene as IShowcaseScene;
+		if (next === this.activeScene()) return;
+		this.activeScene.set(next);
 	}
 
 	moveScene(event: PointerEvent): void {
@@ -95,36 +136,53 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 		if (!(target instanceof HTMLElement)) return;
 		const bounds = target.getBoundingClientRect();
 		this.pointer.set({
-			x: ((event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5) * 2,
-			y: ((event.clientY - bounds.top) / Math.max(1, bounds.height) - 0.5) * 2,
+			x:
+				((event.clientX - bounds.left) / Math.max(1, bounds.width) -
+					0.5) *
+				2,
+			y:
+				((event.clientY - bounds.top) / Math.max(1, bounds.height) -
+					0.5) *
+				2,
 		});
 	}
 
 	beginScene(event: PointerEvent): void {
 		if (this.activeScene() !== 'depth') return;
 		this._dragging = true;
-		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+		(event.currentTarget as HTMLElement).setPointerCapture?.(
+			event.pointerId
+		);
 		this.moveScene(event);
 	}
 
 	endScene(event: PointerEvent): void {
 		this._dragging = false;
 		const target = event.currentTarget as HTMLElement;
-		if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId);
+		if (target.hasPointerCapture?.(event.pointerId))
+			target.releasePointerCapture(event.pointerId);
 	}
 
 	interactScene(): void {
 		switch (this.activeScene()) {
 			case 'depth':
-				this.pointer.set({ x: Math.random() * 1.6 - 0.8, y: Math.random() * 1.2 - 0.6 });
+				this.pointer.set({
+					x: Math.random() * 1.6 - 0.8,
+					y: Math.random() * 1.2 - 0.6,
+				});
 				break;
 			case 'flow':
 				this.stepFlow(1);
 				break;
 			case 'signal':
-				this.signalBars.set(this.signalBars().map((value, index) =>
-					30 + ((value + this.signalRevision() * 11 + index * 7) % 66),
-				));
+				this.signalBars.set(
+					this.signalBars().map(
+						(value, index) =>
+							30 +
+							((value + this.signalRevision() * 11 + index * 7) %
+								66)
+					)
+				);
 				break;
 			case 'latency':
 				this.latency.set(12 + Math.round(Math.random() * 120));
@@ -140,7 +198,11 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 	}
 
 	onStageKeydown(event: KeyboardEvent): void {
-		if (event.target instanceof HTMLElement && event.target.closest('button')) return;
+		if (
+			event.target instanceof HTMLElement &&
+			event.target.closest('button')
+		)
+			return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			this.interactScene();
@@ -148,12 +210,35 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 		}
 		if (!event.key.startsWith('Arrow')) return;
 		event.preventDefault();
-		const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+		const direction =
+			event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
 		if (this.activeScene() === 'depth') {
 			const pointer = this.pointer();
 			this.pointer.set({
-				x: Math.max(-1, Math.min(1, pointer.x + (event.key === 'ArrowRight' ? 0.15 : event.key === 'ArrowLeft' ? -0.15 : 0))),
-				y: Math.max(-1, Math.min(1, pointer.y + (event.key === 'ArrowDown' ? 0.15 : event.key === 'ArrowUp' ? -0.15 : 0))),
+				x: Math.max(
+					-1,
+					Math.min(
+						1,
+						pointer.x +
+							(event.key === 'ArrowRight'
+								? 0.15
+								: event.key === 'ArrowLeft'
+									? -0.15
+									: 0)
+					)
+				),
+				y: Math.max(
+					-1,
+					Math.min(
+						1,
+						pointer.y +
+							(event.key === 'ArrowDown'
+								? 0.15
+								: event.key === 'ArrowUp'
+									? -0.15
+									: 0)
+					)
+				),
 			});
 			return;
 		}
@@ -166,15 +251,27 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 				this.stepFlow(direction);
 				break;
 			case 'signal':
-				this.signalBars.set(direction > 0
-					? [...this.signalBars().slice(1), this.signalBars()[0] ?? 42]
-					: [this.signalBars().at(-1) ?? 92, ...this.signalBars().slice(0, -1)]);
+				this.signalBars.set(
+					direction > 0
+						? [
+								...this.signalBars().slice(1),
+								this.signalBars()[0] ?? 42,
+							]
+						: [
+								this.signalBars().at(-1) ?? 92,
+								...this.signalBars().slice(0, -1),
+							]
+				);
 				break;
 			case 'latency':
-				this.latency.update((latency) => Math.max(12, Math.min(132, latency + direction * 8)));
+				this.latency.update((latency) =>
+					Math.max(12, Math.min(132, latency + direction * 8))
+				);
 				break;
 			case 'particles':
-				this.particleSeed.update((seed) => Math.max(0, seed + direction));
+				this.particleSeed.update((seed) =>
+					Math.max(0, seed + direction)
+				);
 				break;
 			case 'orbits':
 				this.stepOrbit(direction);
@@ -214,18 +311,21 @@ export class ShowcaseComponent extends PanelFullscreenHost implements OnDestroy 
 	}
 
 	onTabsKeydown(event: KeyboardEvent, index: number): void {
-		const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+		const delta =
+			event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
 		if (!delta && event.key !== 'Home' && event.key !== 'End') return;
 		event.preventDefault();
-		const nextIndex = event.key === 'Home'
-			? 0
-			: event.key === 'End'
-				? this.tabs.length - 1
-				: (index + delta + this.tabs.length) % this.tabs.length;
+		const nextIndex =
+			event.key === 'Home'
+				? 0
+				: event.key === 'End'
+					? this.tabs.length - 1
+					: (index + delta + this.tabs.length) % this.tabs.length;
 		const scene = this.tabs[nextIndex];
 		if (!scene) return;
-		const tabs = (event.currentTarget as HTMLElement | null)
-			?.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+		const tabs = (
+			event.currentTarget as HTMLElement | null
+		)?.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
 		this.selectScene(scene.id);
 		queueMicrotask(() => tabs?.[nextIndex]?.focus());
 	}

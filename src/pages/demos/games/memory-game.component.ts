@@ -47,7 +47,13 @@ export class MemoryGameComponent implements OnDestroy {
 
 	openCard(index: number): void {
 		const open = this.open();
-		if (this.phase() === 'result' || open.length === 2 || open.includes(index) || this.matched().includes(index)) return;
+		if (
+			this.phase() === 'result' ||
+			open.length === 2 ||
+			open.includes(index) ||
+			this.matched().includes(index)
+		)
+			return;
 		if (this.phase() === 'ready') this.phase.set('running');
 		const next = [...open, index];
 		this.open.set(next);
@@ -57,17 +63,24 @@ export class MemoryGameComponent implements OnDestroy {
 		if (first === undefined || second === undefined) return;
 		const matches = this.values()[first] === this.values()[second];
 		this.feedback.set(matches ? 'correct' : 'wrong');
-		this._timer = setTimeout(() => {
-			if (matches) {
-				const matched = [...this.matched(), first, second];
-				this.matched.set(matched);
-				if (matched.length === this.values().length) {
-					this.phase.set('result');
-					this.best.update((best) => best === null ? this.moves() : Math.min(best, this.moves()));
+		this._timer = setTimeout(
+			() => {
+				if (matches) {
+					const matched = [...this.matched(), first, second];
+					this.matched.set(matched);
+					if (matched.length === this.values().length) {
+						this.phase.set('result');
+						this.best.update((best) =>
+							best === null
+								? this.moves()
+								: Math.min(best, this.moves())
+						);
+					}
 				}
-			}
-			this.open.set([]);
-		}, matches ? 280 : 650);
+				this.open.set([]);
+			},
+			matches ? 280 : 650
+		);
 	}
 
 	reset(): void {
@@ -83,16 +96,26 @@ export class MemoryGameComponent implements OnDestroy {
 
 	label(index: number, value: number): string {
 		if (this.matched().includes(index)) {
-			return this._translate.instant('pages.demos.memoryMatchedAria', { value: value + 1 });
+			return this._translate.instant('pages.demos.memoryMatchedAria', {
+				value: value + 1,
+			});
 		}
 		if (this.open().includes(index)) {
-			return this._translate.instant('pages.demos.memoryOpenAria', { value: value + 1 });
+			return this._translate.instant('pages.demos.memoryOpenAria', {
+				value: value + 1,
+			});
 		}
-		return this._translate.instant('pages.demos.memoryHiddenAria', { index: index + 1 });
+		return this._translate.instant('pages.demos.memoryHiddenAria', {
+			index: index + 1,
+		});
 	}
 
 	onGridKeydown(event: KeyboardEvent, index: number): void {
-		const result = moveGridFocus(event, { index, itemCount: this.values().length, columns: 4 });
+		const result = moveGridFocus(event, {
+			index,
+			itemCount: this.values().length,
+			columns: 4,
+		});
 		if (result) this.focusedCard.set(result.index);
 	}
 

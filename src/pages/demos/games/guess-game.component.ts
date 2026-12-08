@@ -1,7 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	signal,
+} from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 
-type IGuessState = 'idle' | 'low' | 'high' | 'correct' | 'invalid' | 'exhausted';
+type IGuessState =
+	'idle' | 'low' | 'high' | 'correct' | 'invalid' | 'exhausted';
 type IGuessPhase = 'ready' | 'running' | 'result';
 const GUESS_MAX_ATTEMPTS = 7;
 
@@ -21,15 +27,21 @@ export class GuessGameComponent {
 	readonly phase = signal<IGuessPhase>('ready');
 	readonly state = signal<IGuessState>('idle');
 	readonly maxAttempts = GUESS_MAX_ATTEMPTS;
-	readonly remaining = computed(() => Math.max(0, GUESS_MAX_ATTEMPTS - this.attempts()));
+	readonly remaining = computed(() =>
+		Math.max(0, GUESS_MAX_ATTEMPTS - this.attempts())
+	);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
-		return this.state() === 'correct' ? 'pages.demos.arcade.won' : 'pages.demos.arcade.lost';
+		return this.state() === 'correct'
+			? 'pages.demos.arcade.won'
+			: 'pages.demos.arcade.lost';
 	});
-	readonly feedbackKey = computed(() => this.state() === 'exhausted'
-		? 'pages.demos.arcade.lost'
-		: `pages.demos.guess${this.state()[0]!.toUpperCase()}${this.state().slice(1)}`);
+	readonly feedbackKey = computed(() =>
+		this.state() === 'exhausted'
+			? 'pages.demos.arcade.lost'
+			: `pages.demos.guess${this.state()[0]!.toUpperCase()}${this.state().slice(1)}`
+	);
 
 	setGuess(event: Event): void {
 		const raw = (event.currentTarget as HTMLInputElement).value.trim();
@@ -40,7 +52,12 @@ export class GuessGameComponent {
 	submit(): void {
 		if (this.phase() === 'result') return;
 		const guess = this.guessValue();
-		if (guess === null || !Number.isInteger(guess) || guess < 1 || guess > 50) {
+		if (
+			guess === null ||
+			!Number.isInteger(guess) ||
+			guess < 1 ||
+			guess > 50
+		) {
 			this.state.set('invalid');
 			return;
 		}

@@ -5,7 +5,10 @@ import {
 	signal,
 } from '@angular/core';
 import type { IArcadeCopyKey } from '../../../../lang/arcade.translation';
-import { ArcadeControlPadComponent, type IArcadeControlDirection } from '../arcade-control-pad.component';
+import {
+	ArcadeControlPadComponent,
+	type IArcadeControlDirection,
+} from '../arcade-control-pad.component';
 import { ArcadeGameShellComponent } from '../arcade-game-shell.component';
 import { ArcadeRafLoop } from '../arcade-raf-loop.helper';
 import { ArcadeTextPipe } from '../arcade-text.pipe';
@@ -36,16 +39,28 @@ const MAZE_ROWS = [
 	'#########',
 ] as const;
 const MAZE_CELLS: readonly IMazeCell[] = MAZE_ROWS.flatMap((row, y) =>
-	[...row].map((cell, x) => ({ id: `${x}-${y}`, x, y, wall: cell === '#' })),
+	[...row].map((cell, x) => ({ id: `${x}-${y}`, x, y, wall: cell === '#' }))
 );
 const PLAYER_START: IMazePosition = { x: 1, y: 1 };
 const GUARDIAN_ROUTE: readonly IMazePosition[] = [
-	{ x: 7, y: 5 }, { x: 6, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 4 },
-	{ x: 5, y: 3 }, { x: 5, y: 2 }, { x: 5, y: 1 }, { x: 6, y: 1 },
-	{ x: 7, y: 1 }, { x: 7, y: 2 }, { x: 7, y: 3 }, { x: 7, y: 4 },
+	{ x: 7, y: 5 },
+	{ x: 6, y: 5 },
+	{ x: 5, y: 5 },
+	{ x: 5, y: 4 },
+	{ x: 5, y: 3 },
+	{ x: 5, y: 2 },
+	{ x: 5, y: 1 },
+	{ x: 6, y: 1 },
+	{ x: 7, y: 1 },
+	{ x: 7, y: 2 },
+	{ x: 7, y: 3 },
+	{ x: 7, y: 4 },
 ];
 const INITIAL_CRYSTALS: readonly IMazePosition[] = [
-	{ x: 7, y: 1 }, { x: 3, y: 3 }, { x: 5, y: 5 }, { x: 1, y: 5 },
+	{ x: 7, y: 1 },
+	{ x: 3, y: 3 },
+	{ x: 5, y: 5 },
+	{ x: 1, y: 5 },
 ];
 const GAME_DURATION_MS = 60_000;
 const PATROL_STEP_MS = 650;
@@ -53,7 +68,11 @@ const PATROL_STEP_MS = 650;
 @Component({
 	selector: 'app-maze-collector-game',
 	standalone: true,
-	imports: [ArcadeControlPadComponent, ArcadeGameShellComponent, ArcadeTextPipe],
+	imports: [
+		ArcadeControlPadComponent,
+		ArcadeGameShellComponent,
+		ArcadeTextPipe,
+	],
 	templateUrl: './maze-collector-game.component.html',
 	styleUrl: './maze-collector-game.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,11 +87,15 @@ export class MazeCollectorGameComponent implements OnDestroy {
 	readonly time = signal(Math.ceil(GAME_DURATION_MS / 1000));
 	readonly statusKey = signal<IArcadeCopyKey>('ready');
 	readonly player = signal<IMazePosition>(PLAYER_START);
-	readonly guardian = signal<IMazePosition>(GUARDIAN_ROUTE[0] ?? PLAYER_START);
+	readonly guardian = signal<IMazePosition>(
+		GUARDIAN_ROUTE[0] ?? PLAYER_START
+	);
 	readonly crystals = signal<readonly IMazePosition[]>(INITIAL_CRYSTALS);
 	readonly effects = signal<readonly IMazeEffect[]>([]);
 
-	private readonly _loop = new ArcadeRafLoop((deltaMs) => this.advance(deltaMs));
+	private readonly _loop = new ArcadeRafLoop((deltaMs) =>
+		this.advance(deltaMs)
+	);
 	private _elapsedMs = 0;
 	private _patrolElapsedMs = 0;
 	private _patrolIndex = 0;
@@ -97,14 +120,19 @@ export class MazeCollectorGameComponent implements OnDestroy {
 		const elapsed = Math.max(0, deltaMs);
 		this._elapsedMs += elapsed;
 		this._patrolElapsedMs += elapsed;
-		this.time.set(Math.max(0, Math.ceil((GAME_DURATION_MS - this._elapsedMs) / 1000)));
+		this.time.set(
+			Math.max(0, Math.ceil((GAME_DURATION_MS - this._elapsedMs) / 1000))
+		);
 
 		if (this._patrolElapsedMs >= PATROL_STEP_MS) {
 			const steps = Math.floor(this._patrolElapsedMs / PATROL_STEP_MS);
 			this._patrolElapsedMs %= PATROL_STEP_MS;
 			for (let step = 0; step < steps; step += 1) {
-				this._patrolIndex = (this._patrolIndex + 1) % GUARDIAN_ROUTE.length;
-				this.guardian.set(GUARDIAN_ROUTE[this._patrolIndex] ?? PLAYER_START);
+				this._patrolIndex =
+					(this._patrolIndex + 1) % GUARDIAN_ROUTE.length;
+				this.guardian.set(
+					GUARDIAN_ROUTE[this._patrolIndex] ?? PLAYER_START
+				);
 				this._handleCollision();
 				if (this.phase() !== 'running') return;
 			}
@@ -114,7 +142,8 @@ export class MazeCollectorGameComponent implements OnDestroy {
 	}
 
 	move(xDelta: -1 | 0 | 1, yDelta: -1 | 0 | 1): void {
-		if (this.phase() !== 'running' || (xDelta === 0 && yDelta === 0)) return;
+		if (this.phase() !== 'running' || (xDelta === 0 && yDelta === 0))
+			return;
 		const player = this.player();
 		const next = { x: player.x + xDelta, y: player.y + yDelta };
 		if (this._isWall(next)) return;
@@ -123,7 +152,9 @@ export class MazeCollectorGameComponent implements OnDestroy {
 		this._handleCollision();
 		if (collides || this.phase() !== 'running') return;
 
-		const remaining = this.crystals().filter((crystal) => !this._samePosition(crystal, next));
+		const remaining = this.crystals().filter(
+			(crystal) => !this._samePosition(crystal, next)
+		);
 		if (remaining.length !== this.crystals().length) {
 			this.crystals.set(remaining);
 			this.score.update((score) => score + 100);
@@ -139,9 +170,17 @@ export class MazeCollectorGameComponent implements OnDestroy {
 
 	onKeydown(event: KeyboardEvent): void {
 		const key = event.key.toLowerCase();
-		const moves: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
-			arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0],
-			arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
+		const moves: Readonly<
+			Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>
+		> = {
+			arrowleft: [-1, 0],
+			a: [-1, 0],
+			arrowright: [1, 0],
+			d: [1, 0],
+			arrowup: [0, -1],
+			w: [0, -1],
+			arrowdown: [0, 1],
+			s: [0, 1],
 		};
 		const move = moves[key];
 		if (!move) return;
@@ -152,7 +191,9 @@ export class MazeCollectorGameComponent implements OnDestroy {
 	onPointerDown(event: PointerEvent): void {
 		if (this.phase() !== 'running') return;
 		this._pointerStart = { x: event.clientX, y: event.clientY };
-		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+		(event.currentTarget as HTMLElement).setPointerCapture?.(
+			event.pointerId
+		);
 	}
 
 	onPointerUp(event: PointerEvent): void {
@@ -162,12 +203,15 @@ export class MazeCollectorGameComponent implements OnDestroy {
 		const deltaX = event.clientX - start.x;
 		const deltaY = event.clientY - start.y;
 		if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 18) return;
-		if (Math.abs(deltaX) > Math.abs(deltaY)) this.move(deltaX < 0 ? -1 : 1, 0);
+		if (Math.abs(deltaX) > Math.abs(deltaY))
+			this.move(deltaX < 0 ? -1 : 1, 0);
 		else this.move(0, deltaY < 0 ? -1 : 1);
 	}
 
 	onControlDirection(direction: IArcadeControlDirection): void {
-		const moves: Readonly<Record<IArcadeControlDirection, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
+		const moves: Readonly<
+			Record<IArcadeControlDirection, readonly [-1 | 0 | 1, -1 | 0 | 1]>
+		> = {
 			up: [0, -1],
 			down: [0, 1],
 			left: [-1, 0],
@@ -186,11 +230,15 @@ export class MazeCollectorGameComponent implements OnDestroy {
 	}
 
 	hasCrystal(cell: IMazeCell): boolean {
-		return this.crystals().some((crystal) => this._samePosition(cell, crystal));
+		return this.crystals().some((crystal) =>
+			this._samePosition(cell, crystal)
+		);
 	}
 
 	effectAt(cell: IMazeCell): IMazeEffect | undefined {
-		return this.effects().find((effect) => this._samePosition(cell, effect));
+		return this.effects().find((effect) =>
+			this._samePosition(cell, effect)
+		);
 	}
 
 	ngOnDestroy(): void {
@@ -219,7 +267,9 @@ export class MazeCollectorGameComponent implements OnDestroy {
 
 	private _isWall(position: IMazePosition): boolean {
 		const row = MAZE_ROWS[position.y];
-		return position.x < 0 || position.x > 8 || !row || row[position.x] === '#';
+		return (
+			position.x < 0 || position.x > 8 || !row || row[position.x] === '#'
+		);
 	}
 
 	private _samePosition(left: IMazePosition, right: IMazePosition): boolean {

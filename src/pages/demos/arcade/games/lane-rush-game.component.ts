@@ -5,7 +5,10 @@ import {
 	signal,
 } from '@angular/core';
 import type { IArcadeCopyKey } from '../../../../lang/arcade.translation';
-import { ArcadeControlPadComponent, type IArcadeControlDirection } from '../arcade-control-pad.component';
+import {
+	ArcadeControlPadComponent,
+	type IArcadeControlDirection,
+} from '../arcade-control-pad.component';
 import { ArcadeGameShellComponent } from '../arcade-game-shell.component';
 import { ArcadeRafLoop } from '../arcade-raf-loop.helper';
 import { ArcadeTextPipe } from '../arcade-text.pipe';
@@ -33,7 +36,11 @@ const SPAWN_INTERVAL_MS = 920;
 @Component({
 	selector: 'app-lane-rush-game',
 	standalone: true,
-	imports: [ArcadeControlPadComponent, ArcadeGameShellComponent, ArcadeTextPipe],
+	imports: [
+		ArcadeControlPadComponent,
+		ArcadeGameShellComponent,
+		ArcadeTextPipe,
+	],
 	templateUrl: './lane-rush-game.component.html',
 	styleUrl: './lane-rush-game.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,7 +58,9 @@ export class LaneRushGameComponent implements OnDestroy {
 	readonly entities = signal<readonly ILaneEntity[]>(this._initialEntities());
 	readonly bursts = signal<readonly ILaneBurst[]>([]);
 
-	private readonly _loop = new ArcadeRafLoop((deltaMs) => this.advance(deltaMs));
+	private readonly _loop = new ArcadeRafLoop((deltaMs) =>
+		this.advance(deltaMs)
+	);
 	private _elapsedMs = 0;
 	private _spawnElapsedMs = 0;
 	private _spawnIndex = 0;
@@ -81,16 +90,20 @@ export class LaneRushGameComponent implements OnDestroy {
 		const elapsed = Math.max(0, deltaMs);
 		const seconds = Math.min(50, elapsed) / 1000;
 		this._elapsedMs += elapsed;
-		this.time.set(Math.max(0, Math.ceil((RUN_DURATION_MS - this._elapsedMs) / 1000)));
+		this.time.set(
+			Math.max(0, Math.ceil((RUN_DURATION_MS - this._elapsedMs) / 1000))
+		);
 
-		const speed = 31 + Math.min(13, this._elapsedMs / RUN_DURATION_MS * 13);
+		const speed =
+			31 + Math.min(13, (this._elapsedMs / RUN_DURATION_MS) * 13);
 		let collisions = 0;
 		let collected = 0;
 		let passed = 0;
 		const nextEntities: ILaneEntity[] = [];
 		for (const entity of this.entities()) {
 			const y = entity.y + speed * seconds;
-			const touchesPlayer = entity.lane === this.lane() && y >= 72 && y <= 91;
+			const touchesPlayer =
+				entity.lane === this.lane() && y >= 72 && y <= 91;
 			if (touchesPlayer) {
 				if (entity.kind === 'traffic') collisions += 1;
 				else collected += 1;
@@ -126,7 +139,10 @@ export class LaneRushGameComponent implements OnDestroy {
 		this._spawnElapsedMs += elapsed;
 		if (this._spawnElapsedMs >= SPAWN_INTERVAL_MS) {
 			this._spawnElapsedMs %= SPAWN_INTERVAL_MS;
-			this.entities.update((entities) => [...entities, this._nextEntity()]);
+			this.entities.update((entities) => [
+				...entities,
+				this._nextEntity(),
+			]);
 		}
 
 		if (this._elapsedMs >= RUN_DURATION_MS) {
@@ -152,7 +168,17 @@ export class LaneRushGameComponent implements OnDestroy {
 		const target = event.currentTarget;
 		if (!(target instanceof HTMLElement)) return;
 		const bounds = target.getBoundingClientRect();
-		const lane = Math.min(2, Math.max(0, Math.floor(((event.clientX - bounds.left) / Math.max(1, bounds.width)) * 3))) as ILane;
+		const lane = Math.min(
+			2,
+			Math.max(
+				0,
+				Math.floor(
+					((event.clientX - bounds.left) /
+						Math.max(1, bounds.width)) *
+						3
+				)
+			)
+		) as ILane;
 		this.lane.set(lane);
 	}
 
@@ -171,9 +197,17 @@ export class LaneRushGameComponent implements OnDestroy {
 
 	private _nextEntity(): ILaneEntity {
 		const patterns: ReadonlyArray<readonly [ILane, ILaneEntityKind]> = [
-			[2, 'traffic'], [0, 'crystal'], [1, 'traffic'], [2, 'crystal'], [0, 'traffic'], [1, 'crystal'],
+			[2, 'traffic'],
+			[0, 'crystal'],
+			[1, 'traffic'],
+			[2, 'crystal'],
+			[0, 'traffic'],
+			[1, 'crystal'],
 		];
-		const pattern = patterns[this._spawnIndex % patterns.length] ?? [1, 'traffic'];
+		const pattern = patterns[this._spawnIndex % patterns.length] ?? [
+			1,
+			'traffic',
+		];
 		this._spawnIndex += 1;
 		const entity: ILaneEntity = {
 			id: this._nextEntityId,

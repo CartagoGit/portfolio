@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	signal,
+} from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 
 type ITapPhase = 'ready' | 'running' | 'result';
@@ -18,7 +23,9 @@ export class TapGameComponent {
 	readonly completed = signal(0);
 	readonly elapsed = signal<number | null>(null);
 	readonly best = signal<number | null>(null);
-	readonly progress = computed(() => Math.min(100, Math.round((this.taps() / this.goal()) * 100)));
+	readonly progress = computed(() =>
+		Math.min(100, Math.round((this.taps() / this.goal()) * 100))
+	);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -49,7 +56,9 @@ export class TapGameComponent {
 		if (taps !== this.goal()) return;
 		const elapsed = Math.round(performance.now() - this._startedAt);
 		this.elapsed.set(elapsed);
-		this.best.update((best) => best === null ? elapsed : Math.min(best, elapsed));
+		this.best.update((best) =>
+			best === null ? elapsed : Math.min(best, elapsed)
+		);
 		this.completed.update((completed) => completed + 1);
 		this.phase.set('result');
 	}

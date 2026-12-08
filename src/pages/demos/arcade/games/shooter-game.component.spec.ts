@@ -3,8 +3,11 @@ import { ShooterGameComponent } from './shooter-game.component';
 
 describe('ShooterGameComponent', () => {
 	it('scores a target hit and creates the next timed target', async () => {
-		await TestBed.configureTestingModule({ imports: [ShooterGameComponent] }).compileComponents();
-		const component = TestBed.createComponent(ShooterGameComponent).componentInstance;
+		await TestBed.configureTestingModule({
+			imports: [ShooterGameComponent],
+		}).compileComponents();
+		const component =
+			TestBed.createComponent(ShooterGameComponent).componentInstance;
 		component.start();
 		const firstTarget = component.target();
 		component.aim.set({ x: firstTarget.x, y: firstTarget.y });
@@ -15,8 +18,11 @@ describe('ShooterGameComponent', () => {
 	});
 
 	it('expires targets, consumes lives and keeps the aim bounded', async () => {
-		await TestBed.configureTestingModule({ imports: [ShooterGameComponent] }).compileComponents();
-		const component = TestBed.createComponent(ShooterGameComponent).componentInstance;
+		await TestBed.configureTestingModule({
+			imports: [ShooterGameComponent],
+		}).compileComponents();
+		const component =
+			TestBed.createComponent(ShooterGameComponent).componentInstance;
 		component.start();
 		component.target.update((target) => ({ ...target, remainingMs: 5 }));
 		component.advance(10);

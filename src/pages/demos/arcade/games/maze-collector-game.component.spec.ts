@@ -3,8 +3,12 @@ import { MazeCollectorGameComponent } from './maze-collector-game.component';
 
 describe('MazeCollectorGameComponent', () => {
 	it('blocks walls and collects crystals while moving through the maze', async () => {
-		await TestBed.configureTestingModule({ imports: [MazeCollectorGameComponent] }).compileComponents();
-		const component = TestBed.createComponent(MazeCollectorGameComponent).componentInstance;
+		await TestBed.configureTestingModule({
+			imports: [MazeCollectorGameComponent],
+		}).compileComponents();
+		const component = TestBed.createComponent(
+			MazeCollectorGameComponent
+		).componentInstance;
 		component.start();
 		component.move(-1, 0);
 		expect(component.player()).toEqual({ x: 1, y: 1 });
@@ -16,8 +20,12 @@ describe('MazeCollectorGameComponent', () => {
 	});
 
 	it('advances the guardian patrol and respawns after a collision', async () => {
-		await TestBed.configureTestingModule({ imports: [MazeCollectorGameComponent] }).compileComponents();
-		const component = TestBed.createComponent(MazeCollectorGameComponent).componentInstance;
+		await TestBed.configureTestingModule({
+			imports: [MazeCollectorGameComponent],
+		}).compileComponents();
+		const component = TestBed.createComponent(
+			MazeCollectorGameComponent
+		).componentInstance;
 		component.start();
 		const initialGuardian = component.guardian();
 		component.advance(650);
@@ -30,8 +38,12 @@ describe('MazeCollectorGameComponent', () => {
 	});
 
 	it('prioritizes guardian collision over collecting the final crystal', async () => {
-		await TestBed.configureTestingModule({ imports: [MazeCollectorGameComponent] }).compileComponents();
-		const component = TestBed.createComponent(MazeCollectorGameComponent).componentInstance;
+		await TestBed.configureTestingModule({
+			imports: [MazeCollectorGameComponent],
+		}).compileComponents();
+		const component = TestBed.createComponent(
+			MazeCollectorGameComponent
+		).componentInstance;
 		component.start();
 		component.player.set({ x: 1, y: 1 });
 		component.guardian.set({ x: 2, y: 1 });

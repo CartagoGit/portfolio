@@ -26,27 +26,13 @@
 		detailEnter="pages.demos.showcaseFullscreenDetail"
 		detailExit="pages.demos.showcaseExitFullscreenDetail" />
 
-	<div
+	<app-tab-strip
 		panel-tabs
 		class="showcase__tabs"
-		role="tablist"
-		[attr.aria-label]="'pages.demos.showcaseTabsAria' | translate">
-		@for (tab of tabs; track tab.id; let index = $index) {
-			<button
-				type="button"
-				role="tab"
-				[attr.id]="'showcase-tab-' + tab.id"
-				[attr.aria-controls]="'showcase-panel-' + tab.id"
-				[attr.aria-selected]="activeScene() === tab.id"
-				[attr.tabindex]="activeScene() === tab.id ? 0 : -1"
-				[class.is-active]="activeScene() === tab.id"
-				(click)="selectScene(tab.id)"
-				(keydown)="onTabsKeydown($event, index)">
-				<span>{{ tab.index }}</span>
-				{{ tab.labelKey | translate }}
-			</button>
-		}
-	</div>
+		[tabs]="tabItems()"
+		[active]="activeScene()"
+		idPrefix="showcase-tab"
+		(selected)="selectScene($event)" />
 
 	<div
 		#stage

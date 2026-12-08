@@ -19,7 +19,12 @@ const COLOR_CHOICES_PER_ROUND = 5;
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorGameComponent {
-	readonly colors = ['var(--cyan)', 'var(--lime)', 'var(--danger)', 'var(--blue)'] as const;
+	readonly colors = [
+		'var(--cyan)',
+		'var(--lime)',
+		'var(--danger)',
+		'var(--blue)',
+	] as const;
 	readonly choiceCount = COLOR_CHOICES_PER_ROUND;
 	readonly target = signal(0);
 	readonly score = signal(0);
@@ -31,7 +36,9 @@ export class ColorGameComponent {
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
-		return this.score() >= 3 ? 'pages.demos.arcade.won' : 'pages.demos.arcade.lost';
+		return this.score() >= 3
+			? 'pages.demos.arcade.won'
+			: 'pages.demos.arcade.lost';
 	});
 
 	start(): void {
@@ -51,7 +58,10 @@ export class ColorGameComponent {
 		if (correct) {
 			this.score.update((score) => score + 1);
 			this.message.set('correct');
-			this.target.set((this.target() + 1 + Math.floor(Math.random() * 3)) % this.colors.length);
+			this.target.set(
+				(this.target() + 1 + Math.floor(Math.random() * 3)) %
+					this.colors.length
+			);
 		} else {
 			this.message.set('wrong');
 		}
@@ -71,7 +81,11 @@ export class ColorGameComponent {
 	}
 
 	onChoiceKeydown(event: KeyboardEvent, index: number): void {
-		const result = moveGridFocus(event, { index, itemCount: this.colors.length, columns: 4 });
+		const result = moveGridFocus(event, {
+			index,
+			itemCount: this.colors.length,
+			columns: 4,
+		});
 		if (result) this.focusedChoice.set(result.index);
 	}
 }

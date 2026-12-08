@@ -30,7 +30,13 @@ export class ArcadeGameShellComponent {
 
 	start(event: MouseEvent): void {
 		this.startGame.emit();
-		const shell = (event.currentTarget as Element | null)?.closest<HTMLElement>('.arcade-game-shell');
-		queueMicrotask(() => shell?.querySelector<HTMLElement>('[arcade-stage]')?.focus({ preventScroll: true }));
+		const shell = (
+			event.currentTarget as Element | null
+		)?.closest<HTMLElement>('.arcade-game-shell');
+		queueMicrotask(() =>
+			shell
+				?.querySelector<HTMLElement>('[arcade-stage]')
+				?.focus({ preventScroll: true })
+		);
 	}
 }

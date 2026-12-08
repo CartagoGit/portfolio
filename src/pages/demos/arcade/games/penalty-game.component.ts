@@ -46,7 +46,9 @@ export class PenaltyGameComponent implements OnDestroy {
 	readonly lastResult = signal<IPenaltyResult>(null);
 	readonly shotBursts = signal<readonly IPenaltyBurst[]>([]);
 
-	private readonly _loop = new ArcadeRafLoop((deltaMs) => this.advance(deltaMs));
+	private readonly _loop = new ArcadeRafLoop((deltaMs) =>
+		this.advance(deltaMs)
+	);
 	private _elapsedMs = 0;
 	private _nextBurstId = 1;
 
@@ -70,16 +72,27 @@ export class PenaltyGameComponent implements OnDestroy {
 
 	shiftZone(delta: -1 | 1): void {
 		if (this.phase() !== 'running') return;
-		this.selectedZone.set(Math.min(2, Math.max(0, this.selectedZone() + delta)) as IPenaltyZone);
+		this.selectedZone.set(
+			Math.min(
+				2,
+				Math.max(0, this.selectedZone() + delta)
+			) as IPenaltyZone
+		);
 	}
 
 	shoot(): void {
 		if (this.phase() !== 'running' || this.shots() >= SHOT_LIMIT) return;
-		const keeper = Math.min(2, Math.floor(Math.random() * 3)) as IPenaltyZone;
+		const keeper = Math.min(
+			2,
+			Math.floor(Math.random() * 3)
+		) as IPenaltyZone;
 		this.keeperZone.set(keeper);
-		const result: Exclude<IPenaltyResult, null> = this.selectedZone() === keeper ? 'saved' : 'goal';
+		const result: Exclude<IPenaltyResult, null> =
+			this.selectedZone() === keeper ? 'saved' : 'goal';
 		this.lastResult.set(result);
-		this.shotBursts.set([{ id: this._nextBurstId, zone: this.selectedZone(), result }]);
+		this.shotBursts.set([
+			{ id: this._nextBurstId, zone: this.selectedZone(), result },
+		]);
 		this._nextBurstId += 1;
 		this.statusKey.set(result);
 		this.shots.update((shots) => shots + 1);
@@ -99,7 +112,9 @@ export class PenaltyGameComponent implements OnDestroy {
 	advance(deltaMs: number): void {
 		if (this.phase() !== 'running') return;
 		this._elapsedMs += Math.max(0, deltaMs);
-		this.time.set(Math.max(0, Math.ceil((GAME_DURATION_MS - this._elapsedMs) / 1000)));
+		this.time.set(
+			Math.max(0, Math.ceil((GAME_DURATION_MS - this._elapsedMs) / 1000))
+		);
 		if (this._elapsedMs >= GAME_DURATION_MS) this._finish('lost');
 	}
 

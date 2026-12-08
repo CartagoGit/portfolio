@@ -40,6 +40,11 @@ const immutablePath = (path: string): boolean =>
 	/^pages\.contact\.(eyebrow|ctaLinkedin|ctaGithub|ctaDockerHub|ctaNpm)$/.test(path) ||
 	path === 'pages.lab.easingLinear' ||
 	/^pages\.demos\.eyebrow$/.test(path) ||
+	/*
+	 * The names of the geometry figures are the same technical terms in
+	 * every language, the way `Docker` or `TypeScript` are.
+	 */
+	/^pages\.demos\.techLabThree(Torus|Knot)$/.test(path) ||
 	/^content\.capabilities\.(tooling)\.proof$/.test(path) ||
 	/^content\.terms\.(angular|scss|angular-22|zoneless|ionic|capacitor|android|vitest|performance|cdk|storybook|typescript|mcp|docker|ci|openapi|solid|npm|cli|vue|zod|tauri-2|sqlite)$/.test(path) ||
 	/^lang\.languages\.(en|es|fr|de)\.(label|detail)$/.test(path) ||

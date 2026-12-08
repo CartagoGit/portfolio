@@ -7,8 +7,11 @@ describe('DiceGameComponent', () => {
 		vi.useFakeTimers();
 		vi.spyOn(Math, 'random').mockReturnValue(0.99);
 		try {
-			await TestBed.configureTestingModule({ imports: [DiceGameComponent] }).compileComponents();
-			const component = TestBed.createComponent(DiceGameComponent).componentInstance;
+			await TestBed.configureTestingModule({
+				imports: [DiceGameComponent],
+			}).compileComponents();
+			const component =
+				TestBed.createComponent(DiceGameComponent).componentInstance;
 			for (let index = 0; index < 8; index += 1) {
 				component.roll();
 				expect(component.phase()).toBe('running');

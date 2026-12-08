@@ -1,6 +1,16 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, effect, type ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+	afterNextRender,
+	ChangeDetectionStrategy,
+	Component,
+	effect,
+	type ElementRef,
+	input,
+	signal,
+	viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TechTileBase } from '../tech-tile.directive';
+import { TechTileStatusComponent } from '../tech-tile-status.component';
 import { readTechLabPalette } from '../tech-lab.theme';
 
 interface IEChartsDataset {
@@ -17,23 +27,32 @@ const LATENCY: IEChartsDataset = {
 
 const DATASETS: readonly IEChartsDataset[] = [
 	LATENCY,
-	{ id: 'throughput', labelKey: 'pages.demos.techLabEchartsThroughput', values: [120, 138, 151, 143, 168, 182, 196] },
-	{ id: 'errors', labelKey: 'pages.demos.techLabEchartsErrors', values: [9, 7, 12, 5, 8, 4, 3] },
+	{
+		id: 'throughput',
+		labelKey: 'pages.demos.techLabEchartsThroughput',
+		values: [120, 138, 151, 143, 168, 182, 196],
+	},
+	{
+		id: 'errors',
+		labelKey: 'pages.demos.techLabEchartsErrors',
+		values: [9, 7, 12, 5, 8, 4, 3],
+	},
 ] as const;
 
 @Component({
 	selector: 'app-echarts-tile',
-	imports: [TranslatePipe],
+	imports: [TranslatePipe, TechTileStatusComponent],
 	template: `
 		<div class="tech-tile">
 			<div class="tech-tile__viewport">
-				<div #chart class="tech-tile__canvas"></div>
-				@if (loading()) {
-					<p class="tech-tile__status">{{ 'pages.demos.techLabLoading' | translate }}</p>
-				}
-				@if (failed()) {
-					<p class="tech-tile__status is-error">{{ 'pages.demos.techLabError' | translate }}</p>
-				}
+				<div
+					#chart
+					class="tech-tile__canvas"></div>
+				<app-tech-tile-status
+					[status]="status()"
+					[library]="library"
+					[reason]="failure()"
+					(retry)="retry()" />
 			</div>
 			<div class="tech-tile__controls">
 				@for (dataset of datasets; track dataset.id) {
@@ -52,9 +71,9 @@ const DATASETS: readonly IEChartsDataset[] = [
 })
 export class EChartsTileComponent extends TechTileBase {
 	readonly resetToken = input.required<number>();
+	/** The library this tile demonstrates. */
+	readonly library = 'Apache ECharts';
 	readonly datasets = DATASETS;
-	readonly loading = signal(true);
-	readonly failed = signal(false);
 	readonly active = signal(LATENCY.id);
 
 	private readonly _chart = viewChild<ElementRef<HTMLDivElement>>('chart');
@@ -73,6 +92,12 @@ export class EChartsTileComponent extends TechTileBase {
 	select(id: string): void {
 		this.active.set(id);
 		this._apply?.(id);
+	}
+
+	/** Boots the library again after a failure. */
+	retry(): void {
+		this.status.set('loading');
+		void this._boot();
 	}
 
 	private async _boot(): Promise<void> {
@@ -98,7 +123,8 @@ export class EChartsTileComponent extends TechTileBase {
 			const palette = readTechLabPalette(host);
 
 			this._apply = (id: string): void => {
-				const dataset = DATASETS.find((entry) => entry.id === id) ?? LATENCY;
+				const dataset =
+					DATASETS.find((entry) => entry.id === id) ?? LATENCY;
 				chart.setOption({
 					animationDuration: 420,
 					grid: { left: 38, right: 14, top: 18, bottom: 26 },
@@ -123,7 +149,10 @@ export class EChartsTileComponent extends TechTileBase {
 						{
 							type: 'bar',
 							data: [...dataset.values],
-							itemStyle: { color: palette.cyan, borderRadius: [4, 4, 0, 0] },
+							itemStyle: {
+								color: palette.cyan,
+								borderRadius: [4, 4, 0, 0],
+							},
 						},
 						{
 							type: 'line',
@@ -143,11 +172,10 @@ export class EChartsTileComponent extends TechTileBase {
 				observer.disconnect();
 				chart.dispose();
 			});
-			this.loading.set(false);
-		} catch {
+			this.markReady();
+		} catch (reason) {
 			if (this.destroyed) return;
-			this.loading.set(false);
-			this.failed.set(true);
+			this.markFailed(reason);
 		}
 	}
 }

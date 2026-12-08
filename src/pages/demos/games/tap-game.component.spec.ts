@@ -3,8 +3,11 @@ import { TapGameComponent } from './tap-game.component';
 
 describe('TapGameComponent', () => {
 	it('starts, stops at the goal and replays with a new round', async () => {
-		await TestBed.configureTestingModule({ imports: [TapGameComponent] }).compileComponents();
-		const component = TestBed.createComponent(TapGameComponent).componentInstance;
+		await TestBed.configureTestingModule({
+			imports: [TapGameComponent],
+		}).compileComponents();
+		const component =
+			TestBed.createComponent(TapGameComponent).componentInstance;
 		component.tap();
 		expect(component.phase()).toBe('running');
 		for (let index = 0; index < 20; index += 1) component.tap();

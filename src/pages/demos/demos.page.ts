@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DEMOS } from '../../domain/data.constant';
-import { demoVisual, type IDemoVisual } from '../../domain/demo-visuals.constant';
+import {
+	demoVisual,
+	type IDemoVisual,
+} from '../../domain/demo-visuals.constant';
 import type { IDemo } from '../../domain/types.interface';
 import { TranslatePipe } from '../../lang/translate.pipe';
 import { ArcadeGamesComponent } from './arcade/arcade-games.component';
@@ -13,7 +16,14 @@ interface IDemoCard extends IDemo, IDemoVisual {}
 
 @Component({
 	selector: 'app-demos-page',
-	imports: [ArcadeGamesComponent, DemoGamesComponent, ShowcaseComponent, TechnologyLabComponent, TranslatePipe, EvidenceCardComponent],
+	imports: [
+		ArcadeGamesComponent,
+		DemoGamesComponent,
+		ShowcaseComponent,
+		TechnologyLabComponent,
+		TranslatePipe,
+		EvidenceCardComponent,
+	],
 	templateUrl: './demos.page.html',
 	styleUrl: './demos.page.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,

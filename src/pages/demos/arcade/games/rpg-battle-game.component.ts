@@ -45,7 +45,9 @@ export class RpgBattleGameComponent implements OnDestroy {
 	readonly turn = signal(1);
 	readonly battleEffects = signal<readonly IRpgBattleEffect[]>([]);
 
-	private readonly _loop = new ArcadeRafLoop((deltaMs) => this.advance(deltaMs));
+	private readonly _loop = new ArcadeRafLoop((deltaMs) =>
+		this.advance(deltaMs)
+	);
 	private _elapsedMs = 0;
 	private _nextEffectId = 1;
 
@@ -85,11 +87,15 @@ export class RpgBattleGameComponent implements OnDestroy {
 				break;
 			case 'spell':
 				this.mana.update((mana) => mana - 1);
-				this.enemyHp.update((health) => Math.max(0, health - (24 + this.wave() * 4)));
+				this.enemyHp.update((health) =>
+					Math.max(0, health - (24 + this.wave() * 4))
+				);
 				break;
 			case 'heal':
 				this.healCharges.update((charges) => charges - 1);
-				this.lives.update((health) => Math.min(MAX_PLAYER_HEALTH, health + 28));
+				this.lives.update((health) =>
+					Math.min(MAX_PLAYER_HEALTH, health + 28)
+				);
 				break;
 		}
 
@@ -101,9 +107,12 @@ export class RpgBattleGameComponent implements OnDestroy {
 	}
 
 	isActionDisabled(action: IRpgAction): boolean {
-		return this.phase() !== 'running'
-			|| (action === 'spell' && this.mana() === 0)
-			|| (action === 'heal' && (this.healCharges() === 0 || this.lives() >= MAX_PLAYER_HEALTH));
+		return (
+			this.phase() !== 'running' ||
+			(action === 'spell' && this.mana() === 0) ||
+			(action === 'heal' &&
+				(this.healCharges() === 0 || this.lives() >= MAX_PLAYER_HEALTH))
+		);
 	}
 
 	onKeydown(event: KeyboardEvent): void {
@@ -130,7 +139,9 @@ export class RpgBattleGameComponent implements OnDestroy {
 
 	private _enemyTurn(): void {
 		const baseDamage = 8 + this.wave() * 4 + (this.turn() % 2) * 2;
-		const damage = this.guarded() ? Math.max(2, Math.ceil(baseDamage / 3)) : baseDamage;
+		const damage = this.guarded()
+			? Math.max(2, Math.ceil(baseDamage / 3))
+			: baseDamage;
 		this.lives.update((health) => Math.max(0, health - damage));
 		this.guarded.set(false);
 		this.turn.update((turn) => turn + 1);

@@ -23,7 +23,11 @@ export class RpsGameComponent implements OnDestroy {
 	readonly choices = [
 		{ id: 'rock' as const, symbol: '●', labelKey: 'pages.demos.rpsRock' },
 		{ id: 'paper' as const, symbol: '▰', labelKey: 'pages.demos.rpsPaper' },
-		{ id: 'scissors' as const, symbol: '✂', labelKey: 'pages.demos.rpsScissors' },
+		{
+			id: 'scissors' as const,
+			symbol: '✂',
+			labelKey: 'pages.demos.rpsScissors',
+		},
 	] as const;
 	readonly userChoice = signal<IChoice | null>(null);
 	readonly computerChoice = signal<IChoice | null>(null);
@@ -35,11 +39,15 @@ export class RpsGameComponent implements OnDestroy {
 	readonly draws = signal(0);
 	readonly focusedChoice = signal(0);
 	readonly userSymbol = computed(() => this.symbolFor(this.userChoice()));
-	readonly computerSymbol = computed(() => this.symbolFor(this.computerChoice()));
+	readonly computerSymbol = computed(() =>
+		this.symbolFor(this.computerChoice())
+	);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
-		return this.outcome() === 'lose' ? 'pages.demos.arcade.lost' : 'pages.demos.arcade.won';
+		return this.outcome() === 'lose'
+			? 'pages.demos.arcade.lost'
+			: 'pages.demos.arcade.won';
 	});
 	private _timer?: ReturnType<typeof setTimeout>;
 
@@ -52,15 +60,18 @@ export class RpsGameComponent implements OnDestroy {
 		this.phase.set('running');
 		this.round.update((round) => round + 1);
 		this._timer = setTimeout(() => {
-			const computer = this.choices[Math.floor(Math.random() * this.choices.length)]?.id ?? 'rock';
+			const computer =
+				this.choices[Math.floor(Math.random() * this.choices.length)]
+					?.id ?? 'rock';
 			this.computerChoice.set(computer);
 			if (choice === computer) {
 				this.outcome.set('draw');
 				this.draws.update((draws) => draws + 1);
 			} else {
-				const win = (choice === 'rock' && computer === 'scissors')
-					|| (choice === 'paper' && computer === 'rock')
-					|| (choice === 'scissors' && computer === 'paper');
+				const win =
+					(choice === 'rock' && computer === 'scissors') ||
+					(choice === 'paper' && computer === 'rock') ||
+					(choice === 'scissors' && computer === 'paper');
 				this.outcome.set(win ? 'win' : 'lose');
 				if (win) this.score.update((score) => score + 1);
 				else this.losses.update((losses) => losses + 1);
@@ -83,7 +94,11 @@ export class RpsGameComponent implements OnDestroy {
 	}
 
 	onChoiceKeydown(event: KeyboardEvent, index: number): void {
-		const result = moveGridFocus(event, { index, itemCount: this.choices.length, columns: 3 });
+		const result = moveGridFocus(event, {
+			index,
+			itemCount: this.choices.length,
+			columns: 3,
+		});
 		if (result) this.focusedChoice.set(result.index);
 	}
 

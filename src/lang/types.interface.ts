@@ -464,6 +464,14 @@ export interface ITranslationMap {
 			techLabExitFullscreenDetail: string;
 			techLabLoading: string;
 			techLabError: string;
+			techLabRetry: string;
+			techLabLoadingLibrary: string;
+			techLabErrorLibrary: string;
+			techLabErrorReason: string;
+			techLabThreeKnot: string;
+			techLabThreeIcosahedron: string;
+			techLabThreeTorus: string;
+			techLabThreeDodecahedron: string;
 			techLabHintOrbit: string;
 			techLabHintScrub: string;
 			techLabHintEdit: string;

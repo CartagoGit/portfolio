@@ -65,7 +65,9 @@ export class ReflexGameComponent {
 			this.phase.set('result');
 			return;
 		}
-		this.target.set((index + 2 + score * 3 + this.round()) % this.cells.length);
+		this.target.set(
+			(index + 2 + score * 3 + this.round()) % this.cells.length
+		);
 	}
 
 	reset(): void {
@@ -79,7 +81,11 @@ export class ReflexGameComponent {
 	}
 
 	onGridKeydown(event: KeyboardEvent, index: number): void {
-		const result = moveGridFocus(event, { index, itemCount: this.cells.length, columns: 3 });
+		const result = moveGridFocus(event, {
+			index,
+			itemCount: this.cells.length,
+			columns: 3,
+		});
 		if (result) this.focusedCell.set(result.index);
 	}
 }
