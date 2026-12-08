@@ -114,21 +114,29 @@ off the main thread where the browser allows it.
 
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
-### S1 — One shared tab strip with a liquid selection indicator
-- **Status**: pending
-- **Files**: `new:src/shared/ui/tab-strip/**`, `src/pages/demos/arcade/arcade-games.component.html`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/technology-lab/technology-lab.component.html`, `src/pages/approach/approach.page.html`, `src/pages/lab/lab.page.html`, `src/styles/tokens/**`, `e2e/tab-strip.spec.ts`
+### S1 — One shared tab strip whose selection travels like water
+- **Status**: in_progress
+- **Files**: `new:src/shared/ui/tab-strip/**`, `src/pages/demos/arcade/arcade-games.component.html`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/technology-lab/technology-lab.component.html`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/approach/approach.page.html`, `src/pages/lab/lab.page.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/styles/tokens/**`, `new:e2e/tab-strip.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit d92d764 — `src/shared/ui/tab-strip/` owns the strip and the indicator; the arcade, the showcase, the compact games, the technology lab and the Three.js sub-tabs already render it."
+  - "The indicator is one element that slides behind the active tab. The report rejected it: a bubble with a double border does not read as a background that becomes the new selection, so the behaviour is reworked in this slice."
 - acceptance:
-  - "One `app-tab-strip` component owns every tab strip in the portfolio; no page draws its own tab buttons."
-  - "The selected tab is marked by one element that slides behind the tab row, and the transition stretches it towards the incoming tab before it settles, so the movement reads as one continuous liquid motion."
+  - "One `app-tab-strip` component owns every tab strip in the portfolio; no page draws its own tab buttons. The remaining strips — the approach capabilities, the Lab experiments and the globe controls — render it too."
+  - "The selected tab owns a background, and that background travels to the newly selected tab: it leaves the previous tab and settles on the new one as one continuous movement, the way water moves from one glass to the next."
+  - "The movement is a background changing place, not a border, not a bubble and not a double outline. The background is one surface with the theme's own fill, and the active tab's label sits on it."
+  - "The travel is continuous: the background leaves the old tab and arrives on the new one without a jump, a flash or a second surface crossing the row."
   - "The indicator reaches the active tab on first render, on keyboard navigation and after the strip is re-rendered, and never lags one interaction behind."
   - "The indicator is sized to the active tab and moves with the same duration and easing everywhere."
-  - "With `prefers-reduced-motion: reduce` the indicator still moves to the active tab but without the stretch or the transition."
+  - "With `prefers-reduced-motion: reduce` the indicator still moves to the active tab but without the transition."
   - "Every strip keeps a roving tabindex, arrow-key navigation, Home/End, and `aria-selected` on the active tab."
   - "Named browser evidence measures the indicator's position before and after a click and after an arrow key, and proves the indicator is never left on the previous tab."
 
 ### S2 — The technology lab leads the Demos route
-- **Status**: pending
+- **Status**: done
+- **shipped-evidence**:
+  - "Commit d92d764 — the technology lab is the first interactive panel of the Demos route, the arcade follows it and the section numbers are gone from all 22 locale files."
+  - "`e2e/technology-lab.spec.ts` mounts every tile and proves the laboratory is reachable on the route."
 - **Files**: `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/technology-lab/**`, `e2e/demos-laboratory.spec.ts`
 - **Gate**: e2e
 - acceptance:
@@ -139,7 +147,10 @@ off the main thread where the browser allows it.
   - "Named browser evidence reads the order of the Demos sections from the DOM and asserts the laboratory is first."
 
 ### S3 — Honest tile status: loading, ready and failed
-- **Status**: pending
+- **Status**: done
+- **shipped-evidence**:
+  - "Commit d92d764 — `app-tech-tile-status` names the library and the phase inside the tile while it loads, names the library and the reason and offers a retry when it fails, and the three states never rely on colour alone."
+  - "The status host does not paint a background any more: the fill lives in the inner element, so the ready surface is not covered by the status."
 - **Files**: `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/**`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - acceptance:
@@ -151,7 +162,9 @@ off the main thread where the browser allows it.
   - "Named browser evidence throttles the network, proves the loading state is visible, forces a failure, proves the error names the library, and proves the retry recovers."
 
 ### S4 — Every tile proves the library it loads
-- **Status**: pending
+- **Status**: done
+- **shipped-evidence**:
+  - "Commit d92d764 — every tile reaches its ready state with its own surface; `e2e/technology-lab.spec.ts` proves the eight tiles render distinct, non-blank surfaces and that the Phaser 3D scene follows the pointer on both axes."
 - **Files**: `src/pages/demos/technology-lab/tiles/**`, `src/pages/demos/technology-lab/technology-lab.component.html`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - acceptance:
@@ -160,7 +173,9 @@ off the main thread where the browser allows it.
   - "Named browser evidence proves each tile's surface differs from the others and is not blank."
 
 ### S5 — The Three.js tile reads in every theme and shows several figures
-- **Status**: pending
+- **Status**: done
+- **shipped-evidence**:
+  - "Commit d92d764 — the 3D stage owns a neutral surface of its own (`readTechLabStage`) with its own lighting, so the geometry reads in all eight themes, and the tile offers four figures — knot, icosahedron, torus and dodecahedron — through the shared tab strip, each with its own camera."
 - **Files**: `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.html`, `src/pages/demos/technology-lab/tech-tile.scss`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - acceptance:

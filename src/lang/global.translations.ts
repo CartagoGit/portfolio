@@ -94,9 +94,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Ambienti container coerenti tra macchine e team.',
 			],
 			demos: [
-				'Sei giochi giocabili.',
-				'Un vero arcade.',
-				'Inizia con sei minigiochi a punteggio, poi esplora il laboratorio delle interazioni e i progetti pubblici.',
+				'Otto librerie vere.',
+				'Quattordici giochi giocabili.',
+				'Un laboratorio in cui le librerie girano davvero nella pagina, sei scene interattive e quattordici giochi con punteggio — tutto funziona nel tuo browser.',
 			],
 			contact: [
 				'Iniziamo una',
@@ -156,9 +156,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Ambientes container consistentes entre máquinas e equipas.',
 			],
 			demos: [
-				'Seis jogos jogáveis.',
-				'Um arcade verdadeiro.',
-				'Comece com seis minijogos por pontos e depois explore o laboratório de interação e os projetos públicos.',
+				'Oito bibliotecas reais.',
+				'Catorze jogos jogáveis.',
+				'Um laboratório onde as bibliotecas correm mesmo na página, seis cenas interativas e catorze jogos com pontuação — tudo a funcionar no teu navegador.',
 			],
 			contact: [
 				'Comece uma',
@@ -218,9 +218,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Ambientes de contêiner consistentes entre máquinas e equipes.',
 			],
 			demos: [
-				'Seis jogos jogáveis.',
-				'Um arcade de verdade.',
-				'Comece com seis minijogos por pontuação e depois explore o laboratório de interação e os projetos públicos.',
+				'Oito bibliotecas reais.',
+				'Catorze jogos jogáveis.',
+				'Um laboratório onde as bibliotecas rodam de verdade na página, seis cenas interativas e catorze jogos com pontuação — tudo funcionando no seu navegador.',
 			],
 			contact: [
 				'Comece uma',
@@ -280,9 +280,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Согласованные контейнерные среды на разных машинах.',
 			],
 			demos: [
-				'Шесть мини-игр.',
-				'Настоящая аркада.',
-				'Начните с шести мини-игр на очки, затем откройте лабораторию интерактивных сценариев и публичные проекты.',
+				'Восемь настоящих библиотек.',
+				'Четырнадцать игр.',
+				'Лаборатория, где библиотеки действительно работают прямо на самой странице, шесть интерактивных сцен и четырнадцать игр с очками — всё работает в вашем браузере.',
 			],
 			contact: [
 				'Начнём',
@@ -342,9 +342,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Узгоджені контейнерні середовища для різних машин.',
 			],
 			demos: [
-				'Шість ігрових мініатюр.',
-				'Справжня аркада.',
-				'Почніть із шести мініігор на очки, а потім досліджуйте лабораторію взаємодії та публічні проєкти.',
+				'Вісім справжніх бібліотек.',
+				'Чотирнадцять ігор.',
+				'Лабораторія, де бібліотеки справді працюють на самій сторінці, шість інтерактивних сцен і чотирнадцять ігор із рахунком — усе працює у вашому браузері.',
 			],
 			contact: [
 				'Почнімо',
@@ -404,9 +404,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Spójne środowiska kontenerowe na wielu maszynach.',
 			],
 			demos: [
-				'Sześć gier do grania.',
-				'Prawdziwa arkada.',
-				'Zacznij od sześciu punktowanych mini-gier, a potem poznaj laboratorium interakcji i publiczne projekty.',
+				'Osiem prawdziwych bibliotek.',
+				'Czternaście gier.',
+				'Laboratorium, w którym biblioteki naprawdę działają na stronie, sześć interaktywnych scen i czternaście gier z punktacją — wszystko działa w twojej przeglądarce.',
 			],
 			contact: [
 				'Zacznijmy',
@@ -466,9 +466,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Dosljedna kontejnerska okruženja na različitim uređajima.',
 			],
 			demos: [
-				'Šest igara za igranje.',
-				'Prava arkada.',
-				'Započnite sa šest miniigara bodovanja, a zatim istražite laboratorij interakcija i javne projekte.',
+				'Osam pravih biblioteka.',
+				'Četrnaeste igara.',
+				'Laboratorij u kojem biblioteke stvarno rade na stranici, šest interaktivnih scena i četrnaeste igara s bodovima — sve radi u vašem pregledniku.',
 			],
 			contact: [
 				'Započnimo',
@@ -528,9 +528,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Farklı makinelerde tutarlı konteyner ortamları.',
 			],
 			demos: [
-				'Altı oynanabilir oyun.',
-				'Gerçek bir arcade.',
-				'Önce puan odaklı altı mini oyunu oynayın; ardından etkileşim laboratuvarını ve herkese açık projeleri keşfedin.',
+				'Gerçek sekiz kütütphane.',
+				'Oynanabilir on dört oyun.',
+				'Kütüphanelerin gerçekten sayfa içinde çalıştığı bir laboratuvar, altı etkileşimli sahne ve puanlı on dört oyun — her şey tarayıcınızda çalışıyor.',
 			],
 			contact: [
 				'Faydalı bir',
@@ -586,9 +586,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'بيئات حاويات متسقة عبر الأجهزة.',
 			],
 			demos: [
-				'ست ألعاب قابلة للعب.',
-				'أركيد حقيقي.',
-				'ابدأ بست ألعاب مصغّرة تعتمد على النقاط، ثم استكشف مختبر التفاعل والمشاريع العامة.',
+				'ثماني مكتبات حقيقية.',
+				'أربعة عشر لعبة قابلة للعب.',
+				'مختبر تعمل فيه المكتبات فعلياً داخل الصفحة، مع ستة مشاهد تفاعلية وأربعة عشر لعبة على النقاط — كل شيء يعمل في متصفحك.',
 			],
 			contact: ['لنبدأ', 'محادثة مفيدة.', 'صف الهدف والسياق والقيود.'],
 		},
@@ -627,9 +627,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'विभिन्न मशीनों पर सुसंगत कंटेनर वातावरण।',
 			],
 			demos: [
-				'छह खेलने योग्य गेम।',
-				'असली आर्केड।',
-				'पहले छह स्कोर-आधारित मिनी-गेम खेलें, फिर इंटरैक्शन लैब और सार्वजनिक प्रोजेक्ट देखें।',
+				'आठ असली लाइब्रेरीज़।',
+				'चौदह खेलने योग्य गेम।',
+				'एक प्रयोगशाला जहाँ लाइब्रेरीज़ वास्तव में पेज के अंदर चलती हैं, छह इंटरैक्टिव दृश्य और चौदह स्कोर-आधारित गेम — सब कुछ आपके ब्राउज़र में चलता है।',
 			],
 			contact: ['एक उपयोगी', 'बात शुरू करें।', 'लक्ष्य, संदर्भ और सीमाएँ बताइए।'],
 		},
@@ -681,9 +681,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'বিভিন্ন মেশিনে ধারাবাহিক কন্টেইনার পরিবেশ।',
 			],
 			demos: [
-				'ছয়টি খেলযোগ্য গেম।',
-				'একটা সত্যিকারের আর্কেড।',
-				'প্রথমে স্কোর-ভিত্তিক ছয়টি মিনিগেম খেলুন, তারপর ইন্টারঅ্যাকশন ল্যাব ও পাবলিক প্রজেক্ট দেখুন।',
+				'আটটি আসল লাইব্রেরি।',
+				'চৌদ্টি খেলযোগ্য গেম।',
+				'একটি ল্যাব যেখানে লাইব্রেরিগুলো সত্যিই পেজের ভেতরেই চলে, ছয়টি ইন্টারঅ্যাক্টিভ দৃশ্য আর চৌদ্টি স্কোর-ভিত্তিক গেম — সবকিছু আপনার ব্রাউজারেই চলে।',
 			],
 			contact: [
 				'একটি দরকারি',
@@ -723,9 +723,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			knowledge: ['实用', '知识。', '按技术与项目整理的参考资料。'],
 			docker: ['可复现的', '交付。', '跨机器保持一致的容器环境。'],
 			demos: [
-				'六款可玩游戏。',
-				'真正的街机体验。',
-				'先从六款得分制小游戏开始，再探索交互实验室与公开项目。',
+				'八个真实库。',
+				'十四款可玩游戏。',
+				'一个实验室：真实的库就在页面里运行，六个交互场景和十四款计分小游戏——全部在你的浏览器里正常工作。',
 			],
 			contact: ['开始一次', '有价值的交流。', '告诉我目标、背景与限制。'],
 		},
@@ -761,9 +761,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			knowledge: ['實用', '知識。', '依技術與專案整理的參考資料。'],
 			docker: ['可重現的', '交付。', '跨機器保持一致的容器環境。'],
 			demos: [
-				'六款可玩遊戲。',
-				'真正的街機體驗。',
-				'先玩六款計分小遊戲，再探索互動實驗室與公開專案。',
+				'八個真實函式庫。',
+				'十四款可玩過戲。',
+				'一個實驗室：真實的函式庫就在頁面裡執行，六個互動場景與十四款計分小過戲——全部在你的瀏覽器裡正常執作。',
 			],
 			contact: ['開始一次', '有價值的交流。', '告訴我目標、背景與限制。'],
 		},
@@ -819,9 +819,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'複数のマシンで一貫したコンテナ環境。',
 			],
 			demos: [
-				'遊べるゲーム6本。',
-				'本物のアーケード。',
-				'まずスコア制のミニゲーム6本で遊び、続いてインタラクションラボと公開プロジェクトを見てください。',
+				'本物のライブラリ8つ。',
+				'遊べるゲーム14本。',
+				'ライブラリが実際にページの中で動くラボ、深さ6つのインタラクティブなシーン、そしてスコア制のゲーム14本。すべてブラウザ内で動作します。',
 			],
 			contact: [
 				'役立つ',
@@ -877,9 +877,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'여러 머신에서 일관된 컨테이너 환경.',
 			],
 			demos: [
-				'플레이 가능한 게임 6개.',
-				'진짜 아케이드.',
-				'먼저 점수 기반 미니 게임 6개를 플레이한 뒤, 인터랙션 랩과 공개 프로젝트를 살펴보세요.',
+				'실제 라이브러리 8개.',
+				'플레이 가능한 게임 14개.',
+				'라이브러리가 페이지 안에서 실제로 동작하는 실험실, 인터랙티브 장면 여섯 개와 점수 기반 게임 열네 개 — 모두 브라우저에서 동작합니다.',
 			],
 			contact: [
 				'유용한',
@@ -939,9 +939,9 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 				'Lingkungan container yang konsisten di berbagai mesin.',
 			],
 			demos: [
-				'Enam gim yang bisa dimainkan.',
-				'Arkade sungguhan.',
-				'Mulai dari enam gim mini berbasis skor, lalu jelajahi laboratorium interaksi dan proyek publik.',
+				'Delapan pustaka nyata.',
+				'Empat belas gim yang bisa dimainkan.',
+				'Laboratorium tempat pustaka benar-benar berjalan di dalam halaman, enam adegan interaktif, dan empat belas gim berbasis skor — semuanya bekerja di peramban Anda.',
 			],
 			contact: [
 				'Mari mulai',

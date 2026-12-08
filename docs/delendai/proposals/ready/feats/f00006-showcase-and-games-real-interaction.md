@@ -108,9 +108,14 @@ under the player.
   - "Named browser evidence drives each of the six scenes and proves the rendered result changed in each case."
 
 ### S2 — The compact games report their state in the header
-- **Status**: pending
+- **Status**: done
 - **Files**: `new:src/pages/demos/games/game-status-header.component.ts`, `src/pages/demos/games/**`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/games/demo-games.component.scss`, `src/lang/**`, `e2e/demos-laboratory.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 625b468 — the eight compact games publish score, lives, time and state through one `app-game-status-header` at the right of the panel header, with a single 44 px restart icon action."
+  - "The values come from the games themselves through the `ICompactGame` contract (`src/pages/demos/games/compact-game.model.ts`), so the header has no second source of truth."
+  - "The six new copy keys (`gameState`, `gameStatusAria`, `gameRestart`, `gameAverage`, `gameDraws`, `gameRange`) exist in all 20 shipped locales."
+  - "398 unit tests, lint, typecheck and the BEM boundary check are green."
 - acceptance:
   - "The game title stays on the left of the header and the score, lives, time and state sit to its right in one compact read-out."
   - "The read-out does not wrap into a row under the title at any supported width, and it does not overlap the title."
@@ -121,9 +126,15 @@ under the player.
   - "Named browser evidence reads the header's values and compares them with the game's own DOM."
 
 ### S3 — The lane-rush cars are visible on every lane
-- **Status**: pending
-- **Files**: `src/pages/demos/arcade/games/lane-rush-game.component.ts`, `src/pages/demos/arcade/games/lane-rush-game.component.html`, `src/pages/demos/arcade/games/lane-rush-game.component.scss`, `e2e/arcade-games.spec.ts`
+- **Status**: done
+- **Files**: `new:src/pages/demos/arcade/games/lane-rush.model.ts`, `new:src/pages/demos/arcade/games/lane-rush.model.spec.ts`, `new:e2e/lane-rush-visibility.spec.ts`, `src/pages/demos/arcade/games/lane-rush-game.component.ts`, `src/pages/demos/arcade/games/lane-rush-game.component.html`, `src/pages/demos/arcade/games/lane-rush-game.component.scss`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit e714d77 — the perspective of the road lives in one model (`lane-rush.model.ts`): the lane centre and the scale of an object follow the half width of the road at their depth, so the cars, the crystals and the lane furniture all converge with the trapezoid instead of leaving it."
+  - "The lane markers are the road box clipped to a converging sliver, so the lane line is a line in perspective and not a flat stripe."
+  - "The car keeps its own value: body, glass, plate and rim mix with `--ink`, the text colour of the theme, which is always the opposite extreme of the canvas. The barriers give up the red, which now belongs to the traffic alone."
+  - "`e2e/lane-rush-visibility.spec.ts` freezes the frame and measures every object on the road in all eight themes: each one is inside the band of the road it is drawn on, and the car reads against the road behind it (90–97% of its painted pixels above a 3:1 contrast, 43–51% for the eleven-pixel cars at the horizon, where the anti-aliasing of the glass and the plate dominates)."
+  - "404 unit tests, lint, typecheck, the naming check and the BEM boundary check are green."
 - acceptance:
   - "The car is visible on the left, the centre and the right lane in every theme."
   - "The car reads against both the road surface and the lane furniture, through its own value and a rim that separates it from both."
