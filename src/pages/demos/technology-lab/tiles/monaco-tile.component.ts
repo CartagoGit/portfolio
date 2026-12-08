@@ -9,19 +9,22 @@ import {
 	signal,
 	viewChild,
 } from '@angular/core';
+import type * as MonacoApi from 'monaco-editor/editor/editor.api';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
-import { readTechLabPalette } from '../tech-lab.theme';
-import { type ICardData, parseCard } from './card-schema.parser';
+import type { ICardData } from './card-schema.parser';
 import { loadMonacoEditor } from './monaco.loader';
-
-const DEFAULT_SOURCE = `{
-  "title": "Cartago",
-  "accent": "cyan",
-  "radius": 14,
-  "items": ["Angular", "TypeScript", "SCSS"]
-}`;
+import {
+	type IMonacoLanguage,
+	type IMonacoResult,
+	type IMonacoSampleId,
+	type IMonacoThemeId,
+	MONACO_SAMPLES,
+	monacoLanguageId,
+	monacoSample,
+	parseSample,
+} from './monaco-sample.model';
 
 /**
  * Monaco only accepts six-digit hexadecimal colours.
@@ -41,6 +44,40 @@ function toMonacoColor(value: string, fallback: string): string {
 	return '000000';
 }
 
+/**
+ * The two palettes the editor offers.
+ *
+ * They are the portfolio's own Midnight and Paper palettes, so the choice
+ * means the same thing whichever theme the site is in.
+ */
+const EDITOR_DARK = {
+	ink: '#eff7ff',
+	muted: '#91a2b9',
+	surface: '#08111d',
+	accent: '#32c8ff',
+	lime: '#b9ef73',
+} as const;
+
+const EDITOR_LIGHT = {
+	ink: '#0a1b38',
+	muted: '#536784',
+	surface: '#ffffff',
+	accent: '#0863e6',
+	lime: '#527b10',
+} as const;
+
+/**
+ * The editor tile.
+ *
+ * An editor with one file and one language demonstrates nothing that a
+ * textarea would not. The tile therefore offers three samples in three
+ * languages, two editor themes, and a result panel that changes with the
+ * sample: a JSON document that becomes a card, a typed document whose
+ * interface is read, and a plain text that becomes its statistics.
+ *
+ * Breaking the file names the problem in the same panel, which is the
+ * reason to use an editor at all.
+ */
 @Component({
 	selector: 'app-monaco-tile',
 	imports: [TranslatePipe, TechTileStatusComponent],
@@ -51,7 +88,7 @@ function toMonacoColor(value: string, fallback: string): string {
 					#editor
 					class="tech-tile__editor"></div>
 				<div class="tech-tile__preview">
-					@if (card(); as value) {
+					@if (cardValue(); as value) {
 						<article
 							class="tech-tile__card"
 							[style.border-radius.px]="value.radius"
@@ -63,6 +100,25 @@ function toMonacoColor(value: string, fallback: string): string {
 								}
 							</ul>
 						</article>
+						@if (fields(); as declared) {
+							<ul class="tech-tile__fields">
+								@for (field of declared; track field) {
+									<li>{{ field }}</li>
+								}
+							</ul>
+						}
+					} @else if (stats(); as value) {
+						<article class="tech-tile__stats">
+							<h4>{{ value.heading }}</h4>
+							<dl>
+								<dt>{{ 'pages.demos.techLabMonacoWords' | translate }}</dt>
+								<dd>{{ value.words }}</dd>
+								<dt>{{ 'pages.demos.techLabMonacoLines' | translate }}</dt>
+								<dd>{{ value.lines }}</dd>
+								<dt>{{ 'pages.demos.techLabMonacoCharacters' | translate }}</dt>
+								<dd>{{ value.characters }}</dd>
+							</dl>
+						</article>
 					}
 				</div>
 			</div>
@@ -72,6 +128,32 @@ function toMonacoColor(value: string, fallback: string): string {
 				[reason]="failure()"
 				(retry)="retry()" />
 			<div class="tech-tile__controls">
+				<div
+					class="tech-tile__choices"
+					role="group"
+					[attr.aria-label]="'pages.demos.techLabMonacoSamples' | translate">
+					@for (sample of samples; track sample.id) {
+						<button
+							type="button"
+							[attr.aria-pressed]="sampleId() === sample.id"
+							(click)="selectSample(sample.id)">
+							{{ sample.labelKey | translate }}
+						</button>
+					}
+				</div>
+				<div
+					class="tech-tile__choices"
+					role="group"
+					[attr.aria-label]="'pages.demos.techLabMonacoThemes' | translate">
+					@for (theme of themes; track theme) {
+						<button
+							type="button"
+							[attr.aria-pressed]="themeId() === theme"
+							(click)="selectTheme(theme)">
+							{{ ('pages.demos.techLabMonacoTheme' + theme) | translate }}
+						</button>
+					}
+				</div>
 				<p class="tech-tile__hint">
 					{{ 'pages.demos.techLabHintEdit' | translate }}
 				</p>
@@ -89,10 +171,33 @@ export class MonacoTileComponent extends TechTileBase {
 	/** The library this tile demonstrates. */
 	readonly library = 'Monaco Editor';
 	readonly problem = signal<string | null>(null);
-	private readonly _card = signal<ICardData | null>(null);
-	readonly card = computed(() => this._card());
+	readonly samples = MONACO_SAMPLES;
+	readonly themes: readonly IMonacoThemeId[] = ['dark', 'light'];
+	readonly sampleId = signal<IMonacoSampleId>('card');
+	readonly themeId = signal<IMonacoThemeId>('dark');
+	readonly language = signal<IMonacoLanguage>('json');
+
+	private readonly _result = signal<IMonacoResult | null>(null);
+	/** The card the panel shows, for the JSON and the typed samples. */
+	readonly cardValue = computed<ICardData | null>(() => {
+		const result = this._result();
+		if (!result) return null;
+		return result.kind === 'text' ? null : result.value;
+	});
+	/** The fields the typed sample declares. */
+	readonly fields = computed<readonly string[] | null>(() => {
+		const result = this._result();
+		return result?.kind === 'typed' ? result.fields : null;
+	});
+	/** The statistics of the plain text. */
+	readonly stats = computed(() => {
+		const result = this._result();
+		return result?.kind === 'text' ? result.value : null;
+	});
 
 	private readonly _editor = viewChild<ElementRef<HTMLDivElement>>('editor');
+	private _monaco?: typeof MonacoApi;
+	private _model?: MonacoApi.editor.ITextModel;
 	private _apply?: (source: string) => void;
 
 	constructor() {
@@ -100,14 +205,29 @@ export class MonacoTileComponent extends TechTileBase {
 		afterNextRender(() => void this._boot());
 		effect(() => {
 			this.resetToken();
-			this._apply?.(DEFAULT_SOURCE);
+			this._apply?.(this._source());
+			this._validate(this._source());
 		});
 	}
 
-	private _validate(source: string): void {
-		const parsed = parseCard(source);
-		this._card.set(parsed.ok ? parsed.value : null);
-		this.problem.set(parsed.ok ? null : parsed.message);
+	/** The source of the current sample. */
+	private _source(): string {
+		return monacoSample(this.sampleId()).source;
+	}
+
+	selectSample(id: IMonacoSampleId): void {
+		const sample = monacoSample(id);
+		this.sampleId.set(id);
+		this.language.set(sample.language);
+		const source = sample.source;
+		this._apply?.(source);
+		this._validate(source);
+		this._applyLanguage(sample.language);
+	}
+
+	selectTheme(id: IMonacoThemeId): void {
+		this.themeId.set(id);
+		this._applyTheme();
 	}
 
 	/** Boots the library again after a failure. */
@@ -116,13 +236,66 @@ export class MonacoTileComponent extends TechTileBase {
 		void this._boot();
 	}
 
+	/** The result the panel shows, or the message of the failure. */
+	private _validate(source: string): void {
+		const sample = monacoSample(this.sampleId());
+		const parsed = parseSample(sample, source);
+		if ('ok' in parsed && parsed.ok === false) {
+			this._result.set(null);
+			this.problem.set(parsed.message);
+			return;
+		}
+		this.problem.set(null);
+		this._result.set(parsed as IMonacoResult);
+	}
+
+	/** Puts the language of the sample on the model. */
+	private _applyLanguage(language: IMonacoLanguage): void {
+		const model = this._model;
+		const monaco = this._monaco;
+		if (!model || !monaco) return;
+		monaco.editor.setModelLanguage(model, monacoLanguageId(language));
+	}
+
+	/** Puts the chosen theme on the editor. */
+	private _applyTheme(): void {
+		const monaco = this._monaco;
+		if (!monaco) return;
+		/*
+		 * The editor's theme is the visitor's choice and not the page's
+		 * theme: two palettes of the portfolio, the Midnight one and the
+		 * Paper one, so the choice means the same thing in every theme of
+		 * the site.
+		 */
+		const palette =
+			this.themeId() === 'light' ? EDITOR_LIGHT : EDITOR_DARK;
+		monaco.editor.defineTheme('portfolio', {
+			base: this.themeId() === 'light' ? 'vs' : 'vs-dark',
+			inherit: true,
+			rules: [
+				{ token: 'string', foreground: toMonacoColor(palette.accent, '#32c8ff') },
+				{ token: 'number', foreground: toMonacoColor(palette.lime, '#b9ef73') },
+				{ token: 'type.identifier', foreground: toMonacoColor(palette.accent, '#32c8ff') },
+				{ token: 'comment', foreground: toMonacoColor(palette.muted, '#91a2b9') },
+			],
+			colors: {
+				'editor.background': `#${toMonacoColor(palette.surface, '#08111d')}`,
+				'editor.foreground': `#${toMonacoColor(palette.ink, '#eff7ff')}`,
+				'editorLineNumber.foreground': `#${toMonacoColor(palette.muted, '#91a2b9')}`,
+				'editorCursor.foreground': `#${toMonacoColor(palette.accent, '#32c8ff')}`,
+				'editor.selectionBackground': `#${toMonacoColor(palette.accent, '#32c8ff')}33`,
+			},
+		});
+		monaco.editor.setTheme('portfolio');
+	}
+
 	private async _boot(): Promise<void> {
 		const host = this._editor()?.nativeElement;
 		if (!host) return;
 		try {
 			const monaco = await loadMonacoEditor();
 			if (this.destroyed) return;
-			const palette = readTechLabPalette(host);
+			this._monaco = monaco;
 			(
 				globalThis as { MonacoEnvironment?: unknown }
 			).MonacoEnvironment ??= {
@@ -134,26 +307,14 @@ export class MonacoTileComponent extends TechTileBase {
 					),
 			};
 
-			monaco.editor.defineTheme('portfolio', {
-				base: 'vs-dark',
-				inherit: true,
-				rules: [
-					{
-						token: 'string',
-						foreground: toMonacoColor(palette.cyan, '#32c8ff'),
-					},
-				],
-				colors: {
-					'editor.background': `#${toMonacoColor(palette.surface, '#08111d')}`,
-					'editor.foreground': `#${toMonacoColor(palette.ink, '#eff7ff')}`,
-					'editorLineNumber.foreground': `#${toMonacoColor(palette.muted, '#91a2b9')}`,
-				},
-			});
+			this._applyTheme();
 
+			const source = this._source();
 			const model = monaco.editor.createModel(
-				DEFAULT_SOURCE,
-				'javascript'
+				source,
+				monacoLanguageId(this.language()),
 			);
+			this._model = model;
 			const editor = monaco.editor.create(host, {
 				model,
 				theme: 'portfolio',
@@ -166,11 +327,11 @@ export class MonacoTileComponent extends TechTileBase {
 			const listener = model.onDidChangeContent(() =>
 				this._validate(model.getValue())
 			);
-			this._validate(model.getValue());
+			this._validate(source);
 
-			this._apply = (source: string): void => {
-				model.setValue(source);
-				this._validate(source);
+			this._apply = (next: string): void => {
+				model.setValue(next);
+				this._validate(next);
 			};
 			this.track(() => {
 				listener.dispose();

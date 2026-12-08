@@ -488,6 +488,16 @@ export interface ITranslationMap {
 			techLabGsapChapterChart: string;
 			techLabGsapChapterCards: string;
 			techLabHintEdit: string;
+			techLabMonacoSamples: string;
+			techLabMonacoThemes: string;
+			techLabMonacoThemeDark: string;
+			techLabMonacoThemeLight: string;
+			techLabMonacoSampleCard: string;
+			techLabMonacoSampleTyped: string;
+			techLabMonacoSampleBrief: string;
+			techLabMonacoWords: string;
+			techLabMonacoLines: string;
+			techLabMonacoCharacters: string;
 			techLabHintDraw: string;
 			techLabExcalidrawReset: string;
 			techLabHintMove: string;

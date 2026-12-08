@@ -228,6 +228,78 @@
 		border-radius: 10px;
 		background: color-mix(in srgb, var(--canvas) 70%, var(--surface-2));
 	}
+	/* The choices of the editor tile: the sample and the theme. */
+	&__choices {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		button {
+			min-height: 44px;
+			padding: 0 0.6rem;
+			border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+			border-radius: 8px;
+			background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+			color: var(--muted);
+			font-size: 0.7rem;
+			cursor: pointer;
+			transition:
+				border-color 0.2s ease,
+				background 0.2s ease,
+				color 0.2s ease;
+			&[aria-pressed='true'] {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+				color: var(--ink);
+			}
+		}
+	}
+	/* The fields a typed sample declares. */
+	&__fields {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		li {
+			padding: 0.15rem 0.4rem;
+			border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+			border-radius: 5px;
+			color: var(--muted);
+			@include tokens.mono(0.58rem);
+		}
+	}
+	/* The statistics of a plain text. */
+	&__stats {
+		display: grid;
+		gap: 0.3rem;
+		width: min(100%, 240px);
+		padding: 0.9rem;
+		border: 1px solid color-mix(in srgb, var(--cyan) 40%, var(--line));
+		background: var(--surface);
+		color: var(--ink);
+		h4 {
+			margin: 0 0 0.3rem;
+			font-size: 0.95rem;
+		}
+		dl {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			gap: 0.2rem 0.6rem;
+			margin: 0;
+		}
+		dt {
+			color: var(--muted);
+			@include tokens.mono(0.58rem);
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+		}
+		dd {
+			margin: 0;
+			text-align: right;
+			@include tokens.mono(0.78rem, 700);
+		}
+	}
 	&__card {
 		display: grid;
 		gap: 0.45rem;

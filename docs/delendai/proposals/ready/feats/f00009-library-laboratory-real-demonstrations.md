@@ -167,9 +167,16 @@ it works.
   - "Named browser evidence measures the rendered scene before the play and after it, and proves the pixels changed."
 
 ### S2 — Excalidraw opens with a sample drawing
-- **Status**: pending
-- **Files**: `new:src/pages/demos/technology-lab/tiles/excalidraw-sample.ts`, `src/pages/demos/technology-lab/tiles/excalidraw-tile.component.ts`, `src/lang/**`, `e2e/technology-lab.spec.ts`
+- **Status**: done
+- **Files**: `new:src/pages/demos/technology-lab/tiles/excalidraw-sample.model.ts`, `src/pages/demos/technology-lab/tiles/excalidraw-tile.component.ts`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit d7a02eb — the canvas opens with a small architecture sketch of this portfolio: the shell, the state layer and the library, with the arrows that connect them."
+  - "The sample is made of the library's own elements: the skeletons are converted with `convertToExcalidrawElements`, so the visitor can select them, move them, edit a label and undo."
+  - "The scene is seeded through `initialData`, because the API arrives before the component is mounted and a scene update at that moment is a no-op — the first attempt left the canvas empty."
+  - "A reset action puts the sample back, so the visitor can experiment without leaving the tile broken."
+  - "The sample takes the colours of the active theme: the measured strokes are `50,200,255` and `239,247,255` in the dark theme and `8,99,230` and `10,27,56` in the light one."
+  - "`e2e/technology-lab.spec.ts` counts the pixels of those accents on the canvas and proves the sample is there and that the reset action restores it."
 - acceptance:
   - "The tile opens with a drawing already on the canvas, and the drawing is made of the library's own elements, not of an image."
   - "The sample belongs to this portfolio: it is a small architecture sketch with labelled boxes and arrows."

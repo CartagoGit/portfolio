@@ -184,6 +184,53 @@ test('the motion tile shows a scene that runs and can be scrubbed', async ({ pag
 	);
 });
 
+test('the editor tile offers samples and themes that change the editor', async ({ page }) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-monaco').click();
+	const editor = lab.locator('.monaco-editor');
+	await expect(editor, 'the editor is mounted').toBeVisible({ timeout: 90_000 });
+	await expect(lab.locator('.tech-tile__card'), 'the card is parsed').toBeVisible();
+
+	/**
+	 * The colour Monaco paints its surface with. The theme is read from the
+	 * editor's own layer, not from the element, because the element itself
+	 * is transparent.
+	 */
+	const surface = async (): Promise<string> =>
+		editor.evaluate((node) => {
+			const layer = node.querySelector(
+				'.lines-content.monaco-editor-background',
+			);
+			return layer
+				? getComputedStyle(layer).backgroundColor
+				: getComputedStyle(node).backgroundColor;
+		});
+
+	// The JSON sample parses into the card.
+	const lines = await lab.locator('.view-line').count();
+	expect(lines, 'the JSON sample is open').toBeGreaterThan(4);
+
+	// Another language, another sample and another result.
+	await lab.locator('.tech-tile__choices').first().locator('button').nth(1).click();
+	await expect(lab.locator('.tech-tile__fields li')).toHaveCount(4);
+	const typedLines = await lab.locator('.view-line').count();
+	expect(typedLines, 'the typed sample is longer').toBeGreaterThan(lines);
+
+	await lab.locator('.tech-tile__choices').first().locator('button').nth(2).click();
+	await expect(lab.locator('.tech-tile__stats'), 'the text is measured').toBeVisible();
+
+	// The editor theme is a choice of its own.
+	const dark = await surface();
+	await lab.locator('.tech-tile__choices').nth(1).locator('button').nth(1).click();
+	await expect
+		.poll(async () => surface(), { timeout: 5_000 })
+		.not.toBe(dark);
+});
+
 test('the drawing tile opens with a sample the visitor can change', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
