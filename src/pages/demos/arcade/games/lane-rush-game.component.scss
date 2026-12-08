@@ -193,8 +193,8 @@
 		height: 102%;
 		background: repeating-linear-gradient(
 			180deg,
-			var(--danger) 0 14px,
-			var(--ice) 14px 28px
+			color-mix(in srgb, var(--ice) 46%, var(--line)) 0 14px,
+			color-mix(in srgb, var(--line) 78%, transparent) 14px 28px
 		);
 		box-shadow: 0 0 14px color-mix(in srgb, var(--cyan) 18%, transparent);
 		opacity: 0.62;
@@ -209,19 +209,25 @@
 			transform-origin: 50% 100%;
 		}
 	}
+	/*
+	 * The lane furniture converges with the road.
+	 *
+	 * The marker is the full road box and the converging shape comes from
+	 * the clip path, so the lane line is a sliver that is a hairline at the
+	 * horizon and widens toward the near end — a line in perspective
+	 * instead of a flat stripe.
+	 */
 	&__marker {
 		position: absolute;
 		z-index: 2;
-		top: 0;
-		bottom: 0;
-		width: 2px;
+		inset: 0;
 		background: repeating-linear-gradient(
 			180deg,
 			color-mix(in srgb, var(--ice) 54%, transparent) 0 20px,
 			transparent 20px 48px
 		);
 		box-shadow: 0 0 7px color-mix(in srgb, var(--cyan) 30%, transparent);
-		transform: translateX(-50%);
+		pointer-events: none;
 	}
 	&__dash-field {
 		position: absolute;
@@ -250,11 +256,18 @@
 			bottom: 72%;
 		}
 	}
+	/*
+	 * The objects on the road shrink with the distance.
+	 *
+	 * The scale is the perspective factor of the road at the depth of the
+	 * object, so a car that is far away is small and grows as it comes
+	 * down, and it stays inside the road on every lane.
+	 */
 	&__entity {
 		position: absolute;
 		z-index: 4;
-		width: clamp(30px, 5.4vw, 45px);
-		height: clamp(50px, 9vw, 68px);
+		width: calc(clamp(30px, 5.4vw, 45px) * var(--lane-scale, 1));
+		height: calc(clamp(50px, 9vw, 68px) * var(--lane-scale, 1));
 		transform: translate(-50%, -50%);
 	}
 	&__player {
@@ -271,6 +284,22 @@
 		filter: drop-shadow(
 			0 9px 9px color-mix(in srgb, var(--shadow-strong) 70%, transparent)
 		);
+		/*
+		 * The rim of the player car.
+		 *
+		 * It is a second copy of the car shape, a little larger and in the
+		 * text colour of the theme, so the car keeps an edge against both
+		 * the road and the lane furniture in every palette.
+		 */
+		&::before {
+			position: absolute;
+			z-index: -1;
+			inset: 0;
+			clip-path: polygon(20% 0, 80% 0, 100% 24%, 92% 100%, 8% 100%, 0 24%);
+			background: var(--ink);
+			transform: scale(1.09);
+			content: '';
+		}
 		&::after {
 			position: absolute;
 			inset: auto 8% -8px;
@@ -287,6 +316,16 @@
 		filter: drop-shadow(
 			0 8px 8px color-mix(in srgb, var(--shadow-strong) 68%, transparent)
 		);
+		/* The rim of the traffic car — see the player rim above. */
+		&::before {
+			position: absolute;
+			z-index: -1;
+			inset: 0;
+			clip-path: polygon(20% 0, 80% 0, 100% 24%, 92% 100%, 8% 100%, 0 24%);
+			background: var(--ink);
+			transform: scale(1.09);
+			content: '';
+		}
 	}
 	&__entity[data-kind='crystal'] {
 		display: grid;
@@ -297,18 +336,34 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		border: 2px solid color-mix(in srgb, var(--danger) 72%, var(--line));
+		border: 2px solid color-mix(in srgb, var(--danger) 82%, var(--ink));
 		border-radius: 12px 12px 5px 5px;
+		/*
+		 * The body keeps its own value.
+		 *
+		 * The top stop mixes with the text colour of the theme and the
+		 * bottom stop stays close to the pure hue, so the car never fades
+		 * into the road — which is the one extreme of the canvas — in any
+		 * palette.
+		 */
 		background: linear-gradient(
 			180deg,
-			color-mix(in srgb, var(--danger) 70%, var(--surface-2)),
-			color-mix(in srgb, var(--danger) 32%, var(--canvas))
+			color-mix(in srgb, var(--danger) 46%, var(--ink)),
+			color-mix(in srgb, var(--danger) 72%, var(--ink))
 		);
 		box-shadow:
 			inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent),
-			inset 8px 0 12px
-				color-mix(in srgb, var(--shadow-strong) 22%, transparent);
+			inset 3px 0 8px
+				color-mix(in srgb, var(--shadow-strong) 12%, transparent);
 		clip-path: polygon(20% 0, 80% 0, 100% 24%, 92% 100%, 8% 100%, 0 24%);
+		/*
+		 * The glass and the plate are part of the car.
+		 *
+		 * They used to take the colour of the canvas, so a third of the
+		 * car disappeared into the road. Mixing them with the text colour
+		 * of the theme keeps every part of the car readable in every
+		 * palette.
+		 */
 		> i {
 			position: absolute;
 			top: 16%;
@@ -316,12 +371,12 @@
 			width: 66%;
 			height: 25%;
 			border: var(--border-thin) solid
-				color-mix(in srgb, var(--ice) 32%, var(--line));
+				color-mix(in srgb, var(--ice) 58%, var(--ink));
 			border-radius: 4px;
 			background: linear-gradient(
 				180deg,
-				color-mix(in srgb, var(--ice) 24%, var(--canvas)),
-				var(--canvas)
+				color-mix(in srgb, var(--ice) 50%, var(--ink)),
+				color-mix(in srgb, var(--ice) 28%, var(--ink))
 			);
 		}
 		> b {
@@ -354,7 +409,7 @@
 			bottom: 4%;
 			width: 16%;
 			height: 18%;
-			background: color-mix(in srgb, var(--canvas) 82%, transparent);
+			background: color-mix(in srgb, var(--ink) 72%, var(--surface-2));
 		}
 	}
 	&__player-car {
@@ -362,18 +417,26 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		border: 2px solid color-mix(in srgb, var(--danger) 72%, var(--line));
+		border: 2px solid color-mix(in srgb, var(--lime) 82%, var(--ink));
 		border-radius: 12px 12px 5px 5px;
 		background: linear-gradient(
 			180deg,
-			color-mix(in srgb, var(--danger) 70%, var(--surface-2)),
-			color-mix(in srgb, var(--danger) 32%, var(--canvas))
+			color-mix(in srgb, var(--lime) 46%, var(--ink)),
+			color-mix(in srgb, var(--lime) 72%, var(--ink))
 		);
 		box-shadow:
 			inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent),
-			inset 8px 0 12px
-				color-mix(in srgb, var(--shadow-strong) 22%, transparent);
+			inset 3px 0 8px
+				color-mix(in srgb, var(--shadow-strong) 12%, transparent);
 		clip-path: polygon(20% 0, 80% 0, 100% 24%, 92% 100%, 8% 100%, 0 24%);
+		/*
+		 * The glass and the plate are part of the car.
+		 *
+		 * They used to take the colour of the canvas, so a third of the
+		 * car disappeared into the road. Mixing them with the text colour
+		 * of the theme keeps every part of the car readable in every
+		 * palette.
+		 */
 		> i {
 			position: absolute;
 			top: 16%;
@@ -381,12 +444,12 @@
 			width: 66%;
 			height: 25%;
 			border: var(--border-thin) solid
-				color-mix(in srgb, var(--ice) 32%, var(--line));
+				color-mix(in srgb, var(--ice) 58%, var(--ink));
 			border-radius: 4px;
 			background: linear-gradient(
 				180deg,
-				color-mix(in srgb, var(--ice) 24%, var(--canvas)),
-				var(--canvas)
+				color-mix(in srgb, var(--ice) 50%, var(--ink)),
+				color-mix(in srgb, var(--ice) 28%, var(--ink))
 			);
 		}
 		> b {
@@ -419,13 +482,13 @@
 			bottom: 4%;
 			width: 16%;
 			height: 18%;
-			background: color-mix(in srgb, var(--canvas) 82%, transparent);
+			background: color-mix(in srgb, var(--ink) 72%, var(--surface-2));
 		}
 		border-color: color-mix(in srgb, var(--lime) 76%, var(--line));
 		background: linear-gradient(
 			180deg,
-			var(--lime),
-			color-mix(in srgb, var(--lime) 46%, var(--surface-2))
+			color-mix(in srgb, var(--lime) 46%, var(--ink)),
+			color-mix(in srgb, var(--lime) 72%, var(--ink))
 		);
 		box-shadow:
 			0 0 20px color-mix(in srgb, var(--lime) 18%, transparent),
@@ -449,7 +512,7 @@
 				145deg,
 				var(--ice),
 				color-mix(in srgb, var(--cyan) 62%, var(--blue)) 58%,
-				var(--surface-2)
+				color-mix(in srgb, var(--cyan) 55%, var(--ink))
 			);
 			clip-path: polygon(50% 0, 100% 36%, 74% 100%, 20% 100%, 0 34%);
 		}

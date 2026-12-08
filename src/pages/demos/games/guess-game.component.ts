@@ -5,7 +5,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
-import type { ICompactGameStat } from './compact-game.contract';
+import type { ICompactGameStat } from './compact-game.model';
 
 type IGuessState =
 	'idle' | 'low' | 'high' | 'correct' | 'invalid' | 'exhausted';

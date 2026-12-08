@@ -8,10 +8,10 @@ import {
 	viewChild,
 } from '@angular/core';
 import { TranslateService } from '../../../lang/translate.service';
-import type { ICompactGameStat } from './compact-game.contract';
+import type { ICompactGameStat } from './compact-game.model';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
-import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
+import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host.directive';
 import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
 import { GameStatusHeaderComponent } from './game-status-header.component';
 import {

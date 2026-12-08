@@ -6,7 +6,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
-import type { ICompactGameStat } from './compact-game.contract';
+import type { ICompactGameStat } from './compact-game.model';
 
 type IReactionPhase = 'ready' | 'running' | 'result';
 type IReactionCue = 'idle' | 'waiting' | 'go' | 'early' | 'complete';

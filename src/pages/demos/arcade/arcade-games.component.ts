@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { TranslateService } from '../../../lang/translate.service';
 import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
-import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
+import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host.directive';
 import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
 import {
 	type ITabItem,

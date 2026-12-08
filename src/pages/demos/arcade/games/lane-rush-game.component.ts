@@ -13,6 +13,11 @@ import { ArcadeGameShellComponent } from '../arcade-game-shell.component';
 import { ArcadeRafLoop } from '../arcade-raf-loop.helper';
 import { ArcadeTextPipe } from '../arcade-text.pipe';
 import type { IArcadePhase } from '../arcade.types';
+import {
+	lanePosition as projectLanePosition,
+	laneMarkerClip as projectMarkerClip,
+	depthScale as projectScale,
+} from './lane-rush.model';
 
 type ILane = 0 | 1 | 2;
 type ILaneEntityKind = 'traffic' | 'crystal';
@@ -103,7 +108,7 @@ export class LaneRushGameComponent implements OnDestroy {
 		for (const entity of this.entities()) {
 			const y = entity.y + speed * seconds;
 			const touchesPlayer =
-				entity.lane === this.lane() && y >= 72 && y <= 91;
+				entity.lane === this.lane() && y >= 70 && y <= 94;
 			if (touchesPlayer) {
 				if (entity.kind === 'traffic') collisions += 1;
 				else collected += 1;
@@ -187,8 +192,25 @@ export class LaneRushGameComponent implements OnDestroy {
 		if (direction === 'right') this.moveLane(1);
 	}
 
-	lanePosition(lane: ILane): number {
-		return 16.6667 + lane * 33.3333;
+	/**
+	 * The horizontal centre of a lane at a given depth.
+	 *
+	 * The road narrows toward the horizon, so a lane drifts toward the
+	 * centre as it goes up. The depth defaults to the near end, where the
+	 * lanes keep their own spacing.
+	 */
+	lanePosition(lane: ILane, depth = 100): number {
+		return projectLanePosition(lane, depth);
+	}
+
+	/** The scale of an object at a given depth. */
+	depthScale(depth: number): number {
+		return projectScale(depth);
+	}
+
+	/** The converging shape of a lane marker. */
+	laneMarkerClip(lane: ILane): string {
+		return projectMarkerClip(lane);
 	}
 
 	ngOnDestroy(): void {

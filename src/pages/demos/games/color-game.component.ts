@@ -5,7 +5,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
-import type { ICompactGameStat } from './compact-game.contract';
+import type { ICompactGameStat } from './compact-game.model';
 import { moveGridFocus } from './grid-navigation.helper';
 
 type IColorPhase = 'ready' | 'running' | 'result';

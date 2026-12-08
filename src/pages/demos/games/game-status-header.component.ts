@@ -5,7 +5,7 @@ import {
 	output,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
-import type { ICompactGameStat } from './compact-game.contract';
+import type { ICompactGameStat } from './compact-game.model';
 
 /**
  * The compact games' read-out.
