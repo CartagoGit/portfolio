@@ -118,6 +118,13 @@ export class Phaser3dTileComponent extends TechTileBase {
 				canvas,
 				antialias: true,
 				alpha: false,
+				/*
+				 * The buffer is preserved so the rendered scene can be
+				 * measured: without it the canvas is cleared before the
+				 * browser reads it, and the evidence of the tile would be
+				 * a blank frame.
+				 */
+				preserveDrawingBuffer: true,
 			});
 			renderer.setPixelRatio(
 				Math.min(globalThis.devicePixelRatio || 1, 2)
@@ -138,16 +145,83 @@ export class Phaser3dTileComponent extends TechTileBase {
 			sun.position.set(3, 6, 4);
 			world.add(sun);
 
+			/*
+			 * The ground of the scene.
+			 *
+			 * A grid drawn on a canvas and used as the map of a plane
+			 * gives the place a floor: the ship flies over it, the
+			 * targets fall towards it and the scene reads as a place
+			 * instead of as objects floating in the dark.
+			 */
+			const groundCanvas = document.createElement('canvas');
+			groundCanvas.width = 256;
+			groundCanvas.height = 256;
+			const groundContext = groundCanvas.getContext('2d');
+			if (groundContext) {
+				groundContext.fillStyle = stage.backdrop;
+				groundContext.fillRect(0, 0, 256, 256);
+				groundContext.strokeStyle = stage.accent;
+				groundContext.globalAlpha = 0.16;
+				groundContext.lineWidth = 1;
+				for (let line = 0; line <= 256; line += 32) {
+					groundContext.beginPath();
+					groundContext.moveTo(line, 0);
+					groundContext.lineTo(line, 256);
+					groundContext.stroke();
+					groundContext.beginPath();
+					groundContext.moveTo(0, line);
+					groundContext.lineTo(256, line);
+					groundContext.stroke();
+				}
+				groundContext.globalAlpha = 1;
+			}
+			const groundTexture = new THREE.CanvasTexture(groundCanvas);
+			groundTexture.wrapS = THREE.RepeatWrapping;
+			groundTexture.wrapT = THREE.RepeatWrapping;
+			groundTexture.repeat.set(6, 6);
+			const ground = new THREE.Mesh(
+				new THREE.PlaneGeometry(120, 120),
+				new THREE.MeshStandardMaterial({
+					map: groundTexture,
+					color: stage.ground,
+					roughness: 0.92,
+					metalness: 0.05,
+				})
+			);
+			ground.rotation.x = -Math.PI / 2;
+			ground.position.y = -3.2;
+			world.add(ground);
+
 			const ship = new THREE.Mesh(
 				new THREE.ConeGeometry(0.45, 1.2, 4),
 				new THREE.MeshStandardMaterial({
 					color: stage.figure,
 					roughness: 0.3,
 					metalness: 0.6,
+					emissive: stage.figure,
+					emissiveIntensity: 0.22,
 				})
 			);
 			ship.rotation.x = -Math.PI / 2;
 			world.add(ship);
+
+			/*
+			 * The shadow of the ship on the ground.
+			 *
+			 * A dark disc that follows the ship tells the visitor how
+			 * high it is, which a floating cone never does.
+			 */
+			const shadow = new THREE.Mesh(
+				new THREE.CircleGeometry(0.7, 24),
+				new THREE.MeshBasicMaterial({
+					color: stage.backdrop,
+					transparent: true,
+					opacity: 0.55,
+				})
+			);
+			shadow.rotation.x = -Math.PI / 2;
+			shadow.position.y = -3.1;
+			world.add(shadow);
 
 			const targetGeometry = new THREE.BoxGeometry(1, 1, 1);
 			const targetMaterial = new THREE.MeshStandardMaterial({
@@ -225,6 +299,26 @@ export class Phaser3dTileComponent extends TechTileBase {
 					this._aimY = phaser.Math.Clamp(this._aimY, -2, 2);
 					ship.position.x = this._aimX;
 					ship.position.y = this._aimY;
+
+					// The shadow follows the ship and grows with its height.
+					const altitude = ship.position.y - ground.position.y;
+					shadow.position.x = ship.position.x;
+					shadow.position.z = ship.position.z;
+					const scale = 1 + altitude * 0.22;
+					shadow.scale.setScalar(scale);
+					shadow.material.opacity =
+						0.5 / scale;
+
+					/*
+					 * The camera follows the action: it leans towards the
+					 * ship and pulls back with the speed, so the scene
+					 * moves instead of standing still.
+					 */
+					const wantedX = this._aimX * 0.42;
+					const wantedY = 0.6 + this._aimY * 0.3;
+					camera.position.x += (wantedX - camera.position.x) * 0.045;
+					camera.position.y += (wantedY - camera.position.y) * 0.045;
+					camera.lookAt(this._aimX * 0.3, this._aimY * 0.4, -6);
 
 					if (this._running && time > this._spawnAt) {
 						this._spawnAt = time + 620;

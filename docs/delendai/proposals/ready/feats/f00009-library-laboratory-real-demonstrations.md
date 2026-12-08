@@ -222,9 +222,15 @@ it works.
   - "Named browser evidence changes the data and proves the rendered chart changed."
 
 ### S5 — D3 shows a layout that computes
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/demos/technology-lab/tiles/d3-tile.component.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 5a3fb62 — the tile draws a force-directed graph whose layout is the library's own simulation: twelve nodes and fifteen edges describing a small front-end and what it depends on."
+  - "The visitor can drag a node and the graph re-settles around it, and a filter dims the nodes that do not match, so the shape of the graph is something the visitor changes."
+  - "The graph fills the frame it is given: two forces pull every node towards the centre of the box and the position is clamped before it is drawn, so a node is never half out of the view. The first attempt settled outside the view box and the tile showed nothing."
+  - "The five new copy keys reach all twenty shipped locales; the name of the interface layer is declared as a technical term in the parity check."
+  - "`e2e/technology-lab.spec.ts` proves the twelve nodes and the fifteen edges are drawn, that every node is inside the frame radius included, and that the filter dims the nodes that do not match while the highlighted group stays lit."
 - acceptance:
   - "The tile draws a force-directed graph, and the layout is the library's own simulation."
   - "The visitor can drag a node and the graph re-settles around it."

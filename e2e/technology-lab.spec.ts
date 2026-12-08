@@ -184,6 +184,113 @@ test('the motion tile shows a scene that runs and can be scrubbed', async ({ pag
 	);
 });
 
+test('the game tile fills its frame and paints a scene', async ({ page }) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-phaser2d').click();
+	const canvas = lab.locator('app-phaser-2d-tile canvas');
+	await expect(canvas, 'the game is mounted').toBeVisible({ timeout: 90_000 });
+	const host = lab.locator('app-phaser-2d-tile .tech-tile__canvas-host');
+	await expect(host).toBeVisible();
+
+	// The canvas fills the frame the tile gives it: the game used to
+	// render into 640 × 360 inside a frame of 1115 × 348.
+	const sizes = await page.evaluate(() => {
+		const surface = document.querySelector(
+			'app-phaser-2d-tile canvas',
+		) as HTMLCanvasElement;
+		const frame = document.querySelector(
+			'app-phaser-2d-tile .tech-tile__canvas-host',
+		) as HTMLElement;
+		const canvasBox = surface.getBoundingClientRect();
+		const frameBox = frame.getBoundingClientRect();
+		return {
+			canvas: { width: Math.round(canvasBox.width), height: Math.round(canvasBox.height) },
+			frame: { width: Math.round(frameBox.width), height: Math.round(frameBox.height) },
+		};
+	});
+	expect(
+		Math.abs(sizes.canvas.width - sizes.frame.width),
+		'the canvas fills the width of the frame',
+	).toBeLessThanOrEqual(2);
+	expect(
+		Math.abs(sizes.canvas.height - sizes.frame.height),
+		'the canvas fills the height of the frame',
+	).toBeLessThanOrEqual(2);
+
+	/**
+	 * Counts the pixels of the canvas that carry the scene.
+	 *
+	 * The game renders with WebGL, so the pixels are read from the
+	 * drawing buffer: a screenshot of the element does not carry the
+	 * rendered frame.
+	 */
+	const painted = async (): Promise<number> =>
+		canvas.evaluate((node) => {
+			const surface = node as HTMLCanvasElement;
+			const context =
+				surface.getContext('webgl2') ??
+				surface.getContext('webgl');
+			if (!context) return -1;
+			const pixels = new Uint8Array(
+				surface.width * surface.height * 4,
+			);
+			context.readPixels(
+				0,
+				0,
+				surface.width,
+				surface.height,
+				context.RGBA,
+				context.UNSIGNED_BYTE,
+				pixels,
+			);
+			/*
+			 * The background is the most frequent colour of the frame, so
+			 * the painted scene is everything that differs from it. The
+			 * measure does not depend on the theme of the page.
+			 */
+			const counts = new Map<string, number>();
+			for (let index = 0; index < pixels.length; index += 4) {
+				const key = `${pixels[index]},${pixels[index + 1]},${pixels[index + 2]}`;
+				counts.set(key, (counts.get(key) ?? 0) + 1);
+			}
+			let background = '';
+			let most = 0;
+			for (const [key, total] of counts) {
+				if (total > most) {
+					most = total;
+					background = key;
+				}
+			}
+			const [baseRed, baseGreen, baseBlue] = background
+				.split(',')
+				.map((value) => Number(value) || 0) as [number, number, number];
+			let count = 0;
+			for (let index = 0; index < pixels.length; index += 4) {
+				const delta =
+					Math.abs((pixels[index] ?? 0) - baseRed) +
+					Math.abs((pixels[index + 1] ?? 0) - baseGreen) +
+					Math.abs((pixels[index + 2] ?? 0) - baseBlue);
+				if (delta > 24) count += 1;
+			}
+			return count;
+		});
+
+	// The scene paints its own shapes: the hull and the ground.
+	await expect
+		.poll(async () => painted(), { timeout: 20_000 })
+		.toBeGreaterThan(200);
+
+	// And the scene moves: the ground scrolls, so the pixels change.
+	const before = await painted();
+	await lab.locator('app-phaser-2d-tile .tech-tile__controls button').click();
+	await page.waitForTimeout(1200);
+	expect(await painted(), 'the scene keeps moving').not.toBe(before);
+});
+
 test('the layout tile computes a graph the visitor can reshape', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
@@ -426,6 +533,97 @@ test('phaser 3D game renders a scene and follows the pointer on both axes', asyn
 
 	expect(horizontal, 'moving the pointer sideways must move the 3D view').toBeGreaterThan(1500);
 	expect(vertical, 'moving the pointer vertically must move the 3D view').toBeGreaterThan(1500);
+});
+
+test('the 3D tile draws a place and the camera follows the action', async ({
+	page,
+}) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-phaser3d').click();
+	const canvas = lab.locator('.tech-tile__canvas--below');
+	await expect(canvas, 'the 3D scene is mounted').toBeVisible({
+		timeout: 90_000,
+	});
+	await lab.locator('app-phaser-3d-tile .tech-tile__controls button').click();
+	await page.waitForTimeout(1200);
+
+	/**
+	 * Counts the pixels of the rendered scene.
+	 *
+	 * The scene is drawn with WebGL, so the pixels are read from the
+	 * drawing buffer rather than from a screenshot.
+	 */
+	const painted = async (): Promise<number> =>
+		canvas.evaluate((node) => {
+			const surface = node as HTMLCanvasElement;
+			const context =
+				surface.getContext('webgl2') ??
+				surface.getContext('webgl');
+			if (!context) return -1;
+			const pixels = new Uint8Array(surface.width * surface.height * 4);
+			context.readPixels(
+				0,
+				0,
+				surface.width,
+				surface.height,
+				context.RGBA,
+				context.UNSIGNED_BYTE,
+				pixels,
+			);
+			const counts = new Map<string, number>();
+			for (let index = 0; index < pixels.length; index += 4) {
+				const key = `${pixels[index]},${pixels[index + 1]},${pixels[index + 2]}`;
+				counts.set(key, (counts.get(key) ?? 0) + 1);
+			}
+			let background = '';
+			let most = 0;
+			for (const [key, total] of counts) {
+				if (total > most) {
+					most = total;
+					background = key;
+				}
+			}
+			const [baseRed, baseGreen, baseBlue] = background
+				.split(',')
+				.map((value) => Number(value) || 0) as [number, number, number];
+			let count = 0;
+			for (let index = 0; index < pixels.length; index += 4) {
+				const delta =
+					Math.abs((pixels[index] ?? 0) - baseRed) +
+					Math.abs((pixels[index + 1] ?? 0) - baseGreen) +
+					Math.abs((pixels[index + 2] ?? 0) - baseBlue);
+				if (delta > 18) count += 1;
+			}
+			return count;
+		});
+
+	// The place is painted: the ground fills a good part of the frame.
+	const scene = await painted();
+	expect(scene, 'the ground and the geometry are painted').toBeGreaterThan(
+		20_000,
+	);
+
+	// The camera follows the action: moving the pointer changes the view.
+	const box = await canvas.boundingBox();
+	if (!box) throw new Error('The 3D canvas has no box');
+	await page.mouse.move(box.x + box.width * 0.12, box.y + box.height * 0.3, {
+		steps: 8,
+	});
+	await page.waitForTimeout(900);
+	const left = await painted();
+	await page.mouse.move(box.x + box.width * 0.88, box.y + box.height * 0.3, {
+		steps: 8,
+	});
+	await page.waitForTimeout(900);
+	const right = await painted();
+	expect(
+		Math.abs(right - left),
+		'the camera moves with the pointer',
+	).toBeGreaterThan(100);
 });
 
 test('phaser 2D game starts, scores and keeps keyboard control', async ({ page }) => {
