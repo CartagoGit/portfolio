@@ -6,6 +6,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 
 type IDicePhase = 'ready' | 'running' | 'result';
 
@@ -26,6 +27,11 @@ export class DiceGameComponent implements OnDestroy {
 	readonly average = computed(() =>
 		this.round() === 0 ? null : (this.total() / this.round()).toFixed(1)
 	);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{ labelKey: 'pages.demos.arcade.round', value: String(this.round()) },
+		{ labelKey: 'pages.demos.gameAverage', value: this.average() ?? '—' },
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -47,6 +53,10 @@ export class DiceGameComponent implements OnDestroy {
 		}, 320);
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		clearTimeout(this._timer);
 		this.value.set(1);

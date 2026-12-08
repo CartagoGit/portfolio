@@ -1,8 +1,4 @@
-import {
-	inject,
-	Pipe,
-	type PipeTransform,
-} from '@angular/core';
+import { inject, Pipe, type PipeTransform } from '@angular/core';
 import { TranslateService } from './translate.service';
 
 /**

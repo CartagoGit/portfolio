@@ -403,7 +403,7 @@ export const it: ISecondaryLocalePack = {
 				gameEyebrow: 'Laboratorio di interazione',
 				gameHeading: 'Metti alla prova riflessi e feedback immediato.',
 				gameDetail: 'Cattura il segnale attivo e osserva il cambio di stato senza ricaricare l’interfaccia.',
-				gameSignalsLabel: 'segnali catturati',
+				gameSignalsLabel: 'segnali catturati', gameState: 'Stato', gameStatusAria: 'Stato della partita', gameRestart: 'Riavvia la partita', gameAverage: 'Media', gameDraws: 'Sconfitte / pareggi', gameRange: 'Intervallo',
 				resetButton: 'Reimposta',
 				reactionEyebrow: 'Tempo di risposta',
 				reactionHeading: 'Aspetta, osserva e premi.',

@@ -5,6 +5,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 import { moveGridFocus } from './grid-navigation.helper';
 
 type IReflexPhase = 'ready' | 'running' | 'result';
@@ -28,6 +29,15 @@ export class ReflexGameComponent {
 	readonly round = signal(1);
 	readonly target = signal(4);
 	readonly focusedCell = signal(4);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{
+			labelKey: 'pages.demos.gameSignalsLabel',
+			value: `${this.score()} / ${this.targetCount}`,
+		},
+		{ labelKey: 'pages.demos.arcade.round', value: String(this.round()) },
+		{ labelKey: 'pages.demos.colorWrong', value: String(this.misses()) },
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -70,6 +80,10 @@ export class ReflexGameComponent {
 		);
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		this.phase.set('ready');
 		this.feedback.set('prompt');

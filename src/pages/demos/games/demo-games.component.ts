@@ -5,12 +5,15 @@ import {
 	inject,
 	type OnDestroy,
 	signal,
+	viewChild,
 } from '@angular/core';
 import { TranslateService } from '../../../lang/translate.service';
+import type { ICompactGameStat } from './compact-game.contract';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { PanelFullscreenComponent } from '../../../shared/ui/panel-shell/panel-fullscreen.component';
 import { PanelFullscreenHost } from '../../../shared/ui/panel-shell/panel-fullscreen-host';
 import { PanelShellComponent } from '../../../shared/ui/panel-shell/panel-shell.component';
+import { GameStatusHeaderComponent } from './game-status-header.component';
 import {
 	type ITabItem,
 	TabStripComponent,
@@ -46,6 +49,7 @@ type IDemoGameId =
 		ReactionGameComponent,
 		ReflexGameComponent,
 		RpsGameComponent,
+		GameStatusHeaderComponent,
 		TapGameComponent,
 		TranslatePipe,
 		TabStripComponent,
@@ -59,6 +63,15 @@ export class DemoGamesComponent
 	extends PanelFullscreenHost
 	implements OnDestroy
 {
+	private readonly _reflex = viewChild(ReflexGameComponent);
+	private readonly _reaction = viewChild(ReactionGameComponent);
+	private readonly _memory = viewChild(MemoryGameComponent);
+	private readonly _dice = viewChild(DiceGameComponent);
+	private readonly _rps = viewChild(RpsGameComponent);
+	private readonly _color = viewChild(ColorGameComponent);
+	private readonly _tap = viewChild(TapGameComponent);
+	private readonly _guess = viewChild(GuessGameComponent);
+
 	private readonly _translate = inject(TranslateService);
 	readonly activeGame = signal<IDemoGameId>('reflex');
 	readonly transitionAlternate = signal(false);
@@ -80,6 +93,58 @@ export class DemoGamesComponent
 		{ id: 'tap' as const, labelKey: 'pages.demos.tabTap' },
 		{ id: 'guess' as const, labelKey: 'pages.demos.tabGuess' },
 	] as const;
+
+	/** The read-out of the game the visitor is playing. */
+	readonly activeStatus = computed<readonly ICompactGameStat[]>(() => {
+		switch (this.activeGame()) {
+			case 'reflex':
+				return this._reflex()?.status() ?? [];
+			case 'reaction':
+				return this._reaction()?.status() ?? [];
+			case 'memory':
+				return this._memory()?.status() ?? [];
+			case 'dice':
+				return this._dice()?.status() ?? [];
+			case 'rps':
+				return this._rps()?.status() ?? [];
+			case 'color':
+				return this._color()?.status() ?? [];
+			case 'tap':
+				return this._tap()?.status() ?? [];
+			case 'guess':
+				return this._guess()?.status() ?? [];
+		}
+	});
+
+	/** Starts the game the visitor is playing over. */
+	restartActive(): void {
+		switch (this.activeGame()) {
+			case 'reflex':
+				this._reflex()?.restart();
+				break;
+			case 'reaction':
+				this._reaction()?.restart();
+				break;
+			case 'memory':
+				this._memory()?.restart();
+				break;
+			case 'dice':
+				this._dice()?.restart();
+				break;
+			case 'rps':
+				this._rps()?.restart();
+				break;
+			case 'color':
+				this._color()?.restart();
+				break;
+			case 'tap':
+				this._tap()?.restart();
+				break;
+			case 'guess':
+				this._guess()?.restart();
+				break;
+		}
+	}
 
 	select(id: IDemoGameId | string): void {
 		const next = id as IDemoGameId;

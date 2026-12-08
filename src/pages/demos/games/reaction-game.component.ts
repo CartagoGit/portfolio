@@ -6,6 +6,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 
 type IReactionPhase = 'ready' | 'running' | 'result';
 type IReactionCue = 'idle' | 'waiting' | 'go' | 'early' | 'complete';
@@ -23,6 +24,14 @@ export class ReactionGameComponent implements OnDestroy {
 	readonly time = signal<number | null>(null);
 	readonly best = signal<number | null>(null);
 	readonly round = signal(1);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{ labelKey: 'pages.demos.arcade.round', value: String(this.round()) },
+		{
+			labelKey: 'pages.demos.reactionBest',
+			value: this.best() === null ? '—' : `${this.best()} ms`,
+		},
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -49,6 +58,10 @@ export class ReactionGameComponent implements OnDestroy {
 		);
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		clearTimeout(this._timer);
 		this.phase.set('ready');

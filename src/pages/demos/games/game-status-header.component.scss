@@ -1,0 +1,75 @@
+@use 'tokens/index' as tokens;
+
+/*
+ * The read-out that sits next to the game's title.
+ *
+ * It uses the game's own accent, keeps the values on one line and never
+ * competes with the play area for attention.
+ */
+.game-status {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	min-width: 0;
+	margin: 0;
+	color: var(--muted);
+}
+
+.game-status__stat {
+	display: inline-grid;
+	gap: 0.1rem;
+	min-width: 0;
+	line-height: 1.1;
+
+	small {
+		color: color-mix(in srgb, var(--muted) 80%, transparent);
+		@include tokens.mono(0.5rem);
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+	}
+
+	b {
+		color: var(--ink);
+		@include tokens.mono(0.78rem, 700);
+	}
+}
+
+.game-status__action {
+	display: inline-grid;
+	width: 44px;
+	min-width: 44px;
+	height: 44px;
+	min-height: 44px;
+	place-items: center;
+	padding: 0;
+	border: var(--border-thin) solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+	color: var(--ink);
+	cursor: pointer;
+	transition:
+		border-color 0.2s ease,
+		background 0.2s ease,
+		transform 0.2s ease;
+
+	svg {
+		width: 19px;
+		height: 19px;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	&:hover,
+	&:focus-visible {
+		border-color: var(--cyan);
+		background: color-mix(in srgb, var(--cyan) 12%, var(--surface-2));
+	}
+
+	&:active {
+		transform: translateY(1px);
+	}
+}

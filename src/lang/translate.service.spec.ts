@@ -98,19 +98,33 @@ describe('TranslateService', () => {
 
 	it('returns the literal fallback when an optional content term is missing', () => {
 		const service = TestBed.inject(TranslateService);
-		expect(service.instantOr('content.terms.public-profile', 'Perfil público')).toBe(
-			'Perfil público'
-		);
+		expect(
+			service.instantOr('content.terms.public-profile', 'Perfil público')
+		).toBe('Perfil público');
 	});
 
 	it.each([
-		'it', 'pt-PT', 'pt-BR', 'ru', 'uk', 'pl', 'hr', 'tr',
-		'ar', 'hi', 'bn', 'zh-CN', 'zh-TW', 'ja', 'ko', 'id',
+		'it',
+		'pt-PT',
+		'pt-BR',
+		'ru',
+		'uk',
+		'pl',
+		'hr',
+		'tr',
+		'ar',
+		'hi',
+		'bn',
+		'zh-CN',
+		'zh-TW',
+		'ja',
+		'ko',
+		'id',
 	] as const)('loads native product copy for %s', (locale) => {
 		const service = TestBed.inject(TranslateService);
 		service.setLocale(locale);
 		expect(service.instant('pages.home.subtitle')).not.toBe(
-			'Nothing proves how someone works better than real examples. This portfolio is the evidence.',
+			'Nothing proves how someone works better than real examples. This portfolio is the evidence.'
 		);
 		expect(service.instant('pages.contact.formSubmit')).not.toBe('Send');
 	});

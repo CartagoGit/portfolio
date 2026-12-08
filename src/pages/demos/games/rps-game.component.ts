@@ -6,6 +6,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 import { moveGridFocus } from './grid-navigation.helper';
 
 type IChoice = 'rock' | 'paper' | 'scissors';
@@ -42,6 +43,15 @@ export class RpsGameComponent implements OnDestroy {
 	readonly computerSymbol = computed(() =>
 		this.symbolFor(this.computerChoice())
 	);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{ labelKey: 'pages.demos.rpsScore', value: String(this.score()) },
+		{ labelKey: 'pages.demos.arcade.round', value: String(this.round()) },
+		{
+			labelKey: 'pages.demos.gameDraws',
+			value: `${this.losses()} / ${this.draws()}`,
+		},
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -80,6 +90,10 @@ export class RpsGameComponent implements OnDestroy {
 		}, 260);
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		clearTimeout(this._timer);
 		this.userChoice.set(null);

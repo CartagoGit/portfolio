@@ -29,13 +29,14 @@ export type ISecondaryChartLabels = Readonly<Record<IChartType, string>>;
 
 export function mapTranslationOverlay(
 	overlay: ITranslationOverlay,
-	transform: (value: string) => string,
+	transform: (value: string) => string
 ): ITranslationOverlay {
 	const visit = (value: unknown): unknown => {
 		if (typeof value === 'string') return transform(value);
-		if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+		if (!value || typeof value !== 'object' || Array.isArray(value))
+			return value;
 		return Object.fromEntries(
-			Object.entries(value).map(([key, child]) => [key, visit(child)]),
+			Object.entries(value).map(([key, child]) => [key, visit(child)])
 		);
 	};
 	return visit(overlay) as ITranslationOverlay;
@@ -43,11 +44,13 @@ export function mapTranslationOverlay(
 
 export function mergeTranslationOverlay(
 	base: ITranslationMap,
-	overlay: ITranslationOverlay,
+	overlay: ITranslationOverlay
 ): ITranslationMap {
 	const merge = (left: unknown, right: unknown): unknown => {
-		if (!left || typeof left !== 'object' || Array.isArray(left)) return right;
-		if (!right || typeof right !== 'object' || Array.isArray(right)) return right;
+		if (!left || typeof left !== 'object' || Array.isArray(left))
+			return right;
+		if (!right || typeof right !== 'object' || Array.isArray(right))
+			return right;
 		const result: Record<string, unknown> = { ...left };
 		for (const [key, value] of Object.entries(right)) {
 			result[key] = merge(result[key], value);

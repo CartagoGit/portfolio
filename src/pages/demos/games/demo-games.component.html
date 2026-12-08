@@ -5,6 +5,13 @@
 	titleId="demo-games-title"
 	[utilitiesLabel]="'pages.demos.gameTabsAria' | translate"
 	fallbackRatio="8 / 5">
+	<app-game-status-header
+		panel-utility
+		[stats]="activeStatus()"
+		[label]="'pages.demos.gameStatusAria' | translate"
+		[actionLabel]="'pages.demos.gameRestart' | translate"
+		(restart)="restartActive()" />
+
 	<app-panel-fullscreen
 		panel-utility
 		enterLabel="pages.demos.gamesFullscreen"
@@ -26,14 +33,70 @@
 		[class.is-alternate]="transitionAlternate()"
 		[style.--demo-entry-direction]="transitionDirection()">
 		<div class="demo-games__fullscreen-frame">
-			<div class="demo-games__panel" id="demo-panel-reflex" role="tabpanel" aria-labelledby="demo-tab-reflex" [hidden]="activeGame() !== 'reflex'"><app-reflex-game /></div>
-			<div class="demo-games__panel" id="demo-panel-reaction" role="tabpanel" aria-labelledby="demo-tab-reaction" [hidden]="activeGame() !== 'reaction'"><app-reaction-game /></div>
-			<div class="demo-games__panel" id="demo-panel-memory" role="tabpanel" aria-labelledby="demo-tab-memory" [hidden]="activeGame() !== 'memory'"><app-memory-game /></div>
-			<div class="demo-games__panel" id="demo-panel-dice" role="tabpanel" aria-labelledby="demo-tab-dice" [hidden]="activeGame() !== 'dice'"><app-dice-game /></div>
-			<div class="demo-games__panel" id="demo-panel-rps" role="tabpanel" aria-labelledby="demo-tab-rps" [hidden]="activeGame() !== 'rps'"><app-rps-game /></div>
-			<div class="demo-games__panel" id="demo-panel-color" role="tabpanel" aria-labelledby="demo-tab-color" [hidden]="activeGame() !== 'color'"><app-color-game /></div>
-			<div class="demo-games__panel" id="demo-panel-tap" role="tabpanel" aria-labelledby="demo-tab-tap" [hidden]="activeGame() !== 'tap'"><app-tap-game /></div>
-			<div class="demo-games__panel" id="demo-panel-guess" role="tabpanel" aria-labelledby="demo-tab-guess" [hidden]="activeGame() !== 'guess'"><app-guess-game /></div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-reflex"
+				role="tabpanel"
+				aria-labelledby="demo-tab-reflex"
+				[hidden]="activeGame() !== 'reflex'">
+				<app-reflex-game />
+			</div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-reaction"
+				role="tabpanel"
+				aria-labelledby="demo-tab-reaction"
+				[hidden]="activeGame() !== 'reaction'">
+				<app-reaction-game />
+			</div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-memory"
+				role="tabpanel"
+				aria-labelledby="demo-tab-memory"
+				[hidden]="activeGame() !== 'memory'">
+				<app-memory-game />
+			</div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-dice"
+				role="tabpanel"
+				aria-labelledby="demo-tab-dice"
+				[hidden]="activeGame() !== 'dice'">
+				<app-dice-game />
+			</div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-rps"
+				role="tabpanel"
+				aria-labelledby="demo-tab-rps"
+				[hidden]="activeGame() !== 'rps'">
+				<app-rps-game />
+			</div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-color"
+				role="tabpanel"
+				aria-labelledby="demo-tab-color"
+				[hidden]="activeGame() !== 'color'">
+				<app-color-game />
+			</div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-tap"
+				role="tabpanel"
+				aria-labelledby="demo-tab-tap"
+				[hidden]="activeGame() !== 'tap'">
+				<app-tap-game />
+			</div>
+			<div
+				class="demo-games__panel"
+				id="demo-panel-guess"
+				role="tabpanel"
+				aria-labelledby="demo-tab-guess"
+				[hidden]="activeGame() !== 'guess'">
+				<app-guess-game />
+			</div>
 		</div>
 	</div>
 </app-panel-shell>

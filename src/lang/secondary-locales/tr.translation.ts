@@ -362,7 +362,7 @@ export const tr: ISecondaryLocalePack = {
 				showcaseReset: 'Etkileşimi sıfırla',
 				deprecatedNotice: 'Aşağıdaki bazı demolar eski Netlify derlemeleridir; özgünleri erişilebilir olduğu sürece bağlantıları kalır.',
 				openDemo: 'Demoyu aç ↗',
-				gameEyebrow: 'Etkileşim laboratuvarı', gameHeading: 'Refleksi ve anlık geri bildirimi test edin.', gameDetail: 'Etkin sinyali yakalayın ve arayüzü yeniden yüklemeden durum değişimini izleyin.', gameSignalsLabel: 'yakalanan sinyal', resetButton: 'Sıfırla',
+				gameEyebrow: 'Etkileşim laboratuvarı', gameHeading: 'Refleksi ve anlık geri bildirimi test edin.', gameDetail: 'Etkin sinyali yakalayın ve arayüzü yeniden yüklemeden durum değişimini izleyin.', gameSignalsLabel: 'yakalanan sinyal', gameState: 'Durum', gameStatusAria: 'Oyun durumu', gameRestart: 'Oyunu yeniden başlat', gameAverage: 'Ortalama', gameDraws: 'Kayıplar / beraberlikler', gameRange: 'Aralık', resetButton: 'Sıfırla',
 				reactionEyebrow: 'Tepki süresi', reactionHeading: 'Bekleyin, izleyin ve basın.', reactionDetail: 'Tek bir yüzey basit bir eylemi ölçer ve bu oturumdaki en iyi süreyi tutar.',
 				memoryEyebrow: 'Dağıtık durum', memoryHeading: 'Altı çifti de eşleştirin.', memoryDetail: 'Her kart oturum boyunca açık, eşleşmiş veya gizli durumunu korur.',
 				tabReflex: 'Refleks', tabReaction: 'Tepki', tabMemory: 'Hafıza', tabDice: 'Zar', tabRps: 'T-K-M', tabColor: 'Renk', tabTap: 'Dokunma sayısı', tabGuess: 'Tahmin',

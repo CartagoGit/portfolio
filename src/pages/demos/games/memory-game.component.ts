@@ -7,6 +7,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 import { TranslateService } from '../../../lang/translate.service';
 import { shuffleValues } from '../helpers/shuffle.helper';
 import { moveGridFocus } from './grid-navigation.helper';
@@ -33,6 +34,18 @@ export class MemoryGameComponent implements OnDestroy {
 	readonly phase = signal<IMemoryPhase>('ready');
 	readonly feedback = signal<IMemoryFeedback>('prompt');
 	readonly focusedCard = signal(0);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{ labelKey: 'pages.demos.memoryMoves', value: String(this.moves()) },
+		{
+			labelKey: 'pages.demos.colorScore',
+			value: `${this.matched().length / 2} / 6`,
+		},
+		{
+			labelKey: 'pages.demos.reactionBest',
+			value: this.best() === null ? '—' : String(this.best()),
+		},
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -83,6 +96,10 @@ export class MemoryGameComponent implements OnDestroy {
 		);
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		clearTimeout(this._timer);
 		this.values.set(shuffleValues(MEMORY_VALUES));

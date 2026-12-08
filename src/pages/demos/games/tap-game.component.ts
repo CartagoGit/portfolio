@@ -5,6 +5,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 
 type ITapPhase = 'ready' | 'running' | 'result';
 
@@ -26,6 +27,18 @@ export class TapGameComponent {
 	readonly progress = computed(() =>
 		Math.min(100, Math.round((this.taps() / this.goal()) * 100))
 	);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{
+			labelKey: 'pages.demos.tapGoal',
+			value: `${this.taps()} / ${this.goal()}`,
+		},
+		{ labelKey: 'pages.demos.arcade.round', value: String(this.round()) },
+		{
+			labelKey: 'pages.demos.reactionBest',
+			value: this.best() === null ? '—' : `${this.best()} ms`,
+		},
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -63,6 +76,10 @@ export class TapGameComponent {
 		this.phase.set('result');
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		this.goal.set(10 + Math.floor(Math.random() * 8));
 		this.taps.set(0);

@@ -472,6 +472,12 @@ export interface ITranslationMap {
 			techLabThreeIcosahedron: string;
 			techLabThreeTorus: string;
 			techLabThreeDodecahedron: string;
+			gameState: string;
+			gameStatusAria: string;
+			gameRestart: string;
+			gameAverage: string;
+			gameDraws: string;
+			gameRange: string;
 			techLabHintOrbit: string;
 			techLabHintScrub: string;
 			techLabHintEdit: string;

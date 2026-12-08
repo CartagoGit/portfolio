@@ -5,6 +5,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 import { moveGridFocus } from './grid-navigation.helper';
 
 type IColorPhase = 'ready' | 'running' | 'result';
@@ -33,6 +34,15 @@ export class ColorGameComponent {
 	readonly phase = signal<IColorPhase>('ready');
 	readonly message = signal<IColorMessage>('prompt');
 	readonly focusedChoice = signal(0);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{
+			labelKey: 'pages.demos.colorScore',
+			value: `${this.score()} / ${this.choiceCount}`,
+		},
+		{ labelKey: 'pages.demos.arcade.round', value: String(this.round()) },
+		{ labelKey: 'pages.demos.reactionBest', value: String(this.best()) },
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -71,6 +81,10 @@ export class ColorGameComponent {
 		}
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		this.target.set(0);
 		this.score.set(0);

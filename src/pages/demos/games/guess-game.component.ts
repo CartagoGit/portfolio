@@ -5,6 +5,7 @@ import {
 	signal,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { ICompactGameStat } from './compact-game.contract';
 
 type IGuessState =
 	'idle' | 'low' | 'high' | 'correct' | 'invalid' | 'exhausted';
@@ -30,6 +31,17 @@ export class GuessGameComponent {
 	readonly remaining = computed(() =>
 		Math.max(0, GUESS_MAX_ATTEMPTS - this.attempts())
 	);
+	readonly status = computed<readonly ICompactGameStat[]>(() => [
+		{
+			labelKey: 'pages.demos.guessAttempts',
+			value: `${this.attempts()} / ${this.maxAttempts}`,
+		},
+		{
+			labelKey: 'pages.demos.gameRange',
+			value: `${this.lowerBound()}—${this.upperBound()}`,
+		},
+		{ labelKey: 'pages.demos.gameState', valueKey: this.phaseLabelKey() },
+	]);
 	readonly phaseLabelKey = computed(() => {
 		if (this.phase() === 'ready') return 'pages.demos.arcade.ready';
 		if (this.phase() === 'running') return 'pages.demos.arcade.running';
@@ -81,6 +93,10 @@ export class GuessGameComponent {
 		}
 	}
 
+	/** Starts the game over. */
+	restart(): void {
+		this.reset();
+	}
 	reset(): void {
 		this.secret.set(1 + Math.floor(Math.random() * 50));
 		this.guessValue.set(null);

@@ -99,7 +99,8 @@ export const es: ITranslationMap = {
 			monitorDashboard: 'Volver a las gráficas',
 			monitorPublicDestinations: 'Destinos públicos',
 			monitorRelatedLinks: 'Enlaces de tecnologías relacionadas',
-			monitorAriaLabel: 'Escaparate interactivo de los proyectos públicos de Mario',
+			monitorAriaLabel:
+				'Escaparate interactivo de los proyectos públicos de Mario',
 			monitorFullscreen: 'Abrir monitor a pantalla completa',
 			monitorExitFullscreen: 'Restaurar tamaño del monitor',
 			monitorCharts: 'Gráficas',
@@ -131,10 +132,12 @@ export const es: ITranslationMap = {
 			monitorEffectBlur: 'Pulso desenfocado',
 			monitorEffectPulse: 'Pulso luminoso',
 			monitorEffectSpectrum: 'Espectro',
-			monitorExternalProjectDetail: '{label} es un proyecto público con su código y sus enlaces de entrega disponibles.',
+			monitorExternalProjectDetail:
+				'{label} es un proyecto público con su código y sus enlaces de entrega disponibles.',
 			profilePlatformsLabel: 'Plataformas y contacto',
 			profileProjectsLabel: 'Proyectos destacados',
-			profilePlatformsAria: 'Perfiles públicos y plataformas de publicación',
+			profilePlatformsAria:
+				'Perfiles públicos y plataformas de publicación',
 			profileProjectsAria: 'Proyectos públicos destacados',
 			technologyIndexAria: 'Índice de tecnologías del perfil CartagoGit',
 			earthOpen: 'Abrir la Tierra interactiva',
@@ -144,16 +147,21 @@ export const es: ITranslationMap = {
 			earthTextureNatural: 'Natural',
 			earthTextureTerrain: 'Relieve',
 			earthTextureInfrared: 'Infrarrojo',
-			earthDragHint: 'Arrastra y suelta para mantener la esfera en movimiento.',
+			earthDragHint:
+				'Arrastra y suelta para mantener la esfera en movimiento.',
 			earthModelLoading: 'Cargando figura 3D…',
-			earthModelError: 'No se pudo renderizar la figura 3D. Elige otra figura.',
-			monitorChoose: 'Elige un proyecto para ver su alcance y estado verificados. Usa los controles de visualización para explorar la demo.',
+			earthModelError:
+				'No se pudo renderizar la figura 3D. Elige otra figura.',
+			monitorChoose:
+				'Elige un proyecto para ver su alcance y estado verificados. Usa los controles de visualización para explorar la demo.',
 			monitorOpen: 'Abrir destino ↗',
 			monitorProjectStatus: 'Proyecto público de código abierto',
 			monitorPlatformStatus: 'Plataforma pública de entrega o contacto',
 			monitorTechnologyStatus: 'Tecnología del toolkit de producción',
-			monitorPlatformDetail: '{label} es un destino público para mi trabajo, publicaciones, código o contacto profesional directo.',
-			monitorTechnologyDetail: '{label} forma parte del toolkit frontend y de entrega usado para construir, probar y publicar estos proyectos.',
+			monitorPlatformDetail:
+				'{label} es un destino público para mi trabajo, publicaciones, código o contacto profesional directo.',
+			monitorTechnologyDetail:
+				'{label} forma parte del toolkit frontend y de entrega usado para construir, probar y publicar estos proyectos.',
 			monitorPublicProfile: 'Perfil público',
 			monitorNoteLead: 'Construido con estado explícito,',
 			monitorNoteTail: 'mejora progresiva y cuidado.',
@@ -163,7 +171,8 @@ export const es: ITranslationMap = {
 			telemetryProductNote:
 				'Las señales se agrupan por flujo, no por una métrica de vanidad.',
 			telemetryQualityLabel: 'Señal de calidad',
-			telemetryQualityTitle: 'La calidad es una métrica operativa visible.',
+			telemetryQualityTitle:
+				'La calidad es una métrica operativa visible.',
 			telemetryQualityValueLabel: 'cobertura de flujo crítico',
 			telemetryQualityNote:
 				'Las pruebas, la semántica y el rendimiento comparten la conversación de entrega.',
@@ -178,23 +187,28 @@ export const es: ITranslationMap = {
 			titleLead: 'Trabajo destacado, no',
 			titleEmphasis: 'relleno.',
 			titleTail: '',
-			subtitle: 'Proyectos de código abierto que mejor representan el foco técnico.',
+			subtitle:
+				'Proyectos de código abierto que mejor representan el foco técnico.',
 			pinnedLabel: 'Proyecto destacado',
 			exploreRepo: 'Explorar repositorio',
 			mcpNumber: '01 — Infraestructura de agentes',
 			mcpTitle: 'DelendAI',
 			mcpDescription:
 				'Un servidor MCP y sistema de plugins que da a cada proyecto capacidades concretas para flujos de agentes reproducibles.',
-			mcpBullets: '62 capacidades|Arquitectura de plugins|CLI + controles CI',
+			mcpBullets:
+				'62 capacidades|Arquitectura de plugins|CLI + controles CI',
 			quickmodelNumber: '02 — Arquitectura TypeScript',
 			quickmodelTitle: 'QuickModel',
 			quickmodelDescription:
 				'Una librería TypeScript de modelado y serialización centrada en contratos explícitos y fronteras de datos fiables.',
-			quickmodelBullets: 'Modelos tipados|Serialización|Experiencia de desarrollo',
+			quickmodelBullets:
+				'Modelos tipados|Serialización|Experiencia de desarrollo',
 			keyerNumber: '03 — Herramientas de desarrollo',
 			keyerTitle: 'Keyer',
-			keyerDescription: 'CLI y librería TypeScript publicadas para gestionar secretos y configuración con una experiencia de desarrollo más limpia.',
-			keyerBullets: 'Diseño de CLI|Herramientas Node.js|Paquete publicado',
+			keyerDescription:
+				'CLI y librería TypeScript publicadas para gestionar secretos y configuración con una experiencia de desarrollo más limpia.',
+			keyerBullets:
+				'Diseño de CLI|Herramientas Node.js|Paquete publicado',
 			alsoPinnedHeading: 'También destacado',
 			printCv: 'Print CV',
 			printCvDetail: 'Vue, validación y E2E · repositorio',
@@ -222,7 +236,8 @@ export const es: ITranslationMap = {
 			directoryDemoDetail: 'Experimento público interactivo de producto.',
 			directoryPlayLabel: '04 / JUEGO',
 			directoryPlayTitle: 'Tetris',
-			directoryPlayDetail: 'Interacción por teclado y estado del bucle de juego.',
+			directoryPlayDetail:
+				'Interacción por teclado y estado del bucle de juego.',
 		},
 		lab: {
 			eyebrow: '02 / Laboratorio',
@@ -239,15 +254,18 @@ export const es: ITranslationMap = {
 			metricProductLabel: 'Señal de producto',
 			metricProductTitle: 'Un panel debe revelar una decisión.',
 			metricProductValueLabel: 'claridad del flujo de trabajo',
-			metricProductNote: 'Las señales se agrupan por flujo de trabajo, no por una métrica de vanidad.',
+			metricProductNote:
+				'Las señales se agrupan por flujo de trabajo, no por una métrica de vanidad.',
 			metricQualityLabel: 'Señal de calidad',
 			metricQualityTitle: 'La calidad es una métrica operativa visible.',
 			metricQualityValueLabel: 'cobertura del flujo crítico',
-			metricQualityNote: 'Pruebas, semántica y rendimiento pertenecen a la misma conversación de entrega.',
+			metricQualityNote:
+				'Pruebas, semántica y rendimiento pertenecen a la misma conversación de entrega.',
 			metricDeliveryLabel: 'Señal de entrega',
 			metricDeliveryTitle: 'Una interfaz, más de una superficie.',
 			metricDeliveryValueLabel: 'entrega web + Android',
-			metricDeliveryNote: 'El producto adaptable contempla el siguiente dispositivo antes de obligar a reescribir.',
+			metricDeliveryNote:
+				'El producto adaptable contempla el siguiente dispositivo antes de obligar a reescribir.',
 			playgroundHeading: 'Flujo de producto',
 			playgroundDescription:
 				'Reordena cuatro fases de entrega arrastrando o usando teclado y observa cómo reacciona el estado de finalización.',
@@ -349,12 +367,14 @@ export const es: ITranslationMap = {
 			concurrentReady: 'Listo para iniciar tres flujos.',
 			layoutEyebrow: 'Laboratorio responsive',
 			layoutTitle: 'Pon a prueba el layout, no una captura.',
-			layoutDetail: 'Cambia columnas y densidad manteniendo el mismo contrato legible en cada tarjeta.',
+			layoutDetail:
+				'Cambia columnas y densidad manteniendo el mismo contrato legible en cada tarjeta.',
 			layoutColumns: 'Columnas',
 			layoutCompact: 'Densidad compacta',
 			dataEyebrow: 'Superficie de datos',
 			dataTitle: 'Filtra y ordena estado real.',
-			dataDetail: 'Busca identificadores e invierte la puntuación sin perder la estructura semántica de tabla.',
+			dataDetail:
+				'Busca identificadores e invierte la puntuación sin perder la estructura semántica de tabla.',
 			dataSearch: 'Buscar una fila',
 			dataPlaceholder: 'Prueba A-02 o C-01',
 			dataSort: 'Ordenar puntuación',
@@ -366,13 +386,20 @@ export const es: ITranslationMap = {
 			dataEmpty: 'Ninguna fila coincide con el filtro.',
 			stateEyebrow: 'Máquina de estados',
 			stateTitle: 'Modela cada resultado.',
-			stateDetail: 'Recorre éxito, error y reinicio con una máquina de estados explícita.',
-			stateIdle: 'Reposo', stateRunning: 'Ejecutando', stateSuccess: 'Éxito', stateError: 'Fallo',
-			stateRun: 'Ejecutar éxito', stateFail: 'Ejecutar error',
+			stateDetail:
+				'Recorre éxito, error y reinicio con una máquina de estados explícita.',
+			stateIdle: 'Reposo',
+			stateRunning: 'Ejecutando',
+			stateSuccess: 'Éxito',
+			stateError: 'Fallo',
+			stateRun: 'Ejecutar éxito',
+			stateFail: 'Ejecutar error',
 			stateIdleMessage: 'Listo para una petición nueva.',
-			stateRunningMessage: 'La petición tiene un estado de ejecución visible.',
+			stateRunningMessage:
+				'La petición tiene un estado de ejecución visible.',
 			stateSuccessMessage: 'La petición termina por el estado de éxito.',
-			stateErrorMessage: 'El error queda visible y puede reiniciarse con seguridad.',
+			stateErrorMessage:
+				'El error queda visible y puede reiniciarse con seguridad.',
 		},
 		approach: {
 			eyebrow: '03 / Enfoque',
@@ -385,29 +412,36 @@ export const es: ITranslationMap = {
 				'Seis capacidades operativas, cada una anclada en trabajo de producto entregado y no en ambición abstracta.',
 			capabilityProductEyebrow: '01 / Interfaces de producto',
 			capabilityProductTitle: 'Operacional por diseño.',
-			capabilityProductDetail: 'Interfaces para personas que las usan todo el día: información densa, próximas acciones claras y estados vacíos cuidados.',
-			capabilityProductProof: 'Interfaces de flujo · formularios complejos · diseño de interacción',
+			capabilityProductDetail:
+				'Interfaces para personas que las usan todo el día: información densa, próximas acciones claras y estados vacíos cuidados.',
+			capabilityProductProof:
+				'Interfaces de flujo · formularios complejos · diseño de interacción',
 			capabilityArchitectureEyebrow: '02 / Arquitectura Angular',
 			capabilityArchitectureTitle: 'Explícitamente reactivo.',
-			capabilityArchitectureDetail: 'Componentes autónomos, señales y fronteras tipadas hacen comprensibles, testeables y rápidos los cambios de estado.',
+			capabilityArchitectureDetail:
+				'Componentes autónomos, señales y fronteras tipadas hacen comprensibles, testeables y rápidos los cambios de estado.',
 			capabilityArchitectureProof:
 				'Zoneless Calculator · patrones Angular en producción',
 			capabilityMobileEyebrow: '03 / Entrega móvil',
 			capabilityMobileTitle: 'Un producto, más superficies.',
-			capabilityMobileDetail: 'Flujos web diseñados para tacto, espacio limitado y entrega Android lista para publicar — no simples pantallas de escritorio encogidas.',
+			capabilityMobileDetail:
+				'Flujos web diseñados para tacto, espacio limitado y entrega Android lista para publicar — no simples pantallas de escritorio encogidas.',
 			capabilityMobileProof: 'Entrega operacional web + Android',
 			capabilityQualityEyebrow: '04 / Pruebas y calidad',
 			capabilityQualityTitle: 'La confianza es una feature.',
-			capabilityQualityDetail: 'Una pirámide de pruebas, HTML semántico y presupuestos de rendimiento mantienen el producto fiable.',
+			capabilityQualityDetail:
+				'Una pirámide de pruebas, HTML semántico y presupuestos de rendimiento mantienen el producto fiable.',
 			capabilityQualityProof: 'Unit → integración → releases fiables',
 			capabilitySystemsEyebrow: '05 / Sistemas de diseño',
 			capabilitySystemsTitle: 'Consistente, no repetitivo.',
 			capabilitySystemsDetail:
 				'Primitivas flexibles convierten un lenguaje visual en interfaces reutilizables y accesibles sin aplanar cada pantalla en una plantilla.',
-			capabilitySystemsProof: 'Patrones UI reutilizables · estados · reglas adaptables',
+			capabilitySystemsProof:
+				'Patrones UI reutilizables · estados · reglas adaptables',
 			capabilityToolingEyebrow: '06 / Herramientas de desarrollo',
 			capabilityToolingTitle: 'El frontend tiene una sala de máquinas.',
-			capabilityToolingDetail: 'Contratos tipados, CLIs y herramientas MCP convierten el trabajo repetido en flujos fiables para equipos y agentes.',
+			capabilityToolingDetail:
+				'Contratos tipados, CLIs y herramientas MCP convierten el trabajo repetido en flujos fiables para equipos y agentes.',
 			capabilityToolingProof: 'DelendAI · QuickModel · Keyer',
 			experienceEyebrow: '04 / Experiencia profesional',
 			experienceTitleLead: 'Flujos complejos,',
@@ -427,10 +461,12 @@ export const es: ITranslationMap = {
 				'Conocimiento expuesto como artefactos buscables en lugar de posts de blog efímeros.',
 			tileFrontendLabel: 'Frontend',
 			tileFrontendStack: 'Angular · TypeScript · SCSS',
-			tileFrontendDetail: 'Señales, SSR, interfaces adaptables y UI accesible para flujos reales.',
+			tileFrontendDetail:
+				'Señales, SSR, interfaces adaptables y UI accesible para flujos reales.',
 			tileMobileLabel: 'Móvil',
 			tileMobileStack: 'Ionic · Capacitor · Android',
-			tileMobileDetail: 'Un mismo sistema de producto llevado de web a entregas con prioridad táctil.',
+			tileMobileDetail:
+				'Un mismo sistema de producto llevado de web a entregas con prioridad táctil.',
 			tileQualityLabel: 'Calidad',
 			tileQualityStack: 'Vitest · Accesibilidad · Rendimiento',
 			tileQualityDetail:
@@ -476,13 +512,15 @@ export const es: ITranslationMap = {
 			showcaseExitFullscreenDetail: 'Restaurar el tamaño',
 			gamesEyebrow: 'Juegos compactos',
 			gamesTitle: 'Ocho juegos compactos.',
-			gamesDetail: 'Bucles pequeños con puntuación, vidas y reinicio instantáneo.',
+			gamesDetail:
+				'Bucles pequeños con puntuación, vidas y reinicio instantáneo.',
 			gamesFullscreenDetail: 'Llena la pantalla',
 			gamesExitFullscreenDetail: 'Restaurar el tamaño',
 			techLabEyebrow: 'Laboratorio de tecnologías',
 			techLabTitleLead: 'Librerías reales,',
 			techLabTitleEmphasis: 'vivas en la página.',
-			techLabSubtitle: 'Seis librerías reales y dos juegos Phaser, cada uno cargado solo cuando lo abres. Aquí no hay capturas.',
+			techLabSubtitle:
+				'Seis librerías reales y dos juegos Phaser, cada uno cargado solo cuando lo abres. Aquí no hay capturas.',
 			techLabTabsAria: 'Demos de tecnología',
 			techLabFullscreen: 'Abrir demo de tecnología a pantalla completa',
 			techLabExitFullscreen: 'Restaurar tamaño del demo de tecnología',
@@ -502,23 +540,33 @@ export const es: ITranslationMap = {
 			techLabThreeTorus: 'Toro',
 			techLabThreeDodecahedron: 'Dodecaedro',
 			techLabHintScrub: 'Desliza la línea de tiempo',
-			techLabHintEdit: 'Edita el JSON: la vista previa se actualiza en vivo',
+			techLabHintEdit:
+				'Edita el JSON: la vista previa se actualiza en vivo',
 			techLabHintDraw: 'Dibuja directamente en el lienzo',
 			techLabHintMove: 'Muévete con ← → o el puntero',
-			techLabHintFly: 'Pilota con el puntero o las flechas · toca para disparar',
+			techLabHintFly:
+				'Pilota con el puntero o las flechas · toca para disparar',
 			techLabScore: 'Puntos',
 			techLabLives: 'Vidas',
 			techLabStart: 'Empezar',
 			techLabPause: 'Pausar',
 			techLabRestart: 'Reiniciar',
-			techLabThreeDetail: 'Escena WebGL real con cámara orbital, luces y desmontaje completo.',
-			techLabExcalidrawDetail: 'Lienzo editable de trazo a mano montado desde React.',
-			techLabMonacoDetail: 'Editor con resaltado de sintaxis que gobierna una vista previa validada.',
-			techLabEchartsDetail: 'Gráfica en canvas con conjuntos de datos intercambiables y tokens de tema.',
-			techLabD3Detail: 'SVG guiado por datos con escalas, ejes y series que cambian de forma.',
-			techLabGsapDetail: 'Línea de tiempo manipulable con reproducir, pausar y reiniciar.',
-			techLabPhaser2dDetail: 'Arcade Phaser 2D: atrapa los orbes, con puntos y vidas.',
-			techLabPhaser3dDetail: 'Estado e input de Phaser sobre un render 3D real.',
+			techLabThreeDetail:
+				'Escena WebGL real con cámara orbital, luces y desmontaje completo.',
+			techLabExcalidrawDetail:
+				'Lienzo editable de trazo a mano montado desde React.',
+			techLabMonacoDetail:
+				'Editor con resaltado de sintaxis que gobierna una vista previa validada.',
+			techLabEchartsDetail:
+				'Gráfica en canvas con conjuntos de datos intercambiables y tokens de tema.',
+			techLabD3Detail:
+				'SVG guiado por datos con escalas, ejes y series que cambian de forma.',
+			techLabGsapDetail:
+				'Línea de tiempo manipulable con reproducir, pausar y reiniciar.',
+			techLabPhaser2dDetail:
+				'Arcade Phaser 2D: atrapa los orbes, con puntos y vidas.',
+			techLabPhaser3dDetail:
+				'Estado e input de Phaser sobre un render 3D real.',
 			techLabEchartsLatency: 'Latencia',
 			techLabEchartsThroughput: 'Rendimiento',
 			techLabEchartsErrors: 'Errores',
@@ -536,7 +584,8 @@ export const es: ITranslationMap = {
 			showcaseTitleLead: 'Profundidad, datos y movimiento',
 			showcaseTitleEmphasis: 'con intención.',
 			showcaseTitleTail: '',
-			showcaseSubtitle: 'Tres superficies de producto cuidadas muestran interfaz espacial, coreografía de datos vivos y simulación sensible al input sin ocultar la ingeniería del efecto.',
+			showcaseSubtitle:
+				'Tres superficies de producto cuidadas muestran interfaz espacial, coreografía de datos vivos y simulación sensible al input sin ocultar la ingeniería del efecto.',
 			showcaseTabsAria: 'Showcases interactivos premium',
 			showcaseTabDepth: 'Profundidad 3D',
 			showcaseTabFlow: 'Flujo de datos',
@@ -551,29 +600,124 @@ export const es: ITranslationMap = {
 			gamesExitFullscreen: 'Restaurar tamaño del arcade',
 			showcaseDepthKicker: 'Sistema espacial CSS',
 			showcaseDepthTitle: 'Mover con profundidad, no decorar.',
-			showcaseDepthDetail: 'Arrastra el objeto por ejes precisos; táctil, teclado y movimiento reducido conservan una escena estable y explícita.',
+			showcaseDepthDetail:
+				'Arrastra el objeto por ejes precisos; táctil, teclado y movimiento reducido conservan una escena estable y explícita.',
 			showcaseFlowKicker: 'Coreografía generativa',
 			showcaseFlowTitle: 'Hacer visibles las relaciones.',
-			showcaseFlowDetail: 'Rutas y nodos animados presentan las transiciones como un flujo legible, no como un fondo arbitrario.',
+			showcaseFlowDetail:
+				'Rutas y nodos animados presentan las transiciones como un flujo legible, no como un fondo arbitrario.',
 			showcaseSignalKicker: 'Simulación responsive',
 			showcaseSignalTitle: 'Un sistema vivo con respuesta inmediata.',
-			showcaseSignalDetail: 'Radar, telemetría y movimiento de datos comparten un lenguaje visual y siguen siendo útiles sin hover.',
-			showcaseHint: 'Arrastra la escena 3D, usa las flechas o pulsa el botón de acción. El desplazamiento táctil sigue disponible alrededor del control.',
+			showcaseSignalDetail:
+				'Radar, telemetría y movimiento de datos comparten un lenguaje visual y siguen siendo útiles sin hover.',
+			showcaseHint:
+				'Arrastra la escena 3D, usa las flechas o pulsa el botón de acción. El desplazamiento táctil sigue disponible alrededor del control.',
 			showcaseReset: 'Reiniciar interacción',
-			deprecatedNotice: 'Algunas demos son builds antiguos de Netlify; siguen enlazados mientras los originales permanezcan accesibles.',
+			deprecatedNotice:
+				'Algunas demos son builds antiguos de Netlify; siguen enlazados mientras los originales permanezcan accesibles.',
 			openDemo: 'Abrir demo ↗',
-			gameEyebrow: 'Laboratorio de interacción', gameHeading: 'Prueba reflejos y respuesta inmediata.', gameDetail: 'Pulsa la señal activa y observa cómo cambia el estado sin recargar la interfaz.', gameSignalsLabel: 'señales atrapadas', resetButton: 'Reiniciar',
-			reactionEyebrow: 'Tiempo de respuesta', reactionHeading: 'Espera, observa y pulsa.', reactionDetail: 'Una superficie mide una acción simple y guarda el mejor tiempo de la sesión.',
-			memoryEyebrow: 'Estado distribuido', memoryHeading: 'Encuentra las seis parejas.', memoryDetail: 'Cada carta conserva su estado abierto, emparejado u oculto durante la sesión.',
-			tabReflex: 'Reflejos', tabReaction: 'Reacción', tabMemory: 'Memoria', tabDice: 'Dados', tabRps: 'Roca, papel', tabColor: 'Colores', tabTap: 'Toques', tabGuess: 'Adivina',
-			diceEyebrow: 'Probabilidad', diceTitle: 'Decide con una tirada.', diceDetail: 'Seis resultados iguales, un historial pequeño y cero preparación entre rondas.', diceRoll: 'Tirar el dado',
-			rpsEyebrow: 'Juego de decisiones', rpsTitle: 'Lee el siguiente movimiento.', rpsDetail: 'Elige piedra, papel o tijera contra una elección nueva del ordenador.', rpsRock: 'Piedra', rpsPaper: 'Papel', rpsScissors: 'Tijera', rpsScore: 'victorias', rpsIdle: 'Elige un movimiento.', rpsWin: 'Has ganado.', rpsLose: 'Gana el ordenador.', rpsDraw: 'Empate.',
-			colorEyebrow: 'Percepción de color', colorTitle: 'Encuentra la muestra.', colorDetail: 'Elige el token exacto antes de que aparezca el siguiente color.', colorScore: 'aciertos', colorChoices: 'Opciones de color', colorChoice: 'Opción de color {index}', colorPrompt: 'Busca el mismo color.', colorCorrect: 'Acertado.', colorWrong: 'Ese no es.',
-			tapEyebrow: 'Interacción rápida', tapTitle: 'Alcanza el objetivo.', tapDetail: 'Pulsa hasta que el círculo de progreso llegue al objetivo de la ronda.', tapGoal: 'toques objetivo', tapButton: 'Pulsa', tapDone: 'Completado',
-			guessEyebrow: 'Búsqueda numérica', guessTitle: 'Encuentra el valor oculto.', guessDetail: 'Escribe un número del 1 al 50 y sigue las pistas mayor/menor.', guessAttempts: 'intentos', guessLabel: 'Tu número', guessTry: 'Probar', guessIdle: 'Elige un número del 1 al 50.', guessLow: 'Más alto.', guessHigh: 'Más bajo.', guessCorrect: 'Lo has encontrado.', guessInvalid: 'Usa un número del 1 al 50.',
-			reactionStart: 'Empezar', reactionWait: 'Espera…', reactionNow: '¡Ahora!', reactionEarly: 'Muy pronto · repetir', reactionAgain: 'otra vez', reactionBest: 'Mejor', memoryReset: 'Reiniciar', memoryMoves: 'movimientos',
-			gamesAria: 'Juegos de demostración interactivos', gameTabsAria: 'Elegir juego interactivo', reflexGridAria: 'Cuadrícula de señales de reflejos', reflexTargetAria: 'Objetivo activo, celda {index}', reflexCellAria: 'Celda {index}', memoryGridAria: 'Cartas de memoria', memoryMatchedAria: 'Carta emparejada {value}', memoryOpenAria: 'Carta abierta {value}', memoryHiddenAria: 'Carta oculta de memoria {index}', externalLinksAria: 'Demos interactivas externas',
-			summaryDeathBlitz: 'Interacción de producto con estado y progresión persistente.', summaryTetris: 'Interacción por teclado, bucle de juego y estado adaptable del tablero.', summarySnake: 'Movimiento en tiempo real, colisiones y actualizaciones de estado.', summaryMinesweeper: 'Interacción en cuadrícula, temporizadores y jerarquía de información.', summaryPrintCv: 'CV bilingüe y validado con un diseño preparado para imprimir en papel real.',
+			gameEyebrow: 'Laboratorio de interacción',
+			gameHeading: 'Prueba reflejos y respuesta inmediata.',
+			gameDetail:
+				'Pulsa la señal activa y observa cómo cambia el estado sin recargar la interfaz.',
+			gameSignalsLabel: 'señales atrapadas',
+			gameState: 'Estado',
+			gameStatusAria: 'Estado de la partida',
+			gameRestart: 'Reiniciar la partida',
+			gameAverage: 'Media',
+			gameDraws: 'Derrotas / empates',
+			gameRange: 'Rango',
+			resetButton: 'Reiniciar',
+			reactionEyebrow: 'Tiempo de respuesta',
+			reactionHeading: 'Espera, observa y pulsa.',
+			reactionDetail:
+				'Una superficie mide una acción simple y guarda el mejor tiempo de la sesión.',
+			memoryEyebrow: 'Estado distribuido',
+			memoryHeading: 'Encuentra las seis parejas.',
+			memoryDetail:
+				'Cada carta conserva su estado abierto, emparejado u oculto durante la sesión.',
+			tabReflex: 'Reflejos',
+			tabReaction: 'Reacción',
+			tabMemory: 'Memoria',
+			tabDice: 'Dados',
+			tabRps: 'Roca, papel',
+			tabColor: 'Colores',
+			tabTap: 'Toques',
+			tabGuess: 'Adivina',
+			diceEyebrow: 'Probabilidad',
+			diceTitle: 'Decide con una tirada.',
+			diceDetail:
+				'Seis resultados iguales, un historial pequeño y cero preparación entre rondas.',
+			diceRoll: 'Tirar el dado',
+			rpsEyebrow: 'Juego de decisiones',
+			rpsTitle: 'Lee el siguiente movimiento.',
+			rpsDetail:
+				'Elige piedra, papel o tijera contra una elección nueva del ordenador.',
+			rpsRock: 'Piedra',
+			rpsPaper: 'Papel',
+			rpsScissors: 'Tijera',
+			rpsScore: 'victorias',
+			rpsIdle: 'Elige un movimiento.',
+			rpsWin: 'Has ganado.',
+			rpsLose: 'Gana el ordenador.',
+			rpsDraw: 'Empate.',
+			colorEyebrow: 'Percepción de color',
+			colorTitle: 'Encuentra la muestra.',
+			colorDetail:
+				'Elige el token exacto antes de que aparezca el siguiente color.',
+			colorScore: 'aciertos',
+			colorChoices: 'Opciones de color',
+			colorChoice: 'Opción de color {index}',
+			colorPrompt: 'Busca el mismo color.',
+			colorCorrect: 'Acertado.',
+			colorWrong: 'Ese no es.',
+			tapEyebrow: 'Interacción rápida',
+			tapTitle: 'Alcanza el objetivo.',
+			tapDetail:
+				'Pulsa hasta que el círculo de progreso llegue al objetivo de la ronda.',
+			tapGoal: 'toques objetivo',
+			tapButton: 'Pulsa',
+			tapDone: 'Completado',
+			guessEyebrow: 'Búsqueda numérica',
+			guessTitle: 'Encuentra el valor oculto.',
+			guessDetail:
+				'Escribe un número del 1 al 50 y sigue las pistas mayor/menor.',
+			guessAttempts: 'intentos',
+			guessLabel: 'Tu número',
+			guessTry: 'Probar',
+			guessIdle: 'Elige un número del 1 al 50.',
+			guessLow: 'Más alto.',
+			guessHigh: 'Más bajo.',
+			guessCorrect: 'Lo has encontrado.',
+			guessInvalid: 'Usa un número del 1 al 50.',
+			reactionStart: 'Empezar',
+			reactionWait: 'Espera…',
+			reactionNow: '¡Ahora!',
+			reactionEarly: 'Muy pronto · repetir',
+			reactionAgain: 'otra vez',
+			reactionBest: 'Mejor',
+			memoryReset: 'Reiniciar',
+			memoryMoves: 'movimientos',
+			gamesAria: 'Juegos de demostración interactivos',
+			gameTabsAria: 'Elegir juego interactivo',
+			reflexGridAria: 'Cuadrícula de señales de reflejos',
+			reflexTargetAria: 'Objetivo activo, celda {index}',
+			reflexCellAria: 'Celda {index}',
+			memoryGridAria: 'Cartas de memoria',
+			memoryMatchedAria: 'Carta emparejada {value}',
+			memoryOpenAria: 'Carta abierta {value}',
+			memoryHiddenAria: 'Carta oculta de memoria {index}',
+			externalLinksAria: 'Demos interactivas externas',
+			summaryDeathBlitz:
+				'Interacción de producto con estado y progresión persistente.',
+			summaryTetris:
+				'Interacción por teclado, bucle de juego y estado adaptable del tablero.',
+			summarySnake:
+				'Movimiento en tiempo real, colisiones y actualizaciones de estado.',
+			summaryMinesweeper:
+				'Interacción en cuadrícula, temporizadores y jerarquía de información.',
+			summaryPrintCv:
+				'CV bilingüe y validado con un diseño preparado para imprimir en papel real.',
 		},
 		contact: {
 			eyebrow: '07 / Contacto',
@@ -589,18 +733,22 @@ export const es: ITranslationMap = {
 			ctaNpm: 'npm',
 			channelsAria: 'Canales de contacto',
 			portraitAlt: 'Retrato de Mario Cabrero Volarich en San Francisco',
-			portraitCaption: 'Frontend de producto · Angular · entrega móvil · herramientas',
+			portraitCaption:
+				'Frontend de producto · Angular · entrega móvil · herramientas',
 			formAria: 'Formulario de contacto',
 			formEmailLabel: 'Tu email',
 			formEmailPlaceholder: 'tu@email.com',
 			formEmailError: 'Introduce una dirección de email válida.',
 			formMessageLabel: '¿Qué estás construyendo?',
-			formMessagePlaceholder: 'Objetivo, contexto y restricciones útiles (20–2000 caracteres)…',
+			formMessagePlaceholder:
+				'Objetivo, contexto y restricciones útiles (20–2000 caracteres)…',
 			formMessageError: 'Añade entre 20 y 2000 caracteres.',
 			formSubmit: 'Enviar',
 			formSending: 'Enviando…',
-			formFeedback: 'El servicio de entrega aceptó tu mensaje. Responderé a la dirección indicada.',
-			formFailure: 'El servicio de entrega no aceptó el mensaje. No se envió nada; abre tu aplicación de correo o inténtalo de nuevo.',
+			formFeedback:
+				'El servicio de entrega aceptó tu mensaje. Responderé a la dirección indicada.',
+			formFailure:
+				'El servicio de entrega no aceptó el mensaje. No se envió nada; abre tu aplicación de correo o inténtalo de nuevo.',
 			formFallbackAction: 'Abrir aplicación de correo ↗',
 		},
 	},
