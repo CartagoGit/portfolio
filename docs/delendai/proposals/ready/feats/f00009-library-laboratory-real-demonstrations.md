@@ -239,9 +239,15 @@ it works.
   - "Named browser evidence drags a node and proves the positions of the other nodes changed."
 
 ### S6 — Phaser 2D looks like a game
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/demos/technology-lab/tiles/phaser-2d-tile.component.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 30cfe26 — the canvas fills the frame the tile gives it: the game renders in `Scale.RESIZE` and the frame is read again on every resize. It used to render into 640 × 360 inside a frame of 1115 × 348."
+  - "The shapes are drawn into textures of their own before the game starts — the orb, the shuttle, the spark and the ground — so the game has a look without depending on a downloaded asset."
+  - "The catch bursts into particles, the player pops when it catches and shakes when it misses, and the ground scrolls to give the scene a speed."
+  - "The renderer keeps its drawing buffer, so the rendered scene can be measured: a screenshot of a WebGL canvas does not carry the frame, and the first attempt at the evidence proved a blank one while the game was in fact drawing."
+  - "`e2e/technology-lab.spec.ts` measures the canvas against the frame, reads the buffer of the game and proves the scene is painted and that it keeps moving."
 - acceptance:
   - "The canvas fills the frame the tile gives it, with no empty space beside the game."
   - "The game has a texture set of its own, generated in the game and not downloaded, so the tile is self-contained."
@@ -250,9 +256,15 @@ it works.
   - "Named browser evidence measures the canvas against the frame and proves it fills it, and proves the pixels changed after an action."
 
 ### S7 — Phaser 3D looks like a scene
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/demos/technology-lab/tiles/phaser-3d-tile.component.ts`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 30cfe26 — the scene has a floor: a grid drawn on a canvas and used as the map of a plane, so the place reads as a place and not as objects floating in the dark."
+  - "The ship casts a shadow that follows it and grows with its height, which is what tells the visitor how high it is."
+  - "The camera leans towards the player and settles behind it, instead of standing still while the visitor flies."
+  - "The renderer keeps its drawing buffer, so the scene can be measured."
+  - "`e2e/technology-lab.spec.ts` reads the buffer of the scene and proves the ground and the geometry are painted and that the camera moves with the pointer."
 - acceptance:
   - "The scene has lit geometry, a textured ground and a shadow, so it reads as a place and not as a wireframe."
   - "The camera follows the player's action instead of sitting still."

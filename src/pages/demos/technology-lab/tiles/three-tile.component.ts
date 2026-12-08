@@ -155,6 +155,13 @@ export class ThreeTileComponent extends TechTileBase {
 				canvas,
 				antialias: true,
 				alpha: false,
+				/*
+				 * The buffer is preserved so the rendered scene can be
+				 * measured: without it the canvas is cleared before the
+				 * browser reads it, and the evidence of the tile would be
+				 * a blank frame.
+				 */
+				preserveDrawingBuffer: true,
 			});
 			renderer.setPixelRatio(
 				Math.min(globalThis.devicePixelRatio || 1, 2)

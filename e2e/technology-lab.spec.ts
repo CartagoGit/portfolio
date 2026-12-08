@@ -626,6 +626,195 @@ test('the 3D tile draws a place and the camera follows the action', async ({
 	).toBeGreaterThan(100);
 });
 
+test('every tile of the laboratory paints a surface in the lightest and the darkest theme', async ({
+	browser,
+}) => {
+	test.setTimeout(600_000);
+
+	/** The surface of each tile and how it is measured. */
+	const TILES = [
+		{
+			id: 'three',
+			host: 'app-three-tile',
+			surface: '.tech-tile__canvas',
+		},
+		{
+			id: 'excalidraw',
+			host: 'app-excalidraw-tile',
+			surface: '.excalidraw canvas',
+		},
+		{
+			id: 'monaco',
+			host: 'app-monaco-tile',
+			surface: '.monaco-editor',
+		},
+		{
+			id: 'echarts',
+			host: 'app-echarts-tile',
+			surface: 'canvas',
+		},
+		{ id: 'd3', host: 'app-d3-tile', surface: 'svg' },
+		{
+			id: 'gsap',
+			host: 'app-gsap-tile',
+			surface: '.tech-tile__scene',
+		},
+		{
+			id: 'phaser2d',
+			host: 'app-phaser-2d-tile',
+			surface: '.tech-tile__canvas-host canvas',
+		},
+		{
+			id: 'phaser3d',
+			host: 'app-phaser-3d-tile',
+			surface: '.tech-tile__canvas--below',
+		},
+	] as const;
+
+	for (const theme of ['dark', 'light'] as const) {
+		const context = await browser.newContext({
+			viewport: { width: 1280, height: 900 },
+		});
+		await context.addInitScript(
+			(id) => window.localStorage.setItem('cartago-theme', id),
+			theme,
+		);
+		const page = await context.newPage();
+		await page.goto('/es/demos', { waitUntil: 'networkidle' });
+		const lab = page.locator('app-technology-lab');
+		await expect(lab).toBeVisible();
+
+		for (const tile of TILES) {
+			await lab.locator(`#tech-tab-${tile.id}`).click();
+			const surface = lab
+				.locator(`${tile.host} ${tile.surface}`)
+				.first();
+			await expect(
+				surface,
+				`${theme}/${tile.id} must mount its surface`,
+			).toBeVisible({ timeout: 90_000 });
+			await page.waitForTimeout(1200);
+			/*
+			 * The graph draws itself after the tile mounts, so the
+			 * measurement waits for the first nodes to be there.
+			 */
+			if (tile.id === 'd3') {
+				await expect(surface.locator('circle')).toHaveCount(12, {
+					timeout: 20_000,
+				});
+			}
+
+			/**
+			 * Counts the pixels of the surface that carry something.
+			 *
+			 * The measure reads the drawing buffer of a canvas and the
+			 * pixels of the DOM of the rest, and it never depends on the
+			 * colours of the theme: the background is the most frequent
+			 * colour and the surface is everything that differs from it.
+			 */
+			const painted = await surface.evaluate((node): number => {
+				const element = node as HTMLElement;
+				const canvas = element as HTMLCanvasElement;
+				if (canvas.tagName === 'CANVAS') {
+					const context =
+						canvas.getContext('webgl2') ??
+						canvas.getContext('webgl');
+					if (context) {
+						const pixels = new Uint8Array(
+							canvas.width * canvas.height * 4,
+						);
+						context.readPixels(
+							0,
+							0,
+							canvas.width,
+							canvas.height,
+							context.RGBA,
+							context.UNSIGNED_BYTE,
+							pixels,
+						);
+						const counts = new Map<string, number>();
+						for (let index = 0; index < pixels.length; index += 4) {
+							const key = `${pixels[index]},${pixels[index + 1]},${pixels[index + 2]}`;
+							counts.set(key, (counts.get(key) ?? 0) + 1);
+						}
+						let background = '';
+						let most = 0;
+						for (const [key, total] of counts) {
+							if (total > most) {
+								most = total;
+								background = key;
+							}
+						}
+						const [baseRed, baseGreen, baseBlue] = background
+							.split(',')
+							.map((value) => Number(value) || 0) as [
+							number,
+							number,
+							number,
+						];
+						let count = 0;
+						for (let index = 0; index < pixels.length; index += 4) {
+							const delta =
+								Math.abs((pixels[index] ?? 0) - baseRed) +
+								Math.abs((pixels[index + 1] ?? 0) - baseGreen) +
+								Math.abs((pixels[index + 2] ?? 0) - baseBlue);
+							if (delta > 18) count += 1;
+						}
+						return count;
+					}
+					const flat = canvas.getContext('2d');
+					if (!flat) return 0;
+					const pixels = flat.getImageData(
+						0,
+						0,
+						canvas.width,
+						canvas.height,
+					).data;
+					let count = 0;
+					for (let index = 0; index < pixels.length; index += 4) {
+						if ((pixels[index + 3] ?? 0) > 12) count += 1;
+					}
+					return count;
+				}
+
+				if (
+					element.tagName.toLowerCase() === 'svg' ||
+					element instanceof SVGElement
+				) {
+					/*
+					 * An SVG surface is measured by its marks: the graph
+					 * draws twelve nodes and fifteen edges, and every one
+					 * of them has to be there.
+					 */
+					return element.querySelectorAll(
+						'circle, rect, path, line, text, polygon',
+					).length;
+				}
+
+				// A DOM surface: the number of its children that are drawn.
+				return element.querySelectorAll(
+					'canvas, svg, .tech-tile__scene-chart > i, .tech-tile__scene-card, .tech-tile__card, .view-line',
+				).length;
+			});
+
+			/*
+			 * The threshold is per tile: a chart paints thousands of
+			 * pixels and an editor paints the lines of a file, so the
+			 * measure is "the surface carries something", not a fixed
+			 * number of pixels.
+			 */
+			const minimum =
+				tile.id === 'monaco' ? 4 : tile.id === 'gsap' ? 10 : 20;
+			expect(
+				painted,
+				`${theme}/${tile.id} must paint a surface`,
+			).toBeGreaterThan(minimum);
+		}
+
+		await context.close();
+	}
+});
+
 test('phaser 2D game starts, scores and keeps keyboard control', async ({ page }) => {
 	test.setTimeout(300_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
