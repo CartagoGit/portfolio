@@ -40,8 +40,10 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 	const rps = page.locator('app-rps-game');
 	await rps.locator('.rps-game__choices button').first().click();
 	await expect(rps.locator('.rps-game')).toHaveAttribute('data-phase', 'result');
+	// The second read-out is the round: the score of the game depends on
+	// what the computer picks, and the round does not.
 	await expect(
-		page.locator('app-demo-games .game-status__stat b').first(),
+		page.locator('app-demo-games .game-status__stat b').nth(1),
 	).toHaveText('1');
 
 	await page.locator('#demo-tab-color').click();
@@ -167,4 +169,49 @@ test('Demos lab-03 mobile controls remain visible in fullscreen', async ({ page 
 	}
 	await page.keyboard.press('Escape');
 	await expect(shell).not.toHaveClass(/is-fallback-fullscreen/);
+});
+
+test('Demos lab-04 every showcase scene exposes a control the visitor drives', async ({ page }) => {
+	test.setTimeout(180_000);
+	await openDemos(page);
+	const showcase = page.locator('app-demos-showcase');
+	await showcase.scrollIntoViewIfNeeded();
+	const scenes = ['depth', 'flow', 'signal', 'latency', 'particles', 'orbits'] as const;
+
+	for (const scene of scenes) {
+		await page.locator(`#showcase-tab-${scene}`).click();
+		await page.waitForTimeout(400);
+		const parameters = showcase.locator('.showcase__parameter');
+		expect(
+			await parameters.count(),
+			`${scene} must expose a control`,
+		).toBeGreaterThan(0);
+
+		// Every control carries a name the visitor can read.
+		const names = await parameters.evaluateAll((controls) =>
+			controls.map((control) => {
+				const label = control.querySelector('label, .showcase__parameter-name');
+				const input = control.querySelector('input, button');
+				const text = label?.textContent?.trim() ?? '';
+				const aria = input?.getAttribute('aria-label')?.trim() ?? '';
+				return text || aria;
+			}),
+		);
+		for (const name of names) {
+			expect(name.length, `${scene} must name its control`).toBeGreaterThan(0);
+		}
+
+		// The slider of the scene is reachable with the keyboard, and
+		// moving it changes what the scene reports.
+		const slider = parameters.locator('input[type="range"]').first();
+		await expect(slider, `${scene} must expose a slider`).toHaveCount(1);
+		await slider.focus();
+		const readout = showcase.locator('.showcase__status strong');
+		const before = await readout.textContent();
+		await page.keyboard.press('ArrowRight');
+		await expect(
+			readout,
+			`${scene} must report the control the visitor moved`,
+		).not.toHaveText(before ?? '');
+	}
 });

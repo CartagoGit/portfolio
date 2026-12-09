@@ -41,10 +41,14 @@
 		[attr.data-revision]="signalRevision()"
 		[style.--showcase-rx]="rotateX()"
 		[style.--showcase-ry]="rotateY()"
-		[style.--showcase-flow]="flowVariant()"
+		[style.--showcase-depth-gain]="depthGain()"
+		[style.--showcase-flow-rate]="flowRate()"
+		[style.--showcase-signal-level]="signalLevel()"
 		[style.--showcase-latency]="latency() + 'ms'"
-		[style.--showcase-orbit-tilt]="orbitTilt() + 'deg'"
+		[style.--showcase-latency-percentile]="latencyPercentile()"
 		[style.--showcase-particle-seed]="particleSeed()"
+		[style.--showcase-orbit-speed]="orbitSpeed()"
+		[style.--showcase-orbit-tilt]="orbitTilt() + 'deg'"
 		role="tabpanel"
 		tabindex="0"
 		[attr.id]="'showcase-panel-' + activeScene()"
@@ -75,7 +79,7 @@
 					<span>{{ 'pages.demos.showcaseDepthDetail' | translate }}</span>
 				</div>
 			} @else if (activeScene() === 'flow') {
-				<div class="showcase__visual showcase__flow" [attr.data-variant]="flowVariant()" aria-hidden="true">
+				<div class="showcase__visual showcase__flow" [attr.data-route]="flowRoute()" aria-hidden="true">
 					<svg viewBox="0 0 720 320" preserveAspectRatio="none">
 						<path d="M72 185 C145 40 228 255 310 122 S505 245 640 88" />
 						<path d="M72 185 C180 280 245 88 365 188 S545 84 640 88" />
@@ -119,7 +123,7 @@
 			} @else if (activeScene() === 'particles') {
 				<div class="showcase__visual showcase__particles" aria-hidden="true" [attr.data-seed]="particleSeed()">
 					<b></b>
-					@for (particle of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]; track particle) {
+					@for (particle of particleIndexes(); track particle) {
 						<i [style.--particle-index]="particle"></i>
 					}
 				</div>
@@ -138,6 +142,185 @@
 					<span>{{ 'pages.demos.showcaseDepthDetail' | translate }}</span>
 				</div>
 			}
+			<div
+				class="showcase__parameters"
+				role="group"
+				[attr.aria-label]="'pages.demos.showcaseControlsLabel' | translate">
+				@switch (activeScene()) {
+					@case ('depth') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-depth-gain">{{
+								'pages.demos.showcaseControlGain' | translate
+							}}</label>
+							<input
+								id="showcase-depth-gain"
+								class="showcase__parameter-input"
+								type="range"
+								min="0.4"
+								max="2"
+								step="0.1"
+								[value]="depthGain()"
+								(input)="setDepthGain($event)" />
+							<output class="showcase__parameter-value">{{
+								depthGain().toFixed(1)
+							}}×</output>
+						</div>
+					}
+					@case ('flow') {
+						<div class="showcase__parameter">
+							<span
+								class="showcase__parameter-name"
+								id="showcase-route-name">{{
+								'pages.demos.showcaseControlRoute' | translate
+							}}</span>
+							<div
+								class="showcase__routes"
+								role="group"
+								[attr.aria-labelledby]="'showcase-route-name'">
+								@for (route of [0, 1, 2]; track route) {
+									<button
+										type="button"
+										class="showcase__route"
+										[class.is-active]="flowRoute() === route"
+										[attr.aria-pressed]="flowRoute() === route"
+										[attr.aria-label]="
+											('pages.demos.showcaseControlRoute' | translate) +
+											' ' +
+											(route + 1)
+										"
+										(click)="selectRoute(route)">
+										{{ route + 1 }}
+									</button>
+								}
+							</div>
+						</div>
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-flow-rate">{{
+								'pages.demos.showcaseControlSpeed' | translate
+							}}</label>
+							<input
+								id="showcase-flow-rate"
+								class="showcase__parameter-input"
+								type="range"
+								min="0.5"
+								max="2"
+								step="0.1"
+								[value]="flowRate()"
+								(input)="setFlowRate($event)" />
+							<output class="showcase__parameter-value">{{
+								flowRate().toFixed(1)
+							}}×</output>
+						</div>
+					}
+					@case ('signal') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-signal-level">{{
+								'pages.demos.showcaseControlLevel' | translate
+							}}</label>
+							<input
+								id="showcase-signal-level"
+								class="showcase__parameter-input"
+								type="range"
+								min="20"
+								max="100"
+								step="1"
+								[value]="signalLevel()"
+								(input)="setSignalLevel($event)" />
+							<output class="showcase__parameter-value">{{
+								signalLevel()
+							}}%</output>
+						</div>
+					}
+					@case ('latency') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-latency-percentile">{{
+								'pages.demos.showcaseControlPercentile' | translate
+							}}</label>
+							<input
+								id="showcase-latency-percentile"
+								class="showcase__parameter-input"
+								type="range"
+								min="50"
+								max="99"
+								step="1"
+								[value]="latencyPercentile()"
+								(input)="setLatencyPercentile($event)" />
+							<output class="showcase__parameter-value">p{{
+								latencyPercentile()
+							}}</output>
+						</div>
+					}
+					@case ('particles') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-particle-count">{{
+								'pages.demos.showcaseControlCount' | translate
+							}}</label>
+							<input
+								id="showcase-particle-count"
+								class="showcase__parameter-input"
+								type="range"
+								min="4"
+								max="18"
+								step="1"
+								[value]="particleCount()"
+								(input)="setParticleCount($event)" />
+							<output class="showcase__parameter-value">{{
+								particleCount()
+							}}</output>
+						</div>
+					}
+					@case ('orbits') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-orbit-speed">{{
+								'pages.demos.showcaseControlSpeed' | translate
+							}}</label>
+							<input
+								id="showcase-orbit-speed"
+								class="showcase__parameter-input"
+								type="range"
+								min="0.5"
+								max="2"
+								step="0.1"
+								[value]="orbitSpeed()"
+								(input)="setOrbitSpeed($event)" />
+							<output class="showcase__parameter-value">{{
+								orbitSpeed().toFixed(1)
+							}}×</output>
+						</div>
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-orbit-tilt">{{
+								'pages.demos.showcaseControlTilt' | translate
+							}}</label>
+							<input
+								id="showcase-orbit-tilt"
+								class="showcase__parameter-input"
+								type="range"
+								min="0"
+								max="24"
+								step="1"
+								[value]="orbitTilt()"
+								(input)="setOrbitTilt($event)" />
+							<output class="showcase__parameter-value">{{
+								orbitTilt()
+							}}°</output>
+						</div>
+					}
+				}
+			</div>
 			<p class="showcase__status" id="showcase-scene-status" aria-live="polite">
 				<span>{{ sceneLabelKey() | translate }}</span>
 				<strong>{{ sceneReadout() }}</strong>
