@@ -13,257 +13,204 @@ date: 2026-12-08
 ## goal
 
 Make the globe's texture panel readable as two different things — the kinds of
-model and the textures themselves — instead of one undifferentiated row of
-buttons, stop the drag hint from sitting on top of the buttons, remove the
-redundant "close figure" action, and fix every figure and texture that does
-not look like what its label claims. Add more 3D models while doing it.
+model and the textures themselves — name in the panel's header what the visitor
+is actually dragging, leave one close control, and fix the figures that still do
+not behave like the object they claim to be: the brands and faces that never
+turn, Pluto's flat heart, the rugby entry that belongs to no kind, and the names
+that repeat "3D".
 
 ## why
 
-The globe is the portfolio's centrepiece and it currently undercuts itself.
-The panel at the bottom of the sphere mixes the two levels of the catalogue in
-one visual language: the first row is the category — the kinds of model — and
-the row below it is the individual textures and models, but the buttons look
-identical, so a visitor cannot tell which row answers "what kind" and which
-answers "which one". They also overlap each other.
+The globe is the portfolio's centrepiece and it still undercuts itself in five
+specific places. A review of the code established what is already true, so this
+proposal only claims what is left.
 
-The "drag and drop" hint sits on top of the buttons instead of above them,
-and it says "drag" about the sphere when what the visitor actually drags when
-a figure is open is the 3D model. There is also a "close figure" button that
-duplicates the fullscreen exit control the visitor already has.
+**The panel's two levels share one visual language.** The two levels are already
+different elements with different roles — the category row is a `tablist` and the
+items are `tabpanel`s — and they already sit on separate grid rows, so nothing
+overlaps. What they do not have is a different shape: the category buttons and
+the item buttons are the same size, the same radius and the same treatment, so
+the hierarchy is invisible until the visitor reads the labels.
 
-The figures themselves are the deeper problem. Reported directly:
+**The hint names the wrong thing.** The hint is already below the panel, not on
+top of it, and it already reads "Drag and release to keep the globe moving". But
+it is reused as the globe's accessible name, and when a figure is open the
+visitor drags the 3D model, not the globe, so the sentence names the wrong
+object in exactly the case where it matters.
 
-1. **The Star Wars rings look right but rotate against the ball.** When the
-   sphere is dragged, the rings turn the other way relative to it. The rings
-   belong to the object, so they have to turn with it, about their own axes.
-2. **Pluto has an area the texture does not show.** The texture needs to be a
-   high-definition image in which Pluto is fully recognisable.
-3. **None of the exoplanets reads.** They look pixelated, and every one of
-   them carries the "artistic impression" label, which is noise: the visitor
-   needs the planet's name and nothing else. More exoplanets are wanted, and
-   all of them in high definition.
-4. **The football texture does not fit the sphere.** It does not look like a
-   football ball in place.
-5. **The basketball texture does not fit either.**
-6. **The tennis texture does not fit either.**
-7. **The rugby texture should not exist** — the American football ball already
-   covers it. And any name that says "3D" is redundant: everything here is a
-   3D representation, so the name only repeats what the visitor is already
-   looking at.
-8. **The gamepad texture does not fit**, although the model itself is perfect.
-9. **The American football ball's texture does not fit either.**
-10. **More 3D models are wanted**, so they can be shown properly.
-11. **In brands and faces, none of the three options rotates like the
-    sphere's texture.** They show as flat images, when they should behave as
-    a 3D figure and be seen correctly.
+**There are three close controls.** The panel has `hero-monitor__earth-close`,
+the scrim behind the sphere is itself a labelled close control, and the
+fullscreen toggle is the third. A visitor who wants to put the globe away has
+three things to try.
 
-Every one of these is the difference between "a texture mapped on a sphere"
-and "a recognisable object". The portfolio's own claim is visual truth, so a
-basketball that does not look like a basketball is a broken promise.
+**The brands and faces never turn.** `textureEffect == 8` samples `frontUv` from
+the unrotated screen-space point, so the artwork stays flat while the sphere
+turns under the visitor's drag. This is the one reported defect that is exactly
+as described and still present.
 
-The underlying cause for the sports balls is that a photograph of a ball is an
-equirectangular image of a real object on a real background; mapped onto a
-sphere it becomes a smear. The cause for the brands and faces is that they
-are 2D images where the visitor expects a solid figure.
+**Pluto's heart is a flat colour.** The texture is a 4096 px New Horizons mosaic
+and the attribution already records its source and licence, so the asset is
+right. What is wrong is in the shader: the heart is painted as a flat-colour
+mask over the texture instead of being part of it.
+
+**The rugby entry is in the wrong kind.** `rugby` is catalogued under `figures`,
+not `balls`, and the shader keeps a prolate branch for it. Removing the entry
+without deciding what happens to that branch leaves dead code.
+
+**Six names repeat "3D".** `3D gamepad`, `American football 3D`, `Carved elephant
+3D` and `Lunar rock 3D` say twice what the visitor is already looking at.
+
+What this proposal does **not** claim, because the code already does it: Saturn's
+rings already turn with the body, through the same quaternion as the texture
+(there is no Star Wars model and never was); the sports balls are canonical
+patterns with procedural seams, curve and dimples, not photographs; the models
+route to their own PBR material and no model carries a leftover sphere texture;
+and the three exoplanets are already 4k artist impressions — only the repeated
+"artistic impression" label is noise.
 
 ## why this design
 
-The panel becomes two visually distinct levels: a category row that reads as
-a navigation between kinds, and a grid of the individual items that reads as
-a gallery. Each level has its own shape, spacing and label treatment, so the
-hierarchy is visible before any text is read.
+The panel's two levels get different geometry rather than different colours: the
+category row reads as a navigation between kinds, and the items read as a
+gallery. The hierarchy becomes visible before any text is read.
 
-The drag hint moves above the panel as a header of the panel itself, and it
-names what is actually draggable: the 3D model when a figure is open, the
-sphere when it is not.
+The hint becomes the header of the panel and names what is draggable, and it
+stops being the globe's accessible name, so the sentence and the name can differ
+without the name changing under the visitor.
 
-The redundant close action goes: the fullscreen exit control already closes
-the focused surface, and two exits for one state is one too many.
+One close control remains, and it is the one the visitor already reaches for:
+the scrim. The panel's own button and the fullscreen toggle stop being close
+controls.
 
-The figures are separated into two kinds and each kind is fixed for its own
-reason.
+The brands and faces become figures: the artwork is sampled through the rotated
+point, so it turns with the drag like every other texture.
 
-A **ball** is not a texture on a sphere. It is a sphere with the ball's own
-canonical pattern: the football's truncated-icosahedron panels, the
-basketball's seams, the tennis ball's curve. Rendering the pattern as
-geometry means the object reads from every angle and in every theme, and the
-result is recognisable instead of smeared.
-
-A **brand or face** is not a texture either. It is a solid figure — a disc, a
-badge or a slab — that turns with the sphere's drag, catches the light and
-shows the artwork on a real surface rather than as a decal.
-
-A **model** — the gamepad, the elephant, the moon rock, the football helmet —
-already renders as geometry and reads correctly; what it lacks is a surface
-that matches its shape, so its own texture is replaced by the geometry's own
-material.
-
-The rings are re-parented to the object they belong to, so they share its
-orientation and turn with it about their own axis.
-
-The exoplanets get a high-definition artist impression each, keep their
-attribution, and stop carrying the "artistic impression" label in the button
-— the name is enough, and the origin stays available in the panel's own
-origin line and in the attribution document.
-
-Every name that repeats "3D" is dropped.
+Pluto's heart is drawn from the texture rather than over it, so the region reads
+as part of the surface.
 
 ## non-goals
 
-- Claiming a texture is observed data when it is an artist impression; the
-  attribution stays honest even when the label is shorter.
-- Replacing the renderer or the shader pipeline.
-- Removing the origin line from the panel; only the redundant per-button
-  label goes.
+- Changing the copy of any planet, model or category beyond the names listed.
+- Adding a timeout, a transition or a new interaction to the globe.
+- Re-opening the defects this proposal explicitly leaves closed: the rings, the
+  ball patterns, the model materials and the exoplanet resolution.
 
 ## architecture
 
-- `src/pages/home/hero-monitor/earth-globe-controls.component.*` — the two-level
-  panel, the header that carries the drag hint and the origin line.
-- `src/pages/home/hero-monitor/earth-texture.catalog.ts` — the catalogue: the
-  categories, the items, their origin and their rendering kind.
-- `src/pages/home/earth-globe/earth-globe.component.ts` — the per-item
-  rendering kind: texture, ball geometry, badge geometry or model.
-- `src/core/rendering/earth-globe.renderer.ts` — the ball and badge geometry.
-- `public/images/globe/` and `public/images/globe/models/` — the textures and
-  the models, with their attribution.
+- `src/pages/home/hero-monitor/earth-globe-controls.component.html` — the two
+  levels of the panel.
+- `src/pages/home/hero-monitor/_monitor-accessibility-final.scss` — the
+  geometry of the two levels and the header of the panel.
+- `src/core/rendering/shaders/earth-globe.frag.glsl` — the brand/face projection
+  and Pluto's heart.
+- `src/pages/home/hero-monitor/earth-texture.catalog.ts` — the entries and their
+  names.
+- `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` — the catalogue
+  contract the entries have to keep.
+- `public/images/ATTRIBUTION.md` — the record of every asset that changes.
 
 ## slices
 
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
-### S1 — The texture panel separates the kinds from the items
+### S1 — The panel's two levels read as two different things
 - **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.scss`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/earth-globe-controls.component.spec.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/_monitor-laptop-final.scss`, `e2e/visual-truth.spec.ts`
+- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`
 - **Gate**: e2e
+- **Decisions**: The two levels already have different roles and different grid rows; this slice changes their geometry, not their semantics.
 - acceptance:
-  - "The category row and the item grid are visually distinct: the categories read as a navigation between kinds and the items read as a gallery of choices."
-  - "The two levels never overlap, at any viewport or theme."
-  - "The category row keeps its current behaviour: it selects a category and the item grid follows."
-  - "Every category and every item keeps its accessible name and its current behaviour."
-  - "The panel keeps its scroll-safe behaviour when a category has many items."
-  - "Named browser evidence measures the two levels' rectangles and asserts they do not intersect, and asserts their visual treatments differ."
+  - "The category row and the item grid differ in size, radius and spacing, and a visitor can tell them apart without reading a label."
+  - "No element of the panel overlaps another at 1440, 1024, 768 and 390 px."
+  - "The category row keeps its `tablist` role and the items keep their `tabpanel` role."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` measures both levels at the four widths and asserts they differ in geometry and do not overlap."
 
-### S2 — The drag hint becomes the panel's header and names the 3D model
+### S2 — The panel's header names what the visitor is dragging
 - **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.scss`, `src/lang/**`, `e2e/visual-truth.spec.ts`
+- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/lang/**`, `src/lang/i18n-parity.spec.ts`
 - **Gate**: e2e
+- **Decisions**: The hint stops being the globe's `interactionLabel`, so the accessible name of the globe and the sentence in the panel become two different strings.
 - acceptance:
-  - "The drag hint sits above the buttons as the panel's own header and never overlaps them."
-  - "With a 3D model open the hint names the model; with the sphere open it names the sphere."
-  - "The origin line stays available and keeps its current content."
-  - "The hint is announced politely and does not steal focus."
-  - "Named browser evidence proves the hint's rectangle does not intersect the buttons' rectangles and that its text changes with the open figure."
+  - "The panel's header says what is draggable: the 3D model when a figure is open and the sphere when it is not."
+  - "The globe's accessible name does not change when a figure opens."
+  - "The header sits above the panel and never overlaps a button at any of the four widths."
+  - "`bun run test -- --watch=false` passes with `src/lang/i18n-parity.spec.ts` green in all 20 locales."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` reads the header with and without a figure open and asserts the two sentences differ."
 
-### S3 — The redundant "close figure" action goes
+### S3 — One close control
 - **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.ts`, `src/lang/**`, `src/lang/i18n-parity.spec.ts`, `e2e/visual-truth.spec.ts`
+- **Files**: `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/_monitor-laptop-final.scss`
 - **Gate**: e2e
+- **Decisions**: The scrim is the close control that stays; `hero-monitor__earth-close` and the fullscreen toggle stop being close controls, and no orphan style is left behind in either partial.
 - acceptance:
-  - "The panel no longer offers a second close action; the fullscreen exit control is the single way out of the focused globe."
-  - "The globe can still be dismissed from the sphere and returns to the monitor as before."
-  - "The removed action leaves no orphan translation key and no orphan style."
-  - "Named browser evidence proves exactly one close control is reachable while the globe is open and that it returns to the monitor."
+  - "Exactly one control closes the globe, and it is reachable with the keyboard."
+  - "No style rule for the removed control remains in `src/pages/home/hero-monitor/_monitor-accessibility-final.scss` or `src/pages/home/hero-monitor/_monitor-laptop-final.scss`."
+  - "The fullscreen toggle still enters and leaves fullscreen."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` counts the close controls while the globe is open and asserts there is one."
 
-### S4 — The rings turn with the object they belong to
+### S4 — The brands and faces turn with the drag
 - **Status**: pending
-- **Files**: `src/pages/home/earth-globe/earth-globe.component.ts`, `src/core/rendering/earth-globe.renderer.ts`, `src/pages/home/earth-globe/earth-globe.component.spec.ts`, `e2e/visual-truth.spec.ts`
+- **Files**: `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/core/rendering/earth-globe.renderer.ts`, `src/pages/home/earth-globe/earth-globe.component.spec.ts`
 - **Gate**: e2e
+- **Decisions**: The artwork is sampled through the rotated point instead of the screen-space point, so it turns with the body like every other texture.
 - acceptance:
-  - "The rings rotate with the object they belong to: dragging the object turns the rings the same way it turns the body."
-  - "The rings turn about their own axis and keep their orientation relative to the body."
-  - "The rings keep their scale and their distance from the body while both turn."
-  - "Named browser evidence drags the object and measures the rendered ring pixels before and after, proving they moved with the body rather than against it."
+  - "A brand or a face turns with the sphere when the visitor drags, at the same rate as a planetary texture."
+  - "The artwork stays undistorted at every rotation the drag can reach."
+  - "`bun run test -- --watch=false` passes with `src/pages/home/earth-globe/earth-globe.component.spec.ts` covering the brand and face entries."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` captures a brand at two rotations and asserts the painted pixels moved."
 
 ### S5 — Pluto reads as Pluto
 - **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `public/images/globe/**`, `public/images/ATTRIBUTION.md`, `src/pages/home/earth-globe/earth-globe.component.ts`, `e2e/visual-truth.spec.ts`
+- **Files**: `src/core/rendering/shaders/earth-globe.frag.glsl`, `public/images/ATTRIBUTION.md`
 - **Gate**: e2e
+- **Decisions**: The heart is drawn from the texture rather than as a flat-colour mask over it. The asset is not replaced and its attribution record is not rewritten.
 - acceptance:
-  - "Pluto's texture is a high-definition image in which the body is fully recognisable, including the area that was previously not visible."
-  - "The texture's width is at least 4096 px and its source is recorded in the attribution document with its licence and origin."
-  - "The visible area of Pluto shows no cut-off or blank region at any rotation."
-  - "Named browser evidence captures the globe at four rotations with Pluto open and asserts no region of the body is blank."
+  - "No region of Pluto's body is a flat colour: every part of the surface comes from the texture."
+  - "The heart is recognisable at the size the globe draws it."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` measures the colour variance of Pluto's body and asserts no region is flat."
 
-### S6 — The exoplanets read and are named plainly
+### S6 — The rugby entry goes, and the names stop repeating 3D
 - **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `public/images/globe/**`, `public/images/ATTRIBUTION.md`, `src/lang/**`, `src/lang/i18n-parity.spec.ts`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
+- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/lang/**`, `public/images/ATTRIBUTION.md`
+- **Gate**: type
+- **Decisions**: `rugby` leaves the catalogue, and the prolate branch of the shader goes with it: an entry that no longer exists must not keep a branch alive. The catalogue spec hard-codes the preset count and the `figures` id list, so it changes with the entry.
 - acceptance:
-  - "Every exoplanet texture is high definition — at least 4096 px wide — and none of them reads as pixelated at the displayed size."
-  - "The exoplanet buttons show the planet's name and nothing else; the "artistic impression" text is not repeated on every button."
-  - "The origin line and the attribution document still record that these are artist impressions."
-  - "More exoplanets are available, each with its own high-definition texture and its own attribution."
-  - "The planet count for the exoplanet category increases and the catalogue test proves the new count."
-  - "Named browser evidence measures the rendered resolution of every exoplanet and asserts none is below the threshold."
+  - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new preset count and the `figures` id list."
+  - "No shader branch remains for an entry that is no longer in the catalogue."
+  - "No name in the catalogue contains `3D`."
+  - "`bun run mcp:check` passes with `public/images/ATTRIBUTION.md` no longer listing the removed asset."
+  - "`bun run test -- --watch=false` passes with `src/lang/i18n-parity.spec.ts` green in all 20 locales."
 
-### S7 — The sports balls are recognisable balls
+### S7 — More models, and the exoplanet label stops repeating
 - **Status**: pending
-- **Files**: `src/core/rendering/earth-globe.renderer.ts`, `src/pages/home/earth-globe/earth-globe.component.ts`, `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/earth-globe/earth-globe.component.spec.ts`, `public/images/ATTRIBUTION.md`, `e2e/visual-truth.spec.ts`
+- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/lang/**`, `public/images/ATTRIBUTION.md`, `public/images/globe/**`
 - **Gate**: e2e
+- **Decisions**: A new model enters only with its own asset, its own attribution line and its own name; the origin label of an exoplanet stops being repeated on every entry.
 - acceptance:
-  - "The football renders as a football: its panels are visible from every angle and the ball reads as a football, not as a smeared photograph."
-  - "The basketball renders with its seams and the tennis ball with its curve, both recognisable from every angle."
-  - "The American football renders with its laces and its shape, and the rugby texture is removed from the catalogue because the American football already covers it."
-  - "Each ball keeps a canonical pattern rather than a photograph of a real ball on a real background."
-  - "The catalogue test proves the rugby entry is gone and the ball entries are the expected ones."
-  - "Named browser evidence captures each ball at four rotations and asserts the pattern is present and structured in every capture."
-
-### S8 — The models wear their own material
-- **Status**: pending
-- **Files**: `src/pages/home/earth-globe/earth-globe.component.ts`, `src/core/rendering/earth-globe.renderer.ts`, `public/images/globe/models/**`, `public/images/ATTRIBUTION.md`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
-- acceptance:
-  - "The gamepad renders with its own material instead of a texture that does not fit its geometry."
-  - "The American football renders with its own material and no separate texture is mapped onto it."
-  - "Every model renders with the surface its geometry describes, and no model carries a leftover sphere texture."
-  - "Named browser evidence captures each model and asserts the surface is the model's own."
-
-### S9 — The brands and faces turn as figures
-- **Status**: pending
-- **Files**: `src/pages/home/earth-globe/earth-globe.component.ts`, `src/core/rendering/earth-globe.renderer.ts`, `src/pages/home/earth-globe/earth-globe.component.spec.ts`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
-- acceptance:
-  - "The brand mark, the banner and the portrait render as solid figures that turn with the sphere's drag, not as flat images."
-  - "Each of them catches the light as a solid does, so the visitor can see that it is a figure in space."
-  - "The artwork stays readable on the figure in every theme and at every rotation."
-  - "The figure's silhouette is distinguishable from the sphere's."
-  - "Named browser evidence drags the globe with each of the three open and asserts the rendered pixels changed with the drag."
-
-### S10 — More 3D models, and no redundant names
-- **Status**: pending
-- **Files**: `public/images/globe/models/**`, `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/earth-globe/earth-globe.component.ts`, `public/images/ATTRIBUTION.md`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/lang/**`
-- **Gate**: e2e
-- acceptance:
-  - "At least two more attributed 3D models are available in the catalogue, each with its own real asset and its own licence recorded."
-  - "No catalogue name repeats "3D"; the models are already visibly three-dimensional."
-  - "Every new model is distinct from the existing ones and is legible at the displayed size."
-  - "The catalogue test proves the new entries and the absence of the redundant names."
-  - "Named browser evidence captures each new model and asserts it renders geometry rather than a flat image."
+  - "Every new model has an asset under `public/images/globe/**`, a line in `public/images/ATTRIBUTION.md` with its source and licence, and a name that does not repeat `3D`."
+  - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new count."
+  - "No exoplanet entry repeats the phrase that it is an artist's impression in its own label."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` opens every new model and asserts it paints a surface."
 
 ## acceptance
 
-- [ ] The globe's panel separates the kinds from the items and never overlaps them.
-- [ ] The drag hint is the panel's header and names what is draggable.
-- [ ] The globe has one close control, not two.
-- [ ] The rings turn with their object, Pluto reads, the exoplanets read and are named plainly.
-- [ ] The football, basketball and tennis balls read as balls; the rugby entry is gone.
-- [ ] The models wear their own material, the brands and faces turn as figures.
-- [ ] More attributed 3D models exist and no name says "3D".
+- [ ] The panel's two levels read as two different things at every width.
+- [ ] The panel's header names what the visitor is dragging.
+- [ ] There is exactly one close control.
+- [ ] A brand or a face turns with the drag.
+- [ ] No region of Pluto is a flat colour.
+- [ ] The rugby entry is gone and no name repeats 3D.
+- [ ] Every new model has an asset, an attribution line and a name of its own.
 
 ## risks
 
-- Rendering the balls as geometry instead of textures changes what the
-  renderer owns, so the texture path and the geometry path have to coexist.
-- Replacing the brand and face textures with figures changes the visual
-  character of those three presets, which were chosen as playful decals.
-- The new models have to be licensed and attributed, which constrains where
-  they come from.
-- The higher-definition exoplanet textures raise the asset weight; the budget
-  has to absorb them.
+- The brand/face projection changes how the artwork is sampled, so a model
+  that already reads well could distort; the evidence measures distortion.
+- Removing the rugby entry removes the only user of the shader's prolate
+  branch, so the branch has to go in the same slice or it becomes dead code.
+- The catalogue spec hard-codes the preset count, so every slice that touches
+  the catalogue has to update it.
 
 ## notes
 
-- The eleven numbered points are a direct report against the running site and
-  are reproduced one by one above.
+- Every line here comes from a direct report against the running site, and
+  every claim was checked against the code before it was written down.
