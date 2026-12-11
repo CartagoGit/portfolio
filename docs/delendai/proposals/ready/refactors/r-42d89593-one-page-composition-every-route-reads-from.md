@@ -18,7 +18,11 @@ Make every route compose from one declared composition contract — the page fra
 
 ## why
 
-Every route re-declares the same composition with different numbers. Work, Lab and Docker pad their page with `clamp(3rem, 5vw, 5.5rem) 0`; Knowledge pads with `clamp(var(--space-12), 5vw, 5.5rem) 0`; Approach pads with `var(--space-8) 0`; Contact pads with `clamp(3rem, 5vw, 5rem) 0`. The heading block is the same shape in all of them — an eyebrow, a title, a detail and an action rail — and it is laid out four different ways: `1fr 1.5fr 1fr` on Work and Knowledge, `minmax(0, 1.5fr) minmax(260px, 0.8fr) auto` on Lab, `minmax(0, .9fr) minmax(0, 1.1fr)` on Docker and `minmax(280px, 0.85fr) minmax(0, 1.15fr)` on Contact. The gaps are five different expressions of one intent. The Demos route already has the answer: `app-panel-shell` is the canonical composition for an interactive surface and every panel in it renders from the same tokens, radii and action geometry. A visitor who moves between routes sees the same page five times with five different rulers, and a maintainer who wants to change the rhythm of the site has to find and edit the same decision in eight files.
+Every route re-declares the same composition with different numbers, and eight files carry the decision. Work, Lab, Docker and Demos pad their page with `clamp(3rem, 5vw, 5.5rem) 0`; Knowledge pads with `clamp(var(--space-12), 5vw, 5.5rem) 0`; Approach pads with `var(--space-8) 0`; Contact pads with `clamp(3rem, 5vw, 5rem) 0` and overrides it twice, at 760 px and at 761 px. The Home route has no stylesheet of its own: its frame lives in `src/app/page.scss`, which the other seven never read.
+
+The heading block is the same shape in every route — an eyebrow, a title, a detail and an action rail — and it is laid out four different ways: `1fr 1.5fr 1fr` on Work and Knowledge, `minmax(0, 1.5fr) minmax(260px, 0.8fr) auto` on Lab, `minmax(0, .9fr) minmax(0, 1.1fr)` on Docker and `minmax(280px, 0.85fr) minmax(0, 1.15fr)` on Contact. Approach and Demos have no heading grid at all. The gaps are four values for one intent — `1.25rem`, `var(--space-5)`, `1.5rem`, `clamp(1.5rem, 6vw, 6rem)` and `clamp(2rem, 7vw, 7rem)`.
+
+The Demos route already has the answer for an interactive surface: `app-panel-shell` is the canonical composition and every panel in it renders from the same tokens, radii and action geometry. A visitor who moves between routes sees the same page with a different ruler each time, and a maintainer who wants to change the rhythm of the site has to find and edit the same decision in eight files.
 
 ## non-goals
 
@@ -33,20 +37,20 @@ Every route re-declares the same composition with different numbers. Work, Lab a
 
 ### S1 — Declare the composition contract and prove it mechanically
 - **Status**: pending
-- **Files**: `new:src/styles/composition/_index.scss`, `new:src/styles/composition/_page-frame.scss`, `new:src/styles/composition/_heading.scss`, `new:src/styles/composition/_section-grid.scss`, `new:tools/check-composition.script.ts`, `src/styles/tokens/_scale.scss`, `src/styles/tokens/_index.scss`, `package.json`
+- **Files**: `new:src/styles/composition/_index.scss`, `new:src/styles/composition/_page-frame.scss`, `new:src/styles/composition/_heading.scss`, `new:src/styles/composition/_section-grid.scss`, `new:tools/check-composition.script.ts`, `src/styles/tokens/_scale.scss`, `src/styles/tokens/_index.scss`, `src/styles.scss`, `package.json`
 - **Gate**: type
-- **Decisions**: none
+- **Decisions**: The named parameters a page may change are custom properties, so they live in the `--space-*` block of `src/styles.scss`; `src/styles/tokens/_scale.scss` keeps the SCSS variables the contract compiles from. The checker reads the parameters from the stylesheet, not from the tokens file.
 - acceptance:
   - "`bun tools/check-composition.script.ts` passes against the contract, which declares one page frame, one heading block and one section grid in `src/styles/composition/_index.scss`, each with named parameters for what a page may change."
   - "`bun tools/check-composition.script.ts` fails when a page stylesheet declares its own page padding, its own heading columns or its own section gap instead of consuming the contract, and reports file and line with the parameter to use."
   - "`bun run quality:product` runs `check:composition`, so the checker is part of the product gate."
-  - "`bun tools/check-composition.script.ts` reads every space the contract uses from `src/styles/tokens/_scale.scss`, so the contract introduces no literal of its own."
+  - "`bun tools/check-composition.script.ts` reads every space the contract uses from the `--space-*` custom properties of `src/styles.scss` and the variables of `src/styles/tokens/_scale.scss`, so the contract introduces no literal of its own."
 
 ### S2 — Home, Work, Knowledge and Lab compose from the contract
 - **Status**: pending
-- **Files**: `src/pages/home/home-intro/home-intro.component.scss`, `src/pages/work/work.page.scss`, `src/pages/knowledge/knowledge.page.scss`, `src/pages/lab/lab.page.scss`
+- **Files**: `src/app/page.scss`, `src/pages/home/home-intro/home-intro.component.scss`, `src/pages/work/work.page.scss`, `src/pages/knowledge/knowledge.page.scss`, `src/pages/lab/lab.page.scss`
 - **Gate**: e2e
-- **Decisions**: none
+- **Decisions**: The Home route owns no stylesheet of its own, so its frame moves from `src/app/page.scss` into the contract; the `.hero` columns and the `.portfolio` padding become parameters of it.
 - acceptance:
   - "`bun tools/check-composition.script.ts` reports no page-padding, heading-column or section-gap declaration in the four route stylesheets."
   - "`bun run check:bem` stays green while each of the four routes states its distinction as a parameter of the contract instead of owning a second implementation of the frame, the heading or the grid."
@@ -56,7 +60,7 @@ Every route re-declares the same composition with different numbers. Work, Lab a
 - **Status**: pending
 - **Files**: `src/pages/approach/approach.page.scss`, `src/pages/docker/docker.page.scss`, `src/pages/contact/contact.page.scss`, `src/shared/ui/panel-shell/panel-shell.component.scss`, `src/pages/demos/demos.page.scss`
 - **Gate**: e2e
-- **Decisions**: none
+- **Decisions**: Approach and Demos have no heading grid today. The contract's heading block is opt-in per route: a route that keeps its own heading declares `heading: none`, and the checker does not flag it. Contact's two breakpoint overrides of its padding are absorbed by the contract, not left behind.
 - acceptance:
   - "`bun tools/check-composition.script.ts` reports no page-padding, heading-column or section-gap declaration in the four route stylesheets."
   - "`bun run check:bem` stays green while the panel shell reads the frame, the heading and the grid from the contract as its interactive variant."
@@ -77,7 +81,7 @@ Every route re-declares the same composition with different numbers. Work, Lab a
 - `bun tools/check-composition.script.ts` passes against the contract, which declares one page frame, one heading block and one section grid in `src/styles/composition/_index.scss`, each with named parameters for what a page may change.
 - `bun tools/check-composition.script.ts` fails when a page stylesheet declares its own page padding, its own heading columns or its own section gap instead of consuming the contract, and reports file and line with the parameter to use.
 - `bun run quality:product` runs `check:composition`, so the checker is part of the product gate.
-- `bun tools/check-composition.script.ts` reads every space the contract uses from `src/styles/tokens/_scale.scss`, so the contract introduces no literal of its own.
+- `bun tools/check-composition.script.ts` reads every space the contract uses from the `--space-*` custom properties of `src/styles.scss` and the variables of `src/styles/tokens/_scale.scss`, so the contract introduces no literal of its own.
 - `bun tools/check-composition.script.ts` reports no page-padding, heading-column or section-gap declaration in the four route stylesheets.
 - `bun run check:bem` stays green while each of the four routes states its distinction as a parameter of the contract instead of owning a second implementation of the frame, the heading or the grid.
 - `bun run test -- --watch=false` passes, and the four routes keep their current content, their current interactive behaviour and their keyboard order.

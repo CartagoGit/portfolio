@@ -18,7 +18,15 @@ Prove the fourteen games and the eight library tiles by playing them: every game
 
 ## why
 
-The Demos route is the part of the portfolio that claims the most and proves the least. The six arcade games are proved by one action each — Arcade-01 presses one control per game and reads one number — so a game that cannot be won, cannot be lost, cannot time out and cannot be restarted still passes. The eight compact games are proved the same way, one click and one read-out, and the read-out is the header rather than the game's own state, so a header that showed a number the game does not compute would pass too. The eight library tiles each have one spec that proves the tile paints a surface, which is true of a static image as well: nothing in the evidence shows that the library is the thing producing it, nothing shows what the tile says when the library fails to load, nothing shows that the tile survives being left and re-entered, and nothing shows the tile under reduced motion or at 390 px. The route has fourteen games and eight libraries, and the evidence would pass if every one of them were a screenshot.
+The Demos route is the part of the portfolio that claims the most and proves the least, and the gaps are specific.
+
+The six arcade games are proved by one action each — Arcade-01 presses one control per game and reads one number — so a game that can never be won, never be lost and never be restarted still passes. Arcade-02 does start every game at 390 px and does press reset, but it asserts nothing about the state the game is in afterwards. `IArcadePhase` is `ready | running | won | lost`: a game that runs out of time resolves to `lost` or to `won` depending on the game, and the battle game has no clock at all, so the evidence has to read the phase each game actually reaches.
+
+The eight compact games are proved by one or two clicks and one read-out, and the read-out is usually the header rather than the game: only the reaction game and the dice game assert their own state. A header that showed a number the game does not compute would pass.
+
+The eight library tiles are the strongest part of the evidence — Monaco, Excalidraw, both Phaser tiles, D3, ECharts and GSAP each have a spec that proves the library is producing the surface — and the gaps are three. No spec injects a library-load failure, so nothing proves a tile names its failure and retries it. No spec leaves the Demos route and comes back, so nothing proves a tile survives a re-entry without a second canvas. And every tile spec runs at 1280 x 900 with motion on, so nothing proves a tile at 390 px or under reduced motion.
+
+The route has fourteen games and eight libraries, and the evidence would pass today if a game could only ever be started and a tile could only ever be looked at once.
 
 ## non-goals
 
@@ -44,9 +52,9 @@ The Demos route is the part of the portfolio that claims the most and proves the
 - **Status**: pending
 - **Files**: `e2e/arcade-games.spec.ts`
 - **Gate**: e2e
-- **Decisions**: none
+- **Decisions**: The evidence asserts the phase each game actually reaches. `IArcadePhase` is `ready | running | won | lost`, and a game that runs out of time resolves to `lost` or to `won` depending on the game, while the battle game has no clock. The slice does not add a timeout phase, because that would change the rules.
 - acceptance:
-  - "`bun run test:e2e` proves each of the six arcade games reaches its win state, its loss state and its timeout state, and that the restart returns it to the ready state."
+  - "`bun run test:e2e` proves each of the six arcade games reaches the end phase its own rules produce — `won` or `lost` — and that the restart returns it to `ready` with its score at zero."
   - "`bun run test:e2e` proves each of the six arcade games answers the keyboard and the control pad, and that the score it shows is the score its own state computes."
   - "`bun run test:e2e` measures the painted surface of every arcade game in the lightest and the darkest theme and asserts the surface is not blank."
 
@@ -54,11 +62,12 @@ The Demos route is the part of the portfolio that claims the most and proves the
 - **Status**: pending
 - **Files**: `e2e/demos-laboratory.spec.ts`
 - **Gate**: e2e
-- **Decisions**: none
+- **Decisions**: The file also holds the four showcase specs (lab-02 twice, lab-03 and lab-04). They stay: the slice adds the compact-game evidence to the file and does not remove a spec that already passes.
 - acceptance:
   - "`bun run test:e2e` proves each of the eight compact games reaches its end state, and that the action of the header starts it and starts it over."
-  - "`bun run test:e2e` proves the read-out of the header equals the state each game computes, for every one of the eight."
+  - "`bun run test:e2e` proves the read-out of the header equals the state each game computes, for every one of the eight, and that the game's own DOM agrees with the header."
   - "`bun run test:e2e` proves every compact game stays contained at 390 px with its controls at 44 px or more."
+  - "`bun run test:e2e` still passes the four showcase specs the file already holds."
 
 ### S4 — The eight library tiles prove the library is doing the work
 - **Status**: pending

@@ -18,14 +18,18 @@ Give the portfolio one version that every release artefact agrees on, a changelo
 
 ## why
 
-The repository has a publication pipeline that already gates preparation, tests, build and deploy, but it has no version at all: `package.json` says `0.0.0`, nothing in the repository records what was published, and the deploy job commits `deploy(portfolio): <sha>` to the Pages repository. A visitor who finds a defect cannot say which build they are looking at, and a maintainer cannot tell what changed between two visits. The DelendAI development profile already declares the shape this needs — `develop` is the integration branch and `main` is the release branch — and the proposals folder already records every delivered slice with its id, its title and the commit that shipped it, so the changelog does not have to be written by hand. What is missing is the version that ties the three together and the release that publishes it.
+The repository has a publication pipeline that already gates preparation, tests, build and deploy, but it has no version at all: `package.json` says `0.0.0`, nothing in the repository records what was published, and the deploy job commits `deploy(portfolio): <sha>` to the Pages repository. A visitor who finds a defect cannot say which build they are looking at, and a maintainer cannot tell what changed between two visits.
+
+The DelendAI development profile already declares the shape this needs — `develop` is the integration branch and `main` is the release branch — and the proposals folder records every delivered slice with its id and its title. What it does not record is the commit that shipped it: a slice block carries Status, Files, Gate, Decisions and acceptance, so the changelog has to find its commit in git, from the tag range, rather than read it from the proposal. The pipeline also publishes on every push to `develop` as well as to `main`, so today there are two publication paths and neither of them is a release.
+
+What is missing is the version that ties the three together and the release that publishes it.
 
 ## non-goals
 
 - Publishing to npm: the portfolio is a site, not a package.
 - Publishing the SSR server: GitHub Pages receives the browser artefact only.
 - Changing the product, the copy or the locale set.
-- Replacing the existing `i00002` pipeline; this proposal versions it and makes it release-driven.
+- Replacing the existing publication pipeline; this proposal versions it and makes it release-driven, and it takes over the workflow that `i00002` still owns in `ready/`.
 
 ## slices
 
@@ -35,31 +39,33 @@ The repository has a publication pipeline that already gates preparation, tests,
 - **Status**: pending
 - **Files**: `new:tools/release-version.script.ts`, `new:src/core/platform/version.constant.ts`, `new:src/core/platform/version.constant.spec.ts`, `package.json`
 - **Gate**: type
-- **Decisions**: none
+- **Decisions**: `release:check` is a `package.json` script, so it belongs to this slice and not to the workflow slice. The `--check` mode compares `package.json` and `src/core/platform/version.constant.ts`; it compares the built artefact only when `dist/` exists, so it passes on a clean checkout. `lint:tools` is widened from `tools/check-*.script.ts` to `tools/*.script.ts` so the two new tools are linted.
 - acceptance:
-  - "`bun tools/release-version.script.ts --check` passes when `package.json`, `src/core/platform/version.constant.ts` and the built artefact agree, and fails naming the file that disagrees when one of them does not."
+  - "`bun tools/release-version.script.ts --check` passes when `package.json` and `src/core/platform/version.constant.ts` agree, and fails naming the file that disagrees when one of them does not."
   - "`bun run release:version -- --bump minor` writes the new version to both sources and prints the tag it would create, without touching git."
+  - "`bun run release:check` runs the version check, the changelog check and `bun run quality:full`, and fails before any tag is created when one of them does not pass."
+  - "`bun run lint:tools` lints `tools/release-version.script.ts`, so the new tool is not outside the lint."
   - "`bun run test -- --watch=false` passes with a unit test in `src/core/platform/version.constant.spec.ts` that asserts the constant and `package.json` carry the same version."
 
 ### S2 — The changelog is written from what was delivered
 - **Status**: pending
 - **Files**: `new:tools/release-changelog.script.ts`, `new:CHANGELOG.md`
 - **Gate**: type
-- **Decisions**: none
+- **Decisions**: A proposal does not record the commit that delivered it, so the script reads the tag range from git and attributes each proposal to the commit that last touched its file.
 - acceptance:
   - "`bun tools/release-changelog.script.ts` regenerates `CHANGELOG.md` from the proposals that moved to done since the previous tag, and the file it writes is the only changelog in the repository."
   - "`bun tools/release-changelog.script.ts --check` fails when `CHANGELOG.md` is older than the proposals it should contain, and names the proposal that is missing."
-  - "`bun tools/release-changelog.script.ts --check` proves every entry names the proposal id, its title and the commit that delivered it."
+  - "`bun tools/release-changelog.script.ts --check` proves every entry names the proposal id, its title and the commit that last touched its file."
 
 ### S3 — A release is a tag that publishes itself
 - **Status**: pending
-- **Files**: `new:.github/workflows/portfolio-release.yml`
-- **Gate**: e2e
-- **Decisions**: none
+- **Files**: `new:.github/workflows/portfolio-release.yml`, `.github/workflows/portfolio-pages.yml`
+- **Gate**: type
+- **Decisions**: The existing pipeline publishes on every push to `develop` and to `main`, so there are two publication paths today. This slice keeps one: `portfolio-pages.yml` stops deploying on `develop` and `portfolio-release.yml` deploys on the tag. A GitHub Actions workflow cannot be exercised by a browser test, so the gate is the type gate and the evidence is the workflow's own run.
 - acceptance:
-  - "`bun run release:check` runs the version check, the changelog check and the full gate, and fails before any tag is created when one of them does not pass."
   - "`bun run release:check` refuses a version that already exists as a tag."
   - "`bun run release:check` fails with an actionable message when `PAGES_DEPLOY_TOKEN` is missing, before any artefact is published."
+  - "`bun run release:check` fails when `portfolio-pages.yml` still deploys on a push to `develop`, so only the tag publishes."
 
 ### S4 — The live site says which version it is
 - **Status**: pending
