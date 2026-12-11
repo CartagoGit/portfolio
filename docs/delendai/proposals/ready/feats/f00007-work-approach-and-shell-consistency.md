@@ -143,10 +143,15 @@ array, and the home page reads the same order.
   - "`bun run test -- --watch=false` passes with `src/pages/approach/approach.page.spec.ts` covering the two arrangements and the four representations."
 
 ### S4 — The header puts Demos between Projects and the Lab
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/shared/ui/header/header.component.html`, `src/shared/ui/header/header.component.ts`, `src/shared/ui/header/header.component.spec.ts`, `src/core/platform/routing.helper.ts`, `new:src/core/platform/routing.helper.spec.ts`, `src/app/app.routes.ts`
 - **Gate**: type
 - **Decisions**: The route `data` carries only `{ page }` today and `PAGE_ORDER` is a hand-written array, so the order has to move into the route metadata for the navigation and the router to agree.
+- shipped-evidence:
+  - "Commit 9ea9794 — every route declares its page, its position and its label key; the helper reads them and the header renders from what the helper read, so the navigation and the router cannot disagree."
+  - "The navigation reads Home, Projects, Demos, Lab, About, Knowledge, Docker, Contact, and the eight hand-written links are gone."
+  - "`src/core/platform/routing.helper.spec.ts` asserts the order, that Demos is immediately after Projects, that every entry has a label key of its own, and that the transition direction reads the same order."
+  - "410 unit tests, lint, typecheck, the naming check and the BEM boundary check are green."
 - acceptance:
   - "`bun run test -- --watch=false` passes with `src/core/platform/routing.helper.spec.ts` asserting the navigation order is derived from the route metadata."
   - "`bun run test -- --watch=false` passes with `src/shared/ui/header/header.component.spec.ts` asserting Demos sits immediately after Projects and every other entry keeps its relative order."
@@ -185,7 +190,7 @@ array, and the home page reads the same order.
 - [ ] The flow scene's steps match the button and the stray rules are gone.
 - [ ] The mobile playground offers the three portrait viewports stacked as well.
 - [ ] Each professional-experience point has its own animated representation.
-- [ ] The header and the home page put Demos immediately after Projects.
+- [ ] The header and the home page put Demos immediately after Projects. (the header is done; the home page is S5)
 
 ## risks
 
