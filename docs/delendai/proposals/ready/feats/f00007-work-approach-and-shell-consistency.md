@@ -12,79 +12,71 @@ date: 2026-12-08
 
 ## goal
 
-Add the seventh project — Yampdf — as a featured project in the third
-position, lay the project grid out two by two with the odd last card
-centred, and repeat both decisions in the home page's featured-project
-badges. Make the approach page's left panel own the full height of the
-right one, let the selected option take the room the other options leave, and
-keep the interaction panel at one fixed height. Repair the two visual defects
-in the operation and delivery playgrounds, give the professional-experience
-section a visual representation for each of its four points, and move the
-Demos entry in the header so it sits between Projects and the Lab.
+Add Yampdf as the third project in both the work grid and the home badges, centre
+the odd last card of the grid, repair the four defects of the approach page's
+playgrounds and panels, give the professional-experience section a visual
+representation for each of its four points, and put Demos immediately after
+Projects in the header and on the home page.
 
 ## why
 
-The work grid currently reads as an ordered list rather than a set of
-projects. With seven projects the grid has to answer "how does this read?",
-and a ragged last row that hugs the left edge looks like a mistake. Centring
-the odd card is the honest arrangement for a two-column grid. The same
-problem exists on the home page, where the featured-project badges are the
-first thing a visitor reads about the work.
+The work grid reads as an ordered list rather than a set of projects. With seven
+projects the last row has one card, and a ragged last row that hugs the left edge
+looks like a mistake. The grid is already two columns — `1.07fr 0.93fr`, one
+column at 800 px — so what is missing is not the columns but what happens to the
+odd card. The same arrangement has to hold in the home page's featured-project
+badges, which are the first thing a visitor reads about the work.
 
-The approach page has a layout that changes height with its content. The
-left panel of capability options is shorter than the right panel, so the
-right panel floats with empty space under it. When an option is selected it
-expands, and the two panels then disagree about their height again, so the
-page jumps. The interaction panel also changes height per option, which
-means the visitor sees a different layout every time they switch. A page
-whose purpose is to explain six ways of working should hold still and let the
-content change inside a stable frame.
+The approach page has four specific defects, and none of them is the one a first
+reading suggests. The two columns already stretch to one height, and the option
+buttons already keep one geometry: a button that grows would leave the selection
+background behind. What is wrong is that the option list uses `align-content:
+start`, so the empty space sits under the left buttons instead of being
+distributed over the list. The interaction panel already has a `min-height`, but
+its content is allowed to grow past it. The `INPUT / MODEL / VERIFY / SHIP` flow
+gives its steps `min-height: 70px` next to a button of `min-height: 40px`, so
+the row does not read as one line, and the panel paints a set of vertical rules
+of another colour in its middle. And the mobile playground does not show three
+viewports side by side at all: it shows a picker of three widths and one device,
+so the visitor sees one arrangement at a time and never the three together.
 
-Two playground details are visibly wrong and were reported directly. In the
-operation and design scene — the `INPUT / MODEL / VERIFY / SHIP` flow — the
-step labels do not take the height of the button beside them, and a set of
-vertical rules of another colour shows up in the middle of the panel. In the
-mobile delivery scene there is only one arrangement of the three viewports,
-side by side; the visitor asked for the three portrait phone viewports as
-well, laid out as three stacked rows that share the width the horizontal
-arrangement uses jointly and the height the panel allows.
+The professional-experience section is the only part of the approach page that is
+pure text: four points about complex delivery with no representation at all,
+while the rest of the site is interactive and animated. It reads as an unfinished
+block.
 
-The professional-experience section is the only part of the approach page
-that is pure text: four points about complex delivery with no representation
-at all, while the rest of the site is interactive and animated. It reads as
-an unfinished block.
-
-The header order also misleads: Demos sits penultimate, between the Lab and
-whatever closes the list, so a visitor scanning the navigation finds the
-showcase and the experiments far apart from the projects they are evidence
-for.
+The header order misleads: Demos sits penultimate, between Docker and Contact, so
+a visitor scanning the navigation finds the showcase far from the projects it is
+evidence for. The home page has no Demos entry at all — its two actions are
+Projects and Contact — so the route that carries the most evidence is the one the
+home page does not offer.
 
 ## why this design
 
-The project order is domain data, so adding Yampdf is a data change with one
-ordering rule, not a template change. The grid owns the two-column layout and
-centres a trailing odd card with the same mechanism it uses for the full
-rows, so the arrangement is one rule rather than a special case.
+The project order is domain data: `CURATED_PROJECT_ORDER` already sorts both the
+public links and the hero panels through one `projectPriority`, so the work grid
+and the home badges cannot disagree today and will not disagree after the change.
+Adding Yampdf is a data change with one ordering rule.
 
-The approach page gets an explicit height contract: the left column and the
-right column share one row and one height; the option list distributes that
-height over its items with the selected item taking the remaining space;
-and the interaction panel has a fixed height, so switching options changes
-the content and never the frame. The column heights are content-driven, not
-hard-coded, so the page still fits a 390 px viewport.
+The grid owns the two-column layout and centres a trailing odd card with the same
+mechanism it uses for the full rows, so the arrangement is one rule rather than a
+special case. The footer renders the same badges, so the rule has to hold there
+too.
 
-The playground defects are fixed where they come from. The flow scene's steps
-are a grid whose rows are sized by their content and whose connector is one
-token-coloured element rather than a set of rules with their own colour. The
-mobile scene becomes two named arrangements — the three widths side by side
-and the three phones stacked — sharing the same device preview.
+The approach page's four defects are fixed where they come from, in the partial
+that owns every one of them. The option list distributes its height instead of
+starting at the top; the interaction panel gets a height rather than a minimum;
+the flow scene's steps take the height of the button beside them and the connector
+becomes one token-coloured element; and the mobile scene becomes two named
+arrangements — the three widths side by side and the three phones stacked —
+sharing the same device preview.
 
-The professional-experience section gets the same visual language as the rest
-of the site: one interactive representation per point, with the shared card
-and motion primitives.
+The professional-experience section gets the same visual language as the rest of
+the site: one interactive representation per point, with the shared card and
+motion primitives.
 
 The header order becomes part of the route metadata rather than a hand-ordered
-array, so the navigation and the router cannot disagree.
+array, and the home page reads the same order.
 
 ## non-goals
 
@@ -92,19 +84,19 @@ array, so the navigation and the router cannot disagree.
 - Publishing Yampdf's private code, data or client information.
 - Redesigning the header or the approach page's visual identity.
 - Touching the Demos panels; `f00005` and `f00006` own them.
+- Changing the option buttons' geometry or the selection background's behaviour.
 
 ## architecture
 
 - `src/domain/data.constant.ts` — the project list, the ordering rule and the
   featured-project badges.
-- `src/pages/work/work.page.scss` — the two-column grid and the centred
-  trailing card.
+- `src/domain/monitor-destinations.helper.ts` — the destinations a project
+  exposes.
+- `src/pages/work/work.page.scss` — the centred trailing card.
 - `src/pages/home/profile-links/` — the featured-project badges, sharing the
   ordering and the centring rule with the work grid.
-- `src/pages/approach/approach.page.scss` — the shared column height, the
-  distributed option list and the fixed interaction panel.
-- `src/pages/approach/approach.page.html` — the flow scene's grid and the
-  mobile scene's two arrangements.
+- `src/pages/approach/_approach-capability-system-final.scss` — every rule the
+  approach page's four defects live in.
 - `src/shared/ui/header/` and `src/core/platform/routing.helper.ts` — the
   navigation order derived from the routes.
 
@@ -114,105 +106,100 @@ array, so the navigation and the router cannot disagree.
 
 ### S1 — Yampdf joins the projects in third position
 - **Status**: pending
-- **Files**: `src/domain/data.constant.ts`, `src/domain/types.interface.ts`, `src/domain/data.constant.spec.ts`, `src/pages/work/work.page.ts`, `src/pages/work/work.page.html`, `src/pages/work/work.page.spec.ts`, `src/pages/home/profile-links/**`, `src/pages/home/home.page.spec.ts`, `public/images/projects/**`, `public/icons/projects/**`, `src/lang/**`
-- **Gate**: e2e
+- **Files**: `src/domain/data.constant.ts`, `src/domain/types.interface.ts`, `src/domain/monitor-destinations.helper.ts`, `new:src/domain/data.constant.spec.ts`, `src/domain/monitor-destinations.spec.ts`, `src/pages/work/work.page.ts`, `src/pages/work/work.page.html`, `src/pages/work/work.page.spec.ts`, `src/pages/home/profile-links/profile-links.component.ts`, `src/lang/**`, `public/icons/projects/**`, `public/images/ATTRIBUTION.md`
+- **Gate**: type
+- **Decisions**: The ordering already comes from one source — `CURATED_PROJECT_ORDER` sorts both the public links and the hero panels through `projectPriority` — so this slice adds an entry and a destination record, and does not introduce a second ordering. `public/images/projects/` does not exist and is not created: Yampdf's mark is an icon under `public/icons/projects/`.
 - acceptance:
-  - "Yampdf appears in the third position of the work grid, and QuickModel, Print CV, Steam Keys and Keyer move down one place each."
-  - "Yampdf carries its own mark, its own status, its own stack and its own verified destinations; it does not reuse another project's identity."
-  - "Yampdf is a featured project in the home page's badges, in the same third position."
-  - "The badge order and the work grid order come from one source, so they cannot disagree."
-  - "Every destination Yampdf exposes is a real public URL."
-  - "Named browser evidence reads the order of the work grid and of the home badges and asserts Yampdf is third in both."
+  - "`bun run test -- --watch=false` passes with `src/domain/data.constant.spec.ts` asserting Yampdf is third in the curated order and that QuickModel, Print CV, Steam Keys and Keyer each move down one place."
+  - "`bun run test -- --watch=false` passes with `src/domain/monitor-destinations.spec.ts` asserting every destination Yampdf exposes is a real public URL."
+  - "Yampdf carries its own mark, its own status, its own stack and its own destinations, and reuses no other project's identity."
+  - "`bun run mcp:check` passes with `public/images/ATTRIBUTION.md` recording the origin of Yampdf's mark."
+  - "`bun run test -- --watch=false` passes with `src/pages/work/work.page.spec.ts` asserting the grid renders seven projects in the curated order."
 
-### S2 — The project grid is two by two with a centred last card
+### S2 — The odd last card is centred
 - **Status**: pending
-- **Files**: `src/pages/work/work.page.scss`, `src/pages/work/work.page.html`, `src/pages/work/work.page.spec.ts`, `src/pages/home/profile-links/**`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
+- **Files**: `src/pages/work/work.page.scss`, `src/pages/home/profile-links/profile-links.component.scss`, `src/shared/ui/footer/footer.component.scss`
+- **Gate**: type
+- **Decisions**: The grid is already two columns and already collapses to one at 800 px; this slice does not change the columns. The centring rule is one CSS rule on the trailing odd item, so the home badges and the footer — which render the same component — get it too.
 - acceptance:
-  - "The work grid lays the projects out two per row at every width that shows two columns."
-  - "With an odd number of projects the last card is centred in its row, not left-aligned."
-  - "The home page's featured-project badges use the same two-per-row arrangement and the same centred last badge."
+  - "`bun run check:bem` stays green while the trailing odd card is centred in its row instead of left-aligned."
   - "The cards keep their equal height within a row, and the centred card is the same size as the others."
-  - "The arrangement holds at 1280 px, 1024 px, 768 px and 390 px, with no horizontal overflow at any of them."
-  - "Named browser evidence measures the bounding boxes of the cards and asserts the trailing card is horizontally centred in its row."
+  - "The home page's badges and the footer's badges use the same rule."
+  - "The arrangement holds at 1280, 1024, 768 and 390 px, and at 768 and 390 px the single column is not centred."
 
-### S3 — The approach page holds one height
+### S3 — The approach page holds one height and its playgrounds read correctly
 - **Status**: pending
-- **Files**: `src/pages/approach/approach.page.scss`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.spec.ts`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
+- **Files**: `src/pages/approach/_approach-capability-system-final.scss`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.spec.ts`, `src/lang/**`
+- **Gate**: type
+- **Decisions**: Every one of the four approach defects lives in the same partial, so they are one slice rather than four that would edit the same file. The option buttons keep their geometry: the list distributes its height, the buttons do not grow.
 - acceptance:
-  - "The left option panel and the right detail panel occupy the same height, from the same top to the same bottom."
-  - "The selected option takes the space the remaining options leave at their standard height, so the option buttons keep their current size and the selected one fills the rest."
-  - "The option list distributes its height across the items instead of leaving empty space at the bottom."
-  - "The interaction panel keeps one fixed height for every option, so switching options never changes the page height."
-  - "Switching between the six options never moves the footer of the page."
-  - "The whole arrangement still fits at 390 px without horizontal overflow."
-  - "Named browser evidence measures both panels' heights for every option and asserts they are equal and that the page height does not change between options."
-
-### S4 — The flow scene's steps match the button and lose the stray rules
-- **Status**: pending
-- **Files**: `src/pages/approach/approach.page.scss`, `src/pages/approach/approach.page.html`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
-- acceptance:
+  - "The option list distributes its height across the items instead of leaving empty space under them."
+  - "The interaction panel has a fixed height for every option, so switching options never changes the page height and never moves the footer."
   - "The `INPUT / MODEL / VERIFY / SHIP` steps take the same height as the button beside them, so the row reads as one line."
-  - "The vertical rules in the middle of the panel are gone; the connector between the steps is one element in the token colour."
-  - "The step labels stay legible and stay in their own colour in every theme."
-  - "Named browser evidence measures the step row and the button and asserts they share a height, and asserts no element in the panel paints a rule of another colour."
-
-### S5 — The mobile delivery scene also shows the portrait viewports
-- **Status**: pending
-- **Files**: `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.scss`, `src/pages/approach/approach.page.spec.ts`, `src/lang/**`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
-- acceptance:
-  - "The mobile scene offers the three widths side by side and, as a second named arrangement, the three portrait phone viewports stacked."
-  - "The three stacked rows share the joint width the horizontal arrangement uses, and together they take the height the panel allows."
-  - "The three rows have the same height among themselves, so the arrangement reads as three equal rows."
-  - "The device preview shows the selected arrangement at the size described, next to the arrangement's controls."
+  - "No element in the operation panel paints a vertical rule of another colour."
+  - "The mobile playground offers the three widths side by side and, as a second named arrangement, the three portrait phone viewports stacked, with the three rows equal in height among themselves."
   - "Both arrangements are reachable with the keyboard and with a pointer, and both have an accessible name."
-  - "Named browser evidence switches to the portrait arrangement and measures the three rows' widths, heights and positions."
+  - "Each of the four professional-experience points has its own animated, interactive representation that is keyboard reachable, respects reduced motion and keeps its own accessible name."
+  - "`bun run test -- --watch=false` passes with `src/pages/approach/approach.page.spec.ts` covering the two arrangements and the four representations."
 
-### S6 — The professional-experience section gets one representation per point
+### S4 — The header puts Demos between Projects and the Lab
 - **Status**: pending
-- **Files**: `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.scss`, `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.spec.ts`, `src/lang/**`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
+- **Files**: `src/shared/ui/header/header.component.html`, `src/shared/ui/header/header.component.ts`, `src/shared/ui/header/header.component.spec.ts`, `src/core/platform/routing.helper.ts`, `new:src/core/platform/routing.helper.spec.ts`, `src/app/app.routes.ts`
+- **Gate**: type
+- **Decisions**: The route `data` carries only `{ page }` today and `PAGE_ORDER` is a hand-written array, so the order has to move into the route metadata for the navigation and the router to agree.
 - acceptance:
-  - "Each of the four professional-experience points has its own visual representation, animated and interactive, in the visual language of the rest of the site."
-  - "The four representations are role permissions, web and Android delivery, resilient forms and scalable architecture and testing; each one shows what it means rather than repeating its sentence."
-  - "The representations share the card and motion primitives the site already uses, so they do not introduce a new visual language."
-  - "Every representation is keyboard reachable, respects reduced motion and keeps its own accessible name."
-  - "The section's copy is unchanged."
-  - "Named browser evidence proves the four representations exist, differ from each other and respond to input."
-
-### S7 — The header puts Demos between Projects and the Lab
-- **Status**: pending
-- **Files**: `src/shared/ui/header/header.component.ts`, `src/shared/ui/header/header.component.html`, `src/shared/ui/header/header.component.spec.ts`, `src/core/platform/routing.helper.ts`, `src/core/platform/routing.helper.spec.ts`, `e2e/visual-truth.spec.ts`
-- **Gate**: e2e
-- acceptance:
-  - "The navigation order is Projects, Demos, Lab, and the rest of the entries keep their relative order."
-  - "The order comes from the route metadata, so the navigation and the router cannot disagree."
-  - "The order holds at desktop and at 390 px, and the mobile navigation shows the same order."
+  - "`bun run test -- --watch=false` passes with `src/core/platform/routing.helper.spec.ts` asserting the navigation order is derived from the route metadata."
+  - "`bun run test -- --watch=false` passes with `src/shared/ui/header/header.component.spec.ts` asserting Demos sits immediately after Projects and every other entry keeps its relative order."
   - "Every entry keeps its current label, destination and active state."
-  - "Named browser evidence reads the navigation labels in order and asserts Demos sits immediately after Projects."
+  - "The order holds at desktop and at 390 px, and the mobile navigation shows the same order."
+
+### S5 — The home page puts Demos after Projects
+- **Status**: pending
+- **Files**: `src/pages/home/home-intro/home-intro.component.ts`, `src/pages/home/home-intro/home-intro.component.html`, `src/pages/home/home-intro/home-intro.component.scss`, `src/pages/home/home-intro/home-intro.component.spec.ts`, `src/core/platform/routing.helper.ts`
+- **Gate**: type
+- **Decisions**: The home page's two actions are Projects and Contact today. The slice adds the Demos entry between them and reads the order from the same route metadata the header reads.
+- acceptance:
+  - "`bun run test -- --watch=false` passes with `src/pages/home/home-intro/home-intro.component.spec.ts` asserting the home page's entries are Projects, Demos and then the rest."
+  - "The order comes from the same route metadata the header reads, so the two cannot disagree."
+  - "Every entry keeps its current label, destination and active state."
+  - "The order holds at desktop and at 390 px with no horizontal overflow at either."
+
+### S6 — Named browser evidence for the whole proposal
+- **Status**: pending
+- **Files**: `e2e/visual-truth.spec.ts`
+- **Gate**: e2e
+- **Decisions**: The evidence for every slice lives in one file, so it is one slice rather than a line in each of the others.
+- acceptance:
+  - "`bun run test:e2e` reads the order of the work grid and of the home badges and asserts Yampdf is third in both."
+  - "`bun run test:e2e` measures the bounding boxes of the cards at 1280, 1024, 768 and 390 px and asserts the trailing card is horizontally centred in its row and that no card overflows."
+  - "`bun run test:e2e` measures both approach panels' heights for every option and asserts they are equal and that the page height does not change between options."
+  - "`bun run test:e2e` measures the step row and the button of the flow scene and asserts they share a height."
+  - "`bun run test:e2e` switches the mobile playground to the portrait arrangement and measures the three rows' widths, heights and positions."
+  - "`bun run test:e2e` reads the header labels and the home page's entries in order and asserts Demos sits immediately after Projects in both."
 
 ## acceptance
 
 - [ ] Yampdf is the third project in the work grid and in the home badges.
-- [ ] The project grid is two by two and the odd last card is centred.
-- [ ] The approach page's two panels share one height and the interaction panel keeps a fixed height.
+- [ ] The odd last card of the grid is centred.
+- [ ] The approach page's option list distributes its height and the interaction panel keeps a fixed height.
 - [ ] The flow scene's steps match the button and the stray rules are gone.
-- [ ] The mobile scene offers the three portrait viewports stacked as well.
+- [ ] The mobile playground offers the three portrait viewports stacked as well.
 - [ ] Each professional-experience point has its own animated representation.
-- [ ] The header puts Demos between Projects and the Lab.
+- [ ] The header and the home page put Demos immediately after Projects.
 
 ## risks
 
 - Adding a seventh project changes the work grid's rhythm everywhere it is
-  rendered, including the home badges and the monitor's project section.
+  rendered, including the home badges, the footer and the monitor's project
+  section.
 - A fixed interaction-panel height has to fit the tallest option; if it is too
   short, the content clips, and if too tall, the page has dead space.
 - The stacked portrait arrangement has to work at 390 px, where the panel is
   already narrow.
+- The approach page's four defects share one stylesheet partial, so they cannot
+  be parallelised.
 
 ## notes
 
-- Every line here comes from a direct report against the running site.
+- Every line here comes from a direct report against the running site, and
+  every claim was checked against the code before it was written down.
