@@ -194,6 +194,19 @@ array, so the navigation and the router cannot disagree.
   - "Every entry keeps its current label, destination and active state."
   - "Named browser evidence reads the navigation labels in order and asserts Demos sits immediately after Projects."
 
+### S8 — The home page puts Demos next after Projects
+- **Status**: pending
+- **DependsOn**: [S1, S2, S3, S4, S5, S6, S7]
+- **Files**: `src/pages/home/home-intro/home-intro.component.ts`, `src/pages/home/home-intro/home-intro.component.html`, `src/pages/home/home-intro/home-intro.component.scss`, `src/pages/home/home-intro/home-intro.component.spec.ts`, `src/core/platform/routing.helper.ts`, `src/lang/**`, `e2e/visual-truth.spec.ts`
+- **Gate**: e2e
+- **Decisions**: none
+- acceptance:
+  - "The home page's own entries list Projects, Demos and then the rest, in the order the route metadata declares."
+  - "The order comes from `src/core/platform/routing.helper.ts`, so the home page, the header and the router cannot disagree."
+  - "Every entry keeps its current label, destination and active state."
+  - "The order holds at desktop and at 390 px, with no horizontal overflow at either."
+  - "Named browser evidence in `e2e/visual-truth.spec.ts` reads the home page's entries in order and asserts Demos sits immediately after Projects."
+
 ## acceptance
 
 - [ ] Yampdf is the third project in the work grid and in the home badges.
@@ -203,6 +216,11 @@ array, so the navigation and the router cannot disagree.
 - [ ] The mobile scene offers the three portrait viewports stacked as well.
 - [ ] Each professional-experience point has its own animated representation.
 - [ ] The header puts Demos between Projects and the Lab.
+- The home page's own entries list Projects, Demos and then the rest, in the order the route metadata declares.
+- The order comes from `src/core/platform/routing.helper.ts`, so the home page, the header and the router cannot disagree.
+- Every entry keeps its current label, destination and active state.
+- The order holds at desktop and at 390 px, with no horizontal overflow at either.
+- Named browser evidence in `e2e/visual-truth.spec.ts` reads the home page's entries in order and asserts Demos sits immediately after Projects.
 
 ## risks
 
