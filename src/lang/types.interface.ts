@@ -567,6 +567,14 @@ export interface ITranslationMap {
 			showcaseSignalDetail: string;
 			showcaseHint: string;
 			showcaseReset: string;
+			showcaseControlsLabel: string;
+			showcaseControlGain: string;
+			showcaseControlRoute: string;
+			showcaseControlSpeed: string;
+			showcaseControlLevel: string;
+			showcaseControlPercentile: string;
+			showcaseControlCount: string;
+			showcaseControlTilt: string;
 			deprecatedNotice: string;
 			openDemo: string;
 			gameEyebrow: string;

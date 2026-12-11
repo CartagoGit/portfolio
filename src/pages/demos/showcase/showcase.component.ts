@@ -39,6 +39,12 @@ const SHOWCASE_TABS: readonly IShowcaseTab[] = [
 	{ id: 'orbits', index: '06', labelKey: 'pages.demos.showcaseTabOrbits' },
 ];
 const INITIAL_SIGNAL_BARS = [42, 68, 36, 84, 57, 76, 48, 92] as const;
+/** The level the bars were drawn at, so the control starts where the scene does. */
+const INITIAL_SIGNAL_LEVEL = 70;
+/** The particles the field starts with. */
+const INITIAL_PARTICLE_COUNT = 12;
+/** The three routes the flow can take. */
+const FLOW_ROUTES = 3 as const;
 
 /** 24×24 path data for the shared panel actions. */
 const INTERACT_ICON = 'M12 8h.01M11 12h1v5h1';
@@ -74,11 +80,41 @@ export class ShowcaseComponent
 	readonly activeScene = signal<IShowcaseScene>('depth');
 	readonly pointer = signal({ x: 0, y: 0 });
 	readonly signalRevision = signal(0);
-	readonly signalBars = signal<readonly number[]>(INITIAL_SIGNAL_BARS);
-	readonly flowVariant = signal(0);
+	/** How fast the flow moves: 0.5 is half the speed, 2 is twice. */
+	readonly flowRate = signal(1);
+	/** The route the flow takes, of three. */
+	readonly flowRoute = signal(0);
+	/** How much the cube follows the pointer: 1 is as it was. */
+	readonly depthGain = signal(1);
+	/** The level of the signal, in percent of the drawn bars. */
+	readonly signalLevel = signal(INITIAL_SIGNAL_LEVEL);
+	/** The latency in milliseconds. */
 	readonly latency = signal(48);
+	/** The percentile the latency is read at. */
+	readonly latencyPercentile = signal(95);
+	/** The seed that turns the field. */
 	readonly particleSeed = signal(0);
+	/** How many particles the field holds. */
+	readonly particleCount = signal(INITIAL_PARTICLE_COUNT);
+	/** How fast the orbits turn: 0.5 is half the speed, 2 is twice. */
+	readonly orbitSpeed = signal(1);
 	readonly orbitTilt = signal(0);
+	private readonly _bars = signal<readonly number[]>(INITIAL_SIGNAL_BARS);
+	/**
+	 * The bars of the signal.
+	 *
+	 * The level the visitor drives scales the bars that were drawn, so the
+	 * control raises and lowers the whole signal instead of replacing it.
+	 */
+	readonly signalBars = computed<readonly number[]>(() =>
+		this._bars().map((value) =>
+			Math.round(Math.min(100, Math.max(8, (value * this.signalLevel()) / INITIAL_SIGNAL_LEVEL)))
+		)
+	);
+	/** The particles the field paints, one entry per particle. */
+	readonly particleIndexes = computed<readonly number[]>(() =>
+		Array.from({ length: this.particleCount() }, (_, index) => index)
+	);
 	/** 24×24 path data for the shared panel actions. */
 	readonly INTERACT_ICON = INTERACT_ICON;
 	readonly RESET_ICON = RESET_ICON;
@@ -97,23 +133,23 @@ export class ShowcaseComponent
 	readonly sceneReadout = computed(() => {
 		switch (this.activeScene()) {
 			case 'depth':
-				return `X ${this.pointer().x.toFixed(2)} · Y ${this.pointer().y.toFixed(2)}`;
+				return `${this.depthGain().toFixed(1)}× · X ${this.pointer().x.toFixed(2)} · Y ${this.pointer().y.toFixed(2)}`;
 			case 'flow':
-				return `${String(this.flowVariant() + 1).padStart(2, '0')} / 03`;
+				return `${String(this.flowRoute() + 1).padStart(2, '0')} / 03 · ${this.flowRate().toFixed(1)}×`;
 			case 'signal': {
 				const average =
 					this.signalBars().reduce(
 						(total, value) => total + value,
 						0
 					) / this.signalBars().length;
-				return `AVG ${Math.round(average)}%`;
+				return `${this.signalLevel()}% · AVG ${Math.round(average)}%`;
 			}
 			case 'latency':
-				return `${this.latency()} ms`;
+				return `p${this.latencyPercentile()} · ${this.latency()} ms`;
 			case 'particles':
-				return `FIELD ${String(this.particleSeed() + 1).padStart(2, '0')}`;
+				return `FIELD ${String(this.particleCount()).padStart(2, '0')} · ${this.particleSeed() * 8}°`;
 			case 'orbits':
-				return `${this.orbitTilt()}°`;
+				return `${this.orbitSpeed().toFixed(1)}× · ${this.orbitTilt()}°`;
 		}
 	});
 
@@ -175,8 +211,8 @@ export class ShowcaseComponent
 				this.stepFlow(1);
 				break;
 			case 'signal':
-				this.signalBars.set(
-					this.signalBars().map(
+				this._bars.set(
+					this._bars().map(
 						(value, index) =>
 							30 +
 							((value + this.signalRevision() * 11 + index * 7) %
@@ -198,9 +234,14 @@ export class ShowcaseComponent
 	}
 
 	onStageKeydown(event: KeyboardEvent): void {
+		/*
+		 * A control that has the keyboard belongs to the visitor: the
+		 * arrows move a slider and the space presses a button, so the
+		 * stage stays out of the way.
+		 */
 		if (
 			event.target instanceof HTMLElement &&
-			event.target.closest('button')
+			event.target.closest('button, input, select, textarea')
 		)
 			return;
 		if (event.key === 'Enter' || event.key === ' ') {
@@ -251,16 +292,10 @@ export class ShowcaseComponent
 				this.stepFlow(direction);
 				break;
 			case 'signal':
-				this.signalBars.set(
+				this._bars.set(
 					direction > 0
-						? [
-								...this.signalBars().slice(1),
-								this.signalBars()[0] ?? 42,
-							]
-						: [
-								this.signalBars().at(-1) ?? 92,
-								...this.signalBars().slice(0, -1),
-							]
+						? [...this._bars().slice(1), this._bars()[0] ?? 42]
+						: [this._bars().at(-1) ?? 92, ...this._bars().slice(0, -1)]
 				);
 				break;
 			case 'latency':
@@ -292,26 +327,73 @@ export class ShowcaseComponent
 				this.resetPointer();
 				break;
 			case 'flow':
-				this.flowVariant.set(0);
+				this.flowRoute.set(0);
+				this.flowRate.set(1);
 				break;
 			case 'signal':
-				this.signalBars.set(INITIAL_SIGNAL_BARS);
+				this._bars.set(INITIAL_SIGNAL_BARS);
+				this.signalLevel.set(INITIAL_SIGNAL_LEVEL);
 				break;
 			case 'latency':
 				this.latency.set(48);
+				this.latencyPercentile.set(95);
 				break;
 			case 'particles':
 				this.particleSeed.set(0);
+				this.particleCount.set(INITIAL_PARTICLE_COUNT);
 				break;
 			case 'orbits':
 				this.orbitTilt.set(0);
+				this.orbitSpeed.set(1);
 				break;
 		}
 		this.signalRevision.update((revision) => revision + 1);
 	}
 
-	onTabsKeydown(event: KeyboardEvent, index: number): void {
-		const delta =
+	/**
+	 * The depth of the scene follows the pointer, and this is how much it
+	 * follows it: at 1 the cube turns as it did, at 2 it turns twice as far.
+	 */
+	setDepthGain(event: Event): void {
+		this.depthGain.set(this._number(event));
+	}
+
+	/** How fast the flow runs. */
+	setFlowRate(event: Event): void {
+		this.flowRate.set(this._number(event));
+	}
+
+	/** The route the flow takes. */
+	selectRoute(route: number): void {
+		this.flowRoute.set(route);
+	}
+
+	/** The level of the signal. */
+	setSignalLevel(event: Event): void {
+		this.signalLevel.set(this._number(event));
+	}
+
+	/** The percentile the latency is read at. */
+	setLatencyPercentile(event: Event): void {
+		this.latencyPercentile.set(this._number(event));
+	}
+
+	/** How many particles the field holds. */
+	setParticleCount(event: Event): void {
+		this.particleCount.set(this._number(event));
+	}
+
+	/** How fast the orbits turn. */
+	setOrbitSpeed(event: Event): void {
+		this.orbitSpeed.set(this._number(event));
+	}
+
+	/** How far the orbits lean. */
+	setOrbitTilt(event: Event): void {
+		this.orbitTilt.set(this._number(event));
+	}
+
+	onTabsKeydown(event: KeyboardEvent, index: number): void {		const delta =
 			event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
 		if (!delta && event.key !== 'Home' && event.key !== 'End') return;
 		event.preventDefault();
@@ -331,10 +413,17 @@ export class ShowcaseComponent
 	}
 
 	private stepFlow(direction: 1 | -1): void {
-		this.flowVariant.update((variant) => (variant + direction + 3) % 3);
+		this.flowRoute.update((route) => (route + direction + FLOW_ROUTES) % FLOW_ROUTES);
 	}
 
 	private stepOrbit(direction: 1 | -1): void {
-		this.orbitTilt.update((tilt) => (tilt + direction * 18 + 72) % 72);
+		this.orbitTilt.update((tilt) => (tilt + direction * 6 + 24) % 24);
+	}
+
+	/** The number a control carries. */
+	private _number(event: Event): number {
+		const input = event.target as HTMLInputElement | null;
+		const value = Number(input?.value);
+		return Number.isFinite(value) ? value : 0;
 	}
 }
