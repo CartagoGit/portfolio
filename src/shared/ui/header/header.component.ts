@@ -7,7 +7,10 @@ import {
 	signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { routeFor } from '../../../core/platform/routing.helper';
+import {
+	NAVIGATION_ENTRIES,
+	routeFor,
+} from '../../../core/platform/routing.helper';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import type {
 	ILanguageOption,
@@ -81,6 +84,8 @@ export class HeaderComponent {
 		);
 	});
 
+	/** The entries the navigation renders, in the order the routes declare. */
+	readonly navigation = NAVIGATION_ENTRIES;
 	readonly routeFor = (page: IPageComponentId): string[] =>
 		routeFor(page, this.locale());
 	selectPage(page: IPageComponentId): void {

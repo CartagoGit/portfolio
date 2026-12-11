@@ -29,54 +29,14 @@
 		id="site-navigation"
 		[class.header__nav--open]="menuOpen()"
 		[attr.aria-label]="'chrome.header.navWork' | translate">
-		<a
-			[routerLink]="routeFor('home')"
-			[class.is-active]="page() === 'home'"
-			(click)="selectPage('home')">
-			{{ 'chrome.header.navHome' | translate }}
-		</a>
-		<a
-			[routerLink]="routeFor('work')"
-			[class.is-active]="page() === 'work'"
-			(click)="selectPage('work')">
-			{{ 'chrome.header.navWork' | translate }}
-		</a>
-		<a
-			[routerLink]="routeFor('lab')"
-			[class.is-active]="page() === 'lab'"
-			(click)="selectPage('lab')">
-			{{ 'chrome.header.navLab' | translate }}
-		</a>
-		<a
-			[routerLink]="routeFor('approach')"
-			[class.is-active]="page() === 'approach'"
-			(click)="selectPage('approach')">
-			{{ 'chrome.header.navAbout' | translate }}
-		</a>
-		<a
-			[routerLink]="routeFor('knowledge')"
-			[class.is-active]="page() === 'knowledge'"
-			(click)="selectPage('knowledge')">
-			{{ 'chrome.header.navKnowledge' | translate }}
-		</a>
-		<a
-			[routerLink]="routeFor('docker')"
-			[class.is-active]="page() === 'docker'"
-			(click)="selectPage('docker')">
-			{{ 'chrome.header.navDocker' | translate }}
-		</a>
-		<a
-			[routerLink]="routeFor('demos')"
-			[class.is-active]="page() === 'demos'"
-			(click)="selectPage('demos')">
-			{{ 'chrome.header.navDemos' | translate }}
-		</a>
-		<a
-			[routerLink]="routeFor('contact')"
-			[class.is-active]="page() === 'contact'"
-			(click)="selectPage('contact')">
-			{{ 'chrome.header.navContact' | translate }}
-		</a>
+		@for (entry of navigation; track entry.page) {
+			<a
+				[routerLink]="routeFor(entry.page)"
+				[class.is-active]="page() === entry.page"
+				(click)="selectPage(entry.page)">
+				{{ entry.labelKey | translate }}
+			</a>
+		}
 	</nav>
 	<div class="header__actions">
 		<button

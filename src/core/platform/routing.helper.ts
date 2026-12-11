@@ -1,19 +1,55 @@
+import { routes } from '../../app/app.routes';
 import type { ILocale, IPageComponentId } from '../../domain/types.interface';
+
+/** One entry of the navigation, in the order the routes declare it. */
+export interface INavigationEntry {
+	readonly page: IPageComponentId;
+	readonly labelKey: string;
+}
+
+interface IRoutePageData {
+	readonly page: IPageComponentId;
+	readonly order: number;
+	readonly labelKey: string;
+}
+
+function isRoutePageData(value: unknown): value is IRoutePageData {
+	if (!value || typeof value !== 'object') return false;
+	const data = value as Record<string, unknown>;
+	return (
+		typeof data['page'] === 'string' &&
+		typeof data['order'] === 'number' &&
+		typeof data['labelKey'] === 'string'
+	);
+}
+
+/**
+ * The page routes, read from the route metadata.
+ *
+ * The order of the navigation is the order the router declares, so the two
+ * cannot disagree: moving a route in `app.routes.ts` moves it in the header
+ * and on the home page as well.
+ */
+function pageRoutes(): readonly IRoutePageData[] {
+	const children = routes[0]?.children ?? [];
+	return children
+		.map((route) => route.data)
+		.filter(isRoutePageData)
+		.sort((left, right) => left.order - right.order);
+}
 
 /**
  * Canonical page order used by the shell to reason about navigation
  * direction (forward vs. backward in the page-rise / route transitions).
  */
-export const PAGE_ORDER: readonly IPageComponentId[] = [
-	'home',
-	'work',
-	'lab',
-	'approach',
-	'knowledge',
-	'docker',
-	'demos',
-	'contact',
-] as const;
+export const PAGE_ORDER: readonly IPageComponentId[] = pageRoutes().map(
+	(route) => route.page
+);
+
+/** The entries the navigation renders, in the order the routes declare. */
+export const NAVIGATION_ENTRIES: readonly INavigationEntry[] = pageRoutes().map(
+	(route) => ({ page: route.page, labelKey: route.labelKey })
+);
 
 /// Returns the navigation direction between the active and target page so
 /// the view transition can swap its enter animation accordingly.
