@@ -95,9 +95,15 @@ under the player.
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
 ### S1 — The six showcase scenes respond to the visitor
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/demos/showcase/showcase.component.ts`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/showcase/showcase.component.scss`, `src/pages/demos/showcase/showcase.component.spec.ts`, `e2e/demos-laboratory.spec.ts`
 - **Gate**: e2e
+- shipped-evidence:
+  - "Commit 932b7aa — every scene exposes the parameters it is built on, in one row of controls that keeps the same shape in all six: the gain of the depth, the route and the speed of the flow, the level of the signal, the percentile of the latency, the count of the particles, and the speed and the tilt of the orbits."
+  - "The stage leaves the keyboard of a control to the visitor, so the arrows move a slider instead of the scene, and the readout of each scene names the value the visitor is driving."
+  - "The orbits turn for the first time, at the speed the visitor chooses, and the eight new copy keys exist in all 20 shipped locales."
+  - "`e2e/demos-laboratory.spec.ts` proves every scene exposes a control, that the control carries a name and that moving it with the keyboard changes what the scene reports; the five specs of the file pass against the server of the visitor."
+  - "410 unit tests, lint, typecheck, the naming check and the BEM boundary check are green."
 - acceptance:
   - "Every one of the six scenes exposes at least one control the visitor can operate, and the visible result changes because of that control."
   - "Depth responds to the pointer and to the keyboard, and the rotation follows the input instead of running on its own."
@@ -160,7 +166,7 @@ under the player.
 
 ## acceptance
 
-- [ ] All six showcase scenes respond to the visitor and prove the change they caused.
+- [x] All six showcase scenes respond to the visitor and prove the change they caused.
 - [x] The compact games show score, lives, time and state in their header, with one icon action at the right.
 - [x] The lane-rush cars are visible on every lane in every theme.
 - [x] The maze keeps a constant, non-overlapping grid while it is played.
