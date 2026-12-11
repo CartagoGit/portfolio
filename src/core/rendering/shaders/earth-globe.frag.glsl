@@ -14,6 +14,16 @@ vec3 rotateByQuaternion(vec3 point, vec4 quaternion) {
   return point + twice * (2.0 * quaternion.w) + cross(axis, twice) * 2.0;
 }
 
+/**
+ * Rotates by the inverse of a unit quaternion.
+ *
+ * The body maps a scene point into the object with a composite transform, so
+ * the object has to be carried back into the scene with its inverse.
+ */
+vec3 rotateByInverseQuaternion(vec3 point, vec4 quaternion) {
+  return rotateByQuaternion(point, vec4(-quaternion.xyz, quaternion.w));
+}
+
 vec3 terrainEffect(vec3 sampled) {
   float luminance = dot(sampled, vec3(0.2126, 0.7152, 0.0722));
   float land = smoothstep(0.27, 0.72, luminance);
@@ -106,11 +116,20 @@ void main() {
   }
 
   if (isSaturn) {
-    vec3 localNormal = normalize(rotateByQuaternion(
-      vec3(0.0, 1.0, 0.0),
+    /*
+     * The normal of Saturn's equator, in the scene.
+     *
+     * The body maps a scene point into the object with M = rotation * tilt,
+     * so the equator — the plane y = 0 in the object — is the plane
+     * (M-transpose * e_y) . s = 0 in the scene. The ring has to be carried
+     * by the inverse of the transform that carries the texture; using M
+     * itself puts the ring on an axis that turns against the planet as soon
+     * as the visitor drags, and is already 57 degrees off at rest.
+     */
+    vec3 ringNormal = normalize(rotateByInverseQuaternion(
+      rotateByInverseQuaternion(vec3(0.0, 1.0, 0.0), rotation),
       vec4(0.2474, 0.0, 0.0, 0.9689)
     ));
-    vec3 ringNormal = normalize(rotateByQuaternion(localNormal, rotation));
     float normalZ = ringNormal.z;
     if (abs(normalZ) > 0.025) {
       vec3 rayOrigin = vec3(scenePoint, 3.0);
@@ -131,7 +150,13 @@ void main() {
           vec3(0.91, 0.82, 0.57),
           0.24 + fineBand * 0.46 + broadBand * 0.2
         );
-        float ringLight = 0.68 + 0.32 * max(0.0, ringNormal.z);
+        /*
+         * The ring is a flat disc seen from either side, so the light takes
+         * the magnitude of the normal: a ring lit from behind the viewer is
+         * as bright as one lit from the front, and the ring never goes dark
+         * because the equator happens to face away.
+         */
+        float ringLight = 0.68 + 0.32 * abs(ringNormal.z);
         float ringAlpha = innerEdge * outerEdge * (0.42 + fineBand * 0.24) * (1.0 - cassini * 0.72);
         vec4 ring = vec4(ringColor * ringLight, ringAlpha);
         bool ringInFront = !sphereHit || ringPoint.z > sphereFrontZ + 0.002;

@@ -16,7 +16,7 @@
 		<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
 	}
 
-	@defer (on immediate) {
+	@defer (on viewport; prefetch on idle) {
 		<app-arcade-games />
 	} @placeholder {
 		<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
@@ -28,12 +28,12 @@
 			<h3 id="demos-laboratory-title">{{ 'pages.lab.experimentsTitle' | translate }}</h3>
 			<p>{{ 'pages.lab.experimentsDetail' | translate }}</p>
 		</header>
-		@defer (on immediate) {
+		@defer (on viewport; prefetch on idle) {
 			<app-demos-showcase />
 		} @placeholder {
 			<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
 		}
-		@defer (on immediate) {
+		@defer (on viewport; prefetch on idle) {
 			<app-demo-games />
 		} @placeholder {
 			<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
