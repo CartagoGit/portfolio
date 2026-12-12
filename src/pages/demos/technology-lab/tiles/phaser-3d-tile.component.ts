@@ -124,7 +124,7 @@ export class Phaser3dTileComponent extends TechTileBase {
 				 * browser reads it, and the evidence of the tile would be
 				 * a blank frame.
 				 */
-				preserveDrawingBuffer: true,
+				preserveDrawingBuffer: false,
 			});
 			/*
 			 * The same cap as the Three.js tile: the buffer is drawn at what the

@@ -465,7 +465,7 @@ export class Phaser2dTileComponent extends TechTileBase {
 				 * browser reads it, and the evidence of the tile would
 				 * be a blank frame.
 				 */
-				render: { preserveDrawingBuffer: true, antialias: true },
+				render: { preserveDrawingBuffer: false, antialias: true },
 				scene: [scene],
 			});
 			this._start = (): void => scene.begin();

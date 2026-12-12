@@ -34,6 +34,51 @@ async function changedPixels(page: Page, captures: { before: Buffer; after: Buff
 	);
 }
 
+declare global {
+	interface Window {
+		readFramePixels?: (
+			node: HTMLCanvasElement,
+		) => Promise<Uint8Array | null>;
+	}
+}
+
+/**
+ * Installs the reader of a WebGL drawing buffer.
+ *
+ * The renderers do not preserve the buffer — preserving it copies the whole
+ * drawing buffer on every frame — so the pixels have to be read in the frame
+ * that drew them. The callback is registered from outside a frame, so it runs
+ * after the render loop's own callback in the next one.
+ */
+async function installFrameReader(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		window.readFramePixels = (node: HTMLCanvasElement) =>
+			new Promise<Uint8Array | null>((resolve) => {
+				requestAnimationFrame(() => {
+					const context =
+						node.getContext('webgl2') ?? node.getContext('webgl');
+					if (!context) {
+						resolve(null);
+						return;
+					}
+					const pixels = new Uint8Array(
+						node.width * node.height * 4,
+					);
+					context.readPixels(
+						0,
+						0,
+						node.width,
+						node.height,
+						context.RGBA,
+						context.UNSIGNED_BYTE,
+						pixels,
+					);
+					resolve(pixels);
+				});
+			});
+	});
+}
+
 test('every demos panel shares the canonical shell, tabs and action rail', async ({ page }) => {
 	test.setTimeout(240_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
@@ -226,6 +271,7 @@ test('the motion tile shows a scene that runs and can be scrubbed', async ({ pag
 test('the game tile fills its frame and paints a scene', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
+	await installFrameReader(page);
 	await page.goto('/es/demos', { waitUntil: 'networkidle' });
 
 	const lab = page.locator('app-technology-lab');
@@ -264,28 +310,13 @@ test('the game tile fills its frame and paints a scene', async ({ page }) => {
 	 * Counts the pixels of the canvas that carry the scene.
 	 *
 	 * The game renders with WebGL, so the pixels are read from the
-	 * drawing buffer: a screenshot of the element does not carry the
-	 * rendered frame.
+	 * drawing buffer, inside the frame that drew them.
 	 */
 	const painted = async (): Promise<number> =>
-		canvas.evaluate((node) => {
+		canvas.evaluate(async (node) => {
 			const surface = node as HTMLCanvasElement;
-			const context =
-				surface.getContext('webgl2') ??
-				surface.getContext('webgl');
-			if (!context) return -1;
-			const pixels = new Uint8Array(
-				surface.width * surface.height * 4,
-			);
-			context.readPixels(
-				0,
-				0,
-				surface.width,
-				surface.height,
-				context.RGBA,
-				context.UNSIGNED_BYTE,
-				pixels,
-			);
+			const pixels = await window.readFramePixels?.(surface);
+			if (!pixels) return -1;
 			/*
 			 * The background is the most frequent colour of the frame, so
 			 * the painted scene is everything that differs from it. The
@@ -533,6 +564,7 @@ test('the drawing tile opens with a sample the visitor can change', async ({ pag
 test('phaser 3D game renders a scene and follows the pointer on both axes', async ({ page }) => {
 	test.setTimeout(300_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
+	await installFrameReader(page);
 	await page.goto('/es/demos', { waitUntil: 'networkidle' });
 	const lab = page.locator('app-technology-lab');
 	await expect(lab).toBeVisible();
@@ -594,25 +626,13 @@ test('the 3D tile draws a place and the camera follows the action', async ({
 	 * Counts the pixels of the rendered scene.
 	 *
 	 * The scene is drawn with WebGL, so the pixels are read from the
-	 * drawing buffer rather than from a screenshot.
+	 * drawing buffer, inside the frame that drew them.
 	 */
 	const painted = async (): Promise<number> =>
-		canvas.evaluate((node) => {
+		canvas.evaluate(async (node) => {
 			const surface = node as HTMLCanvasElement;
-			const context =
-				surface.getContext('webgl2') ??
-				surface.getContext('webgl');
-			if (!context) return -1;
-			const pixels = new Uint8Array(surface.width * surface.height * 4);
-			context.readPixels(
-				0,
-				0,
-				surface.width,
-				surface.height,
-				context.RGBA,
-				context.UNSIGNED_BYTE,
-				pixels,
-			);
+			const pixels = await window.readFramePixels?.(surface);
+			if (!pixels) return -1;
 			const counts = new Map<string, number>();
 			for (let index = 0; index < pixels.length; index += 4) {
 				const key = `${pixels[index]},${pixels[index + 1]},${pixels[index + 2]}`;
@@ -719,6 +739,7 @@ test('every tile of the laboratory paints a surface in the lightest and the dark
 			theme,
 		);
 		const page = await context.newPage();
+		await installFrameReader(page);
 		await page.goto('/es/demos', { waitUntil: 'networkidle' });
 		const lab = page.locator('app-technology-lab');
 		await expect(lab).toBeVisible();
@@ -751,26 +772,13 @@ test('every tile of the laboratory paints a surface in the lightest and the dark
 			 * colours of the theme: the background is the most frequent
 			 * colour and the surface is everything that differs from it.
 			 */
-			const painted = await surface.evaluate((node): number => {
+			const painted = await surface.evaluate(async (node): Promise<number> => {
 				const element = node as HTMLElement;
 				const canvas = element as HTMLCanvasElement;
 				if (canvas.tagName === 'CANVAS') {
-					const context =
-						canvas.getContext('webgl2') ??
-						canvas.getContext('webgl');
-					if (context) {
-						const pixels = new Uint8Array(
-							canvas.width * canvas.height * 4,
-						);
-						context.readPixels(
-							0,
-							0,
-							canvas.width,
-							canvas.height,
-							context.RGBA,
-							context.UNSIGNED_BYTE,
-							pixels,
-						);
+					const frame = await window.readFramePixels?.(canvas);
+					if (frame) {
+						const pixels = frame;
 						const counts = new Map<string, number>();
 						for (let index = 0; index < pixels.length; index += 4) {
 							const key = `${pixels[index]},${pixels[index + 1]},${pixels[index + 2]}`;

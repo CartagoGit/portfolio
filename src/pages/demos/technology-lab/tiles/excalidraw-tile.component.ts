@@ -22,7 +22,13 @@ type IExcalidrawApi = Parameters<
 	NonNullable<ComponentProps<typeof Excalidraw>['excalidrawAPI']>
 >[0];
 
+/** The two colour schemes a page theme can be in. */
+type IScheme = 'dark' | 'light';
+
 const STYLESHEET_HREF = '/vendor/excalidraw/index.css';
+
+/** How much of the viewport the drawing covers once it is fitted. */
+const VIEWPORT_ZOOM_FACTOR = 0.8;
 
 /** Locales Excalidraw ships a translation for. */
 const EXCALIDRAW_LANGUAGES = new Set([
@@ -112,6 +118,7 @@ export class ExcalidrawTileComponent extends TechTileBase {
 
 	private readonly _host = viewChild<ElementRef<HTMLDivElement>>('host');
 	private _restore?: () => void;
+	private _teardown?: () => void;
 
 	constructor() {
 		super();
@@ -127,7 +134,7 @@ export class ExcalidrawTileComponent extends TechTileBase {
 		this._restore?.();
 	}
 
-	private _scheme(): 'dark' | 'light' {
+	private _scheme(): IScheme {
 		const id =
 			this._host()?.nativeElement.ownerDocument.documentElement.dataset[
 				'theme'
@@ -144,6 +151,11 @@ export class ExcalidrawTileComponent extends TechTileBase {
 	private async _boot(): Promise<void> {
 		const host = this._host()?.nativeElement;
 		if (!host) return;
+		// A retry mounts a second canvas in the same host unless the first
+		// one is released first.
+		this._teardown?.();
+		this._teardown = undefined;
+		this._restore = undefined;
 		try {
 			linkStylesheet();
 			const [react, reactDom, excalidraw] = await Promise.all([
@@ -173,42 +185,136 @@ export class ExcalidrawTileComponent extends TechTileBase {
 				throw new Error('React DOM interop unavailable');
 			const root = createRoot(host);
 			let api: IExcalidrawApi | undefined;
-			/*
-			 * The canvas opens with the sample drawing already on it.
+			/** The scheme the drawing on the canvas is painted in. */
+			let drawn: IScheme = this._scheme();
+			/** True once the visitor has moved the view themselves. */
+			let touched = false;
+			/** The frames that wait for the layout to settle. */
+			const frames: number[] = [];
+
+			/**
+			 * The sample, painted in a scheme.
 			 *
 			 * The library converts the skeletons into its own elements, so
 			 * the drawing is made of real Excalidraw elements: the visitor
 			 * can select them, move them, edit a label and undo, exactly
 			 * as with any other drawing.
+			 */
+			const seed = (scheme: IScheme) =>
+				excalidraw.convertToExcalidrawElements([
+					...excalidrawSample(scheme),
+					excalidrawSampleTitle(scheme),
+				] as never);
+
+			/** Fits the drawing into the canvas, filling the viewport. */
+			const fit = (): void => {
+				if (this.destroyed || !api) return;
+				api.scrollToContent(undefined, {
+					fitToViewport: true,
+					viewportZoomFactor: VIEWPORT_ZOOM_FACTOR,
+					animate: false,
+				});
+			};
+
+			/**
+			 * Fits once the canvas has measured itself.
 			 *
+			 * The API arrives from the constructor of the library, before
+			 * the scene is restored and before the canvas knows its size, so
+			 * the fit waits for two frames instead of running at once.
+			 */
+			const fitWhenSettled = (): void => {
+				if (touched) return;
+				const first = requestAnimationFrame(() => {
+					const second = requestAnimationFrame(() => fit());
+					frames.push(second);
+				});
+				frames.push(first);
+			};
+
+			/*
 			 * The scene is seeded through `initialData`, because the API
 			 * arrives before the component is mounted and a scene update
-			 * at that moment is a no-op.
+			 * at that moment is a no-op. `scrollToContent` makes the
+			 * library centre the drawing itself while it restores the
+			 * scene, instead of leaving it pinned to the canvas origin.
 			 */
-			const scheme = this._scheme();
-			const elements = excalidraw.convertToExcalidrawElements([
-				...excalidrawSample(scheme),
-				excalidrawSampleTitle(scheme),
-			] as never);
-			root.render(
-				createElement(excalidraw.Excalidraw, {
-					theme: scheme,
-					langCode: EXCALIDRAW_LANGUAGES.has(this.locale())
-						? this.locale()
-						: 'en',
-					initialData: { elements },
-					excalidrawAPI: (next: IExcalidrawApi) => {
-						api = next;
-					},
-				})
-			);
+			const initialData = { elements: seed(drawn), scrollToContent: true };
+
+			const onApi = (next: IExcalidrawApi): void => {
+				api = next;
+				fitWhenSettled();
+			};
+
+			const render = (scheme: IScheme): void => {
+				root.render(
+					createElement(excalidraw.Excalidraw, {
+						theme: scheme,
+						langCode: EXCALIDRAW_LANGUAGES.has(this.locale())
+							? this.locale()
+							: 'en',
+						initialData,
+						excalidrawAPI: onApi,
+					})
+				);
+			};
+
+			/** Paints the drawing in the scheme the page is in now. */
+			const repaint = (scheme: IScheme): void => {
+				drawn = scheme;
+				render(scheme);
+				if (!api) return;
+				api.updateScene({ elements: seed(scheme) });
+				api.history.clear();
+				fit();
+			};
+
+			render(drawn);
+
+			/** The page theme changes under the canvas, so it follows. */
+			const themeObserver = new MutationObserver(() => {
+				const next = this._scheme();
+				if (next !== drawn) repaint(next);
+			});
+			themeObserver.observe(host.ownerDocument.documentElement, {
+				attributeFilter: ['data-theme'],
+			});
+
+			/** The view follows the tile until the visitor moves it. */
+			const sizeObserver = new ResizeObserver(() => {
+				if (!touched) fit();
+			});
+			sizeObserver.observe(host);
+
+			const touch = (): void => {
+				touched = true;
+			};
+			host.addEventListener('pointerdown', touch, { passive: true });
+			host.addEventListener('wheel', touch, { passive: true });
+			host.addEventListener('keydown', touch, { passive: true });
+
 			this._restore = (): void => {
 				if (!api) return;
-				api.updateScene({ elements });
-				api.scrollToContent();
+				touched = false;
+				api.updateScene({ elements: seed(drawn) });
 				api.history.clear();
+				fit();
 			};
-			this.track(() => root.unmount());
+
+			let disposed = false;
+			const teardown = (): void => {
+				if (disposed) return;
+				disposed = true;
+				for (const frame of frames.splice(0)) cancelAnimationFrame(frame);
+				themeObserver.disconnect();
+				sizeObserver.disconnect();
+				host.removeEventListener('pointerdown', touch);
+				host.removeEventListener('wheel', touch);
+				host.removeEventListener('keydown', touch);
+				root.unmount();
+			};
+			this._teardown = teardown;
+			this.track(teardown);
 			this.markReady();
 		} catch (error) {
 			console.error('Unable to start the Excalidraw demo', error);

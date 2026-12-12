@@ -150,7 +150,7 @@ const EDITOR_LIGHT = {
 							type="button"
 							[attr.aria-pressed]="themeId() === theme"
 							(click)="selectTheme(theme)">
-							{{ ('pages.demos.techLabMonacoTheme' + theme) | translate }}
+							{{ themeKeys[theme] | translate }}
 						</button>
 					}
 				</div>
@@ -173,6 +173,11 @@ export class MonacoTileComponent extends TechTileBase {
 	readonly problem = signal<string | null>(null);
 	readonly samples = MONACO_SAMPLES;
 	readonly themes: readonly IMonacoThemeId[] = ['dark', 'light'];
+	/** The translation key of every editor theme. */
+	readonly themeKeys: Readonly<Record<IMonacoThemeId, string>> = {
+		dark: 'pages.demos.techLabMonacoThemeDark',
+		light: 'pages.demos.techLabMonacoThemeLight',
+	};
 	readonly sampleId = signal<IMonacoSampleId>('card');
 	readonly themeId = signal<IMonacoThemeId>('dark');
 	readonly language = signal<IMonacoLanguage>('json');
@@ -199,6 +204,7 @@ export class MonacoTileComponent extends TechTileBase {
 	private _monaco?: typeof MonacoApi;
 	private _model?: MonacoApi.editor.ITextModel;
 	private _apply?: (source: string) => void;
+	private _teardown?: () => void;
 
 	constructor() {
 		super();
@@ -292,20 +298,21 @@ export class MonacoTileComponent extends TechTileBase {
 	private async _boot(): Promise<void> {
 		const host = this._editor()?.nativeElement;
 		if (!host) return;
+		// A retry mounts a second editor in the same host unless the first
+		// one is released first.
+		this._teardown?.();
+		this._teardown = undefined;
 		try {
 			const monaco = await loadMonacoEditor();
 			if (this.destroyed) return;
 			this._monaco = monaco;
-			(
-				globalThis as { MonacoEnvironment?: unknown }
-			).MonacoEnvironment ??= {
-				getWorker: () =>
-					new Worker(
-						URL.createObjectURL(
-							new Blob([''], { type: 'text/javascript' })
-						)
-					),
-			};
+			/*
+			 * Monaco builds its own workers from `new URL(…, import.meta.url)`
+			 * inside its own modules, which is the shape a bundler can emit.
+			 * A `MonacoEnvironment.getWorker` that handed out an empty worker
+			 * would replace them, and every language service would wait for
+			 * an answer that never arrives: the environment is left alone.
+			 */
 
 			this._applyTheme();
 
@@ -333,11 +340,19 @@ export class MonacoTileComponent extends TechTileBase {
 				model.setValue(next);
 				this._validate(next);
 			};
-			this.track(() => {
+			let disposed = false;
+			const teardown = (): void => {
+				if (disposed) return;
+				disposed = true;
+				this._apply = undefined;
+				this._model = undefined;
+				this._monaco = undefined;
 				listener.dispose();
 				editor.dispose();
 				model.dispose();
-			});
+			};
+			this._teardown = teardown;
+			this.track(teardown);
 			this.markReady();
 		} catch (error) {
 			console.error('Unable to start the Monaco demo', error);

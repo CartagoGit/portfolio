@@ -261,11 +261,12 @@ export class ThreeTileComponent extends TechTileBase {
 			antialias: true,
 			alpha: false,
 			/*
-			 * The buffer is preserved so the rendered scene can be measured:
-			 * without it the canvas is cleared before the browser reads it,
-			 * and the evidence of the tile would be a blank frame.
+			 * The buffer is not preserved: preserving it copies the whole
+			 * drawing buffer on every frame, which is the one cost this tile
+			 * does not need. The evidence reads the pixels inside the frame
+			 * that drew them.
 			 */
-			preserveDrawingBuffer: true,
+			preserveDrawingBuffer: false,
 		});
 		/*
 		 * The buffer is capped to what the panel can show.
