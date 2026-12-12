@@ -7,81 +7,304 @@ import {
 	inject,
 	input,
 	signal,
+	untracked,
 	viewChild,
 } from '@angular/core';
+import type {
+	EChartsOption,
+	MarkLineComponentOption,
+	MarkPointComponentOption,
+	SeriesOption,
+} from 'echarts';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TranslateService } from '../../../../lang/translate.service';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
-import { readTechLabPalette } from '../tech-lab.theme';
+import { type ITechLabPalette, readTechLabPalette } from '../tech-lab.theme';
+import {
+	DEFAULT_ECHARTS_CHART_TYPE,
+	DEFAULT_ECHARTS_DATASET_ID,
+	ECHARTS_CHART_TYPES,
+	ECHARTS_DATASETS,
+	echartsComparisonType,
+	echartsDataset,
+	echartsDistribution,
+	type IEChartsChartType,
+	type IEChartsDataset,
+	INCIDENT_INDEX,
+	movingAverage,
+} from './echarts-sample.model';
 
-/** One metric of the analysis. */
-interface IEChartsDataset {
-	readonly id: string;
-	readonly labelKey: string;
-	/** The values of this period. */
-	readonly current: readonly number[];
-	/** The values of the previous period, which are the comparison. */
-	readonly previous: readonly number[];
+/** Everything an option builder needs to draw one state of the tile. */
+interface IEChartsRender {
+	readonly dataset: IEChartsDataset;
+	readonly type: IEChartsChartType;
+	readonly palette: ITechLabPalette;
+	/** Resolves a translation key in the active locale. */
+	readonly label: (key: string) => string;
 }
 
-/** The metric the analysis opens with. */
-const THROUGHPUT: IEChartsDataset = {
-	id: 'throughput',
-	labelKey: 'pages.demos.techLabEchartsThroughput',
-	current: [120, 138, 151, 143, 168, 182, 196],
-	previous: [104, 121, 129, 134, 141, 150, 158],
-};
-
-/** The three metrics of the analysis. */
-const DATASETS: readonly IEChartsDataset[] = [
-	THROUGHPUT,
-	{
-		id: 'latency',
-		labelKey: 'pages.demos.techLabEchartsLatency',
-		current: [38, 52, 47, 61, 74, 69, 88],
-		previous: [44, 49, 55, 52, 58, 63, 61],
-	},
-	{
-		id: 'errors',
-		labelKey: 'pages.demos.techLabEchartsErrors',
-		current: [9, 7, 12, 5, 8, 4, 3],
-		previous: [11, 12, 9, 10, 8, 9, 7],
-	},
-] as const;
-
-/** The index of the deploy in the time axis. */
-const INCIDENT_INDEX = 4;
-
-/** The buckets of the latency distribution. */
-const DISTRIBUTION_BUCKETS: readonly number[] = [
-	8, 21, 44, 78, 96, 71, 52, 33, 19, 11, 6,
-] as const;
-
-/** The lower bound of every bucket, in milliseconds. */
-const BUCKET_START = 20;
-
-/** The width of every bucket, in milliseconds. */
-const BUCKET_WIDTH = 20;
+/** One series of either chart, drawn in the chosen type. */
+interface IEChartsSeriesInput {
+	readonly name: string;
+	readonly data: readonly number[];
+	readonly type: IEChartsChartType;
+	readonly color: string;
+	/** The stack the series belongs to, when the chosen type stacks. */
+	readonly stack?: string;
+	/** The average is the one series that is always a dashed line. */
+	readonly dashed?: boolean;
+	readonly markPoint?: MarkPointComponentOption;
+	readonly markLine?: MarkLineComponentOption;
+}
 
 /**
- * The moving average of a series.
+ * The series of the chosen type.
  *
- * The average is what tells the visitor whether a spike is a trend or an
- * incident, so the chart shows the raw series, the period before it and
- * the average over them.
+ * The type is the only thing that changes: the name, the numbers and the
+ * colour stay, so the visitor reads the same data in another shape.
  */
-function movingAverage(
-	values: readonly number[],
-	window: number,
-): readonly number[] {
-	return values.map((_, index) => {
-		const from = Math.max(0, index - window + 1);
-		const slice = values.slice(from, index + 1);
-		return (
-			slice.reduce((total, value) => total + value, 0) / slice.length
-		);
-	});
+function seriesOption(input: IEChartsSeriesInput): SeriesOption {
+	const { name, data, type, color, stack, dashed, markPoint, markLine } = input;
+	const values = [...data];
+	if (type === 'scatter') {
+		return {
+			name,
+			type: 'scatter',
+			data: values,
+			symbolSize: 9,
+			itemStyle: { color, opacity: 0.85 },
+			markPoint,
+			markLine,
+		};
+	}
+	if (type === 'area') {
+		return {
+			name,
+			type: 'line',
+			data: values,
+			smooth: true,
+			symbolSize: 6,
+			lineStyle: { color, width: 2 },
+			itemStyle: { color },
+			areaStyle: { color, opacity: 0.22 },
+			markPoint,
+			markLine,
+		};
+	}
+	if (type === 'line') {
+		return {
+			name,
+			type: 'line',
+			data: values,
+			smooth: true,
+			symbolSize: 6,
+			lineStyle: { color, width: 2, type: dashed ? 'dashed' : 'solid' },
+			itemStyle: { color },
+			markPoint,
+			markLine,
+		};
+	}
+	return {
+		name,
+		type: 'bar',
+		data: values,
+		stack,
+		itemStyle: { color, borderRadius: [4, 4, 0, 0], opacity: 0.6 },
+		markPoint,
+		markLine,
+	};
+}
+
+/**
+ * The comparison of the two periods.
+ *
+ * The legend is left to the library, so it lists every series with its own
+ * name; the deploy is a mark, not a series, so it carries its own label on
+ * the pin instead of a legend entry the library would never fill.
+ */
+function mainOption(render: IEChartsRender): EChartsOption {
+	const { dataset, type, palette, label } = render;
+	const average = movingAverage(dataset.current, 3);
+	const incident = label('pages.demos.techLabEchartsIncident');
+	const peak =
+		type === 'stacked'
+			? Math.max(
+					...dataset.current.map(
+						(value, index) => value + (dataset.previous[index] ?? 0)
+					)
+				)
+			: Math.max(...dataset.current, ...dataset.previous, ...average);
+	return {
+		animationDuration: 420,
+		animationDurationUpdate: 420,
+		animationEasingUpdate: 'cubicOut',
+		color: [palette.cyan, palette.lime, palette.ice],
+		grid: { left: 46, right: 18, top: 34, bottom: 28 },
+		legend: {
+			top: 0,
+			left: 0,
+			itemWidth: 12,
+			itemHeight: 8,
+			itemGap: 14,
+			textStyle: { color: palette.muted, fontSize: 10 },
+		},
+		tooltip: {
+			trigger: 'axis',
+			backgroundColor: palette.surface,
+			borderColor: palette.cyan,
+			textStyle: { color: palette.ink, fontSize: 12 },
+		},
+		xAxis: {
+			type: 'category',
+			data: dataset.current.map((_, index) => `T${index + 1}`),
+			axisLine: { lineStyle: { color: palette.line } },
+			axisLabel: {
+				color: palette.muted,
+				fontSize: 10,
+				interval: 0,
+				hideOverlap: false,
+			},
+		},
+		yAxis: {
+			type: 'value',
+			/* Headroom, so the pin and its label never reach the legend. */
+			max: Math.ceil(peak * 1.25),
+			splitLine: { lineStyle: { color: palette.line } },
+			axisLabel: { color: palette.muted, fontSize: 10 },
+		},
+		series: [
+			seriesOption({
+				name: label('pages.demos.techLabEchartsCurrent'),
+				data: dataset.current,
+				type,
+				color: palette.cyan,
+				stack: type === 'stacked' ? 'periods' : undefined,
+				markPoint: {
+					symbol: 'pin',
+					symbolSize: 30,
+					itemStyle: { color: palette.danger },
+					label: {
+						position: 'top',
+						distance: 4,
+						color: palette.danger,
+						fontSize: 10,
+					},
+					data: [
+						{
+							name: incident,
+							coord: [INCIDENT_INDEX, dataset.current[INCIDENT_INDEX] ?? 0],
+							value: incident,
+						},
+					],
+				},
+			}),
+			seriesOption({
+				name: label('pages.demos.techLabEchartsPrevious'),
+				data: dataset.previous,
+				type: echartsComparisonType(type),
+				color: palette.lime,
+				stack: type === 'stacked' ? 'periods' : undefined,
+			}),
+			seriesOption({
+				name: label('pages.demos.techLabEchartsAverage'),
+				data: average,
+				type: 'line',
+				color: palette.ice,
+				dashed: true,
+			}),
+		],
+	};
+}
+
+/**
+ * The distribution of the selected metric, with its percentile.
+ *
+ * A percentile is the number the reader cares about, so it is marked on the
+ * buckets of this period. Both periods share the buckets, which is what
+ * makes the two histograms — and the stacked one — readable.
+ */
+function distributionOption(render: IEChartsRender): EChartsOption {
+	const { dataset, type, palette, label } = render;
+	const distribution = echartsDistribution(dataset);
+	const p95 = `${label('pages.demos.techLabEchartsP95')} ${distribution.p95}`;
+	return {
+		animationDuration: 420,
+		animationDurationUpdate: 420,
+		animationEasingUpdate: 'cubicOut',
+		color: [palette.cyan, palette.lime],
+		title: {
+			text: `${label('pages.demos.techLabEchartsDistributionOf')} ${label(dataset.labelKey)}`,
+			textStyle: {
+				color: palette.muted,
+				fontSize: 11,
+				fontWeight: 'normal',
+			},
+			left: 4,
+			top: 0,
+		},
+		legend: {
+			top: 20,
+			left: 4,
+			itemWidth: 12,
+			itemHeight: 8,
+			itemGap: 12,
+			textStyle: { color: palette.muted, fontSize: 10 },
+		},
+		grid: { left: 34, right: 14, top: 52, bottom: 26 },
+		tooltip: {
+			trigger: 'axis',
+			backgroundColor: palette.surface,
+			borderColor: palette.cyan,
+			textStyle: { color: palette.ink, fontSize: 11 },
+		},
+		xAxis: {
+			type: 'category',
+			data: distribution.edges.map((edge) => `${edge}`),
+			axisLine: { lineStyle: { color: palette.line } },
+			axisLabel: {
+				color: palette.muted,
+				fontSize: 9,
+				interval: 0,
+				hideOverlap: false,
+			},
+		},
+		yAxis: {
+			type: 'value',
+			minInterval: 1,
+			splitLine: { lineStyle: { color: palette.line } },
+			axisLabel: { color: palette.muted, fontSize: 9 },
+		},
+		series: [
+			seriesOption({
+				name: label('pages.demos.techLabEchartsCurrent'),
+				data: distribution.current,
+				type,
+				color: palette.cyan,
+				stack: type === 'stacked' ? 'periods' : undefined,
+				markLine: {
+					symbol: 'none',
+					label: {
+						color: palette.lime,
+						fontSize: 9,
+						position: 'end',
+						align: 'right',
+						distance: 2,
+						formatter: p95,
+					},
+					lineStyle: { color: palette.lime, width: 1 },
+					data: [{ name: p95, xAxis: distribution.p95Bucket }],
+				},
+			}),
+			seriesOption({
+				name: label('pages.demos.techLabEchartsPrevious'),
+				data: distribution.previous,
+				type: echartsComparisonType(type),
+				color: palette.lime,
+				stack: type === 'stacked' ? 'periods' : undefined,
+			}),
+		],
+	};
 }
 
 /**
@@ -93,9 +316,14 @@ function movingAverage(
  *
  * The main chart compares this period with the one before it and draws
  * the moving average over both, so a spike reads as a spike. The deploy
- * is marked on the time axis and named in the legend. The second chart
- * shows the distribution of the latency with its percentiles, which is
- * the view a percentile is made for.
+ * is marked on the time axis and named on its pin. The second chart
+ * shows the distribution of the selected metric with its percentile,
+ * which is the view a percentile is made for.
+ *
+ * Both charts are drawn from the same dataset and the same chart type, so
+ * the metric control and the type control change the two of them together:
+ * a chart that keeps its picture while its neighbour changes is a broken
+ * chart.
  *
  * Both charts animate when the data changes, which is the reason to use
  * this library instead of drawing the bars by hand.
@@ -111,7 +339,7 @@ function movingAverage(
 					class="tech-tile__canvas"></div>
 				<div
 					#distribution
-					class="tech-tile__canvas tech-tile__distribution"></div>
+					class="tech-tile__canvas"></div>
 				<app-tech-tile-status
 					[status]="status()"
 					[library]="library"
@@ -119,14 +347,32 @@ function movingAverage(
 					(retry)="retry()" />
 			</div>
 			<div class="tech-tile__controls">
-				@for (dataset of datasets; track dataset.id) {
-					<button
-						type="button"
-						[attr.aria-pressed]="active() === dataset.id"
-						(click)="select(dataset.id)">
-						{{ dataset.labelKey | translate }}
-					</button>
-				}
+				<div
+					class="tech-tile__choices"
+					role="group"
+					[attr.aria-label]="'pages.demos.techLabEchartsMetric' | translate">
+					@for (dataset of datasets; track dataset.id) {
+						<button
+							type="button"
+							[attr.aria-pressed]="active() === dataset.id"
+							(click)="select(dataset.id)">
+							{{ dataset.labelKey | translate }}
+						</button>
+					}
+				</div>
+				<div
+					class="tech-tile__choices"
+					role="group"
+					[attr.aria-label]="'pages.demos.techLabEchartsChartType' | translate">
+					@for (type of chartTypes; track type.id) {
+						<button
+							type="button"
+							[attr.aria-pressed]="chartType() === type.id"
+							(click)="selectType(type.id)">
+							{{ type.labelKey | translate }}
+						</button>
+					}
+				</div>
 				<p class="tech-tile__hint">
 					{{ 'pages.demos.techLabHintChart' | translate }}
 				</p>
@@ -140,29 +386,45 @@ export class EChartsTileComponent extends TechTileBase {
 	readonly resetToken = input.required<number>();
 	/** The library this tile demonstrates. */
 	readonly library = 'Apache ECharts';
-	readonly datasets = DATASETS;
-	readonly active = signal(THROUGHPUT.id);
+	readonly datasets = ECHARTS_DATASETS;
+	readonly chartTypes = ECHARTS_CHART_TYPES;
+	/** The metric both charts are drawn from. */
+	readonly active = signal(DEFAULT_ECHARTS_DATASET_ID);
+	/** The way both charts draw it. */
+	readonly chartType = signal<IEChartsChartType>(DEFAULT_ECHARTS_CHART_TYPE);
 
 	private readonly _translate = inject(TranslateService);
 
 	private readonly _chart = viewChild<ElementRef<HTMLDivElement>>('chart');
 	private readonly _distribution =
 		viewChild<ElementRef<HTMLDivElement>>('distribution');
-	private _apply?: (id: string) => void;
+	private _apply?: () => void;
+	private _release?: () => void;
 
 	constructor() {
 		super();
 		afterNextRender(() => void this._boot());
 		effect(() => {
 			this.resetToken();
-			this.active.set(THROUGHPUT.id);
-			this._apply?.(THROUGHPUT.id);
+			this.active.set(DEFAULT_ECHARTS_DATASET_ID);
+			this.chartType.set(DEFAULT_ECHARTS_CHART_TYPE);
+			this._apply?.();
+		});
+		effect(() => {
+			this.locale();
+			this._translate.locale();
+			untracked(() => this._apply?.());
 		});
 	}
 
 	select(id: string): void {
 		this.active.set(id);
-		this._apply?.(id);
+		this._apply?.();
+	}
+
+	selectType(type: IEChartsChartType): void {
+		this.chartType.set(type);
+		this._apply?.();
 	}
 
 	/** Boots the library again after a failure. */
@@ -175,6 +437,10 @@ export class EChartsTileComponent extends TechTileBase {
 		const host = this._chart()?.nativeElement;
 		const distributionHost = this._distribution()?.nativeElement;
 		if (!host || !distributionHost) return;
+		/* A retry never leaves the instances of the failed boot behind. */
+		this._release?.();
+		this._release = undefined;
+		this._apply = undefined;
 		try {
 			const [core, charts, components, renderers] = await Promise.all([
 				import('echarts/core'),
@@ -185,6 +451,7 @@ export class EChartsTileComponent extends TechTileBase {
 			core.use([
 				charts.BarChart,
 				charts.LineChart,
+				charts.ScatterChart,
 				components.GridComponent,
 				components.TooltipComponent,
 				components.LegendComponent,
@@ -196,177 +463,21 @@ export class EChartsTileComponent extends TechTileBase {
 			if (this.destroyed) return;
 			const chart = core.init(host);
 			const distribution = core.init(distributionHost);
-			const palette = readTechLabPalette(host);
 
-			this._apply = (id: string): void => {
-				const dataset =
-					DATASETS.find((entry) => entry.id === id) ?? THROUGHPUT;
-				const average = movingAverage(dataset.current, 3);
-				chart.setOption({
-					animationDuration: 420,
-					animationDurationUpdate: 420,
-					animationEasingUpdate: 'cubicOut',
-					color: [palette.cyan, palette.lime, palette.ice],
-					grid: { left: 40, right: 16, top: 30, bottom: 26 },
-					/*
-					 * The legend is left to the library, so it lists the
-					 * series and the marked incident with their own names.
-					 */
-					legend: {
-						top: 0,
-						textStyle: { color: palette.muted, fontSize: 10 },
-						itemWidth: 12,
-						itemHeight: 8,
-					},
-					tooltip: {
-						trigger: 'axis',
-						backgroundColor: palette.surface,
-						borderColor: palette.cyan,
-						textStyle: { color: palette.ink, fontSize: 12 },
-					},
-					xAxis: {
-						type: 'category',
-						data: dataset.current.map((_, index) => `T${index + 1}`),
-						axisLine: { lineStyle: { color: palette.line } },
-						axisLabel: { color: palette.muted, fontSize: 10 },
-					},
-					yAxis: {
-						type: 'value',
-						splitLine: { lineStyle: { color: palette.line } },
-						axisLabel: { color: palette.muted, fontSize: 10 },
-					},
-					series: [
-						{
-							name: this._translate.instant(
-							'pages.demos.techLabEchartsCurrent'
-						),
-							type: 'bar',
-							data: [...dataset.current],
-							itemStyle: {
-								color: palette.cyan,
-								borderRadius: [4, 4, 0, 0],
-								opacity: 0.55,
-							},
-							markPoint: {
-								symbol: 'pin',
-								symbolSize: 34,
-								itemStyle: { color: palette.danger },
-								label: {
-									color: palette.surface,
-									fontSize: 9,
-								},
-								data: [
-									{
-										name: 'pages.demos.techLabEchartsIncident',
-										coord: [
-											INCIDENT_INDEX,
-											dataset.current[INCIDENT_INDEX] ?? 0,
-										],
-										value: 'pages.demos.techLabEchartsIncident',
-									},
-								],
-							},
-						},
-						{
-							name: this._translate.instant(
-							'pages.demos.techLabEchartsPrevious'
-						),
-							type: 'line',
-							data: [...dataset.previous],
-							smooth: true,
-							lineStyle: { color: palette.lime, width: 2 },
-							itemStyle: { color: palette.lime },
-						},
-						{
-							name: this._translate.instant(
-							'pages.demos.techLabEchartsAverage'
-						),
-							type: 'line',
-							data: [...average],
-							smooth: true,
-							lineStyle: {
-								color: palette.ice,
-								width: 2,
-								type: 'dashed',
-							},
-							itemStyle: { color: palette.ice },
-						},
-					],
+			/** Draws both charts from the state the visitor chose. */
+			this._apply = (): void => {
+				const render: IEChartsRender = {
+					dataset: echartsDataset(this.active()),
+					type: this.chartType(),
+					palette: readTechLabPalette(host),
+					label: (key: string): string => this._translate.instant(key),
+				};
+				chart.setOption(mainOption(render), { replaceMerge: ['series'] });
+				distribution.setOption(distributionOption(render), {
+					replaceMerge: ['series'],
 				});
 			};
-			this._apply(this.active());
-
-			/**
-			 * The distribution of the latency, with its percentiles.
-			 *
-			 * A percentile is the number the reader cares about, so the
-			 * three of them are marked on the axis of the histogram.
-			 */
-			distribution.setOption({
-				animationDuration: 420,
-				title: {
-					text: this._translate.instant(
-						'pages.demos.techLabEchartsDistribution'
-					),
-					textStyle: {
-						color: palette.muted,
-						fontSize: 11,
-						fontWeight: 'normal',
-					},
-					left: 4,
-					top: 0,
-				},
-				grid: { left: 30, right: 8, top: 26, bottom: 20 },
-				tooltip: {
-					trigger: 'axis',
-					backgroundColor: palette.surface,
-					borderColor: palette.cyan,
-					textStyle: { color: palette.ink, fontSize: 11 },
-				},
-				xAxis: {
-					type: 'category',
-					data: DISTRIBUTION_BUCKETS.map(
-						(_, index) =>
-							`${BUCKET_START + index * BUCKET_WIDTH}`,
-					),
-					axisLine: { lineStyle: { color: palette.line } },
-					axisLabel: { color: palette.muted, fontSize: 9 },
-				},
-				yAxis: {
-					type: 'value',
-					splitLine: { lineStyle: { color: palette.line } },
-					axisLabel: { color: palette.muted, fontSize: 9 },
-				},
-				series: [
-					{
-						type: 'bar',
-						data: [...DISTRIBUTION_BUCKETS],
-						itemStyle: {
-							color: palette.cyan,
-							borderRadius: [3, 3, 0, 0],
-							opacity: 0.7,
-						},
-						markLine: {
-							symbol: 'none',
-							label: {
-								color: palette.lime,
-								fontSize: 9,
-								position: 'insideEndTop',
-							},
-							lineStyle: { color: palette.lime, width: 1 },
-							data: [
-								{
-									name: this._translate.instant(
-										'pages.demos.techLabEchartsP95'
-									),
-									xAxis: 4,
-									label: { formatter: 'p95' },
-								},
-							],
-						},
-					},
-				],
-			});
+			this._apply();
 
 			const observer = new ResizeObserver(() => {
 				chart.resize();
@@ -374,10 +485,15 @@ export class EChartsTileComponent extends TechTileBase {
 			});
 			observer.observe(host);
 			observer.observe(distributionHost);
-			this.track(() => {
+			this._release = () => {
 				observer.disconnect();
 				chart.dispose();
 				distribution.dispose();
+			};
+			this.track(() => {
+				this._release?.();
+				this._release = undefined;
+				this._apply = undefined;
 			});
 			this.markReady();
 		} catch (reason) {

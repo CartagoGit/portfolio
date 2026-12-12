@@ -529,6 +529,14 @@ export interface ITranslationMap {
 			techLabEchartsIncident: string;
 			techLabEchartsDistribution: string;
 			techLabEchartsP95: string;
+			techLabEchartsMetric: string;
+			techLabEchartsChartType: string;
+			techLabEchartsDistributionOf: string;
+			techLabEchartsTypeBar: string;
+			techLabEchartsTypeLine: string;
+			techLabEchartsTypeArea: string;
+			techLabEchartsTypeStacked: string;
+			techLabEchartsTypeScatter: string;
 			techLabHintChart: string;
 			techLabD3Steady: string;
 			techLabD3Burst: string;
