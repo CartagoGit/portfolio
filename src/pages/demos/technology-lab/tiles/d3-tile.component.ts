@@ -48,6 +48,29 @@ interface ID3Link {
 	readonly target: string;
 }
 
+/** The examples the tile can show. */
+type ID3Example = 'graph' | 'treemap';
+
+/** One choice of the example control. */
+interface ID3ExampleChoice {
+	readonly id: ID3Example;
+	readonly labelKey: string;
+}
+
+/** The two layouts the tile computes. */
+const D3_EXAMPLES: readonly ID3ExampleChoice[] = [
+	{ id: 'graph', labelKey: 'pages.demos.techLabD3ExampleGraph' },
+	{ id: 'treemap', labelKey: 'pages.demos.techLabD3ExampleTreemap' },
+];
+
+/** One node of the hierarchy, before the layout resolves it. */
+interface ID3TreeDatum {
+	readonly name: string;
+	readonly group: string;
+	readonly weight: number;
+	readonly children?: readonly ID3TreeDatum[];
+}
+
 /** The three groups of the graph. */
 const GROUPS: readonly string[] = ['core', 'interface', 'data'] as const;
 
@@ -121,6 +144,19 @@ const LINKS: readonly ID3Link[] = [
 				<div
 					class="tech-tile__choices"
 					role="group"
+					[attr.aria-label]="'pages.demos.techLabD3Examples' | translate">
+					@for (choice of examples; track choice.id) {
+						<button
+							type="button"
+							[attr.aria-pressed]="example() === choice.id"
+							(click)="selectExample(choice.id)">
+							{{ choice.labelKey | translate }}
+						</button>
+					}
+				</div>
+				<div
+					class="tech-tile__choices"
+					role="group"
 					[attr.aria-label]="'pages.demos.techLabD3Filter' | translate">
 					@for (group of groups; track group) {
 						<button
@@ -145,6 +181,10 @@ export class D3TileComponent extends TechTileBase {
 	/** The library this tile demonstrates. */
 	readonly library = 'D3.js';
 	readonly groups = GROUPS;
+	/** The two layouts the tile can compute. */
+	readonly examples = D3_EXAMPLES;
+	/** The layout on screen. */
+	readonly example = signal<ID3Example>('graph');
 	/** The group that is highlighted, or none. */
 	readonly filter = signal<string | null>(null);
 
@@ -159,6 +199,13 @@ export class D3TileComponent extends TechTileBase {
 			this.filter.set(null);
 			this._draw?.();
 		});
+	}
+
+	/** Shows the other layout the tile computes. */
+	selectExample(id: ID3Example): void {
+		if (id === this.example()) return;
+		this.example.set(id);
+		this._draw?.();
 	}
 
 	/** Highlights a group, or clears the highlight when it is already on. */
@@ -190,11 +237,13 @@ export class D3TileComponent extends TechTileBase {
 					forceY,
 				},
 				{ drag },
+				{ hierarchy, treemap, treemapSquarify },
 			] = await Promise.all([
 				import('d3-selection'),
 				import('d3-scale'),
 				import('d3-force'),
 				import('d3-drag'),
+				import('d3-hierarchy'),
 			]);
 			if (this.destroyed) return;
 			const palette = readTechLabPalette(svg);
@@ -244,18 +293,20 @@ export class D3TileComponent extends TechTileBase {
 					)
 				);
 
-			const link = root
+			const linkGroup = root
 				.append('g')
-				.attr('class', 'tech-tile__graph-links')
+				.attr('class', 'tech-tile__graph-links');
+			const link = linkGroup
 				.selectAll('line')
 				.data(links)
 				.join('line')
 				.attr('stroke', palette.line)
 				.attr('stroke-width', 1.4);
 
-			const node = root
+			const nodeGroup = root
 				.append('g')
-				.attr('class', 'tech-tile__graph-nodes')
+				.attr('class', 'tech-tile__graph-nodes');
+			const node = nodeGroup
 				.selectAll<SVGCircleElement, (typeof nodes)[number]>('circle')
 				.data(nodes)
 				.join('circle')
@@ -328,8 +379,86 @@ export class D3TileComponent extends TechTileBase {
 					})
 			);
 
+			/*
+			 * The second layout the tile computes.
+			 *
+			 * The same nodes, grouped, and the library decides how much room each
+			 * one gets: a treemap is a different computation from a simulation —
+			 * it is a partition of an area by weight, not a balance of forces —
+			 * and the visitor can compare the two readings of the same data.
+			 */
+			const treeDatum: ID3TreeDatum = {
+				name: 'app',
+				group: '',
+				weight: 0,
+				children: GROUPS.map((group) => ({
+					name: group,
+					group,
+					weight: 0,
+					children: NODES.filter((node) => node.group === group).map(
+						(node) => ({
+							name: node.id,
+							group: node.group,
+							weight: node.weight,
+						})
+					),
+				})),
+			};
+			const tree = hierarchy<ID3TreeDatum>(treeDatum)
+				.sum((datum) => datum.weight)
+				.sort((left, right) => (right.value ?? 0) - (left.value ?? 0));
+			const layout = treemap<ID3TreeDatum>().tile(treemapSquarify);
+			const leaves = layout(tree).leaves();
+
+			const treeGroup = root.append('g').attr('class', 'tech-tile__tree');
+			const treeRects = treeGroup
+				.selectAll<SVGRectElement, (typeof leaves)[number]>('rect')
+				.data(leaves)
+				.join('rect')
+				.attr('rx', 5)
+				.attr('fill', (datum) => colour(datum.data.group))
+				.attr('stroke', palette.surface)
+				.attr('stroke-width', 1.5);
+			const treeLabels = treeGroup
+				.selectAll<SVGTextElement, (typeof leaves)[number]>('text')
+				.data(leaves)
+				.join('text')
+				.attr('fill', palette.surface)
+				.attr('font-size', 11)
+				.attr('font-family', 'ui-monospace, monospace')
+				.text((datum) => datum.data.name);
+
+			const paintTree = (): void => {
+				const width = svg.clientWidth || 640;
+				const height = svg.clientHeight || 340;
+				layout
+					.size([width, height])
+					.paddingInner(4)
+					.paddingOuter(4)
+					.round(true);
+				layout(tree);
+				treeRects
+					.attr('x', (datum) => datum.x0)
+					.attr('y', (datum) => datum.y0)
+					.attr('width', (datum) => Math.max(0, datum.x1 - datum.x0))
+					.attr('height', (datum) => Math.max(0, datum.y1 - datum.y0));
+				treeLabels
+					.attr('x', (datum) => datum.x0 + 7)
+					.attr('y', (datum) => datum.y0 + 17)
+					.attr('opacity', (datum) =>
+						datum.x1 - datum.x0 > 44 && datum.y1 - datum.y0 > 22 ? 1 : 0
+					);
+			};
+
 			this._draw = (): void => {
 				const active = this.filter();
+				const graph = this.example() === 'graph';
+				linkGroup.attr('display', graph ? null : 'none');
+				nodeGroup.attr('display', graph ? null : 'none');
+				treeGroup.attr('display', graph ? 'none' : null);
+				treeRects.attr('opacity', (datum) =>
+					active === null || datum.data.group === active ? 1 : 0.18
+				);
 				node
 					.attr('opacity', (datum) =>
 						active === null || datum.group === active ? 1 : 0.18
@@ -347,7 +476,11 @@ export class D3TileComponent extends TechTileBase {
 						? 0.9
 						: 0.12;
 				});
-				simulation.alpha(0.6).restart();
+				if (graph) {
+					simulation.alpha(0.6).restart();
+					return;
+				}
+				paintTree();
 			};
 			this._draw();
 
@@ -363,6 +496,7 @@ export class D3TileComponent extends TechTileBase {
 				const width = svg.clientWidth || 640;
 				const height = svg.clientHeight || 340;
 				root.attr('viewBox', `0 0 ${width} ${height}`);
+				paintTree();
 				simulation.force('center', forceCenter(width / 2, height / 2));
 				simulation.force('x', forceX(width / 2).strength(0.03));
 				simulation.force('y', forceY(height / 2).strength(0.085));

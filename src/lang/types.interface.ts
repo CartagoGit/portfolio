@@ -558,6 +558,9 @@ export interface ITranslationMap {
 			techLabD3Burst: string;
 			techLabD3Decay: string;
 			techLabD3Filter: string;
+			techLabD3Examples: string;
+			techLabD3ExampleGraph: string;
+			techLabD3ExampleTreemap: string;
 			techLabD3GroupCore: string;
 			techLabD3GroupInterface: string;
 			techLabD3GroupData: string;
