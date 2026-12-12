@@ -267,7 +267,16 @@ export class ThreeTileComponent extends TechTileBase {
 			 */
 			preserveDrawingBuffer: true,
 		});
-		renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
+		/*
+		 * The buffer is capped to what the panel can show.
+		 *
+		 * At the display ratio a 1115 x 483 panel drew 2230 x 966 with 4x MSAA,
+		 * which is 8.6 million samples a frame for a figure in the middle of an
+		 * empty grid, and ten times the work of the globe on the home page. A
+		 * panel of this size reads the same at 1.25, and a phone never reaches
+		 * the cap at all.
+		 */
+		renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 1.25));
 		renderer.setClearColor(stage.backdrop, 1);
 		renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
@@ -326,6 +335,17 @@ export class ThreeTileComponent extends TechTileBase {
 		const spin = { y: THREE_FIGURES[0]!.spin };
 		let frame = 0;
 		const loop = (): void => {
+			/*
+			 * A frame nobody is looking at is the whole cost of this tile:
+			 * measured in production the page ran at 3 frames per second with
+			 * the laboratory scrolled out of view, because this loop was still
+			 * drawing a 1115 x 483 buffer. The frame is skipped while the tile
+			 * is out of view; the empty callback costs nothing.
+			 */
+			if (!this.visible()) {
+				frame = requestAnimationFrame(loop);
+				return;
+			}
 			if (activeScene === 'particles') {
 				particles.step();
 			} else {
@@ -337,6 +357,7 @@ export class ThreeTileComponent extends TechTileBase {
 			frame = requestAnimationFrame(loop);
 		};
 		frame = requestAnimationFrame(loop);
+		this.watchVisibility();
 
 		this.track(() => {
 			cancelAnimationFrame(frame);

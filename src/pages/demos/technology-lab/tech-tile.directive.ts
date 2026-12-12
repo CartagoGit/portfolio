@@ -1,4 +1,11 @@
-import { Directive, input, type OnDestroy, signal } from '@angular/core';
+import {
+	Directive,
+	ElementRef,
+	inject,
+	input,
+	type OnDestroy,
+	signal,
+} from '@angular/core';
 
 /** The state a tile reports while its library boots. */
 export type ITechTileStatus = 'loading' | 'ready' | 'failed';
@@ -22,12 +29,59 @@ export abstract class TechTileBase implements OnDestroy {
 	readonly status = signal<ITechTileStatus>('loading');
 	/** Why the library failed, when the browser gave a reason. */
 	readonly failure = signal('');
+	/**
+	 * Whether the tile is on screen and the tab is in front.
+	 *
+	 * A tile that keeps drawing while the visitor is somewhere else is the
+	 * whole cost of this route: measured in production, the page ran at 3
+	 * frames per second with the laboratory scrolled out of view and at 2.5
+	 * with the tab hidden, because the WebGL tile was still rendering a
+	 * 1115 x 483 buffer nobody was looking at. A render loop reads this and
+	 * skips the frame.
+	 */
+	readonly visible = signal(true);
+
+	private _onScreen = true;
+	private readonly _hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
 
 	private readonly _disposers: Array<() => void> = [];
 	private _destroyed = false;
 
 	protected get destroyed(): boolean {
 		return this._destroyed;
+	}
+
+	/**
+	 * Starts watching whether the tile is on screen and the tab in front.
+	 *
+	 * Called once the surface exists, because the tile's own element is what
+	 * the observer watches.
+	 */
+	protected watchVisibility(onChange?: (visible: boolean) => void): void {
+		if (typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const entry = entries.at(-1);
+				if (entry) this._onScreen = entry.isIntersecting;
+				this._syncVisibility(onChange);
+			},
+			{ rootMargin: '120px' },
+		);
+		observer.observe(this._hostElement.nativeElement);
+		this.track(() => observer.disconnect());
+
+		const onVisibility = (): void => this._syncVisibility(onChange);
+		document.addEventListener('visibilitychange', onVisibility);
+		this.track(() =>
+			document.removeEventListener('visibilitychange', onVisibility),
+		);
+	}
+
+	private _syncVisibility(onChange?: (visible: boolean) => void): void {
+		const next = this._onScreen && !document.hidden;
+		if (next === this.visible()) return;
+		this.visible.set(next);
+		onChange?.(next);
 	}
 
 	/** Registers a cleanup callback; runs at once when the tile is already gone. */

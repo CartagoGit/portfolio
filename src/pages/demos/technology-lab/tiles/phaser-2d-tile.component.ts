@@ -470,6 +470,15 @@ export class Phaser2dTileComponent extends TechTileBase {
 			});
 			this._start = (): void => scene.begin();
 			this.track(() => game.destroy(true));
+			/*
+			 * Phaser owns the loop, so the tile puts it to sleep while it is out
+			 * of view. A game that keeps stepping for nobody is what made this
+			 * route run at 3 frames per second with the laboratory scrolled away.
+			 */
+			this.watchVisibility((visible) => {
+				if (visible) game.loop.wake();
+				else game.loop.sleep();
+			});
 			this.markReady();
 		} catch (reason) {
 			if (this.destroyed) return;
