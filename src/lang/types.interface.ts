@@ -472,6 +472,15 @@ export interface ITranslationMap {
 			techLabThreeIcosahedron: string;
 			techLabThreeTorus: string;
 			techLabThreeDodecahedron: string;
+			techLabThreeSceneFigures: string;
+			techLabThreeSceneMaterials: string;
+			techLabThreeSceneParticles: string;
+			techLabThreeMaterialGroup: string;
+			techLabThreeMaterialMetal: string;
+			techLabThreeMaterialGlass: string;
+			techLabThreeMaterialClay: string;
+			techLabThreeMaterialNeon: string;
+			techLabThreeMaterialWireframe: string;
 			gameState: string;
 			gameStatusAria: string;
 			gameRestart: string;
@@ -479,6 +488,7 @@ export interface ITranslationMap {
 			gameDraws: string;
 			gameRange: string;
 			techLabHintOrbit: string;
+			techLabHintParticles: string;
 			techLabHintScrub: string;
 			techLabGsapKicker: string;
 			techLabGsapTitle: string;
