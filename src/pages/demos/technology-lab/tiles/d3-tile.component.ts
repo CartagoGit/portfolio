@@ -71,8 +71,18 @@ interface ID3TreeDatum {
 	readonly children?: readonly ID3TreeDatum[];
 }
 
+/** One group of the graph, with the key of its label. */
+interface ID3Group {
+	readonly id: string;
+	readonly labelKey: string;
+}
+
 /** The three groups of the graph. */
-const GROUPS: readonly string[] = ['core', 'interface', 'data'] as const;
+const GROUPS: readonly ID3Group[] = [
+	{ id: 'core', labelKey: 'pages.demos.techLabD3GroupCore' },
+	{ id: 'interface', labelKey: 'pages.demos.techLabD3GroupInterface' },
+	{ id: 'data', labelKey: 'pages.demos.techLabD3GroupData' },
+] as const;
 
 /** The nodes of the graph: a small front-end and what it depends on. */
 const NODES: readonly ID3Node[] = [
@@ -158,12 +168,12 @@ const LINKS: readonly ID3Link[] = [
 					class="tech-tile__choices"
 					role="group"
 					[attr.aria-label]="'pages.demos.techLabD3Filter' | translate">
-					@for (group of groups; track group) {
+					@for (group of groups; track group.id) {
 						<button
 							type="button"
-							[attr.aria-pressed]="filter() === group"
-							(click)="toggleFilter(group)">
-							{{ ('pages.demos.techLabD3Group' + group) | translate }}
+							[attr.aria-pressed]="filter() === group.id"
+							(click)="toggleFilter(group.id)">
+							{{ group.labelKey | translate }}
 						</button>
 					}
 				</div>
@@ -250,7 +260,7 @@ export class D3TileComponent extends TechTileBase {
 			const root = select(svg);
 
 			const colour = scaleOrdinal<string, string>()
-				.domain([...GROUPS])
+				.domain(GROUPS.map(({ id }) => id))
 				.range([palette.cyan, palette.lime, palette.ice]);
 
 			/*
@@ -391,7 +401,7 @@ export class D3TileComponent extends TechTileBase {
 				name: 'app',
 				group: '',
 				weight: 0,
-				children: GROUPS.map((group) => ({
+				children: GROUPS.map(({ id: group }) => ({
 					name: group,
 					group,
 					weight: 0,
