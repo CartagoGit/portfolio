@@ -8,9 +8,6 @@ export const tr: ISecondaryLocalePack = {
 				eyebrow: '01 / Projeler',
 				pinnedLabel: 'Sabitlenen proje',
 				exploreRepo: 'Depoyu incele',
-				mcpNumber: '01 — Ajan altyapısı',
-				mcpDescription: 'Her projeye tekrarlanabilir ajan akışları için somut yetenekler sağlayan bir MCP sunucusu ve eklenti sistemi.',
-				mcpBullets: '62 yetenek|Eklenti mimarisi|CLI + CI kontrolleri',
 				quickmodelNumber: '02 — TypeScript mimarisi',
 				quickmodelDescription: 'Açık sözleşmelere ve güvenilir veri sınırlarına odaklanan bir TypeScript modelleme ve serileştirme kitaplığı.',
 				quickmodelBullets: 'Tip güvenli modeller|Serileştirme|Geliştirici deneyimi',
@@ -430,7 +427,7 @@ export const tr: ISecondaryLocalePack = {
 		content: {
 			projects: {
 				overview: { detail: 'Yapılandırılmış ajan iş akışları için izole edilmiş yetenekler sunan projeden bağımsız MCP sunucusu.', status: 'Açık kaynak · CLI + MCP sunucusu' },
-				workflows: { detail: 'Postman, Bruno, Insomnia, HAR, OpenAPI ve cURL dışa aktarımlarıyla statik API kaynağı keşfi.', status: 'Herkese açık depo · çok formatlı dışa aktarım' },
+				documents: { detail: 'Dilinizden gerçek CSS ile gerçek PDF’ler. C ABI arkasında tek bir Rust çekirdeği ve her dil için ince bağdaştırıcılar: HTML ve CSS’ten belgeyi işleme, birleştirme, bölme ve kompoze etme — sunucu, daemon ya da şablon dili olmadan.', status: 'Çalışan ön-alfa · herkese açık depo' }, workflows: { detail: 'Postman, Bruno, Insomnia, HAR, OpenAPI ve cURL dışa aktarımlarıyla statik API kaynağı keşfi.', status: 'Herkese açık depo · çok formatlı dışa aktarım' },
 				quality: { detail: 'Kapsamlı test yüzeyiyle SOLID modelleme, dönüştürme ve doğrulama bağdaştırıcıları.', status: 'Açık kaynak · test edilmiş kitaplık' },
 				mobile: { detail: 'Teslimden önce anahtarları ve ortam dosyalarını şifrelemek için yayımlanmış TypeScript paketi.', status: 'Yayımlanmış paket · herkese açık CLI' },
 				tooling: { detail: 'Gerçek kâğıt için ayarlanmış baskı düzenine sahip, Zod ile doğrulanan iki dilli CV uygulaması.', status: 'Canlı demo · baskıya hazır' },
@@ -442,7 +439,7 @@ export const tr: ISecondaryLocalePack = {
 				mobile: { eyebrow: '03 / Mobil teslim', title: 'Tek ürün, daha çok yüzey.', detail: 'Dokunma, dar alan ve yayınlanmaya hazır Android teslimi için tasarlanmış web akışları.', proof: 'Web + Android operasyonel teslimi', example: 'Duyarlı web yolculukları, masaüstü arayüzünü yalnızca küçültmeden Capacitor ile Android’e taşınabilir.' },
 				quality: { eyebrow: '04 / Test ve kalite', title: 'Güven bir özelliktir.', detail: 'Odaklı test piramidi, semantik HTML ve performans bütçeleri ürün büyürken güvenilirliği korur.', proof: 'Birim → entegrasyon → güvenilir sürümler', example: 'Birim kapıları, tarayıcı smoke testleri, odak kontrolleri ve üretim/SSR derlemeleri kullanıcıya ulaşan durumları doğrular.' },
 				systems: { eyebrow: '05 / Tasarım sistemleri', title: 'Tutarlı, tekrarcı değil.', detail: 'Esnek ilkeller, her ekranı aynı şablona dönüştürmeden yeniden kullanılabilir ve erişilebilir arayüzler oluşturur.', proof: 'Yeniden kullanılabilir UI kalıpları · durumlar · duyarlı kurallar', example: 'Tokenlar, kart sözleşmeleri ve ortak hareket ilkelleri yolları klonlamadan tutarlı tutar.' },
-				tooling: { eyebrow: '06 / Geliştirici araçları', title: 'Frontend’in bir makine dairesi vardır.', detail: 'Tipli sözleşmeler, CLI’lar ve MCP araçları tekrarlanan mühendisliği güvenilir akışlara dönüştürür.', proof: 'DelendAI · QuickModel · Keyer', example: 'DelendAI, QuickModel ve Keyer tekrarlı işi tipli ve incelenebilir CLI ile MCP akışlarına dönüştürür.' },
+				tooling: { eyebrow: '06 / Geliştirici araçları', title: 'Frontend’in bir makine dairesi vardır.', detail: 'Tipli sözleşmeler, CLI’lar ve MCP araçları tekrarlanan mühendisliği güvenilir akışlara dönüştürür.', proof: 'YamPdf · QuickModel · Keyer', example: 'YamPdf, QuickModel ve Keyer tekrarlı işi tipli ve incelenebilir CLI ile MCP akışlarına dönüştürür.' },
 			},
 			dockerImages: {
 				nodebun: { status: 'Bakımda · 2026 güncellendi', purpose: 'Node.js, Bun, npm, fnm ve zsh içeren tekrarlanabilir JavaScript geliştirme imajı.' },
@@ -458,7 +455,7 @@ export const tr: ISecondaryLocalePack = {
 				'docker-hub': 'Tekrarlanabilir geliştirme ve dağıtım için herkese açık konteyner imajları.',
 				npm: 'Gerçek kullanım için yayımlanmış TypeScript paketleri ve komut satırı araçları.',
 				delendai: 'Açık ajan yeteneklerine sahip MCP sunucusu ve eklenti sistemi.',
-				tanit: 'Backend çerçevelerinde taşınabilir dışa aktarımlı statik API keşfi.',
+				yampdf: 'Dilinizden gerçek CSS ile gerçek PDF’ler: sunucu ve şablon dili olmadan belge işleme, birleştirme ve kompoze etme.', tanit: 'Backend çerçevelerinde taşınabilir dışa aktarımlı statik API keşfi.',
 				quickmodel: 'SOLID dönüştürme bağdaştırıcıları etrafında tipli serileştirme ve doğrulama.',
 				'print-cv': 'Doğrulama, testler ve düşünülmüş kâğıt düzenine sahip iki dilli Vue CV oluşturucu.',
 				'steam-keys': 'Özel oyun anahtarı kayıtları için yerel öncelikli masaüstü yöneticisi.',
@@ -468,8 +465,8 @@ export const tr: ISecondaryLocalePack = {
 				frontend: 'Baskıya güvenli bir Vue CV ve bu zoneless Angular portfolyo; bileşen durumu, tipografi ve teslim kısıtlarını gösterir.',
 				mobile: 'Daraltılmış monitör ve yerel masaüstü akışı dokunma boyutlarını, çevrimdışı durumu ve platform sınırlarını kapsar.',
 				quality: 'QuickModel’in dönüşüm matrisi ile Print CV’nin uçtan uca yüzeyi, sözleşme ve testlerin tek kalite kapısını nasıl paylaştığını gösterir.',
-				tooling: 'DelendAI tipli MCP yeteneklerini açarken Keyer odaklı bir şifreleme CLI’ı yayımlar.',
-				systems: 'DelendAI eklenti sınırları ve QuickModel bağdaştırıcıları sahiplik, bileşim ve test edilebilir hata çizgilerini gösterir.',
+				tooling: 'YamPdf tipli MCP yeteneklerini açarken Keyer odaklı bir şifreleme CLI’ı yayımlar.',
+				systems: 'YamPdf eklenti sınırları ve QuickModel bağdaştırıcıları sahiplik, bileşim ve test edilebilir hata çizgilerini gösterir.',
 				backend: 'Tanit taşınabilir API sözleşmelerini dışa aktarırken Keyer sır yönetimini küçük bir herkese açık pakette izole eder.',
 			},
 			terms: {

@@ -42,7 +42,13 @@ export type IPlaygroundStep = 'discover' | 'model' | 'build' | 'verify';
 export type ICapabilityId =
 	'product' | 'architecture' | 'mobile' | 'quality' | 'systems' | 'tooling';
 export type IHeroPanelId =
-	'overview' | 'workflows' | 'quality' | 'mobile' | 'tooling' | 'delivery';
+	| 'overview'
+	| 'documents'
+	| 'workflows'
+	| 'quality'
+	| 'mobile'
+	| 'tooling'
+	| 'delivery';
 export type ITelemetryId = 'product' | 'quality' | 'delivery';
 export type IChartType =
 	'bars'

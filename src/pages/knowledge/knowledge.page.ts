@@ -74,7 +74,7 @@ const KNOWLEDGE_AREAS: readonly IKnowledgeArea[] = [
 		detailKey: 'pages.knowledge.tileToolingDetail',
 		iconPath: 'M3 4h18v16H3V4Zm3 3 4 4-4 4v-3l1-1-1-1V7Zm7 8h5v2h-5v-2Z',
 		exampleKey: 'content.knowledgeExamples.tooling',
-		projects: [publicProject('overview'), publicProject('mobile')],
+		projects: [publicProject('documents'), publicProject('mobile')],
 	},
 	{
 		id: 'systems',
@@ -83,7 +83,7 @@ const KNOWLEDGE_AREAS: readonly IKnowledgeArea[] = [
 		detailKey: 'pages.knowledge.tileSystemsDetail',
 		iconPath: 'M12 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM5 16a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM10.5 8.5 6.2 16m7.3-7.5 4.3 7.5M8 19h8',
 		exampleKey: 'content.knowledgeExamples.systems',
-		projects: [publicProject('overview'), publicProject('quality')],
+		projects: [publicProject('documents'), publicProject('quality')],
 	},
 	{
 		id: 'backend',

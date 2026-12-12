@@ -2,6 +2,15 @@
 
 Assets are owned by domain under `brand/`, `games/`, `globe/` and `profile/`. UI marks remain under `public/icons/` and are never duplicated as raster artwork.
 
+## YamPdf mark
+
+- `icons/projects/yampdf.webp` derives from the official logotype of the YamPdf
+  project (`assets/branding/logo.png` in `CartagoGit/yampdf`).
+- Creator/source: the YamPdf project, owned by the same author as this portfolio.
+- License: the project's own asset, used here to identify the project.
+- Local changes: trimmed to its opaque bounds, resized to 256 × 256 and converted
+  to WebP.
+
 ## Earth texture without prominent clouds
 
 - `globe/earth-blue-marble-4k.webp` derives from **“Whole world - land and oceans.jpg”** (8192×4096).

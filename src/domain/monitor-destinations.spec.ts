@@ -41,7 +41,7 @@ describe('monitor destinations', () => {
 	});
 
 	it('uses the same curated project importance order in every home surface', () => {
-		const expected = ['DelendAI', 'Tanit', 'QuickModel', 'Print CV', 'Steam Keys', 'Keyer'];
+		const expected = ['YamPdf', 'Tanit', 'QuickModel', 'Print CV', 'Steam Keys', 'Keyer'];
 		expect(HERO_PANELS.map(({ label }) => label)).toEqual(expected);
 		expect(
 			PUBLIC_LINKS.filter(({ group }) => group === 'project').map(({ label }) =>
@@ -63,7 +63,7 @@ describe('monitor destinations', () => {
 			expect(new Set(hrefs).size, project.label).toBe(hrefs.length);
 		}
 		expect(monitorDestinations({
-			kind: 'project', label: 'DelendAI', detail: '', stack: [],
+			kind: 'project', label: 'YamPdf', detail: '', stack: [],
 		}).some(({ kind }) => kind === 'website')).toBe(false);
 		expect(monitorDestinations({
 			kind: 'project', label: 'Tanit', detail: '', stack: [],

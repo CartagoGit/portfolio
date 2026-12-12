@@ -191,12 +191,6 @@ export const es: ITranslationMap = {
 				'Proyectos de código abierto que mejor representan el foco técnico.',
 			pinnedLabel: 'Proyecto destacado',
 			exploreRepo: 'Explorar repositorio',
-			mcpNumber: '01 — Infraestructura de agentes',
-			mcpTitle: 'DelendAI',
-			mcpDescription:
-				'Un servidor MCP y sistema de plugins que da a cada proyecto capacidades concretas para flujos de agentes reproducibles.',
-			mcpBullets:
-				'62 capacidades|Arquitectura de plugins|CLI + controles CI',
 			quickmodelNumber: '02 — Arquitectura TypeScript',
 			quickmodelTitle: 'QuickModel',
 			quickmodelDescription:
@@ -442,7 +436,6 @@ export const es: ITranslationMap = {
 			capabilityToolingTitle: 'El frontend tiene una sala de máquinas.',
 			capabilityToolingDetail:
 				'Contratos tipados, CLIs y herramientas MCP convierten el trabajo repetido en flujos fiables para equipos y agentes.',
-			capabilityToolingProof: 'DelendAI · QuickModel · Keyer',
 			experienceEyebrow: '04 / Experiencia profesional',
 			experienceTitleLead: 'Flujos complejos,',
 			experienceTitleEmphasis: 'entregados en silencio.',

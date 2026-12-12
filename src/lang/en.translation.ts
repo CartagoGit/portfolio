@@ -190,11 +190,6 @@ export const en: ITranslationMap = {
 				'Open-source projects that best represent the technical focus.',
 			pinnedLabel: 'Pinned project',
 			exploreRepo: 'Explore repository',
-			mcpNumber: '01 — Agent infrastructure',
-			mcpTitle: 'DelendAI',
-			mcpDescription:
-				'An MCP server and plugin system that gives each project concrete capabilities for reproducible agent workflows.',
-			mcpBullets: '62 capabilities|Plugin architecture|CLI + CI gates',
 			quickmodelNumber: '02 — TypeScript architecture',
 			quickmodelTitle: 'QuickModel',
 			quickmodelDescription:
@@ -439,7 +434,6 @@ export const en: ITranslationMap = {
 			capabilityToolingTitle: 'The frontend has an engine room.',
 			capabilityToolingDetail:
 				'Typed contracts, CLIs and MCP tooling turn repeated engineering work into dependable workflows for teams and agents.',
-			capabilityToolingProof: 'DelendAI · QuickModel · Keyer',
 			experienceEyebrow: '04 / Professional experience',
 			experienceTitleLead: 'Complex workflows,',
 			experienceTitleEmphasis: 'quietly delivered.',

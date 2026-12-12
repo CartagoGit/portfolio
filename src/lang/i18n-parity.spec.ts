@@ -271,6 +271,7 @@ describe('i18n parity', () => {
 		(_id, map) => {
 			expect(Object.keys(map.content.projects).sort()).toEqual([
 				'delivery',
+				'documents',
 				'mobile',
 				'overview',
 				'quality',

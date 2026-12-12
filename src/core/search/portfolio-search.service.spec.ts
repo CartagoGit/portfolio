@@ -12,7 +12,7 @@ describe('PortfolioSearchService', () => {
 		const kinds = new Set(service.search('Angular').map(({ kind }) => kind));
 		expect(kinds.has('technology')).toBe(true);
 		expect(service.search('Tetris').some(({ kind, label }) => kind === 'demo' && label === 'Tetris')).toBe(true);
-		expect(service.search('DelendAI').some(({ kind, page }) => kind === 'project' && page === 'work')).toBe(true);
+		expect(service.search('YamPdf').some(({ kind, page }) => kind === 'project' && page === 'work')).toBe(true);
 	});
 
 	it('searches localized content and returns bounded useful snippets', () => {

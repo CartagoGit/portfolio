@@ -52,8 +52,20 @@ import type {
 	ITelemetry,
 } from './types.interface';
 
+/*
+ * DELENDAI-BLOCKED (2026-12-12)
+ *
+ * GitHub has blocked the DelendAI repository for reasons it has not
+ * explained, so the portfolio must not link to it or list it as a project.
+ * Every DelendAI entry in this file, in `monitor-destinations.helper.ts`, in
+ * `approach.page.*` and in `src/lang/**` is commented out behind this marker.
+ *
+ * To bring it back: uncomment every block marked DELENDAI-BLOCKED. The order
+ * below is the one to restore — DelendAI first, YamPdf second.
+ */
 const CURATED_PROJECT_ORDER = [
-	'DelendAI',
+	// DELENDAI-BLOCKED: 'DelendAI',
+	'YamPdf',
 	'Tanit',
 	'QuickModel',
 	'Print CV',
@@ -97,12 +109,23 @@ const PUBLIC_LINK_ITEMS: readonly IPublicLink[] = [
 		color: '#cb3837',
 		detail: 'Published TypeScript packages and command-line tooling delivered for real use.',
 	},
+	/*
+	 * DELENDAI-BLOCKED: uncomment when the repository is public again.
+	 *
+	 * {
+	 * 	label: 'DelendAI',
+	 * 	href: 'https://github.com/CartagoGit/delendai',
+	 * 	group: 'project',
+	 * 	imageSrc: '/icons/delendai.svg',
+	 * 	detail: 'MCP server and plugin system for structured agent workflows with explicit capabilities.',
+	 * },
+	 */
 	{
-		label: 'DelendAI',
-		href: 'https://github.com/CartagoGit/delendai',
+		label: 'YamPdf',
+		href: 'https://github.com/CartagoGit/yampdf',
 		group: 'project',
-		imageSrc: '/icons/delendai.svg',
-		detail: 'MCP server and plugin system for structured agent workflows with explicit capabilities.',
+		imageSrc: '/icons/projects/yampdf.webp',
+		detail: 'Real PDFs from your language, with real CSS: render, merge and compose documents from HTML and CSS, with no server and no template language.',
 	},
 	{
 		label: 'API Source Tanit',
@@ -149,17 +172,34 @@ export const PUBLIC_LINKS: readonly IPublicLink[] = Object.freeze([
 ]);
 
 const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
+	/*
+	 * DELENDAI-BLOCKED: uncomment when the repository is public again. The
+	 * panel id is `overview` and its copy stays in `content.projects.overview`.
+	 *
+	 * {
+	 * 	id: 'overview',
+	 * 	label: 'DelendAI',
+	 * 	metric: 'MCP',
+	 * 	detail: 'A project-agnostic MCP server that exposes isolated capabilities for structured agent workflows.',
+	 * 	status: 'Open source · CLI + MCP server',
+	 * 	stack: ['TypeScript', 'MCP', 'Plugins', 'CI'],
+	 * 	iconPath: siModelcontextprotocol.path,
+	 * 	color: '#32c8ff',
+	 * 	iconAsset: '/icons/delendai.svg',
+	 * 	href: 'https://github.com/CartagoGit/DelendAI',
+	 * },
+	 */
 	{
-		id: 'overview',
-		label: 'DelendAI',
-		metric: 'MCP',
-		detail: 'A project-agnostic MCP server that exposes isolated capabilities for structured agent workflows.',
-		status: 'Open source · CLI + MCP server',
-		stack: ['TypeScript', 'MCP', 'Plugins', 'CI'],
-		iconPath: siModelcontextprotocol.path,
-		color: '#32c8ff',
-		iconAsset: '/icons/delendai.svg',
-		href: 'https://github.com/CartagoGit/DelendAI',
+		id: 'documents',
+		label: 'YamPdf',
+		metric: 'PDF',
+		detail: 'Real PDFs from your language, with real CSS. One Rust core behind a C ABI, with thin adapters per language: render, merge, split and compose documents from HTML and CSS, with no server, no daemon and no template language.',
+		status: 'Working pre-alpha · public repository',
+		stack: ['TypeScript', 'CLI', 'MCP', 'Docker'],
+		iconPath: siTypescript.path,
+		color: '#8b5cf6',
+		iconAsset: '/icons/projects/yampdf.webp',
+		href: 'https://github.com/CartagoGit/yampdf',
 	},
 	{
 		id: 'workflows',
@@ -294,7 +334,8 @@ const TECHNOLOGY_DESCRIPTIONS: Readonly<
 > = {
 	Angular: 'Framework for typed standalone applications. It structures this portfolio, its lazy routes, SSR and signal-driven interaction state.',
 	'Angular Material': 'Accessible component primitives for complex product screens. I use its design-system patterns for dense forms, tables and keyboard-ready controls.',
-	Bun: 'Fast JavaScript runtime and package manager for TypeScript CLIs, tests and local scripts. It powers the portfolio and DelendAI validation workflows.',
+	// DELENDAI-BLOCKED: restore 'It powers the portfolio and DelendAI validation workflows.'
+	Bun: 'Fast JavaScript runtime and package manager for TypeScript CLIs, tests and local scripts. It powers the portfolio and YamPdf validation workflows.',
 	Capacitor: 'Bridge that packages web code as native Android/iOS applications. I use it when an operational web workflow also needs device APIs and store delivery.',
 	Claude: 'Language-model assistant used in agentic development experiments and structured reviews. It is an external collaboration tool, not a portfolio runtime dependency.',
 	Docker: 'Container packaging for reproducible environments and delivery. Public images and commands appear in the Docker catalogue to make setup repeatable.',
@@ -312,7 +353,8 @@ const TECHNOLOGY_DESCRIPTIONS: Readonly<
 	Kotlin: 'Typed JVM/Android language for native integrations and backend-adjacent work. It complements Ionic applications when platform code belongs outside TypeScript.',
 	Linux: 'Primary development and deployment environment for the portfolio toolchain. It anchors shell automation, containers, permissions and reproducible builds.',
 	MiniMax: 'Multimodal AI platform evaluated for text, image and media generation experiments. It is documented as an external creation tool, not bundled in the client.',
-	'Model Context Protocol': 'Standard for exposing typed tools, resources and prompts to agents. DelendAI uses it to isolate capabilities and report public, structured errors.',
+	// DELENDAI-BLOCKED: restore 'DelendAI uses it to isolate capabilities and report public, structured errors.'
+	'Model Context Protocol': 'Standard for exposing typed tools, resources and prompts to agents. YamPdf uses it to expose its operation catalogue to an agent without leaving the machine.',
 	MongoDB: 'Document database for product data with evolving schemas. It is useful when aggregate-shaped operational records benefit from flexible persistence.',
 	Mongoose: 'Typed application layer over MongoDB for schemas, validation and persistence queries. It keeps Node services from scattering ad hoc document rules.',
 	NestJS: 'Structured Node backend framework with modules, dependency injection and validation. It fits APIs that share typed contracts with Angular and MCP tooling.',
@@ -406,7 +448,8 @@ export const CAPABILITIES: readonly ICapability[] = [
 		title: 'The frontend has an engine room.',
 		detail: 'Typed contracts, CLIs and MCP tooling turn repeated engineering work into dependable workflows for teams and agents.',
 		tools: ['TypeScript', 'MCP', 'Docker'],
-		proof: 'DelendAI · QuickModel · Keyer',
+		// DELENDAI-BLOCKED: restore 'DelendAI · QuickModel · Keyer'
+		proof: 'YamPdf · QuickModel · Keyer',
 	},
 ];
 

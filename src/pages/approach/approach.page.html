@@ -107,7 +107,8 @@
 					}
 					@case ('tooling') {
 						<div class="approach-page__terminal" [attr.data-step]="interactionStep()">
-							<code>$ delendai verify --scope=portfolio</code>
+							<!-- DELENDAI-BLOCKED: restore `$ delendai verify --scope=portfolio` when the repository is public again. -->
+							<code>$ bun run release:check</code>
 							@for (line of ['resolve', 'typecheck', 'test', 'publish-ready']; track line; let index = $index) {
 								<span [class.is-complete]="interactionStep() > index">{{ line }}</span>
 							}

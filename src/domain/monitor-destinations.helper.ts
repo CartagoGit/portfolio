@@ -36,10 +36,19 @@ const fromSource = (
 const PROJECT_DESTINATIONS: Readonly<
 	Record<string, readonly IMonitorDestination[]>
 > = {
-	DelendAI: [
-		destination('documentation', 'docs/delendai', 'https://github.com/CartagoGit/DelendAI/blob/develop/docs/delendai/README.md'),
-		destination('repository', 'CartagoGit/DelendAI', 'https://github.com/CartagoGit/DelendAI'),
-		destination('release', 'CartagoGit/DelendAI/releases', 'https://github.com/CartagoGit/DelendAI/releases'),
+	/*
+	 * DELENDAI-BLOCKED: uncomment when the repository is public again.
+	 *
+	 * DelendAI: [
+	 * 	destination('documentation', 'docs/delendai', 'https://github.com/CartagoGit/DelendAI/blob/develop/docs/delendai/README.md'),
+	 * 	destination('repository', 'CartagoGit/DelendAI', 'https://github.com/CartagoGit/DelendAI'),
+	 * 	destination('release', 'CartagoGit/DelendAI/releases', 'https://github.com/CartagoGit/DelendAI/releases'),
+	 * ],
+	 */
+	YamPdf: [
+		destination('repository', 'CartagoGit/yampdf', 'https://github.com/CartagoGit/yampdf'),
+		destination('documentation', 'yampdf / PLAN.md', 'https://github.com/CartagoGit/yampdf/blob/develop/docs/planning/PLAN.md'),
+		destination('release', 'CartagoGit/yampdf/releases', 'https://github.com/CartagoGit/yampdf/releases'),
 	],
 	Tanit: [
 		destination('repository', 'CartagoGit/api-source-tanit', 'https://github.com/CartagoGit/api-source-tanit'),

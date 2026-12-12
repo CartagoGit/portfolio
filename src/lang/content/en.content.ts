@@ -6,7 +6,7 @@ export const contentEn: ITranslationMap['content'] = {
 			detail: 'A project-agnostic MCP server that exposes isolated capabilities for structured agent workflows.',
 			status: 'Open source · CLI + MCP server',
 		},
-		workflows: {
+		documents: { detail: 'Real PDFs from your language, with real CSS. One Rust core behind a C ABI, with thin adapters per language: render, merge, split and compose documents from HTML and CSS, with no server, no daemon and no template language.', status: 'Working pre-alpha · public repository' }, workflows: {
 			detail: 'Static API source discovery with exports for Postman, Bruno, Insomnia, HAR, OpenAPI and cURL.',
 			status: 'Public repository · multi-format exports',
 		},
@@ -67,16 +67,16 @@ export const contentEn: ITranslationMap['content'] = {
 			eyebrow: '06 / Developer tooling',
 			title: 'The frontend has an engine room.',
 			detail: 'Typed contracts, CLIs and MCP tooling turn repeated engineering work into dependable workflows.',
-			proof: 'DelendAI · QuickModel · Keyer',
-			example: 'DelendAI, QuickModel and Keyer turn repeated work into typed, reviewable CLI and MCP workflows.',
+			proof: 'YamPdf · QuickModel · Keyer',
+			example: 'YamPdf, QuickModel and Keyer turn repeated work into typed, reviewable CLI and MCP workflows.',
 		},
 	},
 	knowledgeExamples: {
 		frontend: 'A print-safe Vue CV and this zoneless Angular portfolio show component state, typography and delivery constraints.',
 		mobile: 'The constrained monitor and a local-first desktop workflow cover touch sizing, offline state and platform boundaries.',
 		quality: 'QuickModel’s transformation matrix and Print CV’s end-to-end surface show how contracts and tests share one quality gate.',
-		tooling: 'DelendAI exposes typed MCP capabilities while Keyer publishes a focused encryption CLI.',
-		systems: 'DelendAI plugin boundaries and QuickModel adapters demonstrate ownership, composition and testable fault lines.',
+		tooling: 'YamPdf exposes typed MCP capabilities while Keyer publishes a focused encryption CLI.',
+		systems: 'YamPdf plugin boundaries and QuickModel adapters demonstrate ownership, composition and testable fault lines.',
 		backend: 'Tanit exports portable API contracts while Keyer isolates secret handling in a small public package.',
 	},
 	dockerImages: {
@@ -111,7 +111,7 @@ export const contentEn: ITranslationMap['content'] = {
 		'docker-hub': 'Public container images for reproducible development and deployment.',
 		npm: 'Published TypeScript packages and command-line tooling for real use.',
 		delendai: 'MCP server and plugin system with explicit agent capabilities.',
-		tanit: 'Static API discovery across backend frameworks with portable exports.',
+		yampdf: 'Real PDFs from your language, with real CSS: render, merge and compose documents, with no server and no template language.', tanit: 'Static API discovery across backend frameworks with portable exports.',
 		quickmodel: 'Typed serialization and validation around SOLID transformation adapters.',
 		'print-cv': 'Bilingual Vue CV builder with validation, tests and a deliberate paper layout.',
 		'steam-keys': 'Local-first desktop manager for private game-key records.',

@@ -3,7 +3,7 @@ import type { ITranslationMap } from '../types.interface';
 export const contentEs: ITranslationMap['content'] = {
 	projects: {
 		overview: { detail: 'Servidor MCP agnóstico al proyecto que expone capacidades aisladas para flujos estructurados de agentes.', status: 'Código abierto · CLI + servidor MCP' },
-		workflows: { detail: 'Descubrimiento estático de fuentes API con exportación a Postman, Bruno, Insomnia, HAR, OpenAPI y cURL.', status: 'Repositorio público · exportación multiformato' },
+		documents: { detail: 'PDF reales desde tu lenguaje, con CSS real. Un núcleo Rust tras una ABI de C, con adaptadores finos por lenguaje: renderiza, une, divide y compone documentos a partir de HTML y CSS, sin servidor, sin demonio y sin lenguaje de plantillas.', status: 'Pre-alfa funcional · repositorio público' }, workflows: { detail: 'Descubrimiento estático de fuentes API con exportación a Postman, Bruno, Insomnia, HAR, OpenAPI y cURL.', status: 'Repositorio público · exportación multiformato' },
 		quality: { detail: 'Adaptadores SOLID de modelado, transformación y validación con una superficie de pruebas exhaustiva.', status: 'Código abierto · librería probada' },
 		mobile: { detail: 'Paquete TypeScript publicado para cifrar claves y archivos de entorno antes de la entrega.', status: 'Paquete publicado · CLI pública' },
 		tooling: { detail: 'Aplicación de CV bilingüe validada con Zod y maquetación preparada para papel real.', status: 'Demo activa · lista para imprimir' },
@@ -15,14 +15,14 @@ export const contentEs: ITranslationMap['content'] = {
 		mobile: { eyebrow: '03 / Entrega móvil', title: 'Un producto, más superficies.', detail: 'Flujos web diseñados para touch, espacio limitado y entrega Android lista para publicar.', proof: 'Entrega operacional web + Android', example: 'Los recorridos web adaptables pasan a Android con Capacitor sin limitarse a encoger el escritorio.' },
 		quality: { eyebrow: '04 / Pruebas y calidad', title: 'La confianza es una funcionalidad.', detail: 'Una pirámide de pruebas, HTML semántico y presupuestos de rendimiento mantienen el producto fiable.', proof: 'Unitarias → integración → versiones fiables', example: 'Controles unitarios, prueba rápida de navegador, foco y builds de producción/SSR validan los estados recibidos.' },
 		systems: { eyebrow: '05 / Sistemas de diseño', title: 'Consistente, no repetitivo.', detail: 'Primitivas flexibles convierten un lenguaje visual en interfaces reutilizables sin aplanar cada pantalla.', proof: 'Patrones UI · estados · reglas adaptables', example: 'Tokens, contratos de tarjetas y motion compartido mantienen las rutas coherentes sin clonarlas.' },
-		tooling: { eyebrow: '06 / Herramientas de desarrollo', title: 'El frontend tiene sala de máquinas.', detail: 'Contratos tipados, CLIs y herramientas MCP convierten el trabajo repetido en flujos fiables.', proof: 'DelendAI · QuickModel · Keyer', example: 'DelendAI, QuickModel y Keyer convierten trabajo repetido en flujos CLI y MCP tipados y revisables.' },
+		tooling: { eyebrow: '06 / Herramientas de desarrollo', title: 'El frontend tiene sala de máquinas.', detail: 'Contratos tipados, CLIs y herramientas MCP convierten el trabajo repetido en flujos fiables.', proof: 'YamPdf · QuickModel · Keyer', example: 'YamPdf, QuickModel y Keyer convierten trabajo repetido en flujos CLI y MCP tipados y revisables.' },
 	},
 	knowledgeExamples: {
 		frontend: 'Un CV Vue listo para imprimir y este portfolio Angular zoneless muestran estado de componentes, tipografía y restricciones reales.',
 		mobile: 'Los layouts limitados del monitor y un flujo local de escritorio cubren tamaños táctiles, estado offline y fronteras de plataforma.',
 		quality: 'La matriz de QuickModel y la superficie E2E de Print CV muestran cómo contratos y pruebas comparten un gate.',
-		tooling: 'DelendAI expone capacidades MCP tipadas mientras Keyer publica una CLI de cifrado enfocada.',
-		systems: 'Los límites de plugins de DelendAI y los adaptadores de QuickModel demuestran propiedad, composición y fallos testeables.',
+		tooling: 'YamPdf expone capacidades MCP tipadas mientras Keyer publica una CLI de cifrado enfocada.',
+		systems: 'Los límites de plugins de YamPdf y los adaptadores de QuickModel demuestran propiedad, composición y fallos testeables.',
 		backend: 'Tanit exporta contratos API portables mientras Keyer aísla secretos en un paquete público pequeño.',
 	},
 	dockerImages: {
@@ -39,7 +39,7 @@ export const contentEs: ITranslationMap['content'] = {
 		'docker-hub': 'Imágenes públicas para desarrollo y despliegue reproducibles.',
 		npm: 'Paquetes TypeScript y herramientas CLI publicadas para uso real.',
 		delendai: 'Servidor y sistema de plugins MCP con capacidades explícitas de agente.',
-		tanit: 'Descubrimiento API estático con exportaciones portables.',
+		yampdf: 'PDF reales desde tu lenguaje, con CSS real: renderiza, une y compone documentos, sin servidor ni lenguaje de plantillas.', tanit: 'Descubrimiento API estático con exportaciones portables.',
 		quickmodel: 'Serialización y validación tipadas alrededor de adaptadores SOLID.',
 		'print-cv': 'CV Vue bilingüe con validación, pruebas y layout de impresión deliberado.',
 		'steam-keys': 'Gestor de escritorio local para claves privadas de juegos.',

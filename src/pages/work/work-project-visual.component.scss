@@ -14,6 +14,86 @@
 .work-project-visual {
   position: absolute;
   inset: 0;
+
+/*
+ * YamPdf: imposition.
+ *
+ * The project renders HTML and CSS to real PDF pages and composes them — N-up
+ * imposition with no scaling — so the figure shows the thing it does: loose
+ * pages on the left, a sheet being filled two by two on the right, and a crop
+ * mark where the sheet closes. Every other effect on this page is a static
+ * object with a subtle motion; this one is the operation itself.
+ */
+&__imposition {
+  position: absolute;
+  top: 16%;
+  right: 6%;
+  width: 216px;
+  height: 150px;
+
+  b {
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--project-accent) 58%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    box-shadow: 0 14px 34px color-mix(in srgb, var(--project-accent) 16%, transparent);
+  }
+  /* The crop marks of the sheet: one per corner. */
+  b::before,
+  b::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 0 solid color-mix(in srgb, var(--project-accent) 72%, transparent);
+  }
+  b::before {
+    top: -7px;
+    left: -7px;
+    border-width: 1px 0 0 1px;
+  }
+  b::after {
+    right: -7px;
+    bottom: -7px;
+    border-width: 0 1px 1px 0;
+  }
+
+  /* The four slots of the imposed sheet, filled in reading order. */
+  i {
+    position: absolute;
+    width: 38%;
+    height: 36%;
+    border: 1px dashed color-mix(in srgb, var(--project-accent) 44%, transparent);
+    border-radius: 3px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 5px,
+        color-mix(in srgb, var(--project-accent) 26%, transparent) 6px 7px
+      ),
+      color-mix(in srgb, var(--project-accent) 9%, transparent);
+    opacity: 0;
+    animation: project-impose 5.6s ease-in-out infinite;
+  }
+  i:nth-of-type(1) { top: 9%; left: 9%; animation-delay: 0s; }
+  i:nth-of-type(2) { top: 9%; right: 9%; animation-delay: 1.4s; }
+  i:nth-of-type(3) { bottom: 9%; left: 9%; animation-delay: 2.8s; }
+  i:nth-of-type(4) { right: 9%; bottom: 9%; animation-delay: 4.2s; }
+
+  /* The page travelling from the stack into the sheet. */
+  span {
+    position: absolute;
+    left: -34%;
+    top: 9%;
+    width: 20%;
+    height: 36%;
+    border: 1px solid color-mix(in srgb, var(--project-accent) 70%, transparent);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--surface-2) 90%, transparent);
+    animation: project-sheet-feed 1.4s ease-in-out infinite;
+  }
+}
 }
 
 :host-context(.work-page__card:hover),
@@ -200,6 +280,17 @@
   }
 }
 
+@keyframes project-impose {
+  0%, 6% { opacity: 0; transform: scale(.86); }
+  14%, 78% { opacity: 1; transform: scale(1); }
+  88%, 100% { opacity: 0; transform: scale(.94); }
+}
+@keyframes project-sheet-feed {
+  0% { transform: translate(0, 0) rotate(-9deg); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(190%, 0) rotate(0deg); opacity: 0; }
+}
+
 @keyframes project-orbit { to { transform: rotate(1turn); } }
 @keyframes project-scan { 0%, 100% { transform: translateY(-80%); opacity: 0; } 50% { transform: translateY(80%); opacity: 1; } }
 
@@ -211,6 +302,9 @@
   .work-project-visual__models,
   .work-project-visual__paper,
   .work-project-visual__vault { right: -1rem; transform: scale(.82); }
+  .work-project-visual {
+    &__imposition { right: -1rem; transform: scale(.82); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

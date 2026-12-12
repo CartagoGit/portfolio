@@ -44,7 +44,7 @@ const CAPABILITY_VISUALS: Readonly<Record<ICapabilityId, ICapabilityVisual>> = {
 	},
 	tooling: {
 		iconPath: 'M3 4h18v16H3V4Zm3 3 4 4-4 4v-3l1-1-1-1V7Zm7 8h5v2h-5v-2Z',
-		example: 'DelendAI, QuickModel and Keyer turn repeated engineering work into typed, reviewable CLI and MCP workflows.',
+		example: 'YamPdf, QuickModel and Keyer turn repeated engineering work into typed, reviewable CLI and MCP workflows.',
 	},
 };
 

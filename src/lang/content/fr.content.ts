@@ -3,7 +3,7 @@ import type { ITranslationMap } from '../types.interface';
 export const contentFr: ITranslationMap['content'] = {
 	projects: {
 		overview: { detail: 'Serveur MCP agnostique qui expose des capacités isolées pour des parcours d’agents structurés.', status: 'Code libre · CLI + serveur MCP' },
-		workflows: { detail: 'Découverte statique de sources API avec exports Postman, Bruno, Insomnia, HAR, OpenAPI et cURL.', status: 'Dépôt public · exports multiformats' },
+		documents: { detail: 'De vrais PDF depuis votre langage, avec du vrai CSS. Un cœur Rust derrière une ABI C, avec de fins adaptateurs par langage : rendu, fusion, découpe et composition de documents à partir de HTML et CSS, sans serveur, sans démon et sans langage de gabarit.', status: 'Pré-alpha fonctionnelle · dépôt public' }, workflows: { detail: 'Découverte statique de sources API avec exports Postman, Bruno, Insomnia, HAR, OpenAPI et cURL.', status: 'Dépôt public · exports multiformats' },
 		quality: { detail: 'Adaptateurs SOLID de modélisation, transformation et validation avec des tests exhaustifs.', status: 'Code libre · bibliothèque testée' },
 		mobile: { detail: 'Paquet TypeScript publié pour chiffrer clés et fichiers d’environnement avant livraison.', status: 'Paquet publié · CLI publique' },
 		tooling: { detail: 'CV bilingue validé par Zod avec une mise en page adaptée au papier réel.', status: 'Démo active · prête à imprimer' },
@@ -15,14 +15,14 @@ export const contentFr: ITranslationMap['content'] = {
 		mobile: { eyebrow: '03 / Livraison mobile', title: 'Un produit, plusieurs surfaces.', detail: 'Parcours web conçus pour le toucher, l’espace contraint et une livraison Android prête à publier.', proof: 'Livraison opérationnelle web + Android', example: 'Les parcours web adaptables passent à Android avec Capacitor sans simplement rétrécir le bureau.' },
 		quality: { eyebrow: '04 / Tests et qualité', title: 'La confiance est une fonction.', detail: 'Une pyramide de tests ciblée, le HTML sémantique et les budgets de performance gardent le produit fiable.', proof: 'Unitaire → intégration → versions fiables', example: 'Tests unitaires, fumée navigateur, focus et builds SSR valident les états reçus par les utilisateurs.' },
 		systems: { eyebrow: '05 / Systèmes de design', title: 'Cohérent, pas répétitif.', detail: 'Des primitives flexibles produisent des interfaces accessibles et réutilisables sans tout aplatir.', proof: 'Motifs UI · états · règles adaptables', example: 'Jetons, contrats de cartes et mouvement partagé gardent les routes cohérentes sans clonage.' },
-		tooling: { eyebrow: '06 / Outillage développeur', title: 'Le frontend a sa salle des machines.', detail: 'Contrats typés, CLI et outils MCP transforment le travail répété en parcours fiables.', proof: 'DelendAI · QuickModel · Keyer', example: 'DelendAI, QuickModel et Keyer transforment les tâches répétées en parcours CLI/MCP typés et révisables.' },
+		tooling: { eyebrow: '06 / Outillage développeur', title: 'Le frontend a sa salle des machines.', detail: 'Contrats typés, CLI et outils MCP transforment le travail répété en parcours fiables.', proof: 'YamPdf · QuickModel · Keyer', example: 'YamPdf, QuickModel et Keyer transforment les tâches répétées en parcours CLI/MCP typés et révisables.' },
 	},
 	knowledgeExamples: {
 		frontend: 'Un CV Vue prêt à imprimer et ce portfolio Angular zoneless montrent état des composants, typographie et contraintes réelles.',
 		mobile: 'Le moniteur contraint et un parcours desktop local couvrent tailles tactiles, état hors ligne et frontières de plateforme.',
 		quality: 'La matrice de QuickModel et la surface E2E de Print CV montrent comment contrats et tests partagent un même contrôle.',
-		tooling: 'DelendAI expose des capacités MCP typées tandis que Keyer publie une CLI de chiffrement ciblée.',
-		systems: 'Les frontières de plugins DelendAI et les adaptateurs QuickModel démontrent propriété, composition et tests des défauts.',
+		tooling: 'YamPdf expose des capacités MCP typées tandis que Keyer publie une CLI de chiffrement ciblée.',
+		systems: 'Les frontières de plugins YamPdf et les adaptateurs QuickModel démontrent propriété, composition et tests des défauts.',
 		backend: 'Tanit exporte des contrats API portables tandis que Keyer isole les secrets dans un petit paquet public.',
 	},
 	dockerImages: {
@@ -34,7 +34,7 @@ export const contentFr: ITranslationMap['content'] = {
 		'docker-graphql': { status: 'Exemple archivé', purpose: 'Exemple pour comprendre GraphQL avec les services et réseaux Docker.' },
 	},
 	publicLinkDetails: {
-		linkedin: 'Profil professionnel, expérience produit et contact direct.', github: 'Dépôts publics, historique source et preuves de livraison en code libre.', 'docker-hub': 'Images publiques pour un développement et déploiement reproductibles.', npm: 'Paquets TypeScript et outils CLI publiés pour un usage réel.', delendai: 'Serveur MCP et système de plugins avec capacités explicites.', tanit: 'Découverte API statique avec exports portables.', quickmodel: 'Sérialisation et validation typées autour d’adaptateurs SOLID.', 'print-cv': 'CV Vue bilingue validé, testé et prêt pour le papier.', 'steam-keys': 'Gestionnaire desktop local pour clés de jeu privées.', keyer: 'CLI et bibliothèque publiques pour chiffrer secrets et environnements.',
+		linkedin: 'Profil professionnel, expérience produit et contact direct.', github: 'Dépôts publics, historique source et preuves de livraison en code libre.', 'docker-hub': 'Images publiques pour un développement et déploiement reproductibles.', npm: 'Paquets TypeScript et outils CLI publiés pour un usage réel.', delendai: 'Serveur MCP et système de plugins avec capacités explicites.', yampdf: 'De vrais PDF depuis votre langage, avec du vrai CSS : rendu, fusion et composition de documents, sans serveur ni langage de gabarit.', tanit: 'Découverte API statique avec exports portables.', quickmodel: 'Sérialisation et validation typées autour d’adaptateurs SOLID.', 'print-cv': 'CV Vue bilingue validé, testé et prêt pour le papier.', 'steam-keys': 'Gestionnaire desktop local pour clés de jeu privées.', keyer: 'CLI et bibliothèque publiques pour chiffrer secrets et environnements.',
 	},
 	terms: {
 		angular: 'Angular', scss: 'SCSS', 'responsive-ui': 'Interface adaptable', 'angular-22': 'Angular 22', signals: 'Signaux', zoneless: 'Zoneless', ionic: 'Ionic', capacitor: 'Capacitor', android: 'Android', vitest: 'Vitest', accessibility: 'Accessibilité', performance: 'Performance', tokens: 'Jetons de design', cdk: 'CDK', storybook: 'Storybook', typescript: 'TypeScript', mcp: 'MCP', docker: 'Docker', plugins: 'Extensions', ci: 'CI', 'static-analysis': 'Analyse statique', openapi: 'OpenAPI', solid: 'SOLID', npm: 'npm', cli: 'CLI', vue: 'Vue', zod: 'Zod', 'css-print': 'Impression CSS', 'tauri-2': 'Tauri 2', sqlite: 'SQLite', desktop: 'Bureau',

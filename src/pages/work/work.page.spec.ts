@@ -16,7 +16,7 @@ describe('WorkPageComponent', () => {
 		expect(cards).toHaveLength(6);
 		expect(
 			[...cards].map((card) => card.querySelector('h3')?.textContent?.trim())
-		).toEqual(['DelendAI', 'Tanit', 'QuickModel', 'Print CV', 'Steam Keys', 'Keyer']);
+		).toEqual(['YamPdf', 'Tanit', 'QuickModel', 'Print CV', 'Steam Keys', 'Keyer']);
 		for (const card of cards) {
 			expect(card.querySelector('.work-page__status')?.textContent).toBeTruthy();
 			expect(card.querySelector('.work-page__identity img, .work-page__identity svg')).toBeTruthy();
@@ -38,8 +38,8 @@ describe('WorkPageComponent', () => {
 		const fixture = TestBed.createComponent(WorkPageComponent);
 		fixture.detectChanges();
 		const element = fixture.nativeElement as HTMLElement;
-		expect(element.querySelector('.work-page__status')?.textContent).toContain('Código abierto');
-		expect(element.querySelector('.work-page__content p')?.textContent).toContain('Servidor MCP');
+		expect(element.querySelector('.work-page__status')?.textContent).toContain('Pre-alfa funcional');
+		expect(element.querySelector('.work-page__content p')?.textContent).toContain('PDF reales');
 		expect(element.querySelector('.work-page__directory-grid small')?.textContent).toContain('Perfil profesional');
 		TestBed.inject(TranslateService).setLocale('en');
 	});

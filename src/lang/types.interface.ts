@@ -175,10 +175,6 @@ export interface ITranslationMap {
 			subtitle: string;
 			pinnedLabel: string;
 			exploreRepo: string;
-			mcpNumber: string;
-			mcpTitle: string;
-			mcpDescription: string;
-			mcpBullets: string;
 			quickmodelNumber: string;
 			quickmodelTitle: string;
 			quickmodelDescription: string;
@@ -388,7 +384,6 @@ export interface ITranslationMap {
 			capabilityToolingEyebrow: string;
 			capabilityToolingTitle: string;
 			capabilityToolingDetail: string;
-			capabilityToolingProof: string;
 			experienceEyebrow: string;
 			experienceTitleLead: string;
 			experienceTitleEmphasis: string;
