@@ -492,6 +492,22 @@ export interface ITranslationMap {
 			techLabGsapChapterIntro: string;
 			techLabGsapChapterChart: string;
 			techLabGsapChapterCards: string;
+			/*
+			 * The copy of the four examples of the motion tile. They are
+			 * optional until the twenty locales carry them: a missing key
+			 * renders as the key itself, so the tile keeps working while
+			 * the translations are added.
+			 */
+			techLabGsapExamples?: string;
+			techLabGsapExampleScene?: string;
+			techLabGsapExampleStagger?: string;
+			techLabGsapExampleCounter?: string;
+			techLabGsapExampleDraw?: string;
+			techLabGsapPlay?: string;
+			techLabGsapReplay?: string;
+			techLabGsapStaggerTitle?: string;
+			techLabGsapCounterTitle?: string;
+			techLabGsapDrawTitle?: string;
 			techLabHintEdit: string;
 			techLabMonacoSamples: string;
 			techLabMonacoThemes: string;
