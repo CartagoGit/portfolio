@@ -11,7 +11,16 @@ import { ContactFormComponent } from './contact-form.component';
 async function createForm(delivery: Partial<ContactDeliveryService>) {
 	await TestBed.configureTestingModule({
 		imports: [ContactFormComponent],
-		providers: [{ provide: ContactDeliveryService, useValue: delivery }],
+		providers: [
+			{
+				provide: ContactDeliveryService,
+				// The direct route is always on screen, so every form needs it.
+				useValue: {
+					fallbackHref: () => 'mailto:hello@example.test',
+					...delivery,
+				},
+			},
+		],
 	}).compileComponents();
 	TestBed.inject(TranslateService).setLocale('es');
 	const fixture = TestBed.createComponent(ContactFormComponent);
@@ -62,5 +71,26 @@ describe('ContactFormComponent', () => {
 		expect(fixture.componentInstance.status()).toBe('error');
 		expect(fixture.nativeElement.textContent).toContain('No se envió nada');
 		expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toContain('mailto:');
+	});
+
+	it('offers the direct route before anything is typed and before any failure', async () => {
+		const fallbackHref = vi.fn(
+			(message: { email: string; message: string }) =>
+				`mailto:hello@example.test?body=${encodeURIComponent(message.message)}`,
+		);
+		const fixture = await createForm({ submit: vi.fn(), fallbackHref });
+		const direct = fixture.nativeElement.querySelector('.contact-form__direct');
+
+		expect(direct).not.toBeNull();
+		expect(direct.getAttribute('href')).toContain('mailto:');
+
+		fixture.componentInstance.form.patchValue({
+			message: 'A sufficiently detailed project brief.',
+		});
+		fixture.detectChanges();
+
+		expect(direct.getAttribute('href')).toContain(
+			encodeURIComponent('A sufficiently detailed project brief.'),
+		);
 	});
 });

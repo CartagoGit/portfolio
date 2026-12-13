@@ -63,11 +63,24 @@ export class ContactDeliveryService {
 			);
 	}
 
+	/**
+	 * The route to the inbox that depends on nothing but the visitor's own mail
+	 * client.
+	 *
+	 * It carries what they have already typed, so a delivery service that
+	 * refuses the message never costs them what they wrote, and an empty form
+	 * produces a clean link instead of a body full of blank lines.
+	 */
 	fallbackHref(message: IContactMessage): string {
 		const subject = encodeURIComponent(this._config.subject);
-		const body = encodeURIComponent(
-			`Reply to: ${message.email}\n\n${message.message}`,
-		);
-		return `mailto:${this._config.fallbackEmail}?subject=${subject}&body=${body}`;
+		const lines = [
+			message.email.trim() ? `Reply to: ${message.email.trim()}` : '',
+			message.message.trim(),
+		].filter((line) => line.length > 0);
+		const body =
+			lines.length > 0
+				? `&body=${encodeURIComponent(lines.join('\n\n'))}`
+				: '';
+		return `mailto:${this._config.fallbackEmail}?subject=${subject}${body}`;
 	}
 }
