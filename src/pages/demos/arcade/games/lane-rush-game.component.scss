@@ -266,8 +266,8 @@
 	&__entity {
 		position: absolute;
 		z-index: 4;
-		width: calc(clamp(30px, 5.4vw, 45px) * var(--lane-scale, 1));
-		height: calc(clamp(50px, 9vw, 68px) * var(--lane-scale, 1));
+		width: max(12px, calc(clamp(30px, 5.4vw, 45px) * var(--lane-scale, 1)));
+		height: max(18px, calc(clamp(50px, 9vw, 68px) * var(--lane-scale, 1)));
 		transform: translate(-50%, -50%);
 	}
 	&__player {
@@ -294,10 +294,10 @@
 		&::before {
 			position: absolute;
 			z-index: -1;
-			inset: 0;
+			inset: -2px;
 			clip-path: polygon(20% 0, 80% 0, 100% 24%, 92% 100%, 8% 100%, 0 24%);
 			background: var(--ink);
-			transform: scale(1.09);
+			/* A rim in pixels, not a scale: scale(1.09) is 2px on a 45px car and 0.4px on a 9px one. */
 			content: '';
 		}
 		&::after {
@@ -314,16 +314,16 @@
 	}
 	&__entity[data-kind='traffic'] {
 		filter: drop-shadow(
-			0 8px 8px color-mix(in srgb, var(--shadow-strong) 68%, transparent)
+			0 2px 3px color-mix(in srgb, var(--shadow-strong) 52%, transparent)
 		);
 		/* The rim of the traffic car — see the player rim above. */
 		&::before {
 			position: absolute;
 			z-index: -1;
-			inset: 0;
+			inset: -2px;
 			clip-path: polygon(20% 0, 80% 0, 100% 24%, 92% 100%, 8% 100%, 0 24%);
 			background: var(--ink);
-			transform: scale(1.09);
+			/* A rim in pixels, not a scale — see the player's rim above. */
 			content: '';
 		}
 	}
