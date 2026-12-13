@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Cartago</title>
+		<!--
+			The root of the site is not a page: every route lives under a locale,
+			so this file only sends the visitor to the language they already
+			prefer. It is static on purpose — it has to answer before any bundle
+			arrives, and it has to work with JavaScript switched off, so the
+			redirect is a meta refresh and the script is an improvement on it.
+		-->
+		<meta http-equiv="refresh" content="0; url=/en" />
+		<style>
+			:root {
+				color-scheme: light dark;
+			}
+			body {
+				margin: 0;
+				padding: 2rem 1.25rem;
+				background: #090a12;
+				color: #eaf2ff;
+				font:
+					500 0.95rem/1.6 system-ui,
+					sans-serif;
+			}
+			main {
+				max-width: 42rem;
+				margin: 0 auto;
+			}
+			h1 {
+				margin: 0 0 0.75rem;
+				font-size: 1.1rem;
+				letter-spacing: 0.02em;
+			}
+			ul {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem 1rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			a {
+				color: #50c8ff;
+			}
+		</style>
+		<script>
+			(() => {
+				/*
+				 * The same resolution the application performs, in the order it
+				 * performs it: the choice the visitor already made, then the
+				 * cookie the server can read, then the browser's own list. The
+				 * list of ids is checked against the application's by
+				 * tools/check-root-pages.script.ts, so the two cannot drift.
+				 */
+				const LOCALES = [
+					'en',
+					'es',
+					'fr',
+					'de',
+					'it',
+					'pt-PT',
+					'pt-BR',
+					'ru',
+					'uk',
+					'pl',
+					'hr',
+					'tr',
+					'ar',
+					'hi',
+					'bn',
+					'zh-CN',
+					'zh-TW',
+					'ja',
+					'ko',
+					'id',
+				];
+				const resolve = (value) => {
+					if (typeof value !== 'string') return null;
+					const normalized = value.trim().replaceAll('_', '-');
+					if (!normalized) return null;
+					if (LOCALES.includes(normalized)) return normalized;
+					let locale;
+					try {
+						locale = new Intl.Locale(normalized);
+					} catch {
+						return null;
+					}
+					const language = locale.language.toLowerCase();
+					const region = locale.region?.toUpperCase();
+					const script = locale.script;
+					if (language === 'pt')
+						return !region || region === 'BR' ? 'pt-BR' : 'pt-PT';
+					if (language === 'zh')
+						return script === 'Hant' ||
+							region === 'TW' ||
+							region === 'HK' ||
+							region === 'MO'
+							? 'zh-TW'
+							: 'zh-CN';
+					return LOCALES.includes(language) ? language : null;
+				};
+
+				let stored = null;
+				try {
+					stored = localStorage.getItem('cartago-locale');
+				} catch {
+					/* Storage may be blocked (private mode, sandboxed iframe). */
+				}
+				const cookie =
+					document.cookie.match(
+						/(?:^|;\s*)cartago_locale=([^;]+)/
+					)?.[1] ?? null;
+				const candidates = [
+					stored,
+					cookie,
+					...(navigator.languages ?? []),
+				];
+				const locale =
+					candidates.map(resolve).find((value) => value !== null) ??
+					'en';
+				/*
+				 * The query and the fragment belong to the visitor, not to this
+				 * file: a campaign link or a shared anchor has to survive the
+				 * redirect. `replace` keeps the root out of the history, so
+				 * going back does not bounce through it again.
+				 */
+				location.replace(
+					`/${locale}${location.search}${location.hash}`
+				);
+			})();
+		</script>
+	</head>
+	<body>
+		<main>
+			<h1>Choose a language</h1>
+			<ul>
+				<li><a href="/en" lang="en">English</a></li>
+				<li><a href="/es" lang="es">Español</a></li>
+				<li><a href="/fr" lang="fr">Français</a></li>
+				<li><a href="/de" lang="de">Deutsch</a></li>
+				<li><a href="/it" lang="it">Italiano</a></li>
+				<li><a href="/pt-PT" lang="pt-PT">Português</a></li>
+				<li><a href="/pt-BR" lang="pt-BR">Português (Brasil)</a></li>
+				<li><a href="/ru" lang="ru">Русский</a></li>
+				<li><a href="/uk" lang="uk">Українська</a></li>
+				<li><a href="/pl" lang="pl">Polski</a></li>
+				<li><a href="/hr" lang="hr">Hrvatski</a></li>
+				<li><a href="/tr" lang="tr">Türkçe</a></li>
+				<li><a href="/ar" lang="ar" dir="rtl">العربية</a></li>
+				<li><a href="/hi" lang="hi">हिन्दी</a></li>
+				<li><a href="/bn" lang="bn">বাংলা</a></li>
+				<li><a href="/zh-CN" lang="zh-CN">中文（简体）</a></li>
+				<li><a href="/zh-TW" lang="zh-TW">中文（繁體）</a></li>
+				<li><a href="/ja" lang="ja">日本語</a></li>
+				<li><a href="/ko" lang="ko">한국어</a></li>
+				<li><a href="/id" lang="id">Bahasa Indonesia</a></li>
+			</ul>
+		</main>
+	</body>
+</html>
