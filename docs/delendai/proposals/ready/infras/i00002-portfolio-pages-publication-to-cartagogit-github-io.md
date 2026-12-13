@@ -45,13 +45,15 @@ Publication is an independent delivery concern and must not block product comple
 
 ### S2 — Gated workflow, production artifact and publication
 - **Status**: pending
-- **Files**: `.github/workflows/portfolio-pages.yml`, `README.md`, `docs/deployment.md`, `angular.json`, `tools/check-delendai.script.ts`, `package.json`, `bun.lock`
+- **DependsOn**: [S1]
+- **Files**: `.github/workflows/portfolio-pages.yml`, `README.md`, `docs/deployment.md`, `angular.json`, `tools/check-delendai.script.ts`, `package.json`, `bun.lock`, `new:public/index.html`, `new:public/404.html`, `new:tools/check-root-pages.script.ts`
 - **Gate**: e2e
+- **Decisions**: The publication goes to `gh-pages` and not to `main`: the destination repository builds its Pages site from a workflow, and an orphan push to `main` would delete that workflow together with the previous site, leaving a site nothing can update. The artifact carries its own root page and its own 404, because a static host answers `/` with `index.html` and the build prerenders 160 pages under their locale without emitting either. The root page resolves the language in the order the application resolves it (stored choice, cookie, browser list) and keeps the query and the fragment; the 404 does not redirect, because a mistyped address has to be reported as missing. The preparation job tolerates a DelendAI install that fails: the repository answers 403, so the pipeline could not run at all, and the portable gates still run while the skipped ones are named in the log.
 - acceptance:
   - "Jobs execute in order preparation, tests, build, deploy."
   - "Tests cover lint, typecheck, unit and browser regression gates."
   - "Build emits browser and SSR artifacts, with only browser output deployed."
-  - "Deployment targets CartagoGit.github.io main through PAGES_DEPLOY_TOKEN."
+  - "Deployment targets the `gh-pages` branch of CartagoGit.github.io through PAGES_DEPLOY_TOKEN, and `bun tools/check-root-pages.script.ts` proves the artifact answers at the root."
   - "A missing credential fails before publication with an actionable message."
   - "The public URL and root assets are verified after deployment."
 
@@ -63,6 +65,6 @@ Publication is an independent delivery concern and must not block product comple
 - Jobs execute in order preparation, tests, build, deploy.
 - Tests cover lint, typecheck, unit and browser regression gates.
 - Build emits browser and SSR artifacts, with only browser output deployed.
-- Deployment targets CartagoGit.github.io main through PAGES_DEPLOY_TOKEN.
+- Deployment targets the `gh-pages` branch of CartagoGit.github.io through PAGES_DEPLOY_TOKEN, and `bun tools/check-root-pages.script.ts` proves the artifact answers at the root.
 - A missing credential fails before publication with an actionable message.
 - The public URL and root assets are verified after deployment.
