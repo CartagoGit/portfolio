@@ -89,6 +89,23 @@ async function openLaneRush(page: Page): Promise<Locator> {
 	await expect(game).toBeVisible();
 	await game.locator('[data-arcade-action="start"]').click();
 	await expect(game).toHaveAttribute('data-game-state', 'running');
+	/*
+	 * The footer floats over the bottom of the viewport, and a playfield whose
+	 * lower half sits under it is measured wrong: the player's car is the
+	 * element closest to that edge, so the reading was taken through the
+	 * footer's own surface. The game is scrolled to where a visitor can see
+	 * all of it — its bottom above the footer — and the reading is taken there.
+	 */
+	await game.evaluate((node) => {
+		const rect = node.getBoundingClientRect();
+		const footer = document.querySelector('app-shell-footer');
+		const visible = footer
+			? footer.getBoundingClientRect().top
+			: window.innerHeight;
+		const overflow = rect.bottom - visible + 24;
+		if (overflow > 0) window.scrollBy(0, overflow);
+	});
+	await page.waitForTimeout(200);
 	return game;
 }
 

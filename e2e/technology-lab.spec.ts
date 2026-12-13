@@ -2,6 +2,21 @@ import { expect, type Page, test } from '@playwright/test';
 
 const TILES = ['three', 'excalidraw', 'monaco', 'echarts', 'd3', 'gsap', 'phaser2d', 'phaser3d'] as const;
 
+/**
+ * Scrolls the page to its end the way a visitor does, one half viewport at a
+ * time, reading the height again on every step because it grows as each
+ * deferred panel mounts.
+ */
+async function walkToTheEnd(page: Page): Promise<void> {
+	const viewport = await page.evaluate(() => window.innerHeight);
+	let height = await page.evaluate(() => document.body.scrollHeight);
+	for (let top = 0; top <= height; top += Math.round(viewport / 2)) {
+		await page.evaluate((y) => window.scrollTo(0, y), top);
+		await page.waitForTimeout(250);
+		height = await page.evaluate(() => document.body.scrollHeight);
+	}
+}
+
 /** Number of pixels that differ between two captures of the same canvas. */
 async function changedPixels(page: Page, captures: { before: Buffer; after: Buffer }): Promise<number> {
 	return page.evaluate(
@@ -83,6 +98,10 @@ test('every demos panel shares the canonical shell, tabs and action rail', async
 	test.setTimeout(240_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+	// The panels below the laboratory mount when they reach the viewport, so
+	// the page is walked to its end the way a visitor does before the shells
+	// are counted.
+	await walkToTheEnd(page);
 
 	const shells = page.locator('app-panel-shell');
 	await expect(shells).toHaveCount(4);
@@ -401,7 +420,13 @@ test('the layout tile computes a graph the visitor can reshape', async ({ page }
 			)
 		);
 	const before = await opacity();
-	await lab.locator('.tech-tile__choices button').first().click();
+	/*
+	 * The control row holds two groups of choices: the layout the tile computes
+	 * and the group it highlights. The highlight is the second one, and the
+	 * first button of the first group would only switch the layout back to the
+	 * one already on screen.
+	 */
+	await lab.locator('.tech-tile__choices').nth(1).locator('button').first().click();
 	await page.waitForTimeout(900);
 	const after = await opacity();
 	expect(after.some((value) => value < 1), 'nodes are dimmed').toBe(true);
@@ -611,6 +636,9 @@ test('the 3D tile draws a place and the camera follows the action', async ({
 }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });
+	// The renderers do not preserve their drawing buffer, so the pixels have to
+	// be read in the frame that drew them.
+	await installFrameReader(page);
 	await page.goto('/es/demos', { waitUntil: 'networkidle' });
 
 	const lab = page.locator('app-technology-lab');
