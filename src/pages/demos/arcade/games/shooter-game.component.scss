@@ -8,7 +8,7 @@
 .shooter-game {
 	&__stage {
 		position: relative;
-		min-height: clamp(240px, 37vh, 340px);
+		min-height: clamp(220px, 31vh, 340px);
 		overflow: hidden;
 		isolation: isolate;
 		background:

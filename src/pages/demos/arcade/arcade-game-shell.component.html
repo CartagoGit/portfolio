@@ -1,8 +1,33 @@
 <section class="arcade-game-shell" [attr.data-phase]="phase()">
 	<header class="arcade-game-shell__heading">
-		<p>{{ 'pages.demos.arcade.eyebrow' | translate }}</p>
-		<h3>{{ titleKey() | arcadeText }}</h3>
-		<span>{{ descriptionKey() | arcadeText }}</span>
+		<div class="arcade-game-shell__identity">
+			<p>{{ 'pages.demos.arcade.eyebrow' | translate }}</p>
+			<h3>{{ titleKey() | arcadeText }}</h3>
+			<span>{{ descriptionKey() | arcadeText }}</span>
+		</div>
+		<!--
+			The actions sit on the title's own row, at its right.
+
+			They used to be a row of their own under the playfield, which cost
+			the board 45 pixels of height on a screen that is already short, and
+			put the one control a player needs as far as it can be from the
+			name of the game it belongs to.
+		-->
+		<div class="arcade-game-shell__actions">
+			<button
+				type="button"
+				data-arcade-action="start"
+				[disabled]="phase() === 'running'"
+				(click)="start($event)">
+				{{ 'pages.demos.reactionStart' | translate }}
+			</button>
+			<button
+				type="button"
+				data-arcade-action="reset"
+				(click)="resetGame.emit()">
+				{{ 'pages.demos.resetButton' | translate }}
+			</button>
+		</div>
 	</header>
 
 	<dl class="arcade-game-shell__hud">
@@ -28,27 +53,12 @@
 		<div class="arcade-game-shell__playfield">
 			<ng-content select="[arcade-stage]" />
 		</div>
-		<div class="arcade-game-shell__actions">
+		<div class="arcade-game-shell__pad">
 			<ng-content select="[arcade-actions]" />
 		</div>
 	</div>
 
-	<div class="arcade-game-shell__footer">
-		<p aria-live="polite" data-arcade-announcement>{{ statusKey() | arcadeText }}</p>
-		<div>
-			<button
-				type="button"
-				data-arcade-action="start"
-				[disabled]="phase() === 'running'"
-				(click)="start($event)">
-				{{ 'pages.demos.reactionStart' | translate }}
-			</button>
-			<button
-				type="button"
-				data-arcade-action="reset"
-				(click)="resetGame.emit()">
-				{{ 'pages.demos.resetButton' | translate }}
-			</button>
-		</div>
-	</div>
+	<p class="arcade-game-shell__announcement" aria-live="polite" data-arcade-announcement>
+		{{ statusKey() | arcadeText }}
+	</p>
 </section>

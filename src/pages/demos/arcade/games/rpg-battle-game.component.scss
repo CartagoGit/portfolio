@@ -10,7 +10,7 @@
 		position: relative;
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);
-		min-height: clamp(250px, 39vh, 360px);
+		min-height: clamp(230px, 33vh, 360px);
 		padding: clamp(0.65rem, 2vw, 1rem);
 		overflow: hidden;
 		isolation: isolate;

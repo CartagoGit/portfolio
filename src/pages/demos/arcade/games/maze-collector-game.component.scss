@@ -9,7 +9,7 @@
 	&__stage {
 		position: relative;
 		display: grid;
-		min-height: clamp(260px, 42vh, 380px);
+		min-height: clamp(240px, 35vh, 380px);
 		place-items: center;
 		padding: clamp(0.75rem, 3vw, 1.35rem);
 		overflow: hidden;
