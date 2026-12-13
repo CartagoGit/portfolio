@@ -9,6 +9,33 @@
 	display: grid;
 	gap: 0.8rem;
 	max-width: 560px;
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem 1rem;
+	}
+
+	/*
+	 * The direct route to the inbox sits next to the button and carries what
+	 * the visitor has typed, so a delivery service that refuses the message
+	 * never costs them what they wrote.
+	 */
+	&__direct {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--muted);
+		font: 700 0.75rem/1.2 tokens.$font-mono, monospace;
+		text-decoration: underline;
+		text-underline-offset: 0.28em;
+
+		&:hover,
+		&:focus-visible {
+			color: var(--cyan);
+		}
+	}
 }
 
 .contact-form label {
@@ -74,35 +101,6 @@
 	display: inline-flex;
 	align-items: center;
 	gap: .55rem;
-}
-
-.contact-form {
-	&__actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem 1rem;
-	}
-
-	/*
-	 * The direct route to the inbox sits next to the button and carries what
-	 * the visitor has typed, so a delivery service that refuses the message
-	 * never costs them what they wrote.
-	 */
-	&__direct {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		color: var(--muted);
-		font: 700 0.75rem/1.2 tokens.$font-mono, monospace;
-		text-decoration: underline;
-		text-underline-offset: 0.28em;
-
-		&:hover,
-		&:focus-visible {
-			color: var(--cyan);
-		}
-	}
 }
 
 .contact-form button svg {
