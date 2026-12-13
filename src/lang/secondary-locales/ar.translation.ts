@@ -96,6 +96,8 @@ export const ar: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'المواد',
 				techLabThreeSceneParticles: 'الجسيمات',
 				techLabThreeMaterialGroup: 'السطح',
+				techLabThreeScenes: 'المشاهد',
+				techLabThreeFigures: 'الأشكال',
 				techLabThreeMaterialMetal: 'معدن',
 				techLabThreeMaterialGlass: 'زجاج',
 				techLabThreeMaterialClay: 'طين',

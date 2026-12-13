@@ -86,6 +86,8 @@ export const bn: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'উপাদান',
 				techLabThreeSceneParticles: 'কণা',
 				techLabThreeMaterialGroup: 'পৃষ্ঠতল',
+				techLabThreeScenes: 'দৃশ্য',
+				techLabThreeFigures: 'আকৃতি',
 				techLabThreeMaterialMetal: 'ধাতু',
 				techLabThreeMaterialGlass: 'কাঁচ',
 				techLabThreeMaterialClay: 'মাটি',

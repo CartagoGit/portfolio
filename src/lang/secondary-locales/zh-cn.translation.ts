@@ -82,6 +82,8 @@ export const zhCn: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: '材质',
 				techLabThreeSceneParticles: '粒子',
 				techLabThreeMaterialGroup: '表面',
+				techLabThreeScenes: '场景',
+				techLabThreeFigures: '图形',
 				techLabThreeMaterialMetal: '金属',
 				techLabThreeMaterialGlass: '玻璃',
 				techLabThreeMaterialClay: '陶土',

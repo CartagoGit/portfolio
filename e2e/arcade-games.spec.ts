@@ -5,6 +5,17 @@ const GAME_TABS = ['runner', 'shooter', 'lanes', 'penalty', 'rpg', 'maze'] as co
 async function openDemos(page: Page): Promise<void> {
 	await page.goto('/es/demos', { waitUntil: 'networkidle' });
 	await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+	// The page is walked to its end the way a visitor does: the panels below
+	// the laboratory mount when they reach the viewport, so the walk steps
+	// through the page and the height is read again on every step, because it
+	// grows as each panel mounts.
+	const viewport = await page.evaluate(() => window.innerHeight);
+	let height = await page.evaluate(() => document.body.scrollHeight);
+	for (let top = 0; top <= height; top += Math.round(viewport / 2)) {
+		await page.evaluate((y) => window.scrollTo(0, y), top);
+		await page.waitForTimeout(250);
+		height = await page.evaluate(() => document.body.scrollHeight);
+	}
 	await expect(page.locator('app-arcade-games')).toBeVisible();
 }
 
@@ -140,6 +151,7 @@ function overlappingCells(cells: readonly IMazeCellBox[]): number {
 }
 
 test('Arcade-03 the maze keeps a constant grid at every width', async ({ page }) => {
+	test.setTimeout(180_000);
 	for (const viewport of [
 		{ width: 1280, height: 900 },
 		{ width: 390, height: 844 },

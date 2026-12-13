@@ -98,54 +98,6 @@
 			line-height: 1.65;
 		}
 	}
-	&__tabs {
-		position: relative;
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.55rem;
-		margin-bottom: 0.65rem;
-
-		button {
-			display: flex;
-			min-width: 0;
-			min-height: 52px;
-			align-items: center;
-			justify-content: center;
-			gap: 0.65rem;
-			padding: 0.65rem 0.9rem;
-			border: 1px solid var(--line);
-			border-radius: 12px;
-			background: color-mix(in srgb, var(--surface-2) 88%, transparent);
-			color: var(--muted);
-			font:
-				700 0.75rem tokens.$font-mono,
-				monospace;
-			cursor: pointer;
-			transition:
-				border-color 0.25s ease,
-				background 0.25s ease,
-				color 0.25s ease,
-				transform 0.25s ease,
-				box-shadow 0.3s ease;
-		}
-		button span {
-			color: color-mix(in srgb, var(--cyan) 72%, var(--muted));
-			font-size: 0.62rem;
-		}
-		button:hover,
-		button:focus-visible,
-		button.is-active {
-			border-color: var(--cyan);
-			background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
-			color: var(--ink);
-			box-shadow: 0 9px 24px
-				color-mix(in srgb, var(--cyan) 10%, transparent);
-			transform: translateY(-2px);
-		}
-		button:active {
-			transform: translateY(0) scale(0.98);
-		}
-	}
 	&__stage {
 		--showcase-rx: 0deg;
 		--showcase-ry: 0deg;
@@ -1068,18 +1020,6 @@
 		padding: 0.8rem;
 		border-radius: 18px;
 
-		&__tabs {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0.35rem;
-
-			button {
-				min-height: 60px;
-				flex-direction: column;
-				gap: 0.25rem;
-				padding: 0.45rem 0.25rem;
-				font-size: 0.65rem;
-			}
-		}
 		&__stage {
 			min-height: 0;
 			padding: 0.75rem;

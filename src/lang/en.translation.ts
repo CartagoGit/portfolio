@@ -534,6 +534,8 @@ export const en: ITranslationMap = {
 			techLabThreeSceneMaterials: 'Materials',
 			techLabThreeSceneParticles: 'Particles',
 			techLabThreeMaterialGroup: 'Surface',
+			techLabThreeScenes: 'Scenes',
+			techLabThreeFigures: 'Figures',
 			techLabThreeMaterialMetal: 'Metal',
 			techLabThreeMaterialGlass: 'Glass',
 			techLabThreeMaterialClay: 'Clay',

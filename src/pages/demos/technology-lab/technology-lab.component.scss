@@ -2,6 +2,7 @@
 
 /* The shell owns the panel chrome; the lab only styles its own grid and stage. */
 .tech-lab {
+	/* The host of the tab strip: the strip owns its own geometry. */
 	&__grid {
 		display: block;
 		min-width: 0;

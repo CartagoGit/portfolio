@@ -471,6 +471,8 @@ export interface ITranslationMap {
 			techLabThreeSceneMaterials: string;
 			techLabThreeSceneParticles: string;
 			techLabThreeMaterialGroup: string;
+			techLabThreeScenes: string;
+			techLabThreeFigures: string;
 			techLabThreeMaterialMetal: string;
 			techLabThreeMaterialGlass: string;
 			techLabThreeMaterialClay: string;

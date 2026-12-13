@@ -82,6 +82,8 @@ export const ja: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'マテリアル',
 				techLabThreeSceneParticles: 'パーティクル',
 				techLabThreeMaterialGroup: '表面',
+				techLabThreeScenes: 'シーン',
+				techLabThreeFigures: '図形',
 				techLabThreeMaterialMetal: 'メタル',
 				techLabThreeMaterialGlass: 'ガラス',
 				techLabThreeMaterialClay: 'クレイ',

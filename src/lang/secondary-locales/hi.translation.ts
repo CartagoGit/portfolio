@@ -93,6 +93,8 @@ export const hi: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'सामग्री',
 				techLabThreeSceneParticles: 'कण',
 				techLabThreeMaterialGroup: 'सतह',
+				techLabThreeScenes: 'दृश्य',
+				techLabThreeFigures: 'आकृतियाँ',
 				techLabThreeMaterialMetal: 'धातु',
 				techLabThreeMaterialGlass: 'काँच',
 				techLabThreeMaterialClay: 'मिट्टी',

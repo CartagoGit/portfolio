@@ -77,6 +77,8 @@ export const uk: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'Матеріали',
 				techLabThreeSceneParticles: 'Частинки',
 				techLabThreeMaterialGroup: 'Поверхня',
+				techLabThreeScenes: 'Сцени',
+				techLabThreeFigures: 'Фігури',
 				techLabThreeMaterialMetal: 'Метал',
 				techLabThreeMaterialGlass: 'Скло',
 				techLabThreeMaterialClay: 'Глина',

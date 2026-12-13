@@ -7,7 +7,19 @@
  * filled surface — not a ring and not a glow — and when the visitor picks
  * another tab the same mass of colour stretches across the row and settles
  * on the new one.
+ *
+ * The host fills the width it is given and the strip wraps inside it. A panel
+ * that restyled the host would squeeze the strip into one column of its own
+ * grid — which is what made the arcade's tabs 46% of the panel, the
+ * showcase's 33% and the compact games' 24%, with one tab per row on a
+ * phone. The strip is the same in every panel because the panel cannot
+ * change it.
  */
+:host {
+	display: block;
+	min-width: 0;
+}
+
 .tab-strip {
 	position: relative;
 	display: flex;

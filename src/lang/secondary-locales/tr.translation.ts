@@ -326,6 +326,8 @@ export const tr: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'Malzemeler',
 				techLabThreeSceneParticles: 'Parçacıklar',
 				techLabThreeMaterialGroup: 'Yüzey',
+				techLabThreeScenes: 'Sahneler',
+				techLabThreeFigures: 'Şekiller',
 				techLabThreeMaterialMetal: 'Metal',
 				techLabThreeMaterialGlass: 'Cam',
 				techLabThreeMaterialClay: 'Kil',

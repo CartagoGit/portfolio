@@ -73,6 +73,17 @@ interface IReadability {
 async function openLaneRush(page: Page): Promise<Locator> {
 	await page.goto('/es/demos', { waitUntil: 'networkidle' });
 	await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+	// The page is walked to its end the way a visitor does: the panels below
+	// the laboratory mount when they reach the viewport, so the walk steps
+	// through the page and the height is read again on every step, because it
+	// grows as each panel mounts.
+	const viewport = await page.evaluate(() => window.innerHeight);
+	let height = await page.evaluate(() => document.body.scrollHeight);
+	for (let top = 0; top <= height; top += Math.round(viewport / 2)) {
+		await page.evaluate((y) => window.scrollTo(0, y), top);
+		await page.waitForTimeout(250);
+		height = await page.evaluate(() => document.body.scrollHeight);
+	}
 	await page.locator('#arcade-tab-lanes').click();
 	const game = page.locator('app-lane-rush-game');
 	await expect(game).toBeVisible();

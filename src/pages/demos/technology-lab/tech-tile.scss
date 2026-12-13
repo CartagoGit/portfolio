@@ -51,49 +51,72 @@
 	}
 	&__hint {
 		margin: 0;
+		min-width: 0;
 		color: var(--muted);
 		@include tokens.mono(0.62rem);
 		&.is-error {
 			color: var(--danger);
 		}
 	}
+	/*
+	 * The control row of a tile.
+	 *
+	 * One row, one button, one hint at its end. Every tile used to compose this
+	 * row its own way — a loose button here, a choices group with a button of
+	 * its own there — which is why the eight panels showed three button shapes
+	 * and rows of 44, 95 and 139 px. The row is the same in all of them now:
+	 * the groups sit at the start, the hint is pushed to the end, and the row
+	 * wraps as a whole.
+	 */
 	&__controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.5rem 0.75rem;
 		align-items: center;
+		min-height: 44px;
 		button {
 			min-height: 44px;
 			padding: 0 0.75rem;
 			border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
 			border-radius: 9px;
 			background: color-mix(in srgb, var(--surface-2) 92%, transparent);
-			color: var(--ink);
+			color: var(--muted);
 			font-size: 0.74rem;
+			white-space: nowrap;
+			cursor: pointer;
 			transition:
 				border-color 0.2s ease,
-				background 0.2s ease;
-			&:hover {
-				border-color: var(--cyan);
-				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
-				color: var(--cyan);
-			}
+				background 0.2s ease,
+				color 0.2s ease;
+			&:hover,
 			&:focus-visible {
 				border-color: var(--cyan);
 				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
-				color: var(--cyan);
+				color: var(--ink);
 			}
 			&[aria-pressed='true'] {
 				border-color: var(--cyan);
 				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
-				color: var(--cyan);
+				color: var(--ink);
 			}
 		}
 		input[type='range'] {
 			flex: 1 1 160px;
 			min-width: 120px;
 			min-height: 44px;
+			/*
+			 * The browser gives a range input a 2px margin, which made the row
+			 * of this tile 48 px tall while every other row was 44.
+			 */
+			margin: 0;
 			accent-color: var(--cyan);
+		}
+		> *:last-child {
+			margin-inline-start: auto;
+			flex: 0 1 auto;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 	}
 	&__hud {
@@ -201,7 +224,6 @@
     /* The chapters of the timeline, shown next to the scrub control. */
     &__chapters {
             display: flex;
-            flex: 1 1 100%;
             flex-wrap: wrap;
             gap: 0.35rem;
             margin: 0;
@@ -240,29 +262,16 @@
 	&__distribution {
 		min-height: 340px;
 	}
+	/*
+	 * A group of choices inside the control row.
+	 *
+	 * The group holds the row's own buttons together, so a group never breaks
+	 * in two while the hint moves to the next line.
+	 */
 	&__choices {
-		display: flex;
+		display: inline-flex;
 		flex-wrap: wrap;
-		gap: 0.25rem;
-		button {
-			min-height: 44px;
-			padding: 0 0.6rem;
-			border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
-			border-radius: 8px;
-			background: color-mix(in srgb, var(--surface-2) 92%, transparent);
-			color: var(--muted);
-			font-size: 0.7rem;
-			cursor: pointer;
-			transition:
-				border-color 0.2s ease,
-				background 0.2s ease,
-				color 0.2s ease;
-			&[aria-pressed='true'] {
-				border-color: var(--cyan);
-				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
-				color: var(--ink);
-			}
-		}
+		gap: 0.35rem;
 	}
 	/* The fields a typed sample declares. */
 	&__fields {

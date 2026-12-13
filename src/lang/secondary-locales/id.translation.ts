@@ -80,6 +80,8 @@ export const id: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'Material',
 				techLabThreeSceneParticles: 'Partikel',
 				techLabThreeMaterialGroup: 'Permukaan',
+				techLabThreeScenes: 'Adegan',
+				techLabThreeFigures: 'Bentuk',
 				techLabThreeMaterialMetal: 'Logam',
 				techLabThreeMaterialGlass: 'Kaca',
 				techLabThreeMaterialClay: 'Tanah liat',

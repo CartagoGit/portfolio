@@ -80,6 +80,8 @@ export const ru: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'Материалы',
 				techLabThreeSceneParticles: 'Частицы',
 				techLabThreeMaterialGroup: 'Поверхность',
+				techLabThreeScenes: 'Сцены',
+				techLabThreeFigures: 'Фигуры',
 				techLabThreeMaterialMetal: 'Металл',
 				techLabThreeMaterialGlass: 'Стекло',
 				techLabThreeMaterialClay: 'Глина',

@@ -68,6 +68,8 @@ export const hr: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'Materijali',
 				techLabThreeSceneParticles: 'Čestice',
 				techLabThreeMaterialGroup: 'Površina',
+				techLabThreeScenes: 'Scene',
+				techLabThreeFigures: 'Oblici',
 				techLabThreeMaterialMetal: 'Metal',
 				techLabThreeMaterialGlass: 'Staklo',
 				techLabThreeMaterialClay: 'Glina',

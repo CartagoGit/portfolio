@@ -82,6 +82,8 @@ export const ko: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: '재질',
 				techLabThreeSceneParticles: '파티클',
 				techLabThreeMaterialGroup: '표면',
+				techLabThreeScenes: '장면',
+				techLabThreeFigures: '도형',
 				techLabThreeMaterialMetal: '금속',
 				techLabThreeMaterialGlass: '유리',
 				techLabThreeMaterialClay: '점토',

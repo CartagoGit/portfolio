@@ -14,35 +14,6 @@
 	background: var(--surface);
 	box-shadow: inset 0 1px 0 color-mix(in srgb, white 6%, transparent);
 
-	&__tabs {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.4rem;
-		padding: 0.65rem;
-		border-bottom: var(--border-thin) solid var(--line);
-		background: color-mix(in srgb, var(--surface-2) 88%, transparent);
-
-		button {
-			min-width: 0;
-			min-height: 44px;
-			padding: 0.65rem 0.6rem;
-			border: var(--border-thin) solid transparent;
-			border-radius: 9px;
-			background: transparent;
-			color: var(--muted);
-			font:
-				700 0.72rem/1.2 tokens.$font-mono,
-				monospace;
-			cursor: pointer;
-		}
-		button:hover,
-		button:focus-visible,
-		button.is-active {
-			border-color: var(--cyan);
-			background: color-mix(in srgb, var(--cyan) 10%, transparent);
-			color: var(--ink);
-		}
-	}
 	&__stage {
 		position: relative;
 		display: grid;
@@ -183,9 +154,6 @@
 }
 @media (max-width: 760px) {
 	.demo-games {
-		&__tabs {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
 		&__stage {
 			min-height: 0;
 			padding: 1.1rem;

@@ -356,6 +356,8 @@ export const it: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'Materiali',
 				techLabThreeSceneParticles: 'Particelle',
 				techLabThreeMaterialGroup: 'Superficie',
+				techLabThreeScenes: 'Scene',
+				techLabThreeFigures: 'Figure',
 				techLabThreeMaterialMetal: 'Metallo',
 				techLabThreeMaterialGlass: 'Vetro',
 				techLabThreeMaterialClay: 'Argilla',

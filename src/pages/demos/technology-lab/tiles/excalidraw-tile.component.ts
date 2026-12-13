@@ -99,12 +99,12 @@ function linkStylesheet(): void {
 					(retry)="retry()" />
 			</div>
 			<div class="tech-tile__controls">
-				<p class="tech-tile__hint">
-					{{ 'pages.demos.techLabHintDraw' | translate }}
-				</p>
 				<button type="button" (click)="restore()">
 					{{ 'pages.demos.techLabExcalidrawReset' | translate }}
 				</button>
+				<p class="tech-tile__hint">
+					{{ 'pages.demos.techLabHintDraw' | translate }}
+				</p>
 			</div>
 		</div>
 	`,

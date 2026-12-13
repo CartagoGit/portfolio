@@ -72,6 +72,8 @@ export const pl: ISecondaryLocalePack = {
 				techLabThreeSceneMaterials: 'Materiały',
 				techLabThreeSceneParticles: 'Cząstki',
 				techLabThreeMaterialGroup: 'Powierzchnia',
+				techLabThreeScenes: 'Sceny',
+				techLabThreeFigures: 'Figury',
 				techLabThreeMaterialMetal: 'Metal',
 				techLabThreeMaterialGlass: 'Szkło',
 				techLabThreeMaterialClay: 'Glina',

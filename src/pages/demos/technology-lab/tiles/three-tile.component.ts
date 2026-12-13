@@ -87,23 +87,37 @@ interface IThreeStage {
 					(retry)="retry()" />
 			</div>
 			<div class="tech-tile__controls">
-				<app-tab-strip
-					class="tech-tile__figure-tabs"
-					[tabs]="sceneItems()"
-					[active]="scene()"
-					idPrefix="three-scene"
-					(selected)="selectScene($event)" />
+				<div
+					class="tech-tile__choices"
+					role="group"
+					[attr.aria-label]="'pages.demos.techLabThreeScenes' | translate">
+					@for (option of sceneItems(); track option.id) {
+						<button
+							type="button"
+							[attr.aria-pressed]="scene() === option.id"
+							(click)="selectScene(option.id)">
+							{{ option.label }}
+						</button>
+					}
+				</div>
 				@if (scene() === 'particles') {
 					<p class="tech-tile__hint">
 						{{ 'pages.demos.techLabHintParticles' | translate }}
 					</p>
 				} @else {
-					<app-tab-strip
-						class="tech-tile__figure-tabs"
-						[tabs]="figureItems()"
-						[active]="figure()"
-						idPrefix="three-figure"
-						(selected)="selectFigure($event)" />
+					<div
+						class="tech-tile__choices"
+						role="group"
+						[attr.aria-label]="'pages.demos.techLabThreeFigures' | translate">
+						@for (option of figureItems(); track option.id) {
+							<button
+								type="button"
+								[attr.aria-pressed]="figure() === option.id"
+								(click)="selectFigure(option.id)">
+								{{ option.label }}
+							</button>
+						}
+					</div>
 					@if (scene() === 'materials') {
 						<div
 							class="tech-tile__choices"

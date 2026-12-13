@@ -1,8 +1,28 @@
 import { expect, type Page, test } from '@playwright/test';
 
+/**
+ * Opens the Demos route and brings the whole page into view.
+ *
+ * The panels below the laboratory mount when they reach the viewport, so a
+ * spec that never scrolls would be waiting for a panel that no visitor would
+ * see either. The page is walked to its end, which is what a visitor does.
+ */
 async function openDemos(page: Page): Promise<void> {
 	await page.goto('/es/demos', { waitUntil: 'networkidle' });
 	await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+	// The page is walked to its end the way a visitor does: the panels below
+	// the laboratory mount when they reach the viewport, so the walk steps
+	// through the page and the height is read again on every step, because it
+	// grows as each panel mounts.
+	const viewport = await page.evaluate(() => window.innerHeight);
+	let height = await page.evaluate(() => document.body.scrollHeight);
+	for (let top = 0; top <= height; top += Math.round(viewport / 2)) {
+		await page.evaluate((y) => window.scrollTo(0, y), top);
+		await page.waitForTimeout(250);
+		height = await page.evaluate(() => document.body.scrollHeight);
+	}
+	await expect(page.locator('app-demos-showcase')).toBeVisible();
+	await expect(page.locator('app-demo-games')).toBeVisible();
 }
 
 test('Demos lab-01 every compact experience reacts to real input', async ({ page }) => {
