@@ -5,6 +5,22 @@ const ROUTES = ['', 'work', 'lab', 'approach', 'knowledge', 'docker', 'demos', '
 async function openSpanishRoute(page: Page, route = ''): Promise<void> {
 	await page.goto(`/es${route ? `/${route}` : ''}`, { waitUntil: 'networkidle' });
 	await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+	// The demos route mounts its lower panels when they reach the viewport, so
+	// a spec that reads them has to arrive there the way a visitor does: the
+	// page is walked to its end and the height is read again on every step,
+	// because it grows as each panel mounts.
+	if (route === 'demos') await walkToTheEnd(page);
+}
+
+/** Scrolls the page to its end the way a visitor does, one half viewport at a time. */
+async function walkToTheEnd(page: Page): Promise<void> {
+	const viewport = await page.evaluate(() => window.innerHeight);
+	let height = await page.evaluate(() => document.body.scrollHeight);
+	for (let top = 0; top <= height; top += Math.round(viewport / 2)) {
+		await page.evaluate((y) => window.scrollTo(0, y), top);
+		await page.waitForTimeout(250);
+		height = await page.evaluate(() => document.body.scrollHeight);
+	}
 }
 
 async function expectNoHorizontalOverflow(page: Page, route: string): Promise<void> {
@@ -41,17 +57,17 @@ test('S14-01 monitor preserves preview, destinations and section state', async (
 	expect(fullscreenBounds!.y + fullscreenBounds!.height).toBeLessThanOrEqual(chromeBounds!.y + chromeBounds!.height);
 	const restingTransform = await page.locator('.hero-monitor__interface').evaluate((element) => getComputedStyle(element).transform);
 	expect(restingTransform).not.toBe('none');
-	await page.locator('.hero-monitor__selector button').filter({ hasText: 'DelendAI' }).click();
-	await expect(page.locator('.hero-monitor__preview h3')).toHaveText('DelendAI');
+	await page.locator('.hero-monitor__selector button').filter({ hasText: 'YamPdf' }).click();
+	await expect(page.locator('.hero-monitor__preview h3')).toHaveText('YamPdf');
 	const destinations = page.locator('.hero-monitor__destination-primary');
-	expect(await destinations.count(), 'DelendAI exposes verified destinations').toBeGreaterThan(1);
+	expect(await destinations.count(), 'YamPdf exposes verified destinations').toBeGreaterThan(1);
 	await expect(destinations.first().locator('b')).toHaveCSS('text-overflow', 'ellipsis');
 	await expect(destinations.first().locator('span')).toHaveCSS('text-overflow', 'ellipsis');
 	for (const href of await destinations.evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
 		expect(href, 'destination is HTTPS').toMatch(/^https:\/\//);
 
 	await page.getByRole('button', { name: 'Tecnologías', exact: true }).click();
-	await expect(page.locator('.hero-monitor__preview h3')).toHaveText('DelendAI');
+	await expect(page.locator('.hero-monitor__preview h3')).toHaveText('YamPdf');
 	await expect(page.locator('.hero-monitor__selector')).toHaveAttribute('data-section', 'technologies');
 	await expect.poll(() => page.locator('.hero-monitor__interface').evaluate((element) => {
 		const matrix = new DOMMatrix(getComputedStyle(element).transform);
@@ -98,7 +114,7 @@ test('S14-03 Work exposes project identity, distinct visual modes and iconized c
 	const cards = page.locator('.work-page__card');
 	await expect(cards).toHaveCount(6);
 	await expect(cards.locator('h3')).toHaveText([
-		'DelendAI', 'Tanit', 'QuickModel', 'Print CV', 'Steam Keys', 'Keyer',
+		'YamPdf', 'Tanit', 'QuickModel', 'Print CV', 'Steam Keys', 'Keyer',
 	]);
 	await expect(page.locator('app-work-project-visual .work-project-visual > div')).toHaveCount(6);
 	const visualModes = await page.locator('app-work-project-visual .work-project-visual > div').evaluateAll((elements) =>
@@ -158,6 +174,11 @@ test('S14-05 global search traps and restores focus', async ({ page }) => {
 });
 
 test('S14-06 route tabs are keyboard usable and every mobile route stays contained', async ({ page }) => {
+	// The demos route is opened twice — once for the tabs and once inside the
+	// containment loop — and each opening walks the page to its end so the
+	// lower panels mount. A walk is about ten seconds, so the default minute
+	// is no longer enough for what this test actually proves.
+	test.setTimeout(240_000);
 	await openSpanishRoute(page, 'approach');
 	await expect(page.locator('[role="tab"]')).toHaveCount(6);
 	const firstTab = page.locator('[role="tab"]').first();

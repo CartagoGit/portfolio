@@ -33,6 +33,20 @@ async function openRoute(
 	await page.goto(`/${locale}${route ? `/${route}` : ''}`, { waitUntil: 'networkidle' });
 	await expect(page.locator('main')).toBeVisible();
 	await expect(page.locator('html')).toHaveAttribute('lang', locale);
+	// The demos route mounts its lower panels when they reach the viewport, so
+	// a spec that reads them has to arrive there the way a visitor does.
+	if (route === 'demos') await walkToTheEnd(page);
+}
+
+/** Scrolls the page to its end the way a visitor does, one half viewport at a time. */
+async function walkToTheEnd(page: Page): Promise<void> {
+	const viewport = await page.evaluate(() => window.innerHeight);
+	let height = await page.evaluate(() => document.body.scrollHeight);
+	for (let top = 0; top <= height; top += Math.round(viewport / 2)) {
+		await page.evaluate((y) => window.scrollTo(0, y), top);
+		await page.waitForTimeout(250);
+		height = await page.evaluate(() => document.body.scrollHeight);
+	}
 }
 
 async function expectContained(page: Page, label: string): Promise<void> {
@@ -137,8 +151,8 @@ test('visual truth: all themes keep monitor and globe controls in the active tok
 			expect(activeTokens.controlBackground).not.toBe('rgba(0, 0, 0, 0)');
 			expect(activeTokens.chromeBackground).toBe(activeTokens.expectedSurface);
 			themeTokens.add(`${activeTokens.primary}/${activeTokens.surface}`);
-			await themePage.locator('.hero-monitor__selector button').filter({ hasText: 'DelendAI' }).click();
-			await expect(themePage.locator('.hero-monitor__preview h3')).toHaveText('DelendAI');
+			await themePage.locator('.hero-monitor__selector button').filter({ hasText: 'YamPdf' }).click();
+			await expect(themePage.locator('.hero-monitor__preview h3')).toHaveText('YamPdf');
 			await captureVisual(themePage, `theme-${theme}-monitor`);
 			await themePage.getByRole('button', { name: 'Gráficas', exact: true }).click();
 			await themePage.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
@@ -273,13 +287,23 @@ test('visual truth: Approach expands one capability and explains six distinct in
 	await openRoute(page, { route: 'approach' });
 	const tabs = page.locator('.approach-page__tabs button');
 	await expect(tabs).toHaveCount(6);
+	/*
+	 * The selection no longer changes a tab's size: since the background that
+	 * travels along the column was introduced, the selected tab is told apart
+	 * by that background and by its state, and the six tabs share one height so
+	 * the column does not jump when the visitor moves through it.
+	 */
 	const heights = await tabs.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
-	expect(heights[0]).toBeGreaterThan((heights[1] ?? 0) + 20);
+	expect(new Set(heights.map((height) => Math.round(height))).size, 'the six tabs share one height').toBe(1);
+	await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+	await expect(tabs.first()).toHaveClass(/is-active/);
+	await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'false');
 	for (const capability of ['product', 'architecture', 'mobile', 'quality', 'systems', 'tooling']) {
 		await page.locator(`#capability-tab-${capability}`).click();
 		await expect(page.locator('.approach-page__detail')).toHaveAttribute('data-capability', capability);
 		await expect(page.locator(`.approach-page__playground[data-interaction="${capability}"]`)).toBeVisible();
 		await expect(page.locator('.approach-page__detail-heading .approach-page__detail-icon svg')).toBeVisible();
+		await expect(page.locator('.approach-page__tabs button[aria-selected="true"]')).toHaveCount(1);
 	}
 });
 
