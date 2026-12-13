@@ -4,12 +4,14 @@
 
 The workflow in `.github/workflows/portfolio-pages.yml` has four dependent jobs:
 
-1. `preparation` — locked Bun install, filename convention, DelendAI configuration/content and local plugin contract.
-2. `tests` — strict lint, app/E2E TypeScript, 106+ Angular unit/integration tests and Playwright browser regressions.
+1. `preparation` — locked Bun install, filename convention, root pages, DelendAI configuration/content and local plugin contract.
+2. `tests` — strict lint, app/E2E TypeScript, Angular unit/integration tests and Playwright browser regressions.
 3. `build` — production browser + SSR output and a named artifact containing `dist/portfolio`.
 4. `deploy` — publishes only `dist/portfolio/browser` to `CartagoGit/CartagoGit.github.io` after every previous job passes.
 
 Pull requests run through `build` but never deploy. Pushes to `develop` or `main`, and manual dispatches, can reach `deploy`.
+
+The preparation job installs the stable DelendAI release to run the plugin contract gates. When that install fails — the repository is currently unreachable — the job names the gates it skipped in the log and runs the portable ones, so the pipeline can still publish. The skipped gates return the moment the forge is installable again.
 
 ## Required secret
 
@@ -34,7 +36,26 @@ bun run ci:build
 
 ## Target repository
 
-The external destination is the `main` branch of `CartagoGit/CartagoGit.github.io`. The action publishes at the repository root, disables Jekyll and creates `.nojekyll` in the browser artifact. The portfolio therefore deploys at `https://cartagogit.github.io/` without a subpath/base-href rewrite.
+The external destination is the `gh-pages` branch of `CartagoGit/CartagoGit.github.io`. The action publishes at the branch root, disables Jekyll and creates `.nojekyll` in the browser artifact. The portfolio therefore deploys at `https://cartagogit.github.io/` without a subpath/base-href rewrite.
+
+The publication never goes to `main`. That repository builds its Pages site from a workflow, and an orphan push to `main` would delete that workflow together with the previous site — leaving a site nothing can update. Publishing a branch changes nothing a visitor can see until Pages is pointed at it, and the previous site stays in `main` until it is deleted on purpose.
+
+## What the artifact answers
+
+`dist/portfolio/browser` carries 160 prerendered pages, one per locale and route, and the two files a static host needs at the root:
+
+- `index.html` sends the visitor to the language they already prefer — the stored choice, the cookie the server reads, then the browser's own list — and keeps the query and the fragment. It works without JavaScript;
+- `404.html` does **not** redirect: a mistyped address is reported as missing, next to every home the site has.
+
+The build job fails the artifact when either is missing, because a static host answers `/` with `index.html` and the prerender emits none. `bun tools/check-root-pages.script.ts` keeps the copied locale list, the storage key and the cookie name from drifting away from the application.
+
+## The one manual step in the destination
+
+In `CartagoGit/CartagoGit.github.io`, *Settings → Pages → Build and deployment* has to use *Deploy from a branch* with `gh-pages` and `/`. Until that is done, the previous site stays live.
+
+## When it publishes
+
+On every push to `develop` and to `main`, and on a manual dispatch. The release proposal `i-63fbc503` turns that into a tag, so that what is live can always be named.
 
 ## Failure policy
 
