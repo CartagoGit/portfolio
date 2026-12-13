@@ -1,0 +1,175 @@
+name: Portfolio Release
+
+# A release is a tag, and a tag publishes itself. Nothing else publishes: the
+# push pipeline gates every commit but never deploys, so the site only ever
+# changes when a version is cut, and what is live can always be named.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to publish (v1.2.3)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-release
+  cancel-in-progress: false
+
+jobs:
+  preparation:
+    name: preparation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      # The forge is not on npm yet, and its repository is currently
+      # unreachable. The step tolerates that so a release is not blocked by a
+      # third party, names the gates it skipped, and the full preparation
+      # returns the moment the forge is installable again.
+      - name: Install the stable DelendAI release
+        id: delendai
+        continue-on-error: true
+        env:
+          DELENDAI_REPO: https://github.com/CartagoGit/DelendAI.git
+        run: |
+          ref=stable
+          if ! git ls-remote --exit-code --tags "$DELENDAI_REPO" refs/tags/stable >/dev/null; then
+            ref=$(git -c versionsort.suffix=- ls-remote --tags --refs --sort=-v:refname "$DELENDAI_REPO" 'v*' | head -n1 | sed 's#.*refs/tags/##')
+          fi
+          echo "DelendAI ref: $ref"
+          git clone --quiet --depth 1 --branch "$ref" "$DELENDAI_REPO" "$RUNNER_TEMP/delendai"
+          (cd "$RUNNER_TEMP/delendai" && bun install --frozen-lockfile --ignore-scripts && bun run build)
+          echo "DELENDAI_PATH=$RUNNER_TEMP/delendai" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/usr/bin/env sh\nexec bun "%s/packages/cli/dist/index.js" "$@"\n' "$RUNNER_TEMP/delendai" > "$RUNNER_TEMP/bin/delendai"
+          chmod +x "$RUNNER_TEMP/bin/delendai"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Validate project configuration, naming, assets and plugin contract
+        run: |
+          if [ "${{ steps.delendai.outcome }}" = "success" ]; then
+            bun run ci:prepare
+          else
+            echo "::warning::DelendAI could not be installed, so the plugin contract gates are skipped: mcp:typecheck, mcp:test and mcp:check."
+            bun run ci:prepare:portable
+          fi
+      # The tag and the repository have to agree, or the page would name a
+      # build that was never released under that name.
+      - name: The tag is the version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          version=$(bun --print "require('./package.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::The tag is $TAG and package.json says v$version. A release publishes the version it is tagged with, so they have to agree."
+            exit 1
+          fi
+          echo "releasing $TAG"
+
+  tests:
+    name: tests
+    needs: preparation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Lint, typecheck, unit and browser regression gates
+        run: bun run ci:test
+
+  build:
+    name: build
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Build browser and SSR artifacts
+        run: bun run ci:build
+      - name: Keep static hosting on the repository root
+        run: touch dist/portfolio/browser/.nojekyll
+      - name: Prove the artifact answers at the root and names its build
+        run: |
+          for file in index.html 404.html .nojekyll en/index.html es/index.html; do
+            if [ ! -f "dist/portfolio/browser/$file" ]; then
+              echo "::error::The artifact has no dist/portfolio/browser/$file; the published site would not answer at the root."
+              exit 1
+            fi
+          done
+          version=$(bun --print "require('./package.json').version")
+          if ! grep -q "name=\"portfolio-version\" content=\"$version\"" dist/portfolio/browser/en/index.html; then
+            echo "::error::The artifact does not carry version $version; the live site would not be able to name itself."
+            exit 1
+          fi
+          echo "artifact: $(find dist/portfolio/browser -name index.html | wc -l) pages, version $version"
+      - name: Upload browser and SSR output
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-release-dist
+          path: dist/portfolio
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://cartagogit.github.io/
+    steps:
+      - name: Verify deployment credential
+        env:
+          DEPLOY_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_TOKEN" ]; then
+            echo "::error::Missing PAGES_DEPLOY_TOKEN. Create a fine-grained token with Contents: write on CartagoGit/CartagoGit.github.io and add it as a repository Actions secret named PAGES_DEPLOY_TOKEN."
+            exit 1
+          fi
+      - name: Download validated build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: portfolio-release-dist
+          path: deploy
+      # The publication goes to a branch of its own, never to `main`: the
+      # destination repository keeps the previous site there, and an orphan
+      # push to `main` would delete the workflow that publishes it.
+      - name: Publish browser artifact to CartagoGit.github.io
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          external_repository: CartagoGit/CartagoGit.github.io
+          publish_branch: gh-pages
+          publish_dir: ./deploy/browser
+          enable_jekyll: false
+          force_orphan: true
+          commit_message: 'deploy(portfolio): ${{ inputs.tag || github.ref_name }}'

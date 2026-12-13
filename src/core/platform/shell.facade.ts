@@ -13,6 +13,7 @@ import type {
 import { TranslateService } from '../../lang/translate.service';
 import { detectPreferredLocale, LOCALE_LANGUAGE_GROUPS, persistLocale, resolveLocale } from './locale.helper';
 import { buildDescription, buildTitle } from './seo.helper';
+import { PORTFOLIO_VERSION } from './version.constant';
 import { PAGE_ORDER, routeFor, transitionDirection } from './routing.helper';
 import {
 	DEFAULT_THEME,
@@ -232,6 +233,16 @@ export class ShellFacade {
 		this._meta.updateTag({
 			name: 'description',
 			content: buildDescription(this.locale()),
+		});
+		/*
+		 * The prerendered page carries the build it came from, so
+		 * `bun tools/release-version.script.ts --check` can refuse to publish an
+		 * artefact that does not match the repository, and whoever reads a page
+		 * can name the build they are looking at without opening the source.
+		 */
+		this._meta.updateTag({
+			name: 'portfolio-version',
+			content: PORTFOLIO_VERSION,
 		});
 	}
 

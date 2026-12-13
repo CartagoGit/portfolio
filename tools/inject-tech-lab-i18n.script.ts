@@ -641,7 +641,8 @@ const quote = (value: string): string => `'${value.replace(/\\/g, '\\\\').replac
  * Idempotence is checked per key inside the block, not per file: several
  * legitimate blocks reuse names such as `eyebrow`.
  */
-function inject(source: string, path: string, entries: readonly string[]): string {
+function inject(target: { source: string; path: string; entries: readonly string[] }): string {
+	const { source, path, entries } = target;
 	const lines = source.split('\n');
 	const multiline = lines.findIndex((line) => /^\s*demos: \{\s*$/.test(line));
 	if (multiline >= 0) {
@@ -710,12 +711,16 @@ const secondaryFiles: ReadonlyArray<readonly [string, ILocaleId]> = [
 
 writeFileSync(
 	'src/lang/types.interface.ts',
-	inject(readFileSync('src/lang/types.interface.ts', 'utf8'), 'types.interface.ts', typesEntries),
+	inject({
+		source: readFileSync('src/lang/types.interface.ts', 'utf8'),
+		path: 'types.interface.ts',
+		entries: typesEntries,
+	}),
 );
 
 for (const [path, locale] of [...mainFiles, ...secondaryFiles]) {
 	const entries = KEYS.map((key) => `${key}: ${quote(T[key][locale])},`);
-	writeFileSync(path, inject(readFileSync(path, 'utf8'), path, entries));
+	writeFileSync(path, inject({ source: readFileSync(path, 'utf8'), path, entries }));
 }
 
 console.log(`injected ${KEYS.length} keys into ${mainFiles.length + secondaryFiles.length} locales + types`);

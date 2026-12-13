@@ -1,5 +1,8 @@
 name: Portfolio Pages
 
+# This pipeline gates every commit and publishes nothing: a release is a tag,
+# and `portfolio-release.yml` publishes it. Two publication paths would change
+# the site without a version to name.
 on:
   pull_request:
     branches: [develop, main]
@@ -119,42 +122,3 @@ jobs:
           path: dist/portfolio
           if-no-files-found: error
           retention-days: 7
-
-  deploy:
-    name: deploy
-    needs: build
-    if: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://cartagogit.github.io/
-    steps:
-      - name: Verify deployment credential
-        env:
-          DEPLOY_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
-        run: |
-          if [ -z "$DEPLOY_TOKEN" ]; then
-            echo "::error::Missing PAGES_DEPLOY_TOKEN. Create a fine-grained token with Contents: write on CartagoGit/CartagoGit.github.io and add it as a repository Actions secret named PAGES_DEPLOY_TOKEN."
-            exit 1
-          fi
-      - name: Download validated build artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: portfolio-dist
-          path: deploy
-      # The publication goes to a branch of its own, never to `main`. `main`
-      # still holds the previous site and the workflow that publishes it, and
-      # GitHub Pages is configured to build from a workflow: an orphan push to
-      # `main` would delete that workflow, and with it the only thing that can
-      # update the site. Publishing to `gh-pages` keeps the previous site
-      # intact until Pages is pointed at the branch.
-      - name: Publish browser artifact to CartagoGit.github.io
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          personal_token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
-          external_repository: CartagoGit/CartagoGit.github.io
-          publish_branch: gh-pages
-          publish_dir: ./deploy/browser
-          enable_jekyll: false
-          force_orphan: true
-          commit_message: 'deploy(portfolio): ${{ github.sha }}'

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { vi } from 'vitest';
+import { PORTFOLIO_VERSION } from '../../../core/platform/version.constant';
 import { FooterComponent } from './footer.component';
 
 describe('FooterComponent', () => {
@@ -22,6 +23,19 @@ describe('FooterComponent', () => {
 		expect(
 			fixture.nativeElement.querySelector('.profile-links__badge')?.textContent
 		).toContain('GitHub');
+	});
+
+	it('names the build the page came from', async () => {
+		await TestBed.configureTestingModule({
+			imports: [FooterComponent, RouterTestingModule],
+		}).compileComponents();
+		const fixture = TestBed.createComponent(FooterComponent);
+		fixture.componentRef.setInput('locale', 'en');
+		fixture.componentRef.setInput('links', []);
+		fixture.detectChanges();
+		const version = fixture.nativeElement.querySelector('.footer__version');
+		expect(version?.textContent?.trim()).toBe(`v${PORTFOLIO_VERSION}`);
+		expect(version?.getAttribute('data-version')).toBe(PORTFOLIO_VERSION);
 	});
 
 	it('scrolls to top without changing the route', async () => {

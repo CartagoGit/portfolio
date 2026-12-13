@@ -1,6 +1,6 @@
 {
 	"name": "portfolio",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Cartago's portfolio — Angular 22 SSR application. Requires the active Node.js LTS (26.x). See .nvmrc.",
 	"engines": {
 		"node": ">=22.22.3 <23 || >=24.15.0 <25 || >=26.0.0 <27"
@@ -20,7 +20,7 @@
 		"lint:src": "eslint --config config/eslint/eslint.config.ts src --ext .ts --cache --cache-location .cache/eslint/src.eslintcache",
 		"lint:tests": "eslint --config config/eslint/eslint.config.ts \"src/**/*.spec.ts\" --cache --cache-location .cache/eslint/tests.eslintcache",
 		"lint:e2e": "eslint --config config/eslint/eslint.config.ts \"e2e/**/*.ts\" playwright.config.ts --cache --cache-location .cache/eslint/e2e.eslintcache",
-		"lint:tools": "eslint --config config/eslint/eslint.config.ts \"config/**/*.ts\" \"tools/check-*.script.ts\" --cache --cache-location .cache/eslint/tools.eslintcache",
+		"lint:tools": "eslint --config config/eslint/eslint.config.ts \"config/**/*.ts\" \"tools/*.script.ts\" --cache --cache-location .cache/eslint/tools.eslintcache",
 		"lint": "bun run lint:src && bun run lint:tests && bun run lint:e2e && bun run lint:tools",
 		"lint:ci": "bun run lint:src -- --max-warnings=0 && bun run lint:tests -- --max-warnings=0 && bun run lint:e2e -- --max-warnings=0 && bun run lint:tools -- --max-warnings=0",
 		"lint:fix": "bun run lint:src -- --fix && bun run lint:tests -- --fix && bun run lint:e2e -- --fix && bun run lint:tools -- --fix",
@@ -55,7 +55,10 @@
 		"mcp:test": "bun run --cwd plugins/portfolio-content test",
 		"mcp:typecheck": "bun run --cwd plugins/portfolio-content typecheck",
 		"mcp:all": "bun run mcp:typecheck && bun run mcp:test && bun run mcp:check",
-		"serve:ssr:portfolio": "node dist/portfolio/server/server.mjs"
+		"serve:ssr:portfolio": "node dist/portfolio/server/server.mjs",
+		"release:version": "bun tools/release-version.script.ts",
+		"release:changelog": "bun tools/release-changelog.script.ts",
+		"release:check": "bun run release:version -- --check && bun run release:changelog -- --check && bun tools/check-release-policy.script.ts && bun run quality:full"
 	},
 	"private": true,
 	"packageManager": "bun@1.4.3",
