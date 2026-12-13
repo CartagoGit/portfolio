@@ -33,7 +33,7 @@ Each tile already destroys its own instance: every resource is registered with `
 
 ### S1 — The collector exists and a canvas gives its buffer back
 - **Status**: pending
-- **Files**: `new:src/pages/demos/technology-lab/tech-tile-collector.ts`, `new:src/pages/demos/technology-lab/canvas-release.helper.ts`, `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `new:src/pages/demos/technology-lab/tech-tile-collector.spec.ts`
+- **Files**: `new:src/pages/demos/technology-lab/tech-tile-collector.registry.ts`, `new:src/pages/demos/technology-lab/canvas-release.helper.ts`, `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `new:src/pages/demos/technology-lab/tech-tile-collector.spec.ts`
 - **Gate**: type
 - **Decisions**: The collector lives in the base directive, not in the laboratory component, so a tile destroyed before its library finished booting still releases.
 Releases run after the instance disposers and in reverse order, because a library's teardown expects its instance to still exist.

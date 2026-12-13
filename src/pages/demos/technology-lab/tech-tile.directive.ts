@@ -6,6 +6,10 @@ import {
 	type OnDestroy,
 	signal,
 } from '@angular/core';
+import {
+	type ITechTileRelease,
+	TechTileCollector,
+} from './tech-tile-collector.registry';
 
 /** The state a tile reports while its library boots. */
 export type ITechTileStatus = 'loading' | 'ready' | 'failed';
@@ -45,6 +49,7 @@ export abstract class TechTileBase implements OnDestroy {
 	private readonly _hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
 
 	private readonly _disposers: Array<() => void> = [];
+	private readonly _collector = new TechTileCollector();
 	private _destroyed = false;
 
 	protected get destroyed(): boolean {
@@ -93,6 +98,19 @@ export abstract class TechTileBase implements OnDestroy {
 		this._disposers.push(dispose);
 	}
 
+	/**
+	 * Registers a release for what the library keeps outside the tile's own
+	 * instance: a context, a registry, a worker, a root.
+	 *
+	 * It runs after every `track()` disposer, newest first, and at once when the
+	 * tile is already gone — a tile destroyed while its library was still
+	 * booting is the case that leaks most, and the resource that arrives late is
+	 * exactly the one nobody would otherwise release.
+	 */
+	protected collect(release: ITechTileRelease): void {
+		this._collector.register(release);
+	}
+
 	/** The tile is ready and showing content. */
 	protected markReady(): void {
 		if (this._destroyed) return;
@@ -119,6 +137,12 @@ export abstract class TechTileBase implements OnDestroy {
 				/* A failed teardown must never break the remaining cleanups. */
 			}
 		}
+		/*
+		 * The library-level releases run last: a library's own teardown expects
+		 * its instance to still exist, so sweeping a registry before the
+		 * instance is gone would leave the instance pointing at what was swept.
+		 */
+		this._collector.collect();
 	}
 }
 

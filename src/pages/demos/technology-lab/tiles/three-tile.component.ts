@@ -26,6 +26,7 @@ import {
 	type ITabItem,
 	TabStripComponent,
 } from '../../../../shared/ui/tab-strip/tab-strip.component';
+import { releaseCanvas } from '../canvas-release.helper';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
 import {
@@ -384,6 +385,14 @@ export class ThreeTileComponent extends TechTileBase {
 			grid.geometry.dispose();
 			renderer.dispose();
 		});
+		/*
+		 * Disposing the renderer drops its own state and leaves the context
+		 * alive until the garbage collector reaches it, which is why the
+		 * laboratory held on to every context a visitor had ever seen. The
+		 * context is lost and the backing store zeroed after the renderer is
+		 * gone, so the buffer nobody is drawing into is actually returned.
+		 */
+		this.collect(() => releaseCanvas(renderer.domElement));
 
 		return {
 			showScene: (next: IThreeScene): void => {
