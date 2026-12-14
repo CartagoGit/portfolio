@@ -524,6 +524,14 @@ export interface ITranslationMap {
 			techLabHintDraw: string;
 			techLabExcalidrawReset: string;
 			techLabHintMove: string;
+			techLabGamesAria: string;
+			techLabPhaser2dCatch: string;
+			techLabPhaser2dDodge: string;
+			techLabPhaser2dShoot: string;
+			techLabHintDodge: string;
+			techLabHintShoot: string;
+			techLabSurvived: string;
+			techLabHits: string;
 			techLabHintFly: string;
 			techLabScore: string;
 			techLabLives: string;

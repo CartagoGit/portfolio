@@ -538,28 +538,31 @@ test('the editor tile offers samples and themes that change the editor', async (
 	await expect(lab.locator('.tech-tile__card'), 'the card is parsed').toBeVisible();
 
 	/**
-	 * The colour Monaco paints its surface with.
+	 * The colour the editor is using for its background.
 	 *
-	 * The editor paints its background on one of three elements depending on
-	 * how it laid itself out, and the others stay transparent. Reading a
-	 * fixed one of them reads "transparent" on a machine where Monaco chose
-	 * another, so the first surface that carries a colour is the one that
-	 * counts.
+	 * Monaco publishes the theme's colours as CSS variables on the editor
+	 * itself, and its stylesheet paints the surface with them. The variable is
+	 * read rather than the painted colour because the variable is set the moment
+	 * the theme is applied, while the paint depends on the editor having drawn
+	 * a frame — and a machine under load may not draw one for a long time.
 	 */
-	const surface = async (): Promise<string> =>
-		editor.evaluate((node) => {
-			const candidates = [
-				node.querySelector('.lines-content.monaco-editor-background'),
-				node.querySelector('.overflow-guard'),
-				node,
-			];
-			for (const candidate of candidates) {
-				if (!candidate) continue;
-				const colour = getComputedStyle(candidate).backgroundColor;
-				if (colour && colour !== 'rgba(0, 0, 0, 0)') return colour;
-			}
-			return 'rgba(0, 0, 0, 0)';
-		});
+	const themeColour = async (): Promise<string> =>
+		editor.evaluate((node) =>
+			getComputedStyle(node)
+				.getPropertyValue('--vscode-editor-background')
+				.trim(),
+		);
+
+	/**
+	 * The base of the theme the editor was given: `vs-dark` for the midnight
+	 * palette and `vs` for the paper one.
+	 */
+	const themeClass = async (): Promise<string> =>
+		editor.evaluate((node) =>
+			[...node.classList].find(
+				(name) => name === 'vs' || name === 'vs-dark',
+			) ?? '',
+		);
 
 	// The JSON sample parses into the card.
 	const lines = await lab.locator('.view-line').count();
@@ -575,37 +578,20 @@ test('the editor tile offers samples and themes that change the editor', async (
 	await expect(lab.locator('.tech-tile__stats'), 'the text is measured').toBeVisible();
 
 	/*
-	 * The editor paints its surface when the theme lands, and a transparent
-	 * surface means it has not painted yet — not that the theme is
-	 * transparent. The baseline is therefore read only once the surface is a
-	 * real colour, or the comparison would be between two "not painted yet"
-	 * readings and would prove nothing.
+	 * The theme is on the editor before the visitor touches anything.
 	 */
-	await expect
-		.poll(surface, { timeout: 30_000 })
-		.not.toBe('rgba(0, 0, 0, 0)');
-	const dark = await surface();
+	await expect.poll(themeClass, { timeout: 30_000 }).toBe('vs-dark');
+	await expect.poll(themeColour, { timeout: 30_000 }).not.toBe('');
+	const dark = await themeColour();
 
 	/*
-	 * The theme itself is told by the class Monaco puts on the editor: the
-	 * base of the theme it was given, which is `vs-dark` for the midnight
-	 * palette and `vs` for the paper one. The class is what the change is
-	 * measured on, because it says what the editor is using and not what one
-	 * of its elements happened to paint.
+	 * The editor theme is a choice of its own: the base of the theme and the
+	 * colour it publishes both change with it.
 	 */
-	const themeClass = async (): Promise<string> =>
-		editor.evaluate((node) =>
-			[...node.classList].find(
-				(name) => name === 'vs' || name === 'vs-dark',
-			) ?? '',
-		);
-	await expect.poll(themeClass, { timeout: 30_000 }).toBe('vs-dark');
-
-	// The editor theme is a choice of its own.
 	await lab.locator('.tech-tile__choices').nth(1).locator('button').nth(1).click();
 	await expect.poll(themeClass, { timeout: 30_000 }).toBe('vs');
 	await expect
-		.poll(async () => surface(), { timeout: 30_000 })
+		.poll(async () => themeColour(), { timeout: 30_000 })
 		.not.toBe(dark);
 });
 
@@ -977,7 +963,7 @@ test('phaser 2D game starts, scores and keeps keyboard control', async ({ page }
 	await lab.locator('#tech-tab-phaser2d').click();
 	await expect(lab.locator('.tech-tile__canvas-host canvas')).toBeVisible({ timeout: 90_000 });
 
-	const start = lab.locator('.tech-tile__controls button').first();
+	const start = lab.locator('[data-tech-action="start"]');
 	await expect(start).toContainText(/Empezar|Start/i);
 	await start.click();
 	await expect(start).toContainText(/Reiniciar|Restart/i);
@@ -1061,4 +1047,64 @@ test('the laboratory gives back what it mounts when the visitor moves on', async
 	await expect
 		.poll(async () => liveContexts(page), { timeout: 20_000 })
 		.toBeLessThanOrEqual(1);
+});
+
+
+test('the two-dimensional tile shows three games, each one playable', async ({
+	page,
+}) => {
+	test.setTimeout(300_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-phaser2d').click();
+	await expect(lab.locator('.tech-tile__canvas-host canvas')).toBeVisible({
+		timeout: 90_000,
+	});
+
+	// The three games, and the one that is in front.
+	const choices = lab.locator('[data-tech-game]');
+	await expect(choices).toHaveCount(3);
+	await expect(choices.nth(0)).toHaveAttribute('aria-pressed', 'true');
+	await expect(choices.nth(1)).toHaveAttribute('aria-pressed', 'false');
+	await expect(choices.nth(2)).toHaveAttribute('aria-pressed', 'false');
+
+	const start = lab.locator('[data-tech-action="start"]');
+	const board = lab.locator('.tech-tile__canvas-host canvas');
+
+	// Each game is started and each one plays: the picture changes.
+	for (const [index, id] of ['catch', 'dodge', 'shoot'].entries()) {
+		await choices.nth(index).click();
+		await expect(choices.nth(index)).toHaveAttribute('aria-pressed', 'true');
+		await start.click();
+		await page.waitForTimeout(1_200);
+
+		const before = await board.screenshot();
+		if (id === 'dodge') {
+			await page.keyboard.press('Space');
+			await page.waitForTimeout(400);
+		}
+		if (id === 'shoot') {
+			await page.mouse.click(640, 420);
+			await page.waitForTimeout(400);
+		}
+		await page.keyboard.down('ArrowRight');
+		await page.waitForTimeout(900);
+		await page.keyboard.up('ArrowRight');
+		await page.waitForTimeout(300);
+		const after = await board.screenshot();
+		expect(
+			await changedPixels(page, { before, after }),
+			`the ${id} game paints a scene that moves`,
+		).toBeGreaterThan(400);
+	}
+
+	// The score the tile shows is the one the game it is playing measures.
+	await choices.nth(1).click();
+	await start.click();
+	await page.waitForTimeout(2_000);
+	const hud = await lab.locator('.tech-tile__hud').innerText();
+	expect(hud, 'the dodge game measures the distance survived').toMatch(
+		/Resistido|Survived/i,
+	);
 });
