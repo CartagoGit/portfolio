@@ -37,17 +37,17 @@ Each tile already destroys its own instance: every resource is registered with `
   - "The collector lives in the base directive, so a tile destroyed while its library was still booting releases what arrives late, the way `track()` already does."
   - "The releases run after the instance disposers and in reverse order, and a release that throws is caught and counted: a collector must never be the reason the next tile fails to mount."
   - "Twelve tests prove the order, the throwing release, the late registration, the second collection and the canvas release." 
-- **Files**: `new:src/pages/demos/technology-lab/tech-tile-collector.registry.ts`, `new:src/pages/demos/technology-lab/canvas-release.helper.ts`, `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `new:src/pages/demos/technology-lab/tech-tile-collector.spec.ts`
+- **Files**: `src/pages/demos/technology-lab/tech-tile-collector.registry.ts`, `src/pages/demos/technology-lab/canvas-release.helper.ts`, `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`
 - **Gate**: type
 - **Decisions**: The collector lives in the base directive, not in the laboratory component, so a tile destroyed before its library finished booting still releases.
 Releases run after the instance disposers and in reverse order, because a library's teardown expects its instance to still exist.
 A release that throws is caught and logged, never rethrown.
 - acceptance:
-  - "A tile can register a library-level release next to its instance-level disposers, and it runs after them in reverse order — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`."
-  - "A release that throws is caught and the remaining releases still run — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`."
-  - "A release registered after the tile is already destroyed runs immediately, the way `track()` behaves — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`."
-  - "A canvas owned by a tile loses its WebGL context and has its backing store zeroed — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`."
-  - "The Three.js tile releases its context through the shared helper — proved by `bun run typecheck:src`."
+  - "A tile can register a library-level release next to its instance-level disposers, and it runs after them in reverse order" — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`.
+  - "A release that throws is caught and the remaining releases still run" — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`.
+  - "A release registered after the tile is already destroyed runs immediately, the way `track()` behaves" — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`.
+  - "A canvas owned by a tile loses its WebGL context and has its backing store zeroed" — proved by `src/pages/demos/technology-lab/tech-tile-collector.spec.ts`.
+  - "The Three.js tile releases its context through the shared helper" — proved by `bun run typecheck:src`.
 
 ### S2 — Phaser releases its game, its textures and its context
 - **Status**: done
@@ -60,9 +60,9 @@ A release that throws is caught and logged, never rethrown.
 - **Decisions**: The tile keeps a reference to the canvas Phaser created, because the game removes it from the document and the collector needs it to zero the backing store.
 The release is registered before the game is created, so a tile destroyed mid-boot still runs it.
 - acceptance:
-  - "Destroying a Phaser game releases its texture cache, its context and the canvas backing store — proved by `bun run typecheck:src`."
-  - "The release runs whether the game booted fully or the tile was destroyed mid-boot — proved by `bun run typecheck:src`."
-  - "Neither Phaser tile leaves a canvas in the document after the visitor chooses another tab — proved by `e2e/technology-lab.spec.ts`."
+  - "Destroying a Phaser game releases its texture cache, its context and the canvas backing store" — proved by `bun run typecheck:src`.
+  - "The release runs whether the game booted fully or the tile was destroyed mid-boot" — proved by `bun run typecheck:src`.
+  - "Neither Phaser tile leaves a canvas in the document after the visitor chooses another tab" — proved by `e2e/technology-lab.spec.ts`.
 
 ### S3 — Monaco releases the models its editor still holds
 - **Status**: done
@@ -73,9 +73,9 @@ The release is registered before the game is created, so a tile destroyed mid-bo
 - **Gate**: type
 - **Decisions**: The slice originally promised to terminate the workers. Measured in the browser, the tile starts none: the standalone editor carries the syntax definitions and not the language services, so nothing asks for a worker. The promise is withdrawn rather than implemented against a fiction, and the measurement is what says so.
 - acceptance:
-  - "Leaving the Monaco tile disposes every model the editor still holds, not only the one the tile created — proved by `bun run typecheck:src`."
-  - "The tile starts no worker: measured in the browser, zero workers before it, zero while it is open and zero after it is closed — proved by `e2e/technology-lab.spec.ts`."
-  - "A second visit to the Monaco tile boots a working editor, so the release did not break the library for the next mount — proved by `e2e/technology-lab.spec.ts`."
+  - "Leaving the Monaco tile disposes every model the editor still holds, not only the one the tile created" — proved by `bun run typecheck:src`.
+  - "The tile starts no worker: measured in the browser, zero workers before it, zero while it is open and zero after it is closed" — proved by `e2e/technology-lab.spec.ts`.
+  - "A second visit to the Monaco tile boots a working editor, so the release did not break the library for the next mount" — proved by `e2e/technology-lab.spec.ts`.
 
 ### S4 — Excalidraw unmounts its root and ECharts drops its registry
 - **Status**: done
@@ -86,9 +86,9 @@ The release is registered before the game is created, so a tile destroyed mid-bo
 - **Gate**: type
 - **Decisions**: Both tiles already destroy their instance: Excalidraw unmounts the React root it mounted and ECharts disposes both charts it created. What neither could do was release a canvas, because neither owns one. The slice therefore registers the canvas release with the collector, so the release happens even when the tile was destroyed before the library answered.
 - acceptance:
-  - "Leaving the Excalidraw tile unmounts the React root the tile mounted, so no fiber tree survives the tile — proved by `bun run typecheck:src`."
-  - "Leaving the ECharts tile disposes every instance the library still indexes, not only the charts the tile created — proved by `bun run typecheck:src`."
-  - "Both tiles boot again on a second visit, so the release did not break the library — proved by `e2e/technology-lab.spec.ts`."
+  - "Leaving the Excalidraw tile unmounts the React root the tile mounted, so no fiber tree survives the tile" — proved by `bun run typecheck:src`.
+  - "Leaving the ECharts tile disposes every instance the library still indexes, not only the charts the tile created" — proved by `bun run typecheck:src`.
+  - "Both tiles boot again on a second visit, so the release did not break the library" — proved by `e2e/technology-lab.spec.ts`.
 
 ### S5 — Leaving the route collects too, and the browser proves it
 - **Status**: done
@@ -101,9 +101,9 @@ The release is registered before the game is created, so a tile destroyed mid-bo
 - **Decisions**: The evidence measures the heap and the canvas count rather than trusting the release calls, so a context that survives shows up as an unclosed slice.
 The round trip visits all eight tabs, because a partial walk would hide the libraries that retain the most.
 - acceptance:
-  - "Navigating away from the laboratory collects the mounted tile — proved by `e2e/technology-lab.spec.ts`."
-  - "The measured heap after a round trip through all eight tabs is written into the evidence — proved by `e2e/technology-lab.spec.ts`."
-  - "The canvas count of the page comes back down after the round trip — proved by `e2e/technology-lab.spec.ts`."
+  - "Navigating away from the laboratory collects the mounted tile" — proved by `e2e/technology-lab.spec.ts`.
+  - "The measured heap after a round trip through all eight tabs is written into the evidence" — proved by `e2e/technology-lab.spec.ts`.
+  - "The canvas count of the page comes back down after the round trip" — proved by `e2e/technology-lab.spec.ts`.
 
 ## acceptance
 

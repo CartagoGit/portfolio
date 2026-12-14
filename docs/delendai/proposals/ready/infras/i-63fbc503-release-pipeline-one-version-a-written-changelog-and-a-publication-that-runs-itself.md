@@ -37,7 +37,7 @@ What is missing is the version that ties the three together and the release that
 
 ### S1 — One version, one place, and a bump that cannot drift
 - **Status**: pending
-- **Files**: `new:tools/release-version.script.ts`, `new:src/core/platform/version.constant.ts`, `new:src/core/platform/version.constant.spec.ts`, `package.json`
+- **Files**: `tools/release-version.script.ts`, `src/core/platform/version.constant.ts`, `src/core/platform/version.constant.spec.ts`, `package.json`
 - **Gate**: type
 - **Decisions**: `release:check` is a `package.json` script, so it belongs to this slice and not to the workflow slice. The `--check` mode compares `package.json` and `src/core/platform/version.constant.ts`; it compares the built artefact only when `dist/` exists, so it passes on a clean checkout. `lint:tools` is widened from `tools/check-*.script.ts` to `tools/*.script.ts` so the two new tools are linted.
 - acceptance:
@@ -49,7 +49,7 @@ What is missing is the version that ties the three together and the release that
 
 ### S2 — The changelog is written from what was delivered
 - **Status**: pending
-- **Files**: `new:tools/release-changelog.script.ts`, `new:CHANGELOG.md`
+- **Files**: `tools/release-changelog.script.ts`, `CHANGELOG.md`
 - **Gate**: type
 - **Decisions**: A proposal does not record the commit that delivered it, so the script reads the tag range from git and attributes each proposal to the commit that last touched its file.
 - acceptance:
@@ -59,7 +59,7 @@ What is missing is the version that ties the three together and the release that
 
 ### S3 — A release is a tag that publishes itself
 - **Status**: pending
-- **Files**: `new:.github/workflows/portfolio-release.yml`, `.github/workflows/portfolio-pages.yml`
+- **Files**: `.github/workflows/portfolio-release.yml`, `.github/workflows/portfolio-pages.yml`
 - **Gate**: type
 - **Decisions**: The existing pipeline publishes on every push to `develop` and to `main`, so there are two publication paths today. This slice keeps one: `portfolio-pages.yml` stops deploying on `develop` and `portfolio-release.yml` deploys on the tag. A GitHub Actions workflow cannot be exercised by a browser test, so the gate is the type gate and the evidence is the workflow's own run.
 - acceptance:

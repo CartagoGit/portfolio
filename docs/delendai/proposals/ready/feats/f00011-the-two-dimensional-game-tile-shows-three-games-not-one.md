@@ -37,8 +37,8 @@ The tile ran a single game. Catching the orbs is a game, and it is the game's le
 - **Gate**: type
 - **Decisions**: The catalogue of the three games lives in a file of its own, so the tile and the scenes agree on them without one knowing about the other.
 - acceptance:
-  - "The catalogue declares the three games and their names, hints and scores — proved by `bun run typecheck:src`."
-  - "The tile shows the selector and the chosen game is the one in front — proved by `e2e/technology-lab.spec.ts`."
+  - "The catalogue declares the three games and their names, hints and scores" — proved by `bun run typecheck:src`.
+  - "The tile shows the selector and the chosen game is the one in front" — proved by `e2e/technology-lab.spec.ts`.
 
 ### S2 — Three sets of textures and three scenes
 - **Status**: pending
@@ -46,9 +46,9 @@ The tile ran a single game. Catching the orbs is a game, and it is the game's le
 - **Gate**: e2e
 - **Decisions**: The three scenes are three scenes of one engine and not three engines: the scene manager starts one and stops the others, which is what Phaser is for, and three engines would have put three copies of the library in the page.
 - acceptance:
-  - "The textures are painted into canvases of their own and registered as textures — proved by `bun run typecheck:src`."
-  - "Each game paints the shapes it needs: the orbs, the ship, the blocks of a skyline, the runner, the targets and the shot — proved by `e2e/technology-lab.spec.ts`."
-  - "The three scenes share one engine and the tile starts one and stops the others — proved by `e2e/technology-lab.spec.ts`."
+  - "The textures are painted into canvases of their own and registered as textures" — proved by `bun run typecheck:src`.
+  - "Each game paints the shapes it needs: the orbs, the ship, the blocks of a skyline, the runner, the targets and the shot" — proved by `e2e/technology-lab.spec.ts`.
+  - "The three scenes share one engine and the tile starts one and stops the others" — proved by `e2e/technology-lab.spec.ts`.
 
 ### S3 — The browser proves the three games
 - **Status**: pending
@@ -56,8 +56,8 @@ The tile ran a single game. Catching the orbs is a game, and it is the game's le
 - **Gate**: e2e
 - **Decisions**: The evidence names the games by the name each of them carries, so a spec does not depend on the order of the buttons in the control row.
 - acceptance:
-  - "The browser proves that the tile offers three games and that each one plays — proved by `e2e/technology-lab.spec.ts`."
-  - "The browser proves that each game measures a score that means something of its own — proved by `e2e/technology-lab.spec.ts`."
+  - "The browser proves that the tile offers three games and that each one plays" — proved by `e2e/technology-lab.spec.ts`.
+  - "The browser proves that each game measures a score that means something of its own" — proved by `e2e/technology-lab.spec.ts`.
 
 ### S4 — The three games speak the visitor's language
 - **Status**: pending
@@ -65,8 +65,8 @@ The tile ran a single game. Catching the orbs is a game, and it is the game's le
 - **Gate**: type
 - **Decisions**: The keys are declared in the locale interface, so a missing translation is a type error and never a blank on the page.
 - acceptance:
-  - "The eight new keys reach all twenty shipped locales — proved by `bun run typecheck:src`."
-  - "The parity check finds no key that falls back to English — proved by `bun run test -- --watch=false`."
+  - "The eight new keys reach all twenty shipped locales" — proved by `bun run typecheck:src`.
+  - "The parity check finds no key that falls back to English" — proved by `bun run test -- --watch=false`.
 
 ## acceptance
 

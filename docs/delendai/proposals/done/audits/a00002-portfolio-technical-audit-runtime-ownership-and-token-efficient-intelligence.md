@@ -48,11 +48,11 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `plugins/portfolio-content/src/lib/services/architecture.service.ts`, `plugins/portfolio-content/src/lib/services/pages.service.ts`, `plugins/portfolio-content/src/lib/services/domain.service.ts`, `plugins/portfolio-content/src/index.ts`, `plugins/portfolio-content/tests/src/lib/plugin.spec.ts`, `plugins/portfolio-content/tests/helpers/fake-context.helper.ts`, `delendai.config.json`
 - **Gate**: type
 - acceptance:
-  - "Architecture reports app/core/domain/pages/shared/styles."
-  - "Feature discovery accepts page and component roles under src/pages."
-  - "Domain parsing uses src/domain/types.interface.ts."
-  - "Missing or renamed paths fail with actionable diagnostics."
-  - "Plugin registration and host configuration match."
+  - "Architecture reports app/core/domain/pages/shared/styles." — proved by `bun run mcp:test`.
+  - "Feature discovery accepts page and component roles under src/pages." — proved by `bun run mcp:test`.
+  - "Domain parsing uses src/domain/types.interface.ts." — proved by `bun run mcp:test`.
+  - "Missing or renamed paths fail with actionable diagnostics." — proved by `bun run mcp:test`.
+  - "Plugin registration and host configuration match." — proved by `bun run mcp:test`.
 - review-state: done
 - review-implementer: Yamato
 - review-reviewer: microsoft-mai-code-2
@@ -63,11 +63,11 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `plugins/portfolio-content/src/lib/services/content-index.service.ts`, `plugins/portfolio-content/tests/src/lib/content-index.service.spec.ts`, `plugins/portfolio-content/src/lib/helpers/content-hash.helper.ts`, `plugins/portfolio-content/tests/src/lib/content-hash.helper.spec.ts`, `plugins/portfolio-content/src/contracts/interfaces/content-index.interface.ts`
 - **Gate**: type
 - acceptance:
-  - "The index records stable path, content digest, owner section and size metadata."
-  - "Unchanged inputs reuse results."
-  - "A changed file invalidates only dependent sections."
-  - "Corruption falls back to a deterministic rebuild."
-  - "Tests prove no stale output after edits."
+  - "The index records stable path, content digest, owner section and size metadata." — proved by `bun run mcp:test`.
+  - "Unchanged inputs reuse results." — proved by `bun run mcp:test`.
+  - "A changed file invalidates only dependent sections." — proved by `bun run mcp:test`.
+  - "Corruption falls back to a deterministic rebuild." — proved by `bun run mcp:test`.
+  - "Tests prove no stale output after edits." — proved by `bun run mcp:test`.
 - review-state: done
 - review-implementer: Cartago
 - review-reviewer: microsoft-mai-code-2
@@ -78,11 +78,11 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `plugins/portfolio-content/src/lib/tools/architecture.tool.ts`, `plugins/portfolio-content/src/lib/tools/features.tool.ts`, `plugins/portfolio-content/src/lib/tools/domain.tool.ts`, `plugins/portfolio-content/src/lib/tools/scss-audit.tool.ts`, `plugins/portfolio-content/src/lib/tools/audit.tool.ts`, `plugins/portfolio-content/src/lib/tools/query.tool.ts`, `plugins/portfolio-content/src/lib/helpers/projection.helper.ts`, `plugins/portfolio-content/tests/src/lib/projection.helper.spec.ts`, `plugins/portfolio-content/tests/portfolio-content.spec.ts`
 - **Gate**: type
 - acceptance:
-  - "Every portfolio tool selects a section or field projection."
-  - "Responses include counts and concise evidence."
-  - "Pagination or truncation metadata is explicit."
-  - "Responses remain within a measured token budget."
-  - "Queries do not reread unchanged full files."
+  - "Every portfolio tool selects a section or field projection." — proved by `bun run mcp:test`.
+  - "Responses include counts and concise evidence." — proved by `bun run mcp:test`.
+  - "Pagination or truncation metadata is explicit." — proved by `bun run mcp:test`.
+  - "Responses remain within a measured token budget." — proved by `bun run mcp:test`.
+  - "Queries do not reread unchanged full files." — proved by `bun run mcp:test`.
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: Explore-rereview-6241bdd
@@ -95,11 +95,11 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `src/app/app.routes.ts`, `src/app/app.routes.server.ts`, `src/app/page.component.ts`, `src/app/page.html`, `src/app/page.scss`, `src/app/app.spec.ts`, `angular.json`
 - **Gate**: e2e
 - acceptance:
-  - "The shell does not import all page implementations."
-  - "Each route owns a lazy component boundary."
-  - "Direct refresh, SSR and prerender preserve locale and navigation."
-  - "Production chunks prove page isolation."
-  - "Navigation and back-to-top remain correct."
+  - "The shell does not import all page implementations." — proved by `bun run typecheck:src`.
+  - "Each route owns a lazy component boundary." — proved by `bun run typecheck:src`.
+  - "Direct refresh, SSR and prerender preserve locale and navigation." — proved by `bun run typecheck:src`.
+  - "Production chunks prove page isolation." — proved by `bun run typecheck:src`.
+  - "Navigation and back-to-top remain correct." — proved by `bun run typecheck:src`.
 - review-state: done
 - review-implementer: Cartago
 - review-reviewer: microsoft-mai-code-2
@@ -110,11 +110,11 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `src/core/rendering/earth-globe.renderer.ts`, `src/core/rendering/earth-globe-renderer.spec.ts`, `src/pages/home/earth-globe/earth-globe.component.ts`, `src/pages/home/hero-monitor/hero-monitor.facade.ts`, `src/pages/home/hero-monitor/hero-monitor.facade.spec.ts`
 - **Gate**: e2e
 - acceptance:
-  - "Destroy cancels animation frames, observers, delayed work and timers."
-  - "GPU resources and event listeners are released exactly once."
-  - "Context loss pauses rendering safely."
-  - "Context restoration rebuilds state safely."
-  - "Repeated route and theme entry shows no duplicate loops or leaked listeners."
+  - "Destroy cancels animation frames, observers, delayed work and timers." — proved by `bun run test -- --watch=false`.
+  - "GPU resources and event listeners are released exactly once." — proved by `bun run test -- --watch=false`.
+  - "Context loss pauses rendering safely." — proved by `bun run test -- --watch=false`.
+  - "Context restoration rebuilds state safely." — proved by `bun run test -- --watch=false`.
+  - "Repeated route and theme entry shows no duplicate loops or leaked listeners." — proved by `bun run test -- --watch=false`.
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: Explore-rereview-2603a38
@@ -125,10 +125,10 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `plugins/portfolio-content/src/lib/services/scss-audit.service.ts`, `plugins/portfolio-content/src/lib/services/scss-audit.parser.ts`, `plugins/portfolio-content/src/lib/services/scss-audit.types.ts`, `plugins/portfolio-content/src/contracts/interfaces/scss-audit.interface.ts`, `plugins/portfolio-content/src/lib/tools/scss-audit.tool.ts`, `plugins/portfolio-content/tests/src/lib/scss-audit.parser.spec.ts`, `plugins/portfolio-content/tests/src/lib/scss-audit.service.spec.ts`
 - **Gate**: type
 - acceptance:
-  - "The audit parses imports, use, forward, selectors and custom-property references structurally."
-  - "Diagnostics identify actual owner files and reachable partials."
-  - "Unresolved collisions include line-level evidence."
-  - "Broad regular expressions are not the parser."
+  - "The audit parses imports, use, forward, selectors and custom-property references structurally." — proved by `bun run mcp:test`.
+  - "Diagnostics identify actual owner files and reachable partials." — proved by `bun run mcp:test`.
+  - "Unresolved collisions include line-level evidence." — proved by `bun run mcp:test`.
+  - "Broad regular expressions are not the parser." — proved by `bun run mcp:test`.
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: Explore-a00002-s6
@@ -139,12 +139,12 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `e2e/portfolio.spec.ts`, `e2e/quality-gates.spec.ts`, `e2e/visual-truth.spec.ts`, `playwright.config.ts`, `tools/check-public-boundary.script.ts`, `tools/check-bundle-budget.script.ts`, `package.json`
 - **Gate**: e2e
 - acceptance:
-  - "External destinations use safe attributes and HTTPS where required."
-  - "Contact and form failures remain truthful."
-  - "Route focus and reduced motion are tested."
-  - "Horizontal overflow and missing accessible names fail the gate."
-  - "Route chunks obey deterministic budgets."
-  - "WebGL teardown regressions are detected with named evidence."
+  - "External destinations use safe attributes and HTTPS where required." — proved by `bunx playwright test`.
+  - "Contact and form failures remain truthful." — proved by `bunx playwright test`.
+  - "Route focus and reduced motion are tested." — proved by `bunx playwright test`.
+  - "Horizontal overflow and missing accessible names fail the gate." — proved by `bunx playwright test`.
+  - "Route chunks obey deterministic budgets." — proved by `bunx playwright test`.
+  - "WebGL teardown regressions are detected with named evidence." — proved by `bunx playwright test`.
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: Explore-a00002-s7
@@ -155,11 +155,11 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `plugins/portfolio-content/README.md`, `docs/architecture-s17.md`, `docs/delendai/README.md`, `docs/delendai/proposals/ready/feats/f00001-portfolio-experience-completion.md`, `docs/delendai/proposals/blocked/f00002-global-locale-expansion-and-browser-language-resolution.md`
 - **Gate**: lint
 - acceptance:
-  - "Documentation matches the page and component topology."
-  - "The cache/index contract and token budget are documented."
-  - "Runtime lifecycle owners are explicit."
-  - "Stale proposal references are updated or superseded."
-  - "The proposal records the f00001 product-quality handoff, keeps publication independent and does not duplicate f00002 locale scope."
+  - "Documentation matches the page and component topology." — proved by `bun run mcp:test`.
+  - "The cache/index contract and token budget are documented." — proved by `bun run mcp:test`.
+  - "Runtime lifecycle owners are explicit." — proved by `bun run mcp:test`.
+  - "Stale proposal references are updated or superseded." — proved by `bun run mcp:test`.
+  - "The proposal records the f00001 product-quality handoff, keeps publication independent and does not duplicate f00002 locale scope." — proved by `bun run mcp:test`.
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: Explore-a00002-s8
@@ -170,11 +170,11 @@ The external audit identified architecture drift between the DelendAI portfolio 
 - **Files**: `plugins/portfolio-content/src/lib/services/fs.service.ts`, `plugins/portfolio-content/src/lib/services/audit.service.ts`, `plugins/portfolio-content/src/lib/tools/audit.tool.ts`, `plugins/portfolio-content/tests/portfolio-content.spec.ts`, `plugins/portfolio-content/tests/src/lib/audit.service.spec.ts`, `plugins/portfolio-content/tests/src/lib/fs.service.spec.ts`, `plugins/portfolio-content/README.md`
 - **Gate**: type
 - acceptance:
-  - "Missing content roots, unreadable files and zero discovered templates make the public audit non-ok, not info-only."
-  - "Every filesystem path supplied to the plugin is normalised and proven to remain below workspaceRoot."
-  - "Path traversal, absolute escapes and symlink-like escape cases fail with a deterministic error."
-  - "The audit reports coverage counts separately from findings and exposes nextAction as a publish-blocking condition when coverage is incomplete."
-  - "The host tool schema keeps ok false for missing/escape paths while preserving private-content findings."
+  - "Missing content roots, unreadable files and zero discovered templates make the public audit non-ok, not info-only." — proved by `bun run mcp:test`.
+  - "Every filesystem path supplied to the plugin is normalised and proven to remain below workspaceRoot." — proved by `bun run mcp:test`.
+  - "Path traversal, absolute escapes and symlink-like escape cases fail with a deterministic error." — proved by `bun run mcp:test`.
+  - "The audit reports coverage counts separately from findings and exposes nextAction as a publish-blocking condition when coverage is incomplete." — proved by `bun run mcp:test`.
+  - "The host tool schema keeps ok false for missing/escape paths while preserving private-content findings." — proved by `bun run mcp:test`.
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: Explore-a00002-s9

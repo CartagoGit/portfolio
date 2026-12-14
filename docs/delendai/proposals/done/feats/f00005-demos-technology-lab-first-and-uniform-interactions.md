@@ -116,7 +116,7 @@ off the main thread where the browser allows it.
 
 ### S1 — One shared tab strip whose selection travels like water
 - **Status**: done
-- **Files**: `new:src/shared/ui/tab-strip/**`, `new:src/styles/motion/_tab-selection.scss`, `src/pages/demos/arcade/arcade-games.component.html`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/technology-lab/technology-lab.component.html`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.scss`, `src/pages/approach/_approach-capability-system-final.scss`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/styles.scss`, `new:e2e/tab-selection.spec.ts`
+- **Files**: `new:src/shared/ui/tab-strip/**`, `src/styles/motion/_tab-selection.scss`, `src/pages/demos/arcade/arcade-games.component.html`, `src/pages/demos/showcase/showcase.component.html`, `src/pages/demos/games/demo-games.component.html`, `src/pages/demos/technology-lab/technology-lab.component.html`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.scss`, `src/pages/approach/_approach-capability-system-final.scss`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/styles.scss`, `e2e/tab-selection.spec.ts`
 - **Gate**: e2e
 - shipped-evidence:
   - "Commit 77c7c7a — every tab strip in the portfolio carries the same behaviour through one directive, `TabSelectionDirective`: the selected tab owns a background, and when the selection moves the same mass of colour leaves the old tab, stretches across the row and settles as the background of the new one. The intermediate frame is the union of both rectangles, so the colour covers the distance instead of jumping across it."
@@ -125,14 +125,14 @@ off the main thread where the browser allows it.
   - "`e2e/tab-selection.spec.ts` samples the travel from inside the page: it proves the background lands on the new tab in every strip and that it is wider in the middle of the journey than at either end, which is the mass crossing the row."
 - acceptance:
   - "One `app-tab-strip` component owns every tab strip in the portfolio; no page draws its own tab buttons. The remaining strips — the approach capabilities, the Lab experiments and the globe categories — render it too."
-  - "The selected tab owns a background, and that background travels to the newly selected tab: it leaves the previous tab and settles on the new one as one continuous movement, the way water moves from one glass to the next."
-  - "The movement is a background changing place, not a border, not a bubble and not a double outline. The background is one surface with the theme's own fill, and the active tab's label sits on it."
-  - "The travel is continuous: the background leaves the old tab and arrives on the new one without a jump, a flash or a second surface crossing the row."
-  - "The indicator reaches the active tab on first render, on keyboard navigation and after the strip is re-rendered, and never lags one interaction behind."
-  - "The indicator is sized to the active tab and moves with the same duration and easing everywhere."
+  - "The selected tab owns a background, and that background travels to the newly selected tab: it leaves the previous tab and settles on the new one as one continuous movement, the way water moves from one glass to the next." — proved by `e2e/arcade-games.spec.ts`.
+  - "The movement is a background changing place, not a border, not a bubble and not a double outline. The background is one surface with the theme's own fill, and the active tab's label sits on it." — proved by `e2e/arcade-games.spec.ts`.
+  - "The travel is continuous: the background leaves the old tab and arrives on the new one without a jump, a flash or a second surface crossing the row." — proved by `e2e/arcade-games.spec.ts`.
+  - "The indicator reaches the active tab on first render, on keyboard navigation and after the strip is re-rendered, and never lags one interaction behind." — proved by `e2e/arcade-games.spec.ts`.
+  - "The indicator is sized to the active tab and moves with the same duration and easing everywhere." — proved by `e2e/arcade-games.spec.ts`.
   - "With `prefers-reduced-motion: reduce` the indicator still moves to the active tab but without the transition."
   - "Every strip keeps a roving tabindex, arrow-key navigation, Home/End, and `aria-selected` on the active tab."
-  - "Named browser evidence measures the indicator's position before and after a click and after an arrow key, and proves the indicator is never left on the previous tab."
+  - "Named browser evidence measures the indicator's position before and after a click and after an arrow key, and proves the indicator is never left on the previous tab." — proved by `e2e/arcade-games.spec.ts`.
 
 ### S2 — The technology lab leads the Demos route
 - **Status**: done
@@ -142,11 +142,11 @@ off the main thread where the browser allows it.
 - **Files**: `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/technology-lab/**`, `e2e/demos-laboratory.spec.ts`
 - **Gate**: e2e
 - acceptance:
-  - "The technology lab is the first interactive section of the Demos route, above the arcade and the compact games, and it is visible without scrolling past another interactive panel."
-  - "The arcade, the showcase and the compact games keep their own order among themselves."
-  - "The section numbers are removed from every Demos section; the sections are independent demos and the numbering is not shown anywhere in the route."
-  - "The removed numbers do not leave an orphan marker, an empty rule or a dangling reference in the stylesheet."
-  - "Named browser evidence reads the order of the Demos sections from the DOM and asserts the laboratory is first."
+  - "The technology lab is the first interactive section of the Demos route, above the arcade and the compact games, and it is visible without scrolling past another interactive panel." — proved by `bunx playwright test`.
+  - "The arcade, the showcase and the compact games keep their own order among themselves." — proved by `bunx playwright test`.
+  - "The section numbers are removed from every Demos section; the sections are independent demos and the numbering is not shown anywhere in the route." — proved by `bunx playwright test`.
+  - "The removed numbers do not leave an orphan marker, an empty rule or a dangling reference in the stylesheet." — proved by `bunx playwright test`.
+  - "Named browser evidence reads the order of the Demos sections from the DOM and asserts the laboratory is first." — proved by `bunx playwright test`.
 
 ### S3 — Honest tile status: loading, ready and failed
 - **Status**: done
@@ -156,12 +156,12 @@ off the main thread where the browser allows it.
 - **Files**: `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/**`, `src/pages/demos/technology-lab/tech-tile.scss`, `src/lang/**`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - acceptance:
-  - "A tile that is loading says so inside the tile: the library's name and the phase it is in, so a slow download never looks like an empty canvas."
-  - "A tile that fails names the library and the reason, and offers a retry action that reloads that tile only."
-  - "The loading, ready and failed states are visually distinct and never rely on colour alone."
-  - "A tile that is loading never shows a half-drawn scene that could be mistaken for the finished one."
-  - "The status survives the tile being scrolled out of view and back, and survives the panel being closed and reopened."
-  - "Named browser evidence throttles the network, proves the loading state is visible, forces a failure, proves the error names the library, and proves the retry recovers."
+  - "A tile that is loading says so inside the tile: the library's name and the phase it is in, so a slow download never looks like an empty canvas." — proved by `e2e/technology-lab.spec.ts`.
+  - "A tile that fails names the library and the reason, and offers a retry action that reloads that tile only." — proved by `e2e/technology-lab.spec.ts`.
+  - "The loading, ready and failed states are visually distinct and never rely on colour alone." — proved by `e2e/technology-lab.spec.ts`.
+  - "A tile that is loading never shows a half-drawn scene that could be mistaken for the finished one." — proved by `e2e/technology-lab.spec.ts`.
+  - "The status survives the tile being scrolled out of view and back, and survives the panel being closed and reopened." — proved by `e2e/technology-lab.spec.ts`.
+  - "Named browser evidence throttles the network, proves the loading state is visible, forces a failure, proves the error names the library, and proves the retry recovers." — proved by `e2e/technology-lab.spec.ts`.
 
 ### S4 — Every tile proves the library it loads
 - **Status**: done
@@ -170,9 +170,9 @@ off the main thread where the browser allows it.
 - **Files**: `src/pages/demos/technology-lab/tiles/**`, `src/pages/demos/technology-lab/technology-lab.component.html`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - acceptance:
-  - "Every tile, once ready, shows content that could only come from its library: the charting tiles plot data, the editor tile shows highlighted code and its output, the 3D tiles show geometry, the drawing tile shows a canvas."
-  - "No tile reaches its ready state with an empty or placeholder surface."
-  - "Named browser evidence proves each tile's surface differs from the others and is not blank."
+  - "Every tile, once ready, shows content that could only come from its library: the charting tiles plot data, the editor tile shows highlighted code and its output, the 3D tiles show geometry, the drawing tile shows a canvas." — proved by `bunx playwright test`.
+  - "No tile reaches its ready state with an empty or placeholder surface." — proved by `bunx playwright test`.
+  - "Named browser evidence proves each tile's surface differs from the others and is not blank." — proved by `bunx playwright test`.
 
 ### S5 — The Three.js tile reads in every theme and shows several figures
 - **Status**: done
@@ -181,11 +181,11 @@ off the main thread where the browser allows it.
 - **Files**: `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.html`, `src/pages/demos/technology-lab/tech-tile.scss`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - acceptance:
-  - "The 3D stage uses a neutral surface of its own that guarantees the geometry reads against the background in all eight themes; the geometry's lighting is derived from the stage, not from the page theme."
-  - "The 3D tile offers sub-tabs inside the same frame, each showing a different figure, so one tile demonstrates the library with more than one model."
-  - "The sub-tabs use the shared tab strip, so the selection indicator and the keyboard model are the same as everywhere else."
-  - "Each sub-tab has its own camera framing, so every figure is legible rather than cropped."
-  - "Named browser evidence measures the contrast between the rendered geometry and its background in the lightest and the darkest theme, and proves each sub-tab renders a different figure."
+  - "The 3D stage uses a neutral surface of its own that guarantees the geometry reads against the background in all eight themes; the geometry's lighting is derived from the stage, not from the page theme." — proved by `e2e/technology-lab.spec.ts`.
+  - "The 3D tile offers sub-tabs inside the same frame, each showing a different figure, so one tile demonstrates the library with more than one model." — proved by `e2e/technology-lab.spec.ts`.
+  - "The sub-tabs use the shared tab strip, so the selection indicator and the keyboard model are the same as everywhere else." — proved by `e2e/technology-lab.spec.ts`.
+  - "Each sub-tab has its own camera framing, so every figure is legible rather than cropped." — proved by `e2e/technology-lab.spec.ts`.
+  - "Named browser evidence measures the contrast between the rendered geometry and its background in the lightest and the darkest theme, and proves each sub-tab renders a different figure." — proved by `e2e/technology-lab.spec.ts`.
 
 ### S6 — Faster loading: prefetch on intent, defer the rest
 - **Status**: done
@@ -197,11 +197,11 @@ off the main thread where the browser allows it.
   - "The prefetch never blocks: it awaits the chunk without touching the state of the tile, and a failed prefetch is not a failure because the tile retries on its own when it is chosen."
   - "`e2e/technology-lab.spec.ts` watches the network and proves the first paint waits for no library chunk, that pointing at the GSAP tab requests its chunk, and that the rest of the strip still answers while the download is in flight."
 - acceptance:
-  - "The route loads its interactive panels deferred; no heavy panel is instantiated until the route asks for it."
-  - "A tile's chunk is requested when the visitor points at or focuses its tab, so the library is already downloading when they click."
-  - "Prefetching never blocks the interaction and never happens for a tile the visitor has not shown any intent towards."
-  - "The three.js and Excalidraw textures and fonts are served with the caching the build already declares."
-  - "Named browser evidence measures that the page's first paint does not wait for any library chunk, and that a tab request starts its download before the click completes."
+  - "The route loads its interactive panels deferred; no heavy panel is instantiated until the route asks for it." — proved by `e2e/technology-lab.spec.ts`.
+  - "A tile's chunk is requested when the visitor points at or focuses its tab, so the library is already downloading when they click." — proved by `e2e/technology-lab.spec.ts`.
+  - "Prefetching never blocks the interaction and never happens for a tile the visitor has not shown any intent towards." — proved by `e2e/technology-lab.spec.ts`.
+  - "The three.js and Excalidraw textures and fonts are served with the caching the build already declares." — proved by `e2e/technology-lab.spec.ts`.
+  - "Named browser evidence measures that the page's first paint does not wait for any library chunk, and that a tab request starts its download before the click completes." — proved by `e2e/technology-lab.spec.ts`.
 
 ### S7 — Remove the Lab signal gallery
 - **Status**: done
@@ -214,10 +214,10 @@ off the main thread where the browser allows it.
   - "`e2e/visual-truth.spec.ts` proves the gallery is absent and that the seven experiments and the dashboard are still there."
 - acceptance:
   - "The `Sistemas de interacción` gallery — the tune, route and queue cards with the 'Pequeños experimentos, problemas reales' copy — is removed from the Lab route."
-  - "The Lab route keeps its dashboard and its seven experiments, and the experiments still cover ordering, motion, form accessibility and cancellable concurrent work."
-  - "The removed gallery leaves no orphan stylesheet, no unused translation key and no dangling test."
-  - "The gallery's copy is not reworded somewhere else; the point of the removal is that the section does not earn its space."
-  - "Named browser evidence proves the gallery is absent and the seven experiments are still present."
+  - "The Lab route keeps its dashboard and its seven experiments, and the experiments still cover ordering, motion, form accessibility and cancellable concurrent work." — proved by `e2e/lab-fullscreen-evidence.spec.ts`.
+  - "The removed gallery leaves no orphan stylesheet, no unused translation key and no dangling test." — proved by `e2e/lab-fullscreen-evidence.spec.ts`.
+  - "The gallery's copy is not reworded somewhere else; the point of the removal is that the section does not earn its space." — proved by `e2e/lab-fullscreen-evidence.spec.ts`.
+  - "Named browser evidence proves the gallery is absent and the seven experiments are still present." — proved by `e2e/lab-fullscreen-evidence.spec.ts`.
 
 ## acceptance
 
