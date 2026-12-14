@@ -38,6 +38,28 @@ describe('FooterComponent', () => {
 		expect(version?.getAttribute('data-version')).toBe(PORTFOLIO_VERSION);
 	});
 
+	it('keeps the version inside the copyright, so the footer does not grow', async () => {
+		await TestBed.configureTestingModule({
+			imports: [FooterComponent, RouterTestingModule],
+		}).compileComponents();
+		const fixture = TestBed.createComponent(FooterComponent);
+		fixture.componentRef.setInput('locale', 'en');
+		fixture.componentRef.setInput('links', []);
+		fixture.detectChanges();
+		const version = fixture.nativeElement.querySelector('.footer__version');
+		const copyright = fixture.nativeElement.querySelector('.footer__copyright');
+		/*
+		 * The version lives inside the copyright, so it cannot become a cell
+		 * of its own in the footer's grid: the footer keeps the height it
+		 * always had.
+		 */
+		expect(version?.parentElement).toBe(copyright);
+		expect(
+			fixture.nativeElement.querySelectorAll('.footer > *').length,
+			'the footer has three cells: the copyright, the links and the button'
+		).toBe(3);
+	});
+
 	it('scrolls to top without changing the route', async () => {
 		await TestBed.configureTestingModule({
 			imports: [FooterComponent, RouterTestingModule],

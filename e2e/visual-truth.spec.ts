@@ -538,4 +538,50 @@ test('visual truth: the live page names the version it was built from', async ({
 		.locator('meta[name="portfolio-version"]')
 		.getAttribute('content');
 	expect(meta, 'the page carries the version').toBe(PORTFOLIO_VERSION);
+
+	/*
+	 * The version is announced, not advertised: it sits under the name, it is
+	 * dim, and it costs the footer nothing. A version that pushed the footer
+	 * down would move the whole page for a detail nobody reads.
+	 */
+	const footer = await page.evaluate(() => {
+		const element = document.querySelector('.footer') as HTMLElement;
+		const versionElement = document.querySelector(
+			'.footer__version'
+		) as HTMLElement;
+		const copyright = document.querySelector(
+			'.footer__copyright'
+		) as HTMLElement;
+		const withVersion = element.getBoundingClientRect().height;
+		versionElement.style.display = 'none';
+		const withoutVersion = element.getBoundingClientRect().height;
+		versionElement.style.display = '';
+		const versionBox = versionElement.getBoundingClientRect();
+		const copyrightBox = copyright.getBoundingClientRect();
+		return {
+			rows: getComputedStyle(element).gridTemplateRows.split(' ').length,
+			withVersion,
+			withoutVersion,
+			opacity: Number(getComputedStyle(versionElement).opacity),
+			underTheName: versionBox.top >= copyrightBox.top,
+			insideTheCopyright: versionBox.bottom <= copyrightBox.bottom + 1,
+			visible: versionBox.height > 0,
+		};
+	});
+	expect(footer.rows, 'the footer is one row').toBe(1);
+	expect(
+		footer.withVersion,
+		'the version does not change the height of the footer'
+	).toBe(footer.withoutVersion);
+	expect(footer.visible, 'the version is rendered').toBe(true);
+	expect(footer.underTheName, 'the version sits under the name').toBe(true);
+	expect(
+		footer.insideTheCopyright,
+		'the version stays inside the copyright'
+	).toBe(true);
+	expect(
+		footer.opacity,
+		'the version is dim, so it does not stand out'
+	).toBeGreaterThan(0.2);
+	expect(footer.opacity, 'the version is dim, so it does not stand out').toBeLessThan(0.6);
 });

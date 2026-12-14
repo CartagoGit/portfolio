@@ -56,6 +56,7 @@
 		border-radius: 20%;
 	}
 	&__copyright {
+		position: relative;
 		grid-column: 1;
 		grid-row: 1;
 		margin: 0;
@@ -69,6 +70,21 @@
 		font-size: 0.75rem;
 		line-height: 1.25;
 		text-align: center;
+	}
+	/*
+	 * The build is announced, not advertised: it sits in the padding the
+	 * copyright already had, under the name, and it does not take a single
+	 * pixel from the footer.
+	 */
+	&__version {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		font-size: 0.5rem;
+		line-height: 1;
+		opacity: 0.45;
+		pointer-events: none;
 	}
 
 	&__links {
@@ -120,7 +136,6 @@
 
 		&__copyright {
 			display: block;
-			grid-column: 1;
 			font-size: 0.75rem;
 			line-height: 1.25;
 			text-align: left;

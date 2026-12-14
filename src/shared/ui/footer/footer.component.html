@@ -1,6 +1,8 @@
 <footer class="footer">
-	<p class="footer__copyright">© 2026 Mario Cabrero Volarich.</p>
-	<p class="footer__version" [attr.data-version]="version">v{{ version }}</p>
+	<p class="footer__copyright">
+		© 2026 Mario Cabrero Volarich.
+		<span class="footer__version" [attr.data-version]="version">v{{ version }}</span>
+	</p>
 	<nav
 		class="footer__links"
 		[attr.aria-label]="'chrome.footer.connectLabel' | translate">
