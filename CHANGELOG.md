@@ -2,9 +2,9 @@
 
 This file is written by `bun tools/release-changelog.script.ts`; edit nothing here by hand.
 
-## 0.1.1 — 2026-12-14
+## 0.1.2 — 2026-12-14
 
-Since `v0.1.0`.
+Since `v0.1.1`.
 
 ### Delivered proposals
 
@@ -24,8 +24,11 @@ Since `v0.1.0`.
 #### feat
 
 - `70a6795` the record of what was delivered can be checked (f00010, f00005, f00006, f00009)
-- `c49a744` the console names the build that is running
 
 #### fix
 
-- `d059b1e` the deployment says which repository the token is missing
+- `e73d96b` the changelog of a version does not start at that version
+
+#### refactor
+
+- `2a256ac` the stylesheets say who owns them, and the gate can tell
