@@ -18,6 +18,7 @@ import type {
 } from 'echarts';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TranslateService } from '../../../../lang/translate.service';
+import { releaseCanvases } from '../canvas-release.helper';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
 import { type ITechLabPalette, readTechLabPalette } from '../tech-lab.theme';
@@ -494,6 +495,17 @@ export class EChartsTileComponent extends TechTileBase {
 				this._release?.();
 				this._release = undefined;
 				this._apply = undefined;
+			});
+			/*
+			 * The library removes its canvases from the document when the
+			 * charts are disposed, but a canvas keeps its pixels allocated
+			 * until it is resized away from them. The release gives the
+			 * buffers back, and it runs even when the tile was destroyed
+			 * before the library answered.
+			 */
+			this.collect(() => {
+				releaseCanvases(host);
+				releaseCanvases(distributionHost);
 			});
 			this.markReady();
 		} catch (reason) {

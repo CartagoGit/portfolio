@@ -11,6 +11,7 @@ import type { Excalidraw } from '@excalidraw/excalidraw';
 import type { ComponentProps } from 'react';
 import { THEMES } from '../../../../core/platform/theme.config';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
+import { releaseCanvases } from '../canvas-release.helper';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
 import {
@@ -315,6 +316,14 @@ export class ExcalidrawTileComponent extends TechTileBase {
 			};
 			this._teardown = teardown;
 			this.track(teardown);
+			/*
+			 * The library removes its canvas from the document when the root
+			 * is unmounted, but a canvas keeps its pixels allocated until it
+			 * is resized away from them. The release gives the buffer back,
+			 * and it runs even when the tile was destroyed before the library
+			 * answered.
+			 */
+			this.collect(() => releaseCanvases(host));
 			this.markReady();
 		} catch (error) {
 			console.error('Unable to start the Excalidraw demo', error);

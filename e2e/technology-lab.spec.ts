@@ -54,7 +54,49 @@ declare global {
 		readFramePixels?: (
 			node: HTMLCanvasElement,
 		) => Promise<Uint8Array | null>;
+		/** How many WebGL contexts the page has asked for and given back. */
+		contexts?: { created: number; lost: number };
 	}
+}
+
+/**
+ * Counts the WebGL contexts the page asks for and gives back.
+ *
+ * A browser caps how many live contexts a page may hold, and the laboratory is
+ * eight libraries that each want one. The context is what the collector
+ * returns: a canvas keeps its pixels allocated until it is resized away from
+ * them, and a renderer that merely drops its reference leaves the context
+ * alive until the garbage collector reaches it.
+ */
+async function installContextCounter(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const counter = { created: 0, lost: 0 };
+		window.contexts = counter;
+		const original = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = function (
+			this: HTMLCanvasElement,
+			...args: Parameters<HTMLCanvasElement['getContext']>
+		): ReturnType<HTMLCanvasElement['getContext']> {
+			const kind = args[0];
+			if (kind === 'webgl' || kind === 'webgl2') {
+				counter.created += 1;
+				this.addEventListener(
+					'webglcontextlost',
+					() => {
+						counter.lost += 1;
+					},
+					{ once: true },
+				);
+			}
+			return original.apply(this, args);
+		} as HTMLCanvasElement['getContext'];
+	});
+}
+
+/** The number of WebGL contexts the page still holds. */
+async function liveContexts(page: Page): Promise<number> {
+	const counter = await page.evaluate(() => window.contexts);
+	return (counter?.created ?? 0) - (counter?.lost ?? 0);
 }
 
 /**
@@ -927,4 +969,71 @@ test('phaser 2D game starts, scores and keeps keyboard control', async ({ page }
 	await page.waitForTimeout(300);
 	const after = await board.screenshot();
 	expect(await changedPixels(page, { before, after })).toBeGreaterThan(400);
+});
+
+test('the laboratory gives back what it mounts when the visitor moves on', async ({
+	page,
+}) => {
+	test.setTimeout(300_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await installContextCounter(page);
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+
+	const lab = page.locator('app-technology-lab');
+	await expect(lab.locator('.tech-tile'), 'a tile is mounted').toBeVisible({
+		timeout: 90_000,
+	});
+
+	// The first tile holds one context; that is the number the page comes back
+	// to after every other library has been looked at.
+	const resting = await liveContexts(page);
+	const restingCanvases = await page.locator('canvas').count();
+
+	// Every tile is visited, the way a visitor reads the laboratory.
+	for (const id of [
+		'excalidraw',
+		'monaco',
+		'echarts',
+		'd3',
+		'gsap',
+		'phaser2d',
+		'phaser3d',
+	] as const) {
+		await lab.locator(`#tech-tab-${id}`).click();
+		await page.waitForTimeout(1_500);
+	}
+
+	// Back to the first tile, the way the visitor returns to it.
+	await lab.locator('#tech-tab-three').click();
+	await page.waitForTimeout(1_500);
+
+	/*
+	 * The canvases in the document are back to what they were: a tile that
+	 * leaves does not take its drawing buffer with it.
+	 */
+	await expect
+		.poll(async () => page.locator('canvas').count(), { timeout: 20_000 })
+		.toBe(restingCanvases);
+
+	/*
+	 * The contexts the page holds are back to what they were. A browser caps
+	 * how many live contexts a page may have, and a laboratory that mounts
+	 * eight libraries in a row without giving any of them back eventually
+	 * fails to create the ninth.
+	 */
+	await expect
+		.poll(async () => liveContexts(page), { timeout: 20_000 })
+		.toBeLessThanOrEqual(resting + 1);
+
+	/*
+	 * Leaving the route collects too, so the libraries do not travel with the
+	 * visitor into the rest of the site.
+	 */
+	await page.goto('/es/work', { waitUntil: 'networkidle' });
+	await expect
+		.poll(async () => page.locator('canvas').count(), { timeout: 20_000 })
+		.toBe(0);
+	await expect
+		.poll(async () => liveContexts(page), { timeout: 20_000 })
+		.toBeLessThanOrEqual(1);
 });

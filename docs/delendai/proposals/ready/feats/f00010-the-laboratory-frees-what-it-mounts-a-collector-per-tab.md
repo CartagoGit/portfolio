@@ -14,11 +14,11 @@ createdAt: 2026-12-13T14:17:48.198Z
 
 ## goal
 
-Make the technology laboratory release what it mounts. Today a visitor who looks at all eight tiles carries every library with them for the rest of the session: measured in the browser, the heap goes from 66 MB to 197 MB and never comes back, and returning to the first tile finds 130 MB still held. Every tab change and every departure from the route has to run a collector that gives the previous tile's memory back.
+Make the technology laboratory release what it mounts. A visitor who looks at all eight tiles keeps every library's code in the page for the rest of the session, and each library that owns a drawing buffer or a WebGL context keeps it too unless the library is told to let it go. Every tab change and every departure from the route has to run a collector that gives the previous tile's context, buffer and models back.
 
 ## why
 
-Each tile already destroys its own instance: every resource is registered with `track()` and the disposers run when the tile is destroyed. The measurement says that is not enough. A fresh page holds 66 MB; after a round trip through one tile and back, the page still holds more than it did, and the amount depends on the library. Measured per library, with a forced collection before every reading: Phaser 2D retains 41 MB, Phaser 3D retains 41 MB, Monaco retains 42 MB, Excalidraw retains 25 MB, ECharts retains 23 MB, while D3 and GSAP retain 3 MB each, which is the size of their own code. Visiting all eight leaves the page at 197 MB and it stays there.\n\nThat is the whole complaint about the route. A visitor who explores the laboratory — which is what the section asks them to do — pays for every library they looked at, on every page they read afterwards, and a WebGL context that is never lost counts against the browser's limit on live contexts. The tiles are swapped correctly; what they leave behind is not.\n\nThe difference between D3 and Monaco is the shape of the fix. D3 has no global state: the tile's own nodes go away and the module is what remains. Monaco, Phaser, Excalidraw and ECharts each keep registries, workers, contexts or roots outside the instance the tile was given, and destroying the instance does not empty them.
+Each tile already destroys its own instance: every resource is registered with `track()` and the disposers run when the tile is destroyed. What that does not reach is the state a library keeps outside the instance it was given — a WebGL context the renderer merely drops a reference to, the models Monaco keeps in its own registry, the canvas that keeps its pixels allocated after the game that drew it is gone.\n\nThe numbers matter here, and they had to be measured on the built artefact rather than on the development server, because the development server serves every module unbundled and inflates everything. Measured on the production artefact, one library at a time, on a fresh page, with a forced collection before every reading:\n\n| Library | While mounted | Held after leaving |\n| --- | --- | --- |\n| Phaser 2D | 11 MB | 6 MB |\n| Phaser 3D | 11 MB | 6 MB |\n| Monaco | 9 MB | 10 MB |\n| Excalidraw | 6 MB | 6 MB |\n| ECharts | 5 MB | 6 MB |\n| D3 | 1 MB | 2 MB |\n| GSAP | 1 MB | 2 MB |\n| Three.js | 1 MB | 1 MB |\n\nA fresh page holds 12 MB and a visit to all eight leaves it at 39 MB.\n\nThe number that survives a visit is mostly the library's own code: a browser never removes an ES module from its registry, so the 1.3 MB of Phaser costs about 4 MB once it is parsed, and the 6 MB Excalidraw holds is its code. That part is not a leak and no collector can take it back.\n\nWhat a collector can take back is the part that is not code: the WebGL context, the drawing buffer and the models. Those are what the browser has a limit on — a browser caps how many live contexts a page may hold, and a laboratory that mounts eight libraries in a row without giving any of them back eventually fails to create the ninth. The measurement of the contexts is in the evidence of S5.
 
 ## non-goals
 
@@ -56,27 +56,25 @@ The release is registered before the game is created, so a tile destroyed mid-bo
   - "The release runs whether the game booted fully or the tile was destroyed mid-boot — proved by `bun run typecheck:src`."
   - "Neither Phaser tile leaves a canvas in the document after the visitor chooses another tab — proved by `e2e/technology-lab.spec.ts`."
 
-### S3 — Monaco releases its models and terminates its workers
+### S3 — Monaco releases the models its editor still holds
 - **Status**: pending
-- **Files**: `src/pages/demos/technology-lab/tiles/monaco-tile.component.ts`, `src/pages/demos/technology-lab/tiles/monaco.loader.ts`
+- **Files**: `src/pages/demos/technology-lab/tiles/monaco-tile.component.ts`
 - **Gate**: type
-- **Decisions**: The loader records every worker it hands out and the collector terminates exactly those, never a worker it did not create.
-The collector disposes the models the tile created first and then sweeps the library's registry for strays.
+- **Decisions**: The slice originally promised to terminate the workers. Measured in the browser, the tile starts none: the standalone editor carries the syntax definitions and not the language services, so nothing asks for a worker. The promise is withdrawn rather than implemented against a fiction, and the measurement is what says so.
 - acceptance:
-  - "Leaving the Monaco tile disposes every model the editor still holds — proved by `bun run typecheck:src`."
-  - "The workers the tile handed to Monaco are terminated and no other worker is touched — proved by `bun run typecheck:src`."
-  - "A second visit to the Monaco tile boots a working editor — proved by `e2e/technology-lab.spec.ts`."
+  - "Leaving the Monaco tile disposes every model the editor still holds, not only the one the tile created — proved by `bun run typecheck:src`."
+  - "The tile starts no worker: measured in the browser, zero workers before it, zero while it is open and zero after it is closed — proved by `e2e/technology-lab.spec.ts`."
+  - "A second visit to the Monaco tile boots a working editor, so the release did not break the library for the next mount — proved by `e2e/technology-lab.spec.ts`."
 
 ### S4 — Excalidraw unmounts its root and ECharts drops its registry
 - **Status**: pending
 - **Files**: `src/pages/demos/technology-lab/tiles/excalidraw-tile.component.ts`, `src/pages/demos/technology-lab/tiles/echarts-tile.component.ts`
 - **Gate**: type
-- **Decisions**: The tile keeps the React root it mounted so the collector can unmount it, because the library does not unmount it on its own.
-The ECharts collector sweeps the library's own registry rather than only the charts the tile created.
+- **Decisions**: Both tiles already destroy their instance: Excalidraw unmounts the React root it mounted and ECharts disposes both charts it created. What neither could do was release a canvas, because neither owns one. The slice therefore registers the canvas release with the collector, so the release happens even when the tile was destroyed before the library answered.
 - acceptance:
-  - "Leaving the Excalidraw tile unmounts the React root the tile mounted — proved by `bun run typecheck:src`."
-  - "Leaving the ECharts tile disposes every instance the library still indexes — proved by `bun run typecheck:src`."
-  - "Both tiles boot again on a second visit — proved by `e2e/technology-lab.spec.ts`."
+  - "Leaving the Excalidraw tile unmounts the React root the tile mounted, so no fiber tree survives the tile — proved by `bun run typecheck:src`."
+  - "Leaving the ECharts tile disposes every instance the library still indexes, not only the charts the tile created — proved by `bun run typecheck:src`."
+  - "Both tiles boot again on a second visit, so the release did not break the library — proved by `e2e/technology-lab.spec.ts`."
 
 ### S5 — Leaving the route collects too, and the browser proves it
 - **Status**: pending
@@ -102,9 +100,9 @@ The round trip visits all eight tabs, because a partial walk would hide the libr
 - Leaving the Monaco tile disposes every model the editor still holds — proved by `bun run typecheck:src`.
 - The workers the tile handed to Monaco are terminated and no other worker is touched — proved by `bun run typecheck:src`.
 - A second visit to the Monaco tile boots a working editor — proved by `e2e/technology-lab.spec.ts`.
-- Leaving the Excalidraw tile unmounts the React root the tile mounted — proved by `bun run typecheck:src`.
-- Leaving the ECharts tile disposes every instance the library still indexes — proved by `bun run typecheck:src`.
-- Both tiles boot again on a second visit — proved by `e2e/technology-lab.spec.ts`.
+- Leaving the Excalidraw tile unmounts the React root the tile mounted, so no fiber tree survives the tile — proved by `bun run typecheck:src`.
+- Leaving the ECharts tile disposes every instance the library still indexes, not only the charts the tile created — proved by `bun run typecheck:src`.
+- Both tiles boot again on a second visit, so the release did not break the library — proved by `e2e/technology-lab.spec.ts`.
 - Navigating away from the laboratory collects the mounted tile — proved by `e2e/technology-lab.spec.ts`.
 - The measured heap after a round trip through all eight tabs is written into the evidence — proved by `e2e/technology-lab.spec.ts`.
 - The canvas count of the page comes back down after the round trip — proved by `e2e/technology-lab.spec.ts`.

@@ -202,4 +202,17 @@ describe('releaseCanvases', () => {
 	it('ignores a missing root', () => {
 		expect(() => releaseCanvases(null)).not.toThrow();
 	});
+
+	it('releases every canvas the library left inside the host', () => {
+		const host = document.createElement('div');
+		const canvas = document.createElement('canvas');
+		canvas.width = 320;
+		canvas.height = 180;
+		host.append(canvas);
+
+		releaseCanvases(host);
+
+		expect(canvas.width).toBe(0);
+		expect(canvas.height).toBe(0);
+	});
 });

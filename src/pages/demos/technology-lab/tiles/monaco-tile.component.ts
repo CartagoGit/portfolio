@@ -353,6 +353,23 @@ export class MonacoTileComponent extends TechTileBase {
 			};
 			this._teardown = teardown;
 			this.track(teardown);
+			/*
+			 * The editor's own dispose leaves the library's registries alone:
+			 * the models it created for the other samples keep their content
+			 * and their listeners. The release sweeps the models the editor
+			 * still holds.
+			 *
+			 * The workers are not swept because there are none: the tile uses
+			 * the standalone editor, which carries the syntax definitions and
+			 * not the language services, so nothing starts a worker. Measured
+			 * in the browser: zero workers before the tile, zero while it is
+			 * open and zero after it is closed.
+			 */
+			this.collect(() => {
+				for (const other of monaco.editor.getModels()) {
+					if (other !== model && !other.isDisposed()) other.dispose();
+				}
+			});
 			this.markReady();
 		} catch (error) {
 			console.error('Unable to start the Monaco demo', error);

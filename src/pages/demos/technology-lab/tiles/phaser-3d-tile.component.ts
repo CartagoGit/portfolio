@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import type * as ThreeTypes from 'three';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
+import { releaseCanvas } from '../canvas-release.helper';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
 import { readTechLabStage } from '../tech-lab.theme';
@@ -459,6 +460,17 @@ export class Phaser3dTileComponent extends TechTileBase {
 				boltGeometry.dispose();
 				boltMaterial.dispose();
 				renderer.dispose();
+			});
+			/*
+			 * The game removes its canvas from the document when it is
+			 * destroyed, but the buffer and the context behind it are the
+			 * browser's until the garbage collector reaches them. The tile's own
+			 * WebGL canvas is released here too: it is a second context, and a
+			 * browser caps how many a page may hold.
+			 */
+			this.collect(() => {
+				releaseCanvas(game.canvas);
+				releaseCanvas(canvas);
 			});
 			this.markReady();
 		} catch (reason) {

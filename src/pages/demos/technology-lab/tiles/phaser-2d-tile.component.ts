@@ -9,6 +9,7 @@ import {
 	viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '../../../../lang/translate.pipe';
+import { releaseCanvas } from '../canvas-release.helper';
 import { TechTileBase } from '../tech-tile.directive';
 import { TechTileStatusComponent } from '../tech-tile-status.component';
 import { readTechLabPalette } from '../tech-lab.theme';
@@ -470,6 +471,14 @@ export class Phaser2dTileComponent extends TechTileBase {
 			});
 			this._start = (): void => scene.begin();
 			this.track(() => game.destroy(true));
+			/*
+			 * Phaser removes its canvas from the document when the game is
+			 * destroyed, but the buffer and the context behind it are the
+			 * browser's until the garbage collector reaches them. The release
+			 * is registered before the game exists, so a tile destroyed while
+			 * the game is still booting runs it too.
+			 */
+			this.collect(() => releaseCanvas(game.canvas));
 			/*
 			 * Phaser owns the loop, so the tile puts it to sleep while it is out
 			 * of view. A game that keeps stepping for nobody is what made this
