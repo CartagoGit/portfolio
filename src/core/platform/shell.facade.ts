@@ -12,6 +12,7 @@ import type {
 } from '../../domain/types.interface';
 import { TranslateService } from '../../lang/translate.service';
 import { detectPreferredLocale, LOCALE_LANGUAGE_GROUPS, persistLocale, resolveLocale } from './locale.helper';
+import { announceBuild } from './build-announcement.helper';
 import { buildDescription, buildTitle } from './seo.helper';
 import { PORTFOLIO_VERSION } from './version.constant';
 import { PAGE_ORDER, routeFor, transitionDirection } from './routing.helper';
@@ -114,6 +115,13 @@ export class ShellFacade {
 			if (raw && raw !== locale) {
 				queueMicrotask(() => void this._router.navigate(routeFor(this.page(), locale), { replaceUrl: true }));
 			}
+			/*
+			 * The build is announced in the console of the browser, once the
+			 * visitor arrives and the route is known: a visitor who finds a
+			 * defect has to be able to say which build they are looking at,
+			 * and the console is where a maintainer looks first.
+			 */
+			announceBuild({ locale, page: this.page() });
 			this._translate.setLocale(locale);
 			this._document.documentElement.lang = locale;
 			this._document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
