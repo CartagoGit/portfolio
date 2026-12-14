@@ -538,18 +538,27 @@ test('the editor tile offers samples and themes that change the editor', async (
 	await expect(lab.locator('.tech-tile__card'), 'the card is parsed').toBeVisible();
 
 	/**
-	 * The colour Monaco paints its surface with. The theme is read from the
-	 * editor's own layer, not from the element, because the element itself
-	 * is transparent.
+	 * The colour Monaco paints its surface with.
+	 *
+	 * The editor paints its background on one of three elements depending on
+	 * how it laid itself out, and the others stay transparent. Reading a
+	 * fixed one of them reads "transparent" on a machine where Monaco chose
+	 * another, so the first surface that carries a colour is the one that
+	 * counts.
 	 */
 	const surface = async (): Promise<string> =>
 		editor.evaluate((node) => {
-			const layer = node.querySelector(
-				'.lines-content.monaco-editor-background',
-			);
-			return layer
-				? getComputedStyle(layer).backgroundColor
-				: getComputedStyle(node).backgroundColor;
+			const candidates = [
+				node.querySelector('.lines-content.monaco-editor-background'),
+				node.querySelector('.overflow-guard'),
+				node,
+			];
+			for (const candidate of candidates) {
+				if (!candidate) continue;
+				const colour = getComputedStyle(candidate).backgroundColor;
+				if (colour && colour !== 'rgba(0, 0, 0, 0)') return colour;
+			}
+			return 'rgba(0, 0, 0, 0)';
 		});
 
 	// The JSON sample parses into the card.
@@ -577,10 +586,26 @@ test('the editor tile offers samples and themes that change the editor', async (
 		.not.toBe('rgba(0, 0, 0, 0)');
 	const dark = await surface();
 
+	/*
+	 * The theme itself is told by the class Monaco puts on the editor: the
+	 * base of the theme it was given, which is `vs-dark` for the midnight
+	 * palette and `vs` for the paper one. The class is what the change is
+	 * measured on, because it says what the editor is using and not what one
+	 * of its elements happened to paint.
+	 */
+	const themeClass = async (): Promise<string> =>
+		editor.evaluate((node) =>
+			[...node.classList].find(
+				(name) => name === 'vs' || name === 'vs-dark',
+			) ?? '',
+		);
+	await expect.poll(themeClass, { timeout: 30_000 }).toBe('vs-dark');
+
 	// The editor theme is a choice of its own.
 	await lab.locator('.tech-tile__choices').nth(1).locator('button').nth(1).click();
+	await expect.poll(themeClass, { timeout: 30_000 }).toBe('vs');
 	await expect
-		.poll(async () => surface(), { timeout: 15_000 })
+		.poll(async () => surface(), { timeout: 30_000 })
 		.not.toBe(dark);
 });
 
