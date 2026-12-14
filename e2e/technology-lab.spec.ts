@@ -523,11 +523,22 @@ test('the editor tile offers samples and themes that change the editor', async (
 	await lab.locator('.tech-tile__choices').first().locator('button').nth(2).click();
 	await expect(lab.locator('.tech-tile__stats'), 'the text is measured').toBeVisible();
 
-	// The editor theme is a choice of its own.
+	/*
+	 * The editor paints its surface when the theme lands, and a transparent
+	 * surface means it has not painted yet — not that the theme is
+	 * transparent. The baseline is therefore read only once the surface is a
+	 * real colour, or the comparison would be between two "not painted yet"
+	 * readings and would prove nothing.
+	 */
+	await expect
+		.poll(surface, { timeout: 30_000 })
+		.not.toBe('rgba(0, 0, 0, 0)');
 	const dark = await surface();
+
+	// The editor theme is a choice of its own.
 	await lab.locator('.tech-tile__choices').nth(1).locator('button').nth(1).click();
 	await expect
-		.poll(async () => surface(), { timeout: 5_000 })
+		.poll(async () => surface(), { timeout: 15_000 })
 		.not.toBe(dark);
 });
 
