@@ -31,6 +31,7 @@ Since `main`.
 
 #### docs
 
+- `db8d65d` f00011 records the three games, and f00010 records its slices
 - `d939a87` the publication goes to gh-pages and the artifact answers at the root
 - `6bf20bf` i00002 S2 records the root pages and the gh-pages publication
 - `e950b84` f00010 — the laboratory frees what it mounts
@@ -96,6 +97,8 @@ Since `main`.
 
 #### feat
 
+- `e32403b` the editor tile paints what the visitor is editing
+- `d195db7` the two-dimensional tile shows three games, not one
 - `d839d0a` every tile gives its canvas, its context and its models back (f00010 S2-S4)
 - `6077ff9` a release is a tag, and a tag publishes itself (i-63fbc503)
 - `564e62e` the laboratory collects what it mounts (f00010 S1)
@@ -224,6 +227,7 @@ Since `main`.
 
 #### release
 
+- `b112358` v0.1.0 — the changelog carries every change of the first release
 - `962c05b` v0.1.0 — the changelog carries the whole first release
 - `966039c` v0.1.0 — the editor's gate reads a surface that has painted
 - `cee3448` v0.1.0

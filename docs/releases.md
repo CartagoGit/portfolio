@@ -97,6 +97,23 @@ and stops at the build.
 - The changelog lists what was delivered, including the changes no proposal
   claims.
 - The version in the footer of the live site is the version of the tag.
+- Every gate passed on the tagged commit: lint, types, the unit suite, the
+  browser suite and the production build.
+
+## When a gate fails
+
+The release stops and publishes nothing. The previous version stays live, and
+the run says which gate failed and why. Two gates have bitten this repository
+and both are worth knowing:
+
+- **The browser suite is slow under load.** The containment test visits eighty
+  routes, and the panels that mount on reaching the viewport need the page
+  walked to its end. The walk is asked for explicitly now, because paying for
+  it on every visit took three hundred seconds of a four-minute budget.
+- **A test that reads a painted surface is a test that depends on the machine.**
+  The editor's theme is read from the CSS variable Monaco publishes, not from
+  the painted colour, because a machine under load may not paint a frame for a
+  long time. The variable is set the moment the theme is applied.
 
 ## What it does not guarantee
 
