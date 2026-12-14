@@ -60,6 +60,7 @@ export const en: ITranslationMap = {
 			role: 'I build frontend product systems that must remain clear under real use.',
 			intro: 'Explore working code, visual experiments and delivery decisions. The examples show the architecture, interaction and care behind the work.',
 			ctaWork: 'View work',
+			ctaDemos: 'View demos',
 			ctaContact: 'Start a conversation',
 			capabilitiesTitle: 'Capabilities',
 			playgroundTitle: 'Playground',

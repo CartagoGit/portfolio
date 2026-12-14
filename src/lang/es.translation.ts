@@ -57,6 +57,7 @@ export const es: ITranslationMap = {
 			role: 'Construyo productos frontend claros y sólidos para el uso real.',
 			intro: 'Código, interacción y entrega real. Ejemplos que muestran cómo trabajo.',
 			ctaWork: 'Ver trabajo',
+			ctaDemos: 'Ver demos',
 			ctaContact: 'Hablemos',
 			capabilitiesTitle: 'Capacidades',
 			playgroundTitle: 'Laboratorio',

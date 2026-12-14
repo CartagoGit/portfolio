@@ -51,6 +51,19 @@ export const NAVIGATION_ENTRIES: readonly INavigationEntry[] = pageRoutes().map(
 	(route) => ({ page: route.page, labelKey: route.labelKey })
 );
 
+/**
+ * The pages the home page offers as actions.
+ *
+ * The home page and the header read the same order, so the two cannot
+ * disagree about where a page sits.
+ */
+const HOME_ACTION_PAGES: ReadonlySet<IPageComponentId> =
+	new Set<IPageComponentId>(['work', 'demos', 'contact']);
+
+/** The pages the home page offers as actions, in the order the routes declare. */
+export const HOME_ACTION_ENTRIES: readonly INavigationEntry[] =
+	NAVIGATION_ENTRIES.filter((entry) => HOME_ACTION_PAGES.has(entry.page));
+
 /// Returns the navigation direction between the active and target page so
 /// the view transition can swap its enter animation accordingly.
 export function transitionDirection(

@@ -60,6 +60,7 @@ export interface ITranslationMap {
 			role: string;
 			intro: string;
 			ctaWork: string;
+			ctaDemos: string;
 			ctaContact: string;
 			capabilitiesTitle: string;
 			playgroundTitle: string;

@@ -22,18 +22,14 @@
 		{{ 'pages.home.intro' | translate }}
 	</p>
 	<div class="home-intro__actions">
-		<a
-			[routerLink]="['/', locale(), 'work']"
-			(click)="navigate.emit('work')">
-			{{ 'pages.home.ctaWork' | translate }}
-			<span aria-hidden="true">↘</span>
-		</a>
-		<a
-			[routerLink]="['/', locale(), 'contact']"
-			(click)="navigate.emit('contact')">
-			{{ 'pages.home.ctaContact' | translate }}
-			<span aria-hidden="true">→</span>
-		</a>
+		@for (action of _actions; track action.page) {
+			<a
+				[routerLink]="['/', locale(), action.page]"
+				(click)="navigate.emit(action.page)">
+				{{ action.labelKey | translate }}
+				<span aria-hidden="true">{{ action.glyph }}</span>
+			</a>
+		}
 	</div>
 	<app-technology-marquee
 		[technologies]="technologies()"

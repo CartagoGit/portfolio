@@ -293,3 +293,49 @@ test('S2-02 a failed 3D asset exposes a labelled fallback instead of a blank can
 	await page.getByRole('button', { name: 'Balón americano 3D', exact: true }).click();
 	await expect(page.locator('app-earth-globe')).toHaveAttribute('data-render-state', 'ready');
 });
+
+test('S5-01 the home page and the header put Demos immediately after Projects', async ({ page }) => {
+	await openSpanishRoute(page);
+
+	const headerLabels = await page
+		.locator('.header__nav a')
+		.evaluateAll((links) => links.map((link) => link.textContent?.trim() ?? ''));
+	const projects = headerLabels.indexOf('Proyectos');
+	expect(projects, 'the header names the projects page').toBeGreaterThanOrEqual(0);
+	expect(
+		headerLabels[projects + 1],
+		'the header puts Demos immediately after Projects'
+	).toBe('Demos');
+
+	const actions = await page
+		.locator('.home-intro__actions a')
+		.evaluateAll((links) =>
+			links.map((link) => ({
+				href: link.getAttribute('href'),
+				label: link.textContent?.trim() ?? '',
+			}))
+		);
+	expect(actions.map((action) => action.href)).toEqual([
+		'/es/work',
+		'/es/demos',
+		'/es/contact',
+	]);
+	expect(actions[0]?.label, 'the projects action keeps its label').toContain('Ver trabajo');
+	expect(actions[1]?.label, 'the demos action names the demos').toContain('Ver demos');
+	expect(actions[2]?.label, 'the contact action keeps its label').toContain('Hablemos');
+
+	await page.locator('.home-intro__actions a[href="/es/demos"]').click();
+	await expect(page).toHaveURL(/\/es\/demos/);
+	await expect(page.locator('.header__nav a.is-active').first()).toHaveText('Demos');
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	await openSpanishRoute(page);
+	await expect(page.locator('.home-intro__actions a')).toHaveCount(3);
+	expect(
+		await page
+			.locator('.home-intro__actions a')
+			.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+		'the order holds at 390px'
+	).toEqual(['/es/work', '/es/demos', '/es/contact']);
+	await expectNoHorizontalOverflow(page, '');
+});

@@ -66,6 +66,7 @@ export const de: ITranslationMap = {
 			role: 'Ich entwickle Frontend-Produktsysteme, die auch im echten Einsatz klar bleiben.',
 			intro: 'Entdecke funktionierenden Code, visuelle Experimente und Lieferentscheidungen. Die Beispiele zeigen Architektur, Interaktion und Sorgfalt hinter der Arbeit.',
 			ctaWork: 'Projekte ansehen',
+			ctaDemos: 'Demos ansehen',
 			ctaContact: 'Kontakt aufnehmen',
 			monitorChrome: 'interaktive Projektkonsole',
 			monitorProjects: 'Projekte',
