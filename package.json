@@ -1,6 +1,6 @@
 {
 	"name": "portfolio",
-	"version": "0.1.2",
+	"version": "0.2.0",
 	"description": "Cartago's portfolio — Angular 22 SSR application. Requires the active Node.js LTS (26.x). See .nvmrc.",
 	"engines": {
 		"node": ">=22.22.3 <23 || >=24.15.0 <25 || >=26.0.0 <27"

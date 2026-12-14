@@ -6,4 +6,4 @@
  * have to read a JSON file it would otherwise ship. `tools/release-version.script.ts`
  * fails the build when the two disagree, and writes both when it bumps.
  */
-export const PORTFOLIO_VERSION = '0.1.2';
+export const PORTFOLIO_VERSION = '0.2.0';

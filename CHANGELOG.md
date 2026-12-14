@@ -2,9 +2,9 @@
 
 This file is written by `bun tools/release-changelog.script.ts`; edit nothing here by hand.
 
-## 0.1.2 — 2026-12-14
+## 0.2.0 — 2026-12-14
 
-Since `v0.1.1`.
+Since `v0.1.2`.
 
 ### Delivered proposals
 
@@ -19,16 +19,9 @@ Since `v0.1.1`.
 
 #### docs
 
-- `4e83387` the record says what was delivered, and the numbers are true
+- `d83458b` the home page offers Demos between Projects and Contact
+- `f0c6005` the record says what was done, and what was not
 
 #### feat
 
-- `70a6795` the record of what was delivered can be checked (f00010, f00005, f00006, f00009)
-
-#### fix
-
-- `e73d96b` the changelog of a version does not start at that version
-
-#### refactor
-
-- `2a256ac` the stylesheets say who owns them, and the gate can tell
+- `c29a373` the home page offers Demos between Projects and Contact
