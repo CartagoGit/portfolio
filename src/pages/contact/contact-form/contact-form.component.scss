@@ -36,6 +36,25 @@
 			color: var(--cyan);
 		}
 	}
+	&__error {
+		margin-top: -0.45rem;
+		color: var(--coral, #ff7a59);
+		font-size: 0.75rem;
+		line-height: 1.4;
+	}
+	&__feedback {
+		margin: 0;
+		font-size: 0.78rem;
+		line-height: 1.55;
+	}
+	&__honeypot {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
 }
 
 .contact-form label {
@@ -77,12 +96,7 @@
 	border-color: var(--coral, #ff7a59);
 }
 
-.contact-form__error {
-	margin-top: -0.45rem;
-	color: var(--coral, #ff7a59);
-	font-size: 0.75rem;
-	line-height: 1.4;
-}
+
 
 .contact-form button,
 .contact-form__feedback a {
@@ -114,11 +128,7 @@
 	cursor: wait;
 }
 
-.contact-form__feedback {
-	margin: 0;
-	font-size: 0.78rem;
-	line-height: 1.55;
-}
+
 
 .contact-form__feedback.is-success {
 	color: var(--lime);
@@ -144,13 +154,7 @@
 	align-items: center;
 }
 
-.contact-form__honeypot {
-	position: absolute;
-	left: -10000px;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-}
+
 
 @media (prefers-reduced-motion: reduce) {
 	.contact-form * {

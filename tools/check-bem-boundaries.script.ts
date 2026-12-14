@@ -4,12 +4,14 @@ import { join, relative } from 'node:path';
 interface ISelectorRule {
 	readonly selector: string;
 	readonly signature: string;
+	readonly effective: string;
 	readonly line: number;
 }
 
 interface IScope {
 	readonly kind: 'rule' | 'at-rule';
 	readonly signature: string;
+	readonly effective: string;
 }
 
 interface IFileCounts {
@@ -38,7 +40,6 @@ const BASELINE_PATH = join(ROOT, 'tools', 'check-bem-boundaries.baseline.json');
 const CLASS_PATTERN = /\.([A-Za-z_][\w-]*)|class\s*~?=\s*['"]([^'"]+)['"]/g;
 const COMPONENT_PATTERN = /\b(app-[a-z][\w-]*)/gu;
 const AT_RULE = /^\s*@/u;
-const AMPERSAND_BEM = /&(?:__|--|\.[A-Za-z_][\w-]*(?:__|--))/u;
 const BEM_CLASS = /^(?<block>[A-Za-z_][\w-]*?)(?:__|--).+$/u;
 const ZERO_COUNTS: Readonly<IFileCounts> = {
 	flatBem: 0,
@@ -86,9 +87,23 @@ function classNames(selector: string): string[] {
 	return names;
 }
 
+/**
+ * The selector a rule actually matches, with `&` resolved.
+ *
+ * The same element can be written two ways — `.block__element` on its own or
+ * `&__element` inside `.block` — and both match the same thing. The checker
+ * compares what the browser sees, not how the source spells it.
+ */
+function resolveAmp(selector: string, parent: string): string {
+	if (!selector.includes('&')) return selector;
+	const replacement = parent;
+	return selector.replace(/&/gu, replacement);
+}
+
 function parseRules(source: string): readonly ISelectorRule[] {
 	const rules: ISelectorRule[] = [];
 	const scopes: IScope[] = [];
+	const parents: string[] = [];
 	let buffer = '';
 	let bufferLine = 1;
 	let line = 1;
@@ -151,14 +166,22 @@ function parseRules(source: string): readonly ISelectorRule[] {
 				const signature = isAtRule
 					? `${scopes.map(({ signature }) => signature).filter(Boolean).join(' > ')} ${selector}`
 					: `${scopes.map(({ signature }) => signature).filter(Boolean).join(' > ')} >> ${selector}`;
-				scopes.push({ kind: isAtRule ? 'at-rule' : 'rule', signature });
-				if (!isAtRule) rules.push({ selector, signature, line: bufferLine });
+				const parent = parents.at(-1) ?? '';
+				const effective = isAtRule ? selector : resolveAmp(selector, parent);
+				scopes.push({ kind: isAtRule ? 'at-rule' : 'rule', signature, effective });
+				if (!isAtRule) {
+					parents.push(effective);
+					rules.push({ selector, signature, effective, line: bufferLine });
+				}
 			}
 			resetBuffer(line);
 			continue;
 		}
 		if (char === '}') {
-			if (scopes.length > 0) scopes.pop();
+			if (scopes.length > 0) {
+				const scope = scopes.pop();
+				if (scope?.kind === 'rule') parents.pop();
+			}
 			resetBuffer(line);
 			continue;
 		}
@@ -180,7 +203,10 @@ function analyzeFile(path: string, source: string): IFileAnalysis {
 	const signatures = new Map<string, number>();
 	for (const rule of rules) {
 		const names = classNames(rule.selector);
-		if (!AMPERSAND_BEM.test(rule.selector)) {
+		// A rule is flat when it names a BEM class and no owner: `&` is how a
+		// rule says who owns it, so a selector that uses it has an owner even
+		// when it names an element of its own.
+		if (!rule.selector.includes('&')) {
 			for (const name of names) {
 				const match = BEM_CLASS.exec(name);
 				if (match?.groups?.['block']) {
@@ -204,8 +230,16 @@ function analyzeFile(path: string, source: string): IFileAnalysis {
 				leakage.push({ line: rule.line, selector: rule.selector, owner });
 			}
 		}
-		signatures.set(rule.signature, (signatures.get(rule.signature) ?? 0) + 1);
-		if (!locations.has(rule.signature)) locations.set(rule.signature, rule);
+		// Two rules are duplicates when they match the same thing, however the
+		// source spells them: `.block__element` and `&__element` inside
+		// `.block` are the same rule written twice.
+		const key = rule.effective
+			.split(',')
+			.map((part) => part.trim())
+			.sort()
+			.join(',');
+		signatures.set(key, (signatures.get(key) ?? 0) + 1);
+		if (!locations.has(key)) locations.set(key, rule);
 	}
 	const duplicateRules = [...signatures.values()].reduce(
 		(total, count) => total + Math.max(0, count - 1),

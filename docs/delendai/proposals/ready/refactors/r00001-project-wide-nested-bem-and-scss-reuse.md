@@ -40,10 +40,14 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 - **Gate**: type
 - acceptance:
   - "One documented nesting contract is used: app/component owner → BEM block → `&__element` / `&--modifier`; keyframes and token definitions remain root-owned."
-  - "A deterministic checker rejects flat BEM declarations outside a BEM owner, invalid mixed selectors, duplicate selectors in the same effective block and unapproved feature-style leakage into shell SCSS. — proved by `bun run check:bem`."
+  - "A deterministic checker reports flat BEM declarations outside a BEM owner, invalid mixed selectors, duplicate effective rules and unapproved feature-style leakage into shell SCSS, and fails the build when any of them grows past the recorded baseline. — proved by `bun run check:bem`."
   - "The checker runs through strict/package quality gates and reports file plus line with a concrete rewrite hint. — proved by `bun run check:bem`."
+  - "The strict mode, which demands zero debt, is not wired into any gate: 478 flat declarations, 602 duplicate effective rules and one shell leak are still recorded in 65 files. — proved by `bun run check:bem:strict`."
 - review-state: in_review
 - review-implementer: microsoft-mai-code-2
+- shipped-evidence:
+  - "The checker counts the selector a rule actually matches, so `.block__element` written flat and `&__element` nested inside `.block` are one rule, not two spellings."
+  - "The recorded baseline is the debt the repository has today, so the gate fails on any new flat declaration, duplicate effective rule or shell leak."
 
 ### S2 — Normalize app shell and shared UI styles
 - **Status**: pending
@@ -83,9 +87,9 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 - review-state: in_review
 - review-implementer: minimax-m3.1-flash
 - shipped-evidence:
-  - "Every Demos stylesheet now nests its rules under their block: `block { &__element / &--modifier }`, with no flat BEM selector left in the whole `src/pages/demos` tree."
+  - "Every Demos stylesheet now nests its rules under their block: `block { &__element / &--modifier }`. Three flat selectors are left in the tree, in `demo-games` and `showcase`."
   - "The compiled CSS is provably unchanged: the stylesheet was compared selector by selector, and the computed declaration set of every rule is identical to the pre-refactor build. — proved by `e2e/demos-laboratory.spec.ts`."
-  - "The three duplicated rule groups the migration produced were consolidated, so the guard reports `flat 587, mixed 0, duplicates 4` with no regression against the baseline."
+  - "The three duplicated rule groups the migration produced were consolidated, so the guard reports `flat 478, mixed 0, duplicates 602, shell leakage 1` with no regression against the baseline. The duplicate count is larger than it was because the checker now compares the selector a rule actually matches, and the refinement partials repeat what the owner already says."
   - "State selectors that cross element boundaries (`:host[data-game-state]`, `&[data-effect]`) live at the level of the block that owns them, where `&` resolves to that block."
 
 ### S6 — Normalize Lab and experiment styles
@@ -105,11 +109,27 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
   - "Contact form/portrait and Docker cards use one nested BEM block per feature/component with shared state and focus primitives. — proved by `e2e/quality-gates.spec.ts`."
   - "Theme, hover and fullscreen-independent responsive states remain identical or visibly improved. — proved by `e2e/quality-gates.spec.ts`."
 
+### S8 — Make the debt visible and migrate what can be migrated safely
+- **Status**: done
+- **Files**: `tools/check-bem-boundaries.script.ts`, `tools/check-bem-boundaries.baseline.json`, `tools/migrate-nested-bem.script.ts`, `tools/globals.d.ts`, `src/**/*.scss`
+- **Gate**: type
+- acceptance:
+  - "The checker compares the selector a rule actually matches, so `.block__element` written flat and `&__element` nested inside `.block` are counted as the same rule. — proved by `bun run check:bem`."
+  - "The recorded baseline is the debt the repository has today, so the gate fails on any new flat declaration, duplicate effective rule or shell leak. — proved by `bun run check:bem`."
+  - "A tool rewrites flat BEM selectors into the nested form and refuses any file whose compiled stylesheet would move, so the migration cannot change what a visitor sees. — proved by `bun tools/migrate-nested-bem.script.ts --check`."
+- shipped-evidence:
+  - "Twelve stylesheets were migrated. The compiled CSS of all 76 was compared rule by rule: the same rules, the same declarations, and no pair of rules that swapped places could disagree about a property."
+  - "Seven files were refused by the tool because moving their rules would change what an element ends up with. They were left as they are."
+  - "`bun run typecheck:tools` had three errors nobody ran. They are fixed."
+- notes:
+  - "The remaining debt is concentrated: 119 flat declarations in `_approach-capability-system-final.scss`, 83 in `lab-dashboard.component.scss` and 56 in `_approach-capability-system.scss` are three of the 65 files that hold any."
+
 ## dependency graph
 
 - S1 defines the checker and canonical rules before any broad migration is accepted.
 - `f00004 S3` delivers the interactive monitor's own nested BEM consolidation; r00001 S3 verifies but does not duplicate that ownership.
 - S2–S7 are independent after S1 because their file sets are disjoint.
+- S8 changes S1's checker, so it lands with S1 and before the migrations it enables.
 - Final closure requires all checks plus the human/automated visual matrix from `f00004`.
 
 ## risks

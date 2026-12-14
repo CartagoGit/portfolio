@@ -6,18 +6,30 @@
 
 .accessibility-playground {
 	@include playground.card;
+	&__heading {
+		@include playground.heading;
+	}
+	&__controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		align-items: center;
+	}
+	&__preview {
+		display: grid;
+		gap: 0.65rem;
+		padding: 1rem;
+		border: var(--border-thin) solid var(--line);
+		border-radius: 12px;
+		background: #07111e;
+		color: #6f849b;
+	}
+
 }
 
-.accessibility-playground__heading {
-	@include playground.heading;
-}
 
-.accessibility-playground__controls {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.55rem;
-	align-items: center;
-}
+
+
 
 .accessibility-playground__controls button {
 	@include playground.control;
@@ -29,15 +41,7 @@
 	font-size: 1.1rem;
 }
 
-.accessibility-playground__preview {
-	display: grid;
-	gap: 0.65rem;
-	padding: 1rem;
-	border: var(--border-thin) solid var(--line);
-	border-radius: 12px;
-	background: #07111e;
-	color: #6f849b;
-}
+
 
 .accessibility-playground__preview.is-high-contrast {
 	border-color: #fff;

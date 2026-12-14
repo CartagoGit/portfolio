@@ -7,18 +7,35 @@
 
 .motion-playground {
 	@include playground.card;
+	&__heading {
+		@include playground.heading;
+	}
+	&__controls {
+		display: grid;
+		grid-template-columns: 1fr 0.85fr auto;
+		gap: 0.75rem;
+		align-items: end;
+	}
+	&__track {
+		position: relative;
+		height: 120px;
+		container-type: inline-size;
+		overflow: hidden;
+		border: var(--border-thin) solid var(--line);
+		border-radius: 12px;
+		background:
+			linear-gradient(90deg, transparent 49.5%, var(--line) 50%, transparent 50.5%),
+			var(--surface-2);
+	}
+	&__note {
+		@include playground.status;
+	}
+
 }
 
-.motion-playground__heading {
-	@include playground.heading;
-}
 
-.motion-playground__controls {
-	display: grid;
-	grid-template-columns: 1fr 0.85fr auto;
-	gap: 0.75rem;
-	align-items: end;
-}
+
+
 
 .motion-playground label {
 	display: grid;
@@ -49,17 +66,7 @@
 	color: var(--cyan);
 }
 
-.motion-playground__track {
-	position: relative;
-	height: 120px;
-	container-type: inline-size;
-	overflow: hidden;
-	border: var(--border-thin) solid var(--line);
-	border-radius: 12px;
-	background:
-		linear-gradient(90deg, transparent 49.5%, var(--line) 50%, transparent 50.5%),
-		var(--surface-2);
-}
+
 
 .motion-playground__track span {
 	position: absolute;
@@ -76,9 +83,7 @@
 	animation: lab-motion-run var(--motion-duration) var(--motion-easing) both;
 }
 
-.motion-playground__note {
-	@include playground.status;
-}
+
 
 @keyframes lab-motion-run {
 	from { transform: translateX(0) scale(0.9); }
@@ -86,8 +91,10 @@
 }
 
 @media (max-width: 640px) {
-	.motion-playground__controls {
-		grid-template-columns: minmax(0, 1fr);
+	.motion-playground {
+		&__controls {
+			grid-template-columns: minmax(0, 1fr);
+			}
 	}
 }
 

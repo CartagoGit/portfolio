@@ -6,16 +6,19 @@
 
 .concurrency-playground {
 	@include playground.card;
+	&__heading {
+		@include playground.heading;
+	}
+	&__tasks {
+		display: grid;
+		gap: 0.65rem;
+	}
+
 }
 
-.concurrency-playground__heading {
-	@include playground.heading;
-}
 
-.concurrency-playground__tasks {
-	display: grid;
-	gap: 0.65rem;
-}
+
+
 
 .concurrency-playground__tasks > div {
 	display: grid;

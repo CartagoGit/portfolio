@@ -14,20 +14,40 @@
 .contact-portrait {
 	position: relative;
 	margin: 0;
+	&__frame {
+		position: relative;
+		z-index: 2;
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		border: var(--border-thin) solid var(--line);
+		border-radius: 18px;
+		background: var(--surface-2);
+		box-shadow: 14px 14px 0 color-mix(in srgb, var(--cyan) 7%, transparent);
+		isolation: isolate;
+		transition: box-shadow .25s ease;
+	}
+	&__aura {
+		position: absolute;
+		z-index: 1;
+		inset: -1.4rem -2.1rem 2.4rem -2.1rem;
+		pointer-events: none;
+		opacity: 0;
+		color: var(--cyan);
+		transition-duration: .28s;
+	}
+	&__inner-aura {
+		position: absolute;
+		z-index: 2;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0;
+		mask-image: radial-gradient(ellipse at center, transparent 0 24%, rgb(0 0 0 / .3) 38%, #000 62%);
+		transition-duration: .28s;
+	}
+
 }
 
-.contact-portrait__frame {
-	position: relative;
-	z-index: 2;
-	overflow: hidden;
-	aspect-ratio: 4 / 5;
-	border: var(--border-thin) solid var(--line);
-	border-radius: 18px;
-	background: var(--surface-2);
-	box-shadow: 14px 14px 0 color-mix(in srgb, var(--cyan) 7%, transparent);
-	isolation: isolate;
-	transition: box-shadow .25s ease;
-}
+
 
 .contact-portrait__frame::before {
 	position: absolute;
@@ -66,15 +86,7 @@
 	transition: filter .35s ease, transform .45s cubic-bezier(.22, 1, .36, 1);
 }
 
-.contact-portrait__aura {
-	position: absolute;
-	z-index: 1;
-	inset: -1.4rem -2.1rem 2.4rem -2.1rem;
-	pointer-events: none;
-	opacity: 0;
-	color: var(--cyan);
-	transition-duration: .28s;
-}
+
 
 .contact-portrait__aura span {
 	position: absolute;
@@ -104,15 +116,7 @@
 	filter: drop-shadow(0 0 7px color-mix(in srgb, var(--cyan) 45%, transparent));
 }
 
-.contact-portrait__inner-aura {
-	position: absolute;
-	z-index: 2;
-	inset: 0;
-	pointer-events: none;
-	opacity: 0;
-	mask-image: radial-gradient(ellipse at center, transparent 0 24%, rgb(0 0 0 / .3) 38%, #000 62%);
-	transition-duration: .28s;
-}
+
 
 .contact-portrait__inner-aura svg {
 	width: 100%;
@@ -203,9 +207,15 @@
 }
 
 @media (max-width: 760px) {
-	.contact-portrait__frame { max-height: 360px; }
-	.contact-portrait__aura { inset: -.55rem -.65rem 2.4rem; }
-	.contact-portrait__inner-aura { opacity: 0; }
+	.contact-portrait {
+		&__frame { max-height: 360px; 		}
+	}
+	.contact-portrait {
+		&__aura { inset: -.55rem -.65rem 2.4rem; 		}
+	}
+	.contact-portrait {
+		&__inner-aura { opacity: 0; 		}
+	}
 	.contact-portrait__aura span { font-size: .64rem; }
 }
 

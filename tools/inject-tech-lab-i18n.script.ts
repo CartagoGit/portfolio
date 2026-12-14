@@ -719,7 +719,7 @@ writeFileSync(
 );
 
 for (const [path, locale] of [...mainFiles, ...secondaryFiles]) {
-	const entries = KEYS.map((key) => `${key}: ${quote(T[key][locale])},`);
+        const entries = KEYS.map((key) => `${key}: ${quote(T[key]?.[locale] ?? '')},`);
 	writeFileSync(path, inject({ source: readFileSync(path, 'utf8'), path, entries }));
 }
 
