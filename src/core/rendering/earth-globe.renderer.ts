@@ -351,8 +351,6 @@ function textureEffectIndex(style: IEarthTextureStyle | undefined): number {
 			return 4;
 		case 'saturn':
 			return 5;
-		case 'rugby':
-			return 6;
 		case 'pluto':
 			return 7;
 		case 'cartago-mark':

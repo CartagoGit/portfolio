@@ -94,7 +94,6 @@ export type IEarthTextureStyle =
 	| 'golf'
 	| 'beach-ball'
 	| 'disco'
-	| 'rugby'
 	| 'volleyball'
 	| 'cartago-mark'
 	| 'cartago-banner'

@@ -91,10 +91,8 @@
 	content: none;
 }
 :host([data-texture-style='saturn']) .earth-globe__canvas,
-:host([data-texture-style='rugby']) .earth-globe__canvas,
 :host([data-texture-style^='model-']) .earth-globe__canvas,
 :host([data-texture-style='saturn']) .earth-globe__layer,
-:host([data-texture-style='rugby']) .earth-globe__layer,
 :host([data-texture-style^='model-']) .earth-globe__layer {
 	border-radius: 0;
 	overflow: visible;

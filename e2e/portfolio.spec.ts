@@ -1,4 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
+import {
+	EARTH_TEXTURE_OPTIONS,
+	earthTextureLabel,
+} from '../src/pages/home/hero-monitor/earth-texture.catalog';
 
 const ROUTES = ['', 'work', 'lab', 'approach', 'knowledge', 'docker', 'demos', 'contact'] as const;
 
@@ -99,7 +103,7 @@ test('S14-02 globe catalogue, token theme, stacking and return are stable', asyn
 		await expect(buttons).toHaveCount(expectedCounts[category] ?? 0);
 		total += await buttons.count();
 	}
-	expect(total, 'complete globe preset catalogue').toBe(34);
+	expect(total, 'complete globe preset catalogue').toBe(33);
 
 	const themeMatch = await page.evaluate(() => {
 		const root = getComputedStyle(document.documentElement);
@@ -395,6 +399,46 @@ test('S08-01 the globe panel reads as two different things at every width', asyn
 		'role',
 		'tabpanel'
 	);
+});
+
+test('S08-06 the catalogue owns no removed entry and no name repeats 3D', async ({ page }) => {
+	await openSpanishRoute(page);
+	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+	await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+
+	/*
+	 * The rugby entry left the catalogue, so no kind offers it and no name
+	 * says "3D" for something the visitor is already looking at in three
+	 * dimensions.
+	 */
+	const labels = await page
+		.locator('.hero-monitor__earth-categories button')
+		.evaluateAll((elements) =>
+			elements.map((element) => element.textContent?.trim() ?? '')
+		);
+	expect(labels.length, 'the panel still offers every kind').toBe(6);
+
+	const catalogue = {
+		count: EARTH_TEXTURE_OPTIONS.length,
+		ids: EARTH_TEXTURE_OPTIONS.map(({ id }) => id),
+		names: EARTH_TEXTURE_OPTIONS.map(({ id }) =>
+			earthTextureLabel('es', id)
+		),
+	};
+	expect(catalogue.count, 'the catalogue owns 33 presets').toBe(33);
+	expect(
+		catalogue.ids,
+		'the removed entry is not in the catalogue'
+	).not.toContain('rugby');
+	expect(
+		catalogue.names.filter((name) => name.includes('3D')),
+		'no name repeats that the figure is three dimensional'
+	).toEqual([]);
+
+	await page.locator('.hero-monitor__earth-categories button').filter({ hasText: 'Figuras' }).click();
+	await expect(page.locator('.hero-monitor__earth-textures button')).toHaveCount(6);
+	await page.locator('.hero-monitor__earth-categories button').filter({ hasText: 'Pelotas' }).click();
+	await expect(page.locator('.hero-monitor__earth-textures button')).toHaveCount(5);
 });
 
 test('S5-01 the home page and the header put Demos immediately after Projects', async ({ page }) => {

@@ -210,7 +210,7 @@ export const zhCn: ISecondaryLocalePack = {
 	},
 	earth: {
 		categories: { earth: '地球', planets: '行星', exoplanets: '系外行星', balls: '球类', figures: '图形', playful: '品牌与人像' },
-		presets: { clouds: '真实云层', natural: '晴朗白昼', night: '城市灯光', terrain: '地形图', bathymetry: '海底地形', infrared: '热成像', sun: '太阳', moon: '月球', mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星', uranus: '天王星', neptune: '海王星', pluto: '冥王星', 'kepler-186f': 'Kepler-186f · 艺术想象', 'proxima-b': 'Proxima b · 艺术想象', 'trappist-1e': 'TRAPPIST-1e · 艺术想象', soccer: '足球', basketball: '篮球', tennis: '网球', golf: '高尔夫', rugby: '橄榄球', volleyball: '排球', 'beach-ball': '沙滩球', disco: '迪斯科球', 'cartago-mark': 'Cartago 标志', 'cartago-banner': 'Cartago 横幅', portrait: 'Cartago 肖像' },
+		presets: { clouds: '真实云层', natural: '晴朗白昼', night: '城市灯光', terrain: '地形图', bathymetry: '海底地形', infrared: '热成像', sun: '太阳', moon: '月球', mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星', uranus: '天王星', neptune: '海王星', pluto: '冥王星', 'kepler-186f': 'Kepler-186f · 艺术想象', 'proxima-b': 'Proxima b · 艺术想象', 'trappist-1e': 'TRAPPIST-1e · 艺术想象', soccer: '足球', basketball: '篮球', tennis: '网球', golf: '高尔夫', volleyball: '排球', 'beach-ball': '沙滩球', disco: '迪斯科球', 'cartago-mark': 'Cartago 标志', 'cartago-banner': 'Cartago 横幅', portrait: 'Cartago 肖像' },
 		origins: { observed: '观测或数据派生地图', artist: '艺术想象——并非观测结果', canonical: '原始标准图案', owned: 'Cartago 原创内容' }, closeSphere: '关闭图形',
 	},
 } satisfies ISecondaryLocalePack;

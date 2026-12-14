@@ -3,12 +3,12 @@ import { LOCALES } from '../../../core/platform/locale.helper';
 import { closeSphereLabel, EARTH_TEXTURE_CATEGORIES, EARTH_TEXTURE_OPTIONS, earthCategoryLabel, earthTextureLabel, earthTextureOriginLabel } from './earth-texture.catalog';
 
 describe('earth texture catalog', () => {
-	it('owns one unique 34-preset catalogue across six categories', () => {
-		expect(EARTH_TEXTURE_OPTIONS).toHaveLength(34);
-		expect(new Set(EARTH_TEXTURE_OPTIONS.map(({ id }) => id)).size).toBe(34);
+	it('owns one unique 33-preset catalogue across six categories', () => {
+		expect(EARTH_TEXTURE_OPTIONS).toHaveLength(33);
+		expect(new Set(EARTH_TEXTURE_OPTIONS.map(({ id }) => id)).size).toBe(33);
 		expect(new Set(EARTH_TEXTURE_OPTIONS.map(({ category }) => category))).toEqual(new Set(EARTH_TEXTURE_CATEGORIES));
 		expect(EARTH_TEXTURE_OPTIONS.filter(({ category }) => category === 'figures').map(({ id }) => id)).toEqual([
-			'rugby', 'beach-ball', 'disco', 'model-gamepad', 'model-football', 'model-elephant', 'model-moon-rock',
+			'beach-ball', 'disco', 'model-gamepad', 'model-football', 'model-elephant', 'model-moon-rock',
 		]);
 	});
 

@@ -20,9 +20,9 @@ describe('EarthGlobeControlsComponent', () => {
 		component.categoryChange.subscribe(category);
 		component.textureChange.subscribe(texture);
 		component.selectCategory('balls', new Event('click'));
-		component.selectTexture('rugby', new Event('click'));
+		component.selectTexture('disco', new Event('click'));
 		expect(category).toHaveBeenCalledWith('balls');
-		expect(texture).toHaveBeenCalledWith('rugby');
+		expect(texture).toHaveBeenCalledWith('disco');
 	});
 
 	it('moves focus and selection with Arrow, Home and End keys', async () => {

@@ -46,7 +46,6 @@ const TEXTURE_SOURCES: Partial<Readonly<Record<IEarthTextureStyle, string>>> = {
 	golf: '/images/globe/golf-canonical-4k.webp',
 	'beach-ball': '/images/globe/beach-ball-canonical-4k.webp',
 	disco: '/images/globe/disco-canonical-4k.webp',
-	rugby: '/images/globe/rugby-canonical-4k.webp',
 	volleyball: '/images/globe/volleyball-canonical-4k.webp',
 	'cartago-mark': '/icons/cartago.svg',
 	'cartago-banner': '/images/brand/cartago-banner.png',

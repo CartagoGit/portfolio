@@ -55,7 +55,6 @@ void main() {
   if (isSaturn) scenePoint *= 1.45;
 
   vec2 shapeScale = vec2(1.0);
-  if (textureEffect == 6) shapeScale = vec2(0.72, 1.0); // prolate rugby ball
   if (textureEffect == 7) shapeScale = vec2(0.97, 1.02); // Pluto's irregular footprint
 
   vec2 point = scenePoint / sphereRadius / shapeScale;

@@ -231,8 +231,13 @@ const earthTechnicalStyles: ReadonlySet<IEarthTextureStyle> = new Set([
 	'basketball',
 	'tennis',
 	'golf',
-	'rugby',
 	'volleyball',
+	/*
+	 * The names of the objects have a name in every language, the way
+	 * `Docker` or `TypeScript` have one. A gamepad is a gamepad in German
+	 * and in Indonesian too.
+	 */
+	'model-gamepad',
 ]);
 const earthTechnicalCategories: ReadonlySet<IEarthTextureCategory> = new Set([
 	'figures',
