@@ -120,6 +120,7 @@ export const bn: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'কার্ড (JSON)',
                 techLabMonacoSampleTyped: 'টাইপ করা কার্ড (TypeScript)',
                 techLabMonacoSampleBrief: 'সংক্ষিপ্ত (সাধারণ লেখা)',
+                techLabMonacoSampleStyle: 'স্টাইল (CSS)',
                 techLabMonacoWords: 'শব্দ',
                 techLabMonacoLines: 'লাইন',
                 techLabMonacoCharacters: 'অক্ষর',

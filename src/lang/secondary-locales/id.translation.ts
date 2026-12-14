@@ -114,6 +114,7 @@ export const id: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Kartu (JSON)',
                 techLabMonacoSampleTyped: 'Kartu bertipe (TypeScript)',
                 techLabMonacoSampleBrief: 'Ringkas (teks biasa)',
+                techLabMonacoSampleStyle: 'Gaya (CSS)',
                 techLabMonacoWords: 'Kata',
                 techLabMonacoLines: 'Baris',
                 techLabMonacoCharacters: 'Karakter',

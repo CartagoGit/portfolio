@@ -424,6 +424,7 @@ export const fr: ITranslationMap = {
                 techLabMonacoSampleCard: 'Carte (JSON)',
                 techLabMonacoSampleTyped: 'Carte typée (TypeScript)',
                 techLabMonacoSampleBrief: 'Brève (texte brut)',
+                techLabMonacoSampleStyle: 'Feuille de style (CSS)',
                 techLabMonacoWords: 'Mots',
                 techLabMonacoLines: 'Lignes',
                 techLabMonacoCharacters: 'Caractères',

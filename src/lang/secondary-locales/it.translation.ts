@@ -390,6 +390,7 @@ export const it: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Scheda (JSON)',
                 techLabMonacoSampleTyped: 'Scheda tipizzata (TypeScript)',
                 techLabMonacoSampleBrief: 'Breve (testo semplice)',
+                techLabMonacoSampleStyle: 'Stile (CSS)',
                 techLabMonacoWords: 'Parole',
                 techLabMonacoLines: 'Righe',
                 techLabMonacoCharacters: 'Caratteri',

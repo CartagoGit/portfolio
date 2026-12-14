@@ -11,10 +11,10 @@ import { type ICardData, type ICardResult, parseCard } from './card-schema.parse
  */
 
 /** The language of a sample, and the syntax Monaco highlights it with. */
-export type IMonacoLanguage = 'json' | 'typescript' | 'plaintext';
+export type IMonacoLanguage = 'json' | 'typescript' | 'plaintext' | 'css';
 
 /** The identifier of a sample. */
-export type IMonacoSampleId = 'card' | 'typed' | 'brief';
+export type IMonacoSampleId = 'card' | 'typed' | 'brief' | 'style';
 
 /** The identifier of an editor theme. */
 export type IMonacoThemeId = 'dark' | 'light';
@@ -58,7 +58,16 @@ Every claim on this site is either something you can play, something you
 can read or something you can run. The rest is decoration, and the
 decoration has to earn its place too.`;
 
-/** The three samples of the tile. */
+/** The style sample: a rule the panel paints in front of the visitor. */
+const STYLE_SOURCE = `.preview {
+  background: #32c8ff;
+  border-radius: 18px;
+  width: 168px;
+  height: 104px;
+  box-shadow: 0 14px 34px #32c8ff66;
+}`;
+
+/** The four samples of the tile. */
 export const MONACO_SAMPLES: readonly IMonacoSample[] = [
 	{
 		id: 'card',
@@ -78,6 +87,12 @@ export const MONACO_SAMPLES: readonly IMonacoSample[] = [
 		language: 'plaintext',
 		source: BRIEF_SOURCE,
 	},
+	{
+		id: 'style',
+		labelKey: 'pages.demos.techLabMonacoSampleStyle',
+		language: 'css',
+		source: STYLE_SOURCE,
+	},
 ] as const;
 
 /** The sample of a given identifier. */
@@ -95,6 +110,51 @@ export interface ITextStats {
 	readonly characters: number;
 	/** The first non-empty line, which is the title of the text. */
 	readonly heading: string;
+}
+
+/**
+ * The declarations of a style rule, and the ones the panel is allowed to paint.
+ *
+ * The list is a whitelist, not a parser: a rule may name any property, but
+ * only the ones below reach the preview. A visitor's text never becomes a
+ * stylesheet of its own.
+ */
+export interface IStyleResult {
+	readonly kind: 'style';
+	/** The property and value of every declaration, in the order they appear. */
+	readonly declarations: ReadonlyArray<readonly [property: string, value: string]>;
+}
+
+/** The properties the preview paints, and the type of each. */
+const STYLE_PROPERTIES: Readonly<Record<string, 'colour' | 'length' | 'shadow'>> = {
+	background: 'colour',
+	'background-color': 'colour',
+	color: 'colour',
+	'border-radius': 'length',
+	width: 'length',
+	height: 'length',
+	opacity: 'length',
+	'box-shadow': 'shadow',
+	transform: 'shadow',
+};
+
+/**
+ * Reads the declarations of a style rule.
+ *
+ * The sample is a single rule, so the body of the first block is read and
+ * each `property: value` line is taken from it.
+ */
+function readStyle(source: string): IStyleResult {
+	const block = /\{([^}]*)\}/u.exec(source);
+	const declarations: Array<readonly [string, string]> = [];
+	for (const line of (block?.[1] ?? '').split('\n')) {
+		const match = /^\s*([a-z-]+)\s*:\s*([^;]+);?\s*$/iu.exec(line);
+		if (!match?.[1] || !match[2]) continue;
+		const property = match[1].trim().toLowerCase();
+		if (!(property in STYLE_PROPERTIES)) continue;
+		declarations.push([property, match[2].trim()]);
+	}
+	return { kind: 'style', declarations };
 }
 
 /** The result the panel shows for a plain text. */
@@ -119,7 +179,11 @@ export interface ICardResultShape {
 }
 
 /** Every result the panel can show. */
-export type IMonacoResult = ICardResultShape | ITypedResult | ITextResult;
+export type IMonacoResult =
+	| ICardResultShape
+	| ITypedResult
+	| ITextResult
+	| IStyleResult;
 
 /** A failure with the message the panel shows. */
 export interface IMonacoFailure {
@@ -214,6 +278,7 @@ export function parseSample(
 			fields: readInterfaceFields(source),
 		};
 	}
+	if (sample.language === 'css') return readStyle(source);
 	return { kind: 'text', value: readText(source) };
 }
 
@@ -221,5 +286,6 @@ export function parseSample(
 export function monacoLanguageId(language: IMonacoLanguage): string {
 	if (language === 'typescript') return 'typescript';
 	if (language === 'plaintext') return 'plaintext';
+	if (language === 'css') return 'css';
 	return 'json';
 }

@@ -116,6 +116,7 @@ export const zhCn: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: '卡片 (JSON)',
                 techLabMonacoSampleTyped: '类型化卡片 (TypeScript)',
                 techLabMonacoSampleBrief: '简介 (纯文本)',
+                techLabMonacoSampleStyle: '樣式 (CSS)',
                 techLabMonacoWords: '词数',
                 techLabMonacoLines: '行数',
                 techLabMonacoCharacters: '字符数',

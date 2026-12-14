@@ -518,6 +518,7 @@ export interface ITranslationMap {
 			techLabMonacoSampleCard: string;
 			techLabMonacoSampleTyped: string;
 			techLabMonacoSampleBrief: string;
+			techLabMonacoSampleStyle: string;
 			techLabMonacoWords: string;
 			techLabMonacoLines: string;
 			techLabMonacoCharacters: string;

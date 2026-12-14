@@ -102,6 +102,7 @@ export const hr: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Kartica (JSON)',
                 techLabMonacoSampleTyped: 'Tipizirana kartica (TypeScript)',
                 techLabMonacoSampleBrief: 'Kratko (obični tekst)',
+                techLabMonacoSampleStyle: 'Stil (CSS)',
                 techLabMonacoWords: 'Riječi',
                 techLabMonacoLines: 'Redci',
                 techLabMonacoCharacters: 'Znakovi',

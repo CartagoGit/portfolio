@@ -130,6 +130,7 @@ export const ar: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'بطاقة (JSON)',
                 techLabMonacoSampleTyped: 'بطاقة مكتوبة (TypeScript)',
                 techLabMonacoSampleBrief: 'مختصر (نص عادي)',
+                techLabMonacoSampleStyle: 'نمط (CSS)',
                 techLabMonacoWords: 'كلمات',
                 techLabMonacoLines: 'أسطر',
                 techLabMonacoCharacters: 'حروف',

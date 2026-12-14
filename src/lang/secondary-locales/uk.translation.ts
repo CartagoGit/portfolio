@@ -111,6 +111,7 @@ export const uk: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Картка (JSON)',
                 techLabMonacoSampleTyped: 'Типізована картка (TypeScript)',
                 techLabMonacoSampleBrief: 'Стисло (звичайний текст)',
+                techLabMonacoSampleStyle: 'Стиль (CSS)',
                 techLabMonacoWords: 'Слова',
                 techLabMonacoLines: 'Рядки',
                 techLabMonacoCharacters: 'Символи',

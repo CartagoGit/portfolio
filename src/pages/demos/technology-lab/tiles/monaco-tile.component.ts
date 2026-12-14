@@ -107,6 +107,24 @@ const EDITOR_LIGHT = {
 								}
 							</ul>
 						}
+					} @else if (styleValue(); as value) {
+						<article class="tech-tile__style">
+							<div
+								class="tech-tile__style-preview"
+								[style.background]="styleBackground()"
+								[style.border-radius]="styleRadius()"
+								[style.width]="styleWidth()"
+								[style.height]="styleHeight()"
+								[style.box-shadow]="styleShadow()"></div>
+							<ul class="tech-tile__fields">
+								@for (declaration of value.declarations; track declaration[0]) {
+									<li>
+										<b>{{ declaration[0] }}</b>
+										{{ declaration[1] }}
+									</li>
+								}
+							</ul>
+						</article>
 					} @else if (stats(); as value) {
 						<article class="tech-tile__stats">
 							<h4>{{ value.heading }}</h4>
@@ -187,13 +205,47 @@ export class MonacoTileComponent extends TechTileBase {
 	readonly cardValue = computed<ICardData | null>(() => {
 		const result = this._result();
 		if (!result) return null;
-		return result.kind === 'text' ? null : result.value;
+		if (result.kind === 'text' || result.kind === 'style') return null;
+		return result.value;
 	});
+	/**
+	 * The declarations the panel paints, for the style sample.
+	 *
+	 * They reach the preview as individual style bindings, never as a
+	 * stylesheet: the visitor's text is a value the panel knows, not a sheet
+	 * the browser is asked to obey.
+	 */
+	readonly styleValue = computed(() => {
+		const result = this._result();
+		return result?.kind === 'style' ? result : null;
+	});
+	/** The colour the preview is painted with, when the rule names one. */
+	readonly styleBackground = computed(() =>
+		this._styleValue('background') ?? this._styleValue('background-color'),
+	);
+	/** The radius the preview is painted with, when the rule names one. */
+	readonly styleRadius = computed(() => this._styleValue('border-radius'));
+	/** The width the preview is painted with, when the rule names one. */
+	readonly styleWidth = computed(() => this._styleValue('width'));
+	/** The height the preview is painted with, when the rule names one. */
+	readonly styleHeight = computed(() => this._styleValue('height'));
+	/** The shadow the preview is painted with, when the rule names one. */
+	readonly styleShadow = computed(
+		() => this._styleValue('box-shadow') ?? this._styleValue('transform'),
+	);
 	/** The fields the typed sample declares. */
 	readonly fields = computed<readonly string[] | null>(() => {
 		const result = this._result();
 		return result?.kind === 'typed' ? result.fields : null;
 	});
+	/** The value of one declaration of the style rule, when it names one. */
+	private _styleValue(property: string): string | null {
+		const style = this.styleValue();
+		if (!style) return null;
+		const found = style.declarations.find(([name]) => name === property);
+		return found ? found[1] : null;
+	}
+
 	/** The statistics of the plain text. */
 	readonly stats = computed(() => {
 		const result = this._result();

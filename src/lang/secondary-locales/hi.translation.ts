@@ -127,6 +127,7 @@ export const hi: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'कार्ड (JSON)',
                 techLabMonacoSampleTyped: 'टाइप किया कार्ड (TypeScript)',
                 techLabMonacoSampleBrief: 'संक्षिप्त (सादा पाठ)',
+                techLabMonacoSampleStyle: 'शैली (CSS)',
                 techLabMonacoWords: 'शब्द',
                 techLabMonacoLines: 'पंक्तियाँ',
                 techLabMonacoCharacters: 'वर्ण',

@@ -115,6 +115,7 @@ export const ko: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: '카드 (JSON)',
                 techLabMonacoSampleTyped: '타입 카드 (TypeScript)',
                 techLabMonacoSampleBrief: '간략 (일반 텍스트)',
+                techLabMonacoSampleStyle: '스타일 (CSS)',
                 techLabMonacoWords: '단어',
                 techLabMonacoLines: '줄',
                 techLabMonacoCharacters: '문자',

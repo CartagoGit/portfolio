@@ -106,6 +106,7 @@ export const pl: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Karta (JSON)',
                 techLabMonacoSampleTyped: 'Typowana karta (TypeScript)',
                 techLabMonacoSampleBrief: 'Krótko (zwykły tekst)',
+                techLabMonacoSampleStyle: 'Styl (CSS)',
                 techLabMonacoWords: 'Słowa',
                 techLabMonacoLines: 'Wiersze',
                 techLabMonacoCharacters: 'Znaki',

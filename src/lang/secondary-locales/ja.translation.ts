@@ -116,6 +116,7 @@ export const ja: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'カード (JSON)',
                 techLabMonacoSampleTyped: '型付きカード (TypeScript)',
                 techLabMonacoSampleBrief: 'ブリーフ (プレーンテキスト)',
+                techLabMonacoSampleStyle: 'スタイル (CSS)',
                 techLabMonacoWords: '単語',
                 techLabMonacoLines: '行',
                 techLabMonacoCharacters: '文字',

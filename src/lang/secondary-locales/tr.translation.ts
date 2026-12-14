@@ -360,6 +360,7 @@ export const tr: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Kart (JSON)',
                 techLabMonacoSampleTyped: 'Tipik kart (TypeScript)',
                 techLabMonacoSampleBrief: 'Kısa (düz metin)',
+                techLabMonacoSampleStyle: 'Stil (CSS)',
                 techLabMonacoWords: 'Kelime',
                 techLabMonacoLines: 'Satır',
                 techLabMonacoCharacters: 'Karakter',

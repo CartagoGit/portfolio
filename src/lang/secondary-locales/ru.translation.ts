@@ -114,6 +114,7 @@ export const ru: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Карточка (JSON)',
                 techLabMonacoSampleTyped: 'Типизированная карточка (TypeScript)',
                 techLabMonacoSampleBrief: 'Кратко (обычный текст)',
+                techLabMonacoSampleStyle: 'Стиль (CSS)',
                 techLabMonacoWords: 'Слова',
                 techLabMonacoLines: 'Строки',
                 techLabMonacoCharacters: 'Символы',

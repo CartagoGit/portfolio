@@ -595,6 +595,45 @@ test('the editor tile offers samples and themes that change the editor', async (
 		.not.toBe(dark);
 });
 
+test('the style sample paints what the visitor is editing', async ({ page }) => {
+	test.setTimeout(180_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/es/demos', { waitUntil: 'networkidle' });
+	const lab = page.locator('app-technology-lab');
+	await lab.locator('#tech-tab-monaco').click();
+	await expect(lab.locator('.monaco-editor')).toBeVisible({ timeout: 90_000 });
+
+	// The fourth sample is the style rule.
+	await lab.locator('.tech-tile__choices').first().locator('button').nth(3).click();
+	const preview = lab.locator('.tech-tile__style-preview');
+	await expect(preview, 'the rule is painted in front of the visitor').toBeVisible({
+		timeout: 30_000,
+	});
+
+	const painted = async (): Promise<string> =>
+		preview.evaluate((node) => {
+			const style = getComputedStyle(node);
+			return [
+				style.backgroundColor,
+				style.borderRadius,
+				style.width,
+				style.height,
+			].join('|');
+		});
+	const before = await painted();
+
+	// The visitor edits the rule, and the box follows.
+	await lab.locator('.monaco-editor').click();
+	await page.keyboard.press('Control+a');
+	await page.keyboard.type(
+		'.preview {\n  background: #ff7a59;\n  border-radius: 40px;\n  width: 200px;\n  height: 130px;\n}',
+	);
+	await expect.poll(async () => painted(), { timeout: 30_000 }).not.toBe(before);
+
+	// And the panel lists the declarations it read.
+	await expect(lab.locator('.tech-tile__style .tech-tile__fields li')).toHaveCount(4);
+});
+
 test('the drawing tile opens with a sample the visitor can change', async ({ page }) => {
 	test.setTimeout(180_000);
 	await page.setViewportSize({ width: 1280, height: 900 });

@@ -128,6 +128,7 @@ export const ptPt: ISecondaryLocalePack = {
                 techLabMonacoSampleCard: 'Cartão (JSON)',
                 techLabMonacoSampleTyped: 'Cartão tipado (TypeScript)',
                 techLabMonacoSampleBrief: 'Breve (texto simples)',
+                techLabMonacoSampleStyle: 'Estilo (CSS)',
                 techLabMonacoWords: 'Palavras',
                 techLabMonacoLines: 'Linhas',
                 techLabMonacoCharacters: 'Caracteres',

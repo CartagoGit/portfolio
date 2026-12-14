@@ -568,6 +568,7 @@ export const en: ITranslationMap = {
                 techLabMonacoSampleCard: 'Card (JSON)',
                 techLabMonacoSampleTyped: 'Typed card (TypeScript)',
                 techLabMonacoSampleBrief: 'Brief (plain text)',
+                techLabMonacoSampleStyle: 'Style (CSS)',
                 techLabMonacoWords: 'Words',
                 techLabMonacoLines: 'Lines',
                 techLabMonacoCharacters: 'Characters',
