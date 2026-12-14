@@ -2,7 +2,7 @@
 
 This file is written by `bun tools/release-changelog.script.ts`; edit nothing here by hand.
 
-## 0.2.1 — 2026-12-14
+## 0.2.2 — 2026-12-14
 
 Since `v0.2.0`.
 
@@ -19,4 +19,9 @@ Since `v0.2.0`.
 
 #### fix
 
+- `e9491c5` changing the experiment always changes the reading
 - `1545a66` the version does not move the footer
+
+#### release
+
+- `8f4575a` v0.2.1 — the version does not move the footer
