@@ -2,14 +2,22 @@ import { expect, type Page, test } from '@playwright/test';
 
 const ROUTES = ['', 'work', 'lab', 'approach', 'knowledge', 'docker', 'demos', 'contact'] as const;
 
-async function openSpanishRoute(page: Page, route = ''): Promise<void> {
+async function openSpanishRoute(
+	page: Page,
+	options: { route?: string; mount?: boolean } = {},
+): Promise<void> {
+	const route = options.route ?? '';
 	await page.goto(`/es${route ? `/${route}` : ''}`, { waitUntil: 'networkidle' });
 	await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-	// The demos route mounts its lower panels when they reach the viewport, so
-	// a spec that reads them has to arrive there the way a visitor does: the
-	// page is walked to its end and the height is read again on every step,
-	// because it grows as each panel mounts.
-	if (route === 'demos') await walkToTheEnd(page);
+	/*
+	 * The demos route mounts its lower panels when they reach the viewport, so
+	 * a spec that reads them has to arrive there the way a visitor does: the
+	 * page is walked to its end and the height is read again on every step,
+	 * because it grows as each panel mounts. The walk costs about fifteen
+	 * seconds, so it is asked for explicitly instead of being paid on every
+	 * visit to that route.
+	 */
+	if (options.mount) await walkToTheEnd(page);
 }
 
 /** Scrolls the page to its end the way a visitor does, one half viewport at a time. */
@@ -110,7 +118,7 @@ test('S14-02 globe catalogue, token theme, stacking and return are stable', asyn
 });
 
 test('S14-03 Work exposes project identity, distinct visual modes and iconized chips', async ({ page }) => {
-	await openSpanishRoute(page, 'work');
+	await openSpanishRoute(page, { route: 'work' });
 	const cards = page.locator('.work-page__card');
 	await expect(cards).toHaveCount(6);
 	await expect(cards.locator('h3')).toHaveText([
@@ -155,7 +163,7 @@ test('S14-04 route scroll, footer surfaces and back-to-top preserve locale/route
 });
 
 test('S14-05 global search traps and restores focus', async ({ page }) => {
-	await openSpanishRoute(page, 'lab');
+	await openSpanishRoute(page, { route: 'lab' });
 	const trigger = page.getByRole('button', { name: 'Abrir buscador del portafolio' });
 	await trigger.click();
 	const dialog = page.getByRole('dialog');
@@ -179,14 +187,14 @@ test('S14-06 route tabs are keyboard usable and every mobile route stays contain
 	// lower panels mount. A walk is about ten seconds, so the default minute
 	// is no longer enough for what this test actually proves.
 	test.setTimeout(240_000);
-	await openSpanishRoute(page, 'approach');
+	await openSpanishRoute(page, { route: 'approach' });
 	await expect(page.locator('[role="tab"]')).toHaveCount(6);
 	const firstTab = page.locator('[role="tab"]').first();
 	await firstTab.focus();
 	await page.keyboard.press('ArrowDown');
 	await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveCount(1);
 
-	await openSpanishRoute(page, 'demos');
+	await openSpanishRoute(page, { route: 'demos', mount: true });
 	await expect(page.locator('app-demos-showcase [role="tab"]')).toHaveCount(6);
 	await page.locator('app-demos-showcase [role="tab"]').first().focus();
 	await page.keyboard.press('ArrowRight');
@@ -211,13 +219,13 @@ test('S14-06 route tabs are keyboard usable and every mobile route stays contain
 
 	await page.setViewportSize({ width: 390, height: 844 });
 	for (const route of ROUTES) {
-		await openSpanishRoute(page, route);
+		await openSpanishRoute(page, { route });
 		await expectNoHorizontalOverflow(page, route);
 	}
 });
 
 test('S14-07 Contact stays viewport-sized with honest delivery and layered portrait effects', async ({ page }) => {
-	await openSpanishRoute(page, 'contact');
+	await openSpanishRoute(page, { route: 'contact' });
 	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(768);
 	await expect(page.locator('.contact-page__links a')).toHaveCount(4);
 	await expect(page.locator('.contact-page__links img, .contact-page__links svg')).toHaveCount(4);

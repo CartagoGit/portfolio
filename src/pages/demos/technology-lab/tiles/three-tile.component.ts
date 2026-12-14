@@ -24,7 +24,6 @@ import { TranslatePipe } from '../../../../lang/translate.pipe';
 import { TranslateService } from '../../../../lang/translate.service';
 import {
 	type ITabItem,
-	TabStripComponent,
 } from '../../../../shared/ui/tab-strip/tab-strip.component';
 import { releaseCanvas } from '../canvas-release.helper';
 import { TechTileBase } from '../tech-tile.directive';
@@ -72,7 +71,7 @@ interface IThreeStage {
  */
 @Component({
 	selector: 'app-three-tile',
-	imports: [TabStripComponent, TechTileStatusComponent, TranslatePipe],
+	imports: [TechTileStatusComponent, TranslatePipe],
 	template: `
 		<div class="tech-tile tech-tile--stage">
 			<div class="tech-tile__viewport">

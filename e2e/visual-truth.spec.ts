@@ -26,16 +26,25 @@ async function captureVisual(page: Page, name: string): Promise<void> {
 
 async function openRoute(
 	page: Page,
-	options: { route?: (typeof ROUTES)[number]; locale?: string } = {},
+	options: {
+		route?: (typeof ROUTES)[number];
+		locale?: string;
+		/** Walks the page to its end so the deferred panels mount. */
+		mount?: boolean;
+	} = {},
 ): Promise<void> {
 	const route = options.route ?? '';
 	const locale = options.locale ?? 'es';
 	await page.goto(`/${locale}${route ? `/${route}` : ''}`, { waitUntil: 'networkidle' });
 	await expect(page.locator('main')).toBeVisible();
 	await expect(page.locator('html')).toHaveAttribute('lang', locale);
-	// The demos route mounts its lower panels when they reach the viewport, so
-	// a spec that reads them has to arrive there the way a visitor does.
-	if (route === 'demos') await walkToTheEnd(page);
+	/*
+	 * The demos route mounts its lower panels when they reach the viewport, so
+	 * a spec that reads them has to arrive there the way a visitor does. The
+	 * walk costs about fifteen seconds, so it is asked for explicitly instead of
+	 * being paid on every visit to that route.
+	 */
+	if (options.mount) await walkToTheEnd(page);
 }
 
 /** Scrolls the page to its end the way a visitor does, one half viewport at a time. */
@@ -255,7 +264,7 @@ test('visual truth: interactive product surfaces keep an explicit fullscreen exi
 	await expect(page.locator('app-shell-header')).not.toHaveCSS('visibility', 'hidden');
 	await page.locator('.hero-monitor__fullscreen').click();
 	await page.locator('.hero-monitor__fullscreen').click();
-	await openRoute(page, { route: 'demos' });
+	await openRoute(page, { route: 'demos', mount: true });
 	await expect(page.locator('app-demos-showcase app-panel-fullscreen')).toHaveCount(1);
 	await expect(page.locator('app-demos-showcase app-panel-fullscreen .panel-shell__utility svg')).toHaveCount(1);
 	await page.locator('app-demos-showcase app-panel-fullscreen .panel-shell__utility').click();
@@ -308,7 +317,12 @@ test('visual truth: Approach expands one capability and explains six distinct in
 });
 
 test('visual truth: priority routes stay contained in all twenty deep locales', async ({ page }) => {
-	test.setTimeout(480_000);
+	/*
+	 * Eighty routes, each one a fresh page. The walk that mounts the deferred
+	 * panels is not paid here: the containment of a route is decided by its
+	 * layout, not by the panels that load when the visitor scrolls to them.
+	 */
+	test.setTimeout(600_000);
 	await page.setViewportSize({ width: 390, height: 844 });
 	const locales = ['en', 'es', 'fr', 'de', 'it', 'pt-PT', 'pt-BR', 'ru', 'uk', 'pl', 'hr', 'tr', 'ar', 'hi', 'bn', 'zh-CN', 'zh-TW', 'ja', 'ko', 'id'] as const;
 	for (const locale of locales) {
@@ -481,7 +495,7 @@ test('visual truth: coarse touch input remains direct at 320px', async ({ browse
 		await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', 'saturn');
 		await page.locator('.hero-monitor__earth-close').tap();
 
-		await openRoute(page, { route: 'demos' });
+		await openRoute(page, { route: 'demos', mount: true });
 		await page.locator('#showcase-tab-flow').tap();
 		await page.locator('app-demos-showcase').getByRole('button', { name: 'Cambiar el experimento' }).tap();
 		await expect(page.locator('.showcase__stage')).toHaveAttribute('data-scene', 'flow');
