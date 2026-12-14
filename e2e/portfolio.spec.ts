@@ -294,6 +294,109 @@ test('S2-02 a failed 3D asset exposes a labelled fallback instead of a blank can
 	await expect(page.locator('app-earth-globe')).toHaveAttribute('data-render-state', 'ready');
 });
 
+test('S08-01 the globe panel reads as two different things at every width', async ({ page }) => {
+	/*
+	 * The panel has two levels: the categories, which are a navigation
+	 * between kinds, and the textures, which are a gallery of things to
+	 * choose. They have to look different, and a visitor has to be able to
+	 * tell them apart without reading a label.
+	 */
+	for (const viewport of [
+		{ name: 'desktop', width: 1440, height: 900 },
+		{ name: 'laptop', width: 1024, height: 768 },
+		{ name: 'tablet', width: 768, height: 1024 },
+		{ name: 'phone', width: 390, height: 844 },
+	] as const) {
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		await openSpanishRoute(page);
+		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+		await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+		await expect(page.locator('.hero-monitor__orb--one')).toHaveAttribute('data-depth', 'front');
+		await page.waitForTimeout(700);
+
+		const levels = await page.evaluate(() => {
+			const box = (selector: string): DOMRect | null => {
+				const element = document.querySelector(selector);
+				return element ? element.getBoundingClientRect() : null;
+			};
+			const style = (selector: string, property: string): string => {
+				const element = document.querySelector(selector);
+				return element ? getComputedStyle(element).getPropertyValue(property) : '';
+			};
+			const categories = document.querySelector(
+				'.hero-monitor__earth-categories button'
+			) as HTMLElement | null;
+			const texture = document.querySelector(
+				'.hero-monitor__earth-textures button'
+			) as HTMLElement | null;
+			const categoriesBox = box('.hero-monitor__earth-categories');
+			const texturesBox = box('.hero-monitor__earth-textures');
+			return {
+				categoryHeight: categories?.getBoundingClientRect().height ?? 0,
+				textureHeight: texture?.getBoundingClientRect().height ?? 0,
+				categoryRadius: style('.hero-monitor__earth-categories button', 'border-top-left-radius'),
+				textureRadius: style('.hero-monitor__earth-textures button', 'border-top-left-radius'),
+				categoryFont: style('.hero-monitor__earth-categories button', 'font-size'),
+				textureFont: style('.hero-monitor__earth-textures button', 'font-size'),
+				categoryGap: style('.hero-monitor__earth-categories', 'gap'),
+				textureGap: style('.hero-monitor__earth-textures', 'row-gap'),
+				levelsOverlap:
+					categoriesBox && texturesBox
+						? Math.min(categoriesBox.bottom, texturesBox.bottom) -
+							Math.max(categoriesBox.top, texturesBox.top)
+						: 0,
+			};
+		});
+
+		expect(
+			levels.levelsOverlap,
+			`${viewport.name}: the levels do not overlap`
+		).toBeLessThanOrEqual(0);
+		expect(
+			levels.categoryRadius,
+			`${viewport.name}: the category has another shape than the texture`
+		).not.toBe(levels.textureRadius);
+		expect(
+			levels.categoryFont,
+			`${viewport.name}: the category has another type size than the texture`
+		).not.toBe(levels.textureFont);
+		expect(
+			levels.categoryGap,
+			`${viewport.name}: the category is packed tighter than the texture`
+		).not.toBe(levels.textureGap);
+		/*
+		 * A phone gives both levels the same touch target, because a strip
+		 * of navigation has to be as tappable as a gallery. Everywhere else
+		 * the category is the smaller of the two.
+		 */
+		if (viewport.width > 540)
+			expect(
+				levels.categoryHeight,
+				`${viewport.name}: the category is smaller than the texture`
+			).toBeLessThan(levels.textureHeight);
+		else
+			expect(
+				levels.categoryHeight,
+				`${viewport.name}: both levels keep a touch target`
+			).toBeGreaterThanOrEqual(44);
+	}
+
+	// The roles are unchanged: the row navigates between kinds, the items
+	// are what they choose.
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await openSpanishRoute(page);
+	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+	await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+	await expect(page.locator('.hero-monitor__earth-categories')).toHaveAttribute(
+		'role',
+		'tablist'
+	);
+	await expect(page.locator('.hero-monitor__earth-textures')).toHaveAttribute(
+		'role',
+		'tabpanel'
+	);
+});
+
 test('S5-01 the home page and the header put Demos immediately after Projects', async ({ page }) => {
 	await openSpanishRoute(page);
 
