@@ -50,6 +50,44 @@ describe('ShowcaseComponent', () => {
 		expect(component.activeScene()).toBe('flow');
 	});
 
+	it('changes the reading every time the experiment is changed', async () => {
+		await TestBed.configureTestingModule({
+			imports: [ShowcaseComponent],
+		}).compileComponents();
+		TestBed.inject(TranslateService).setLocale('es');
+		const fixture = TestBed.createComponent(ShowcaseComponent);
+		fixture.detectChanges();
+		const component = fixture.componentInstance;
+		const scenes = [
+			'depth',
+			'flow',
+			'signal',
+			'latency',
+			'particles',
+			'orbits',
+		] as const;
+		/*
+		 * The button says it changes the experiment, so the reading has to
+		 * change every single time. A draw that landed on the value already
+		 * on screen would leave the reading as it was, and the button would
+		 * promise something it did not do. The scene is reset before every
+		 * attempt, because that is what a visitor who reads the scene,
+		 * changes it and reads it again does.
+		 */
+		for (const scene of scenes) {
+			component.selectScene(scene);
+			for (let attempt = 0; attempt < 40; attempt += 1) {
+				component.resetScene();
+				const before = component.sceneReadout();
+				component.interactScene();
+				expect(
+					component.sceneReadout(),
+					`${scene} changes its reading on attempt ${attempt + 1}`
+				).not.toBe(before);
+			}
+		}
+	});
+
 	it('renders and changes every distinct scene', async () => {
 		await TestBed.configureTestingModule({
 			imports: [ShowcaseComponent],

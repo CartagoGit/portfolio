@@ -202,10 +202,7 @@ export class ShowcaseComponent
 	interactScene(): void {
 		switch (this.activeScene()) {
 			case 'depth':
-				this.pointer.set({
-					x: Math.random() * 1.6 - 0.8,
-					y: Math.random() * 1.2 - 0.6,
-				});
+				this.pointer.set(this._anotherPointer());
 				break;
 			case 'flow':
 				this.stepFlow(1);
@@ -221,7 +218,7 @@ export class ShowcaseComponent
 				);
 				break;
 			case 'latency':
-				this.latency.set(12 + Math.round(Math.random() * 120));
+				this.latency.set(this._anotherLatency());
 				break;
 			case 'particles':
 				this.particleSeed.update((seed) => seed + 1);
@@ -414,6 +411,46 @@ export class ShowcaseComponent
 
 	private stepFlow(direction: 1 | -1): void {
 		this.flowRoute.update((route) => (route + direction + FLOW_ROUTES) % FLOW_ROUTES);
+	}
+
+	/**
+	 * A latency that is not the one already on screen.
+	 *
+	 * The button says it changes the experiment, so it has to change it: a
+	 * draw that landed on the same millisecond would leave the reading
+	 * exactly as it was and the button would be a lie.
+	 */
+	private _anotherLatency(): number {
+		let value = 12 + Math.round(Math.random() * 120);
+		for (let attempt = 0; attempt < 8; attempt += 1) {
+			if (value !== this.latency()) return value;
+			value = 12 + Math.round(Math.random() * 120);
+		}
+		return value;
+	}
+
+	/**
+	 * A pointer that is not the one already on screen.
+	 *
+	 * The reading shows two decimals, so the draw has to differ in what the
+	 * reading shows and not only in what the scene holds. The loop is
+	 * bounded: a draw that repeats the reading is rare, but a scene that
+	 * never changes is worse than a scene that rarely does.
+	 */
+	private _anotherPointer(): { readonly x: number; readonly y: number } {
+		const current = this.pointer();
+		let x = Math.random() * 1.6 - 0.8;
+		let y = Math.random() * 1.2 - 0.6;
+		for (let attempt = 0; attempt < 8; attempt += 1) {
+			if (
+				x.toFixed(2) !== current.x.toFixed(2) ||
+				y.toFixed(2) !== current.y.toFixed(2)
+			)
+				return { x, y };
+			x = Math.random() * 1.6 - 0.8;
+			y = Math.random() * 1.2 - 0.6;
+		}
+		return { x, y };
 	}
 
 	private stepOrbit(direction: 1 | -1): void {
