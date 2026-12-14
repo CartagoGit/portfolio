@@ -304,7 +304,14 @@ async function readReadability(
 test('Arcade-03 the lane-rush car reads against the road on every lane in every theme', async ({
 	browser,
 }) => {
-	test.setTimeout(240_000);
+	/*
+	 * The spec walks the whole Demos page once per theme — eight walks, and
+	 * a walk costs about twenty seconds because the panels below the
+	 * laboratory mount as it goes. Alone that is a little under three
+	 * minutes, so a four-minute budget left no room for the rest of the
+	 * suite running beside it. The budget is the work, not a guess.
+	 */
+	test.setTimeout(600_000);
 	for (const theme of THEMES) {
 		const context = await browser.newContext({
 			viewport: { width: 1280, height: 900 },

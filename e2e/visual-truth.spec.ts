@@ -239,7 +239,14 @@ test('visual truth: the globe and the bottom panel keep out of each other', asyn
 		await expect(page.locator('app-hero-monitor')).toHaveClass(/app-hero-monitor--fullscreen/);
 		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
 		await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
-		await page.waitForTimeout(600);
+		/*
+		 * The globe travels to the front over half a second and the box
+		 * moves with it, so the measurement has to wait for the journey to
+		 * end and not for a number of milliseconds: the box that is read
+		 * has to be the one the visitor is left looking at.
+		 */
+		await expect(page.locator('.hero-monitor__orb--one')).toHaveAttribute('data-depth', 'front');
+		await page.waitForTimeout(700);
 
 		const layout = await page.evaluate(() => {
 			const box = (selector: string): DOMRect | null => {
