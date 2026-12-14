@@ -168,10 +168,16 @@ array, and the home page reads the same order.
   - "The order holds at desktop and at 390 px, and the mobile navigation shows the same order. — proved by `bun run test -- --watch=false`."
 
 ### S5 — The home page puts Demos after Projects
-- **Status**: pending
-- **Files**: `src/pages/home/home-intro/home-intro.component.ts`, `src/pages/home/home-intro/home-intro.component.html`, `src/pages/home/home-intro/home-intro.component.scss`, `src/pages/home/home-intro/home-intro.component.spec.ts`, `src/core/platform/routing.helper.ts`
+- **Status**: done
+- **Files**: `src/pages/home/home-intro/home-intro.component.ts`, `src/pages/home/home-intro/home-intro.component.html`, `src/pages/home/home-intro/home-intro.component.spec.ts`, `src/core/platform/routing.helper.ts`, `src/lang/en.translation.ts`, `src/lang/es.translation.ts`, `src/lang/fr.translation.ts`, `src/lang/de.translation.ts`, `src/lang/types.interface.ts`, `e2e/portfolio.spec.ts`
 - **Gate**: type
 - **Decisions**: The home page's two actions are Projects and Contact today. The slice adds the Demos entry between them and reads the order from the same route metadata the header reads.
+- shipped-evidence:
+  - "Commit c29a373 — the home page's actions are the pages the routes declare: the helper filters the navigation order, so the home page and the header cannot disagree about where a page sits. — proved by `bun run test -- --watch=false`."
+  - "The home page offers Projects, Demos and then Contact, and every entry keeps its label and its destination. — proved by `bun run test -- --watch=false`."
+  - "`src/pages/home/home-intro/home-intro.component.spec.ts` asserts the home page's entries are Projects, Demos and then the rest."
+  - "`e2e/portfolio.spec.ts` reads the header labels and the home page's entries and asserts Demos sits immediately after Projects in both, and that the order holds at 390 px with no horizontal overflow."
+  - "432 unit tests, lint, typecheck, the naming check and the BEM boundary check are green. — proved by `bun run test -- --watch=false`."
 - acceptance:
   - "`bun run test -- --watch=false` passes with `src/pages/home/home-intro/home-intro.component.spec.ts` asserting the home page's entries are Projects, Demos and then the rest."
   - "The order comes from the same route metadata the header reads, so the two cannot disagree. — proved by `e2e/portfolio.spec.ts`."
@@ -199,7 +205,7 @@ array, and the home page reads the same order.
 - [ ] The flow scene's steps match the button and the stray rules are gone.
 - [ ] The mobile playground offers the three portrait viewports stacked as well.
 - [ ] Each professional-experience point has its own animated representation.
-- [ ] The header and the home page put Demos immediately after Projects. (the header is done; the home page is S5)
+- [x] The header and the home page put Demos immediately after Projects.
 
 ## risks
 
