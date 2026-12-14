@@ -417,7 +417,7 @@ test('the game tile fills its frame and paints a scene', async ({ page }) => {
 
 	// And the scene moves: the ground scrolls, so the pixels change.
 	const before = await painted();
-	await lab.locator('app-phaser-2d-tile .tech-tile__controls button').click();
+	await lab.locator('app-phaser-2d-tile [data-tech-action="start"]').click();
 	await page.waitForTimeout(1200);
 	expect(await painted(), 'the scene keeps moving').not.toBe(before);
 });

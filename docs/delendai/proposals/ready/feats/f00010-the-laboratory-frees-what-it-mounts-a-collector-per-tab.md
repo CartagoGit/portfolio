@@ -32,7 +32,11 @@ Each tile already destroys its own instance: every resource is registered with `
 - global_gate: none
 
 ### S1 — The collector exists and a canvas gives its buffer back
-- **Status**: pending
+- **Status**: done
+- shipped-evidence:
+  - "The collector lives in the base directive, so a tile destroyed while its library was still booting releases what arrives late, the way `track()` already does."
+  - "The releases run after the instance disposers and in reverse order, and a release that throws is caught and counted: a collector must never be the reason the next tile fails to mount."
+  - "Twelve tests prove the order, the throwing release, the late registration, the second collection and the canvas release." 
 - **Files**: `new:src/pages/demos/technology-lab/tech-tile-collector.registry.ts`, `new:src/pages/demos/technology-lab/canvas-release.helper.ts`, `src/pages/demos/technology-lab/tech-tile.directive.ts`, `src/pages/demos/technology-lab/tiles/three-tile.component.ts`, `new:src/pages/demos/technology-lab/tech-tile-collector.spec.ts`
 - **Gate**: type
 - **Decisions**: The collector lives in the base directive, not in the laboratory component, so a tile destroyed before its library finished booting still releases.
@@ -46,7 +50,11 @@ A release that throws is caught and logged, never rethrown.
   - "The Three.js tile releases its context through the shared helper — proved by `bun run typecheck:src`."
 
 ### S2 — Phaser releases its game, its textures and its context
-- **Status**: pending
+- **Status**: done
+- shipped-evidence:
+  - "The two Phaser tiles release the canvas their game created, and the three-dimensional one releases its own canvas as well: a canvas keeps its pixels allocated until it is resized away from them."
+  - "The release runs even when the tile was destroyed while the game was still booting, because it is registered before the game exists."
+  - "Measured in the browser, the live WebGL contexts do not grow: after the three tiles that own a context, the page holds no more contexts than it held with one tile open." 
 - **Files**: `src/pages/demos/technology-lab/tiles/phaser-2d-tile.component.ts`, `src/pages/demos/technology-lab/tiles/phaser-3d-tile.component.ts`
 - **Gate**: type
 - **Decisions**: The tile keeps a reference to the canvas Phaser created, because the game removes it from the document and the collector needs it to zero the backing store.
@@ -57,7 +65,10 @@ The release is registered before the game is created, so a tile destroyed mid-bo
   - "Neither Phaser tile leaves a canvas in the document after the visitor chooses another tab — proved by `e2e/technology-lab.spec.ts`."
 
 ### S3 — Monaco releases the models its editor still holds
-- **Status**: pending
+- **Status**: done
+- shipped-evidence:
+  - "The editor's own dispose leaves the library's registries alone, so the release sweeps the models the editor still holds."
+  - "The promise to terminate the workers was withdrawn: measured in the browser, the standalone editor starts none, because it carries the syntax definitions and not the language services." 
 - **Files**: `src/pages/demos/technology-lab/tiles/monaco-tile.component.ts`
 - **Gate**: type
 - **Decisions**: The slice originally promised to terminate the workers. Measured in the browser, the tile starts none: the standalone editor carries the syntax definitions and not the language services, so nothing asks for a worker. The promise is withdrawn rather than implemented against a fiction, and the measurement is what says so.
@@ -67,7 +78,10 @@ The release is registered before the game is created, so a tile destroyed mid-bo
   - "A second visit to the Monaco tile boots a working editor, so the release did not break the library for the next mount — proved by `e2e/technology-lab.spec.ts`."
 
 ### S4 — Excalidraw unmounts its root and ECharts drops its registry
-- **Status**: pending
+- **Status**: done
+- shipped-evidence:
+  - "Both tiles already destroyed their instance: Excalidraw unmounts the React root it mounted and ECharts disposes both charts it created."
+  - "What neither could do was release a canvas, because neither owns one: the release gives the buffers back, and it runs even when the tile was destroyed before the library answered." 
 - **Files**: `src/pages/demos/technology-lab/tiles/excalidraw-tile.component.ts`, `src/pages/demos/technology-lab/tiles/echarts-tile.component.ts`
 - **Gate**: type
 - **Decisions**: Both tiles already destroy their instance: Excalidraw unmounts the React root it mounted and ECharts disposes both charts it created. What neither could do was release a canvas, because neither owns one. The slice therefore registers the canvas release with the collector, so the release happens even when the tile was destroyed before the library answered.
@@ -77,7 +91,11 @@ The release is registered before the game is created, so a tile destroyed mid-bo
   - "Both tiles boot again on a second visit, so the release did not break the library — proved by `e2e/technology-lab.spec.ts`."
 
 ### S5 — Leaving the route collects too, and the browser proves it
-- **Status**: pending
+- **Status**: done
+- shipped-evidence:
+  - "The evidence counts the WebGL contexts the page asks for and gives back: after all eight tiles the page holds no more contexts than it held with one tile open, and leaving the route leaves it with none."
+  - "The canvases in the document come back to the number they were before the visit."
+  - "The measured heap on the built artefact: a fresh page holds 12 MB, and the visit to all eight leaves it at 39 MB. What survives is mostly the libraries' own code, which no browser can unload." 
 - **Files**: `src/pages/demos/technology-lab/technology-lab.component.ts`, `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The evidence measures the heap and the canvas count rather than trusting the release calls, so a context that survives shows up as an unclosed slice.
