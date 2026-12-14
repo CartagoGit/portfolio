@@ -2,7 +2,7 @@
 
 This file is written by `bun tools/release-changelog.script.ts`; edit nothing here by hand.
 
-## 0.1.0 — 2026-12-13
+## 0.1.0 — 2026-12-14
 
 Since `main`.
 
@@ -96,6 +96,7 @@ Since `main`.
 
 #### feat
 
+- `6077ff9` a release is a tag, and a tag publishes itself (i-63fbc503)
 - `564e62e` the laboratory collects what it mounts (f00010 S1)
 - `285583a` the layout tile computes two layouts, not one (f00009 S5 follow-up)
 - `953e900` the motion tile plays, and shows four things the library does
@@ -228,6 +229,8 @@ Since `main`.
 
 #### test
 
+- `bcc5a27` the walk that mounts the panels is asked for, not paid everywhere
+- `d40e0f4` four readings were taken in states no visitor can reach
 - `013ca41` the suite proves what the pages actually do
 - `3e86aea` every tile of the laboratory is proved by measurement
 - `8bbf8bb` prove initial theme follows the browser scheme
