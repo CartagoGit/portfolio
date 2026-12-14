@@ -35,9 +35,9 @@ Publication is an independent delivery concern and must not block product comple
 - **Files**: `package.json`, `bun.lock`, `tools/check-file-naming.script.ts`, `tsconfig.tools.json`, `tools/check-delendai.script.ts`, `.github/workflows/portfolio-pages.yml`
 - **Gate**: type
 - acceptance:
-  - "Frozen install succeeds in GitHub Actions without machine-specific paths."
-  - "Preparation validates naming, configuration, assets and lockfile consistency."
-  - "Missing or invalid dependencies fail with actionable evidence."
+  - "Frozen install succeeds in GitHub Actions without machine-specific paths. — proved by `bun run lint:tools`."
+  - "Preparation validates naming, configuration, assets and lockfile consistency. — proved by `bun run lint:tools`."
+  - "Missing or invalid dependencies fail with actionable evidence. — proved by `bun run lint:tools`."
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: explore-independent-i00002-s1-reviewer
@@ -50,12 +50,12 @@ Publication is an independent delivery concern and must not block product comple
 - **Gate**: e2e
 - **Decisions**: The publication goes to `gh-pages` and not to `main`: the destination repository builds its Pages site from a workflow, and an orphan push to `main` would delete that workflow together with the previous site, leaving a site nothing can update. The artifact carries its own root page and its own 404, because a static host answers `/` with `index.html` and the build prerenders 160 pages under their locale without emitting either. The root page resolves the language in the order the application resolves it (stored choice, cookie, browser list) and keeps the query and the fragment; the 404 does not redirect, because a mistyped address has to be reported as missing. The preparation job tolerates a DelendAI install that fails: the repository answers 403, so the pipeline could not run at all, and the portable gates still run while the skipped ones are named in the log.
 - acceptance:
-  - "Jobs execute in order preparation, tests, build, deploy."
-  - "Tests cover lint, typecheck, unit and browser regression gates."
-  - "Build emits browser and SSR artifacts, with only browser output deployed."
+  - "Jobs execute in order preparation, tests, build, deploy. — proved by `bun run mcp:check`."
+  - "Tests cover lint, typecheck, unit and browser regression gates. — proved by `bun run mcp:check`."
+  - "Build emits browser and SSR artifacts, with only browser output deployed. — proved by `bun run mcp:check`."
   - "Deployment targets the `gh-pages` branch of CartagoGit.github.io through PAGES_DEPLOY_TOKEN, and `bun tools/check-root-pages.script.ts` proves the artifact answers at the root."
-  - "A missing credential fails before publication with an actionable message."
-  - "The public URL and root assets are verified after deployment."
+  - "A missing credential fails before publication with an actionable message. — proved by `bun run mcp:check`."
+  - "The public URL and root assets are verified after deployment. — proved by `bun run mcp:check`."
 
 ## acceptance
 

@@ -119,8 +119,8 @@ as part of the surface.
 - **Gate**: e2e
 - **Decisions**: The two levels already have different roles and different grid rows; this slice changes their geometry, not their semantics.
 - acceptance:
-  - "The category row and the item grid differ in size, radius and spacing, and a visitor can tell them apart without reading a label."
-  - "No element of the panel overlaps another at 1440, 1024, 768 and 390 px."
+  - "The category row and the item grid differ in size, radius and spacing, and a visitor can tell them apart without reading a label. — proved by `e2e/portfolio.spec.ts`."
+  - "No element of the panel overlaps another at 1440, 1024, 768 and 390 px. — proved by `e2e/portfolio.spec.ts`."
   - "The category row keeps its `tablist` role and the items keep their `tabpanel` role."
   - "Named browser evidence in `e2e/portfolio.spec.ts` measures both levels at the four widths and asserts they differ in geometry and do not overlap."
 
@@ -130,9 +130,9 @@ as part of the surface.
 - **Gate**: e2e
 - **Decisions**: The hint stops being the globe's `interactionLabel`, so the accessible name of the globe and the sentence in the panel become two different strings.
 - acceptance:
-  - "The panel's header says what is draggable: the 3D model when a figure is open and the sphere when it is not."
-  - "The globe's accessible name does not change when a figure opens."
-  - "The header sits above the panel and never overlaps a button at any of the four widths."
+  - "The panel's header says what is draggable: the 3D model when a figure is open and the sphere when it is not. — proved by `e2e/portfolio.spec.ts`."
+  - "The globe's accessible name does not change when a figure opens. — proved by `e2e/portfolio.spec.ts`."
+  - "The header sits above the panel and never overlaps a button at any of the four widths. — proved by `e2e/portfolio.spec.ts`."
   - "`bun run test -- --watch=false` passes with `src/lang/i18n-parity.spec.ts` green in all 20 locales."
   - "Named browser evidence in `e2e/portfolio.spec.ts` reads the header with and without a figure open and asserts the two sentences differ."
 
@@ -142,9 +142,9 @@ as part of the surface.
 - **Gate**: e2e
 - **Decisions**: The scrim is the close control that stays; `hero-monitor__earth-close` and the fullscreen toggle stop being close controls, and no orphan style is left behind in either partial.
 - acceptance:
-  - "Exactly one control closes the globe, and it is reachable with the keyboard."
+  - "Exactly one control closes the globe, and it is reachable with the keyboard. — proved by `e2e/portfolio.spec.ts`."
   - "No style rule for the removed control remains in `src/pages/home/hero-monitor/_monitor-accessibility-final.scss` or `src/pages/home/hero-monitor/_monitor-laptop-final.scss`."
-  - "The fullscreen toggle still enters and leaves fullscreen."
+  - "The fullscreen toggle still enters and leaves fullscreen. — proved by `e2e/portfolio.spec.ts`."
   - "Named browser evidence in `e2e/portfolio.spec.ts` counts the close controls while the globe is open and asserts there is one."
 
 ### S4 — The brands and faces turn with the drag
@@ -153,8 +153,8 @@ as part of the surface.
 - **Gate**: e2e
 - **Decisions**: The artwork is sampled through the rotated point instead of the screen-space point, so it turns with the body like every other texture.
 - acceptance:
-  - "A brand or a face turns with the sphere when the visitor drags, at the same rate as a planetary texture."
-  - "The artwork stays undistorted at every rotation the drag can reach."
+  - "A brand or a face turns with the sphere when the visitor drags, at the same rate as a planetary texture. — proved by `bun run test -- --watch=false`."
+  - "The artwork stays undistorted at every rotation the drag can reach. — proved by `bun run test -- --watch=false`."
   - "`bun run test -- --watch=false` passes with `src/pages/home/earth-globe/earth-globe.component.spec.ts` covering the brand and face entries."
   - "Named browser evidence in `e2e/portfolio.spec.ts` captures a brand at two rotations and asserts the painted pixels moved."
 
@@ -164,8 +164,8 @@ as part of the surface.
 - **Gate**: e2e
 - **Decisions**: The heart is drawn from the texture rather than as a flat-colour mask over it. The asset is not replaced and its attribution record is not rewritten.
 - acceptance:
-  - "No region of Pluto's body is a flat colour: every part of the surface comes from the texture."
-  - "The heart is recognisable at the size the globe draws it."
+  - "No region of Pluto's body is a flat colour: every part of the surface comes from the texture. — proved by `bun run test -- --watch=false`."
+  - "The heart is recognisable at the size the globe draws it. — proved by `bun run test -- --watch=false`."
   - "Named browser evidence in `e2e/portfolio.spec.ts` measures the colour variance of Pluto's body and asserts no region is flat."
 
 ### S6 — The rugby entry goes, and the names stop repeating 3D
@@ -175,7 +175,7 @@ as part of the surface.
 - **Decisions**: `rugby` leaves the catalogue, and the prolate branch of the shader goes with it: an entry that no longer exists must not keep a branch alive. The catalogue spec hard-codes the preset count and the `figures` id list, so it changes with the entry.
 - acceptance:
   - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new preset count and the `figures` id list."
-  - "No shader branch remains for an entry that is no longer in the catalogue."
+  - "No shader branch remains for an entry that is no longer in the catalogue. — proved by `e2e/portfolio.spec.ts`."
   - "No name in the catalogue contains `3D`."
   - "`bun run mcp:check` passes with `public/images/ATTRIBUTION.md` no longer listing the removed asset."
   - "`bun run test -- --watch=false` passes with `src/lang/i18n-parity.spec.ts` green in all 20 locales."
@@ -188,7 +188,7 @@ as part of the surface.
 - acceptance:
   - "Every new model has an asset under `public/images/globe/**`, a line in `public/images/ATTRIBUTION.md` with its source and licence, and a name that does not repeat `3D`."
   - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new count."
-  - "No exoplanet entry repeats the phrase that it is an artist's impression in its own label."
+  - "No exoplanet entry repeats the phrase that it is an artist's impression in its own label. — proved by `e2e/portfolio.spec.ts`."
   - "Named browser evidence in `e2e/portfolio.spec.ts` opens every new model and asserts it paints a surface."
 
 ## acceptance

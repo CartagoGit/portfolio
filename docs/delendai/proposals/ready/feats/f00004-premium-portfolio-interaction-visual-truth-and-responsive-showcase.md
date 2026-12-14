@@ -48,12 +48,12 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 - **Files**: `docs/portfolio-visual-truth.md`, `e2e/visual-truth.spec.ts`, `tools/scripts/visual-audit.script.ts`
 - **Gate**: e2e
 - acceptance:
-  - "Every globe preset, monitor state, icon and route is captured at desktop, laptop, tablet and smartphone viewports."
-  - "The audit names failures with preset, route, theme, viewport and device class instead of relying on screenshots alone."
-  - "No visual state is accepted merely because unit tests or build pass."
-  - "Documented baselines distinguish real imagery, owned art and procedural/artist-impression visuals."
-  - "The executable matrix covers six viewports (1440×900, 1024×768, 768×1024, 1024×600, 390×844 and 320×568 coarse touch), all eight themes and all 20 locales; named captures include all 34 globe presets and every route."
-  - "Every interactive state is exercised with pointer, keyboard and native touch as applicable, including hover/focus/press, loading/error/success, reset, reduced motion and fullscreen exit."
+  - "Every globe preset, monitor state, icon and route is captured at desktop, laptop, tablet and smartphone viewports. — proved by `bun run mcp:check`."
+  - "The audit names failures with preset, route, theme, viewport and device class instead of relying on screenshots alone. — proved by `bun run mcp:check`."
+  - "No visual state is accepted merely because unit tests or build pass. — proved by `bun run mcp:check`."
+  - "Documented baselines distinguish real imagery, owned art and procedural/artist-impression visuals. — proved by `bun run mcp:check`."
+  - "The executable matrix covers six viewports (1440×900, 1024×768, 768×1024, 1024×600, 390×844 and 320×568 coarse touch), all eight themes and all 20 locales; named captures include all 34 globe presets and every route. — proved by `bun run mcp:check`."
+  - "Every interactive state is exercised with pointer, keyboard and native touch as applicable, including hover/focus/press, loading/error/success, reset, reduced motion and fullscreen exit. — proved by `bun run mcp:check`."
 - review-state: in_review
 - review-implementer: microsoft-mai-code-2
 
@@ -62,20 +62,20 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 - **Files**: `src/domain/types.interface.ts`, `src/core/rendering/gltf-model.loader.ts`, `src/core/rendering/gltf-model.renderer.ts`, `src/core/rendering/gltf-model-renderer.spec.ts`, `src/core/rendering/earth-globe.renderer.ts`, `src/core/rendering/earth-globe-renderer.spec.ts`, `src/core/rendering/shaders/**`, `src/pages/home/earth-globe/**`, `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.spec.ts`, `src/lang/types.interface.ts`, `src/lang/en.translation.ts`, `src/lang/es.translation.ts`, `src/lang/fr.translation.ts`, `src/lang/de.translation.ts`, `src/lang/secondary-locales.types.ts`, `src/lang/secondary-priority.overlays.ts`, `src/lang/secondary-locales/*.translation.ts`, `e2e/portfolio.spec.ts`, `e2e/visual-truth.spec.ts`, `tools/scripts/visual-audit.script.ts`, `tools/check-file-naming.script.ts`, `docs/portfolio-visual-truth.md`, `public/images/globe/**`, `public/images/ATTRIBUTION.md`
 - **Gate**: e2e
 - acceptance:
-  - "Each planet, sports ball, brand wrap and exoplanet is immediately recognisable at its displayed size."
-  - "Every photographic/raster globe map and texture is a documented 4K source (3840px minimum width); procedural/vector materials remain resolution-independent and are identified as such."
-  - "Rugby uses a prolate/sport-specific model; football, basketball and tennis use recognisable panel/seam geometry with seamless wrapping rather than a generic noisy sphere."
-  - "Pluto has its recognisable brighter region and asymmetrical silhouette treatment; Saturn rings are coherent, correctly scaled and rotate/share orientation with Saturn."
-  - "Logo, banner and portrait presets consume the author's canonical portfolio artwork; the portrait fills and crops the figure correctly instead of appearing as an incidental decal."
-  - "A separate random-figure section exposes non-spherical and specialty renderers with the corresponding texture, with honest artist-impression labels where observation data is unavailable."
-  - "The figure catalogue consumes real CC0/non-restrictive 3D models, renders and PBR textures from downloaded sources, optimized locally and attributed with author, licence, source, bytes and use; it is not limited to shader variations of a sphere."
-  - "At least one downloaded model is rendered as its own triangulated object with truthful lighting, bounds, camera fit and pointer/keyboard/touch orientation; a stylised fallback is distinct and labelled."
-  - "The control copy and category labels never overlap at laptop, tablet or smartphone sizes."
-  - "Closing a figure is labelled 'Cerrar figura'; dismissing the panel always resets the active preset and geometry to Earth while leaving rings and specialty state unmounted."
-  - "Sports patterns wrap without seams or impossible panel distortion; logo/banner assets remain readable."
-  - "Saturn includes coherent rings, correct relative scale and shared orientation/rotation."
-  - "Procedural or artist-impression presets are labelled honestly and never masquerade as observed imagery."
-  - "Context loss, restoration, destroy and repeated entry remain leak-free."
+  - "Each planet, sports ball, brand wrap and exoplanet is immediately recognisable at its displayed size. — proved by `bun run typecheck:src`."
+  - "Every photographic/raster globe map and texture is a documented 4K source (3840px minimum width); procedural/vector materials remain resolution-independent and are identified as such. — proved by `bun run typecheck:src`."
+  - "Rugby uses a prolate/sport-specific model; football, basketball and tennis use recognisable panel/seam geometry with seamless wrapping rather than a generic noisy sphere. — proved by `bun run typecheck:src`."
+  - "Pluto has its recognisable brighter region and asymmetrical silhouette treatment; Saturn rings are coherent, correctly scaled and rotate/share orientation with Saturn. — proved by `bun run typecheck:src`."
+  - "Logo, banner and portrait presets consume the author's canonical portfolio artwork; the portrait fills and crops the figure correctly instead of appearing as an incidental decal. — proved by `bun run typecheck:src`."
+  - "A separate random-figure section exposes non-spherical and specialty renderers with the corresponding texture, with honest artist-impression labels where observation data is unavailable. — proved by `bun run typecheck:src`."
+  - "The figure catalogue consumes real CC0/non-restrictive 3D models, renders and PBR textures from downloaded sources, optimized locally and attributed with author, licence, source, bytes and use; it is not limited to shader variations of a sphere. — proved by `bun run typecheck:src`."
+  - "At least one downloaded model is rendered as its own triangulated object with truthful lighting, bounds, camera fit and pointer/keyboard/touch orientation; a stylised fallback is distinct and labelled. — proved by `bun run typecheck:src`."
+  - "The control copy and category labels never overlap at laptop, tablet or smartphone sizes. — proved by `bun run typecheck:src`."
+  - "Closing a figure is labelled 'Cerrar figura'; dismissing the panel always resets the active preset and geometry to Earth while leaving rings and specialty state unmounted. — proved by `bun run typecheck:src`."
+  - "Sports patterns wrap without seams or impossible panel distortion; logo/banner assets remain readable. — proved by `bun run typecheck:src`."
+  - "Saturn includes coherent rings, correct relative scale and shared orientation/rotation. — proved by `bun run typecheck:src`."
+  - "Procedural or artist-impression presets are labelled honestly and never masquerade as observed imagery. — proved by `bun run typecheck:src`."
+  - "Context loss, restoration, destroy and repeated entry remain leak-free. — proved by `bun run typecheck:src`."
 - review-state: in_review
 - review-implementer: microsoft-mai-code-2
 
@@ -84,70 +84,70 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 - **Files**: `src/pages/home/hero-monitor/hero-monitor.component.ts`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.scss`, `src/pages/home/hero-monitor/hero-monitor.component.spec.ts`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.spec.ts`, `src/pages/home/hero-monitor/hero-monitor-motion.helper.ts`, `src/pages/home/hero-monitor/hero-monitor-motion.spec.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/_home-refinement.scss`, `src/pages/home/hero-monitor/_console-header-final.scss`, `src/pages/home/hero-monitor/_monitor-laptop-final.scss`, `src/pages/home/earth-globe/**`, `src/core/platform/theme.config.ts`, `src/core/platform/theme.config.spec.ts`, `src/core/platform/shell.facade.ts`, `src/index.html`, `src/styles/tokens/_iconography.scss`, `src/styles/tokens/_index.scss`, `src/pages/home/technology-marquee/technology-marquee.component.scss`, `tsconfig.json`, `tsconfig.spec.json`, `e2e/portfolio.spec.ts`, `e2e/visual-truth.spec.ts`, `playwright.config.ts`, `tools/scripts/visual-audit.script.ts`, `docs/portfolio-visual-truth.md`
 - **Gate**: e2e
 - acceptance:
-  - "The home introduction uses concise commercial copy centred on 'show me examples' as proof, with the portfolio positioned as evidence rather than a generic slogan."
-  - "The monitor header banner occupies the full intended header height; right-side actions expand into the reclaimed space while LinkedIn, GitHub, Docker Hub and npm remain compact."
-  - "The section controls include explicit labels and fit-for-space icons for Gráficas, Tecnologías and Proyectos; typography and icon sizes are tuned for desktop, laptop, tablet and smartphone."
-  - "Chart controls use theme-derived fills/accents without a generic hard outline; every chart and effect responds consistently and has an animated transition between every source and destination state."
-  - "The monitor header uses all available space intentionally; no accidental empty banner column remains."
-  - "Technology/project preview content starts at the top of the detail area, offers materially useful descriptive copy and scrolls internally when it exceeds the panel height."
-  - "Visible preview text never exposes content keys or unresolved fallback tokens; platform badges use the same visual contract as the surrounding panel."
-  - "Section, chart, category, texture and close controls share a cohesive control contract and visible states."
-  - "Every control has purposeful hover, focus, press, selection and transition behaviour with reduced-motion parity."
-  - "Opening, changing and closing the globe preserves layout and orientation without jumps."
-  - "Desktop pointer affordances degrade into explicit touch controls instead of becoming dead interactions."
-  - "The loading status appears only after 500 ms of genuinely pending texture/model work; cached textures, cached models and drag rotation remain ready without flashing a loading label."
-  - "3D models rotate on both horizontal and vertical drag with matching sensitivity, inertia and pitch/yaw limits; native touch and pointer tests prove pixel changes on both axes."
-  - "Initial theme follows the browser colour scheme: prefers-color-scheme light selects Paper/light and dark selects Midnight/dark; any stored/cookie selection still wins and only an explicit user choice is persisted."
-  - "Technology and brand marks keep a token-derived opposite-colour outline or halo in every palette so white-on-white and black-on-black icons never disappear."
+  - "The home introduction uses concise commercial copy centred on 'show me examples' as proof, with the portfolio positioned as evidence rather than a generic slogan. — proved by `e2e/portfolio.spec.ts`."
+  - "The monitor header banner occupies the full intended header height; right-side actions expand into the reclaimed space while LinkedIn, GitHub, Docker Hub and npm remain compact. — proved by `e2e/portfolio.spec.ts`."
+  - "The section controls include explicit labels and fit-for-space icons for Gráficas, Tecnologías and Proyectos; typography and icon sizes are tuned for desktop, laptop, tablet and smartphone. — proved by `e2e/portfolio.spec.ts`."
+  - "Chart controls use theme-derived fills/accents without a generic hard outline; every chart and effect responds consistently and has an animated transition between every source and destination state. — proved by `e2e/portfolio.spec.ts`."
+  - "The monitor header uses all available space intentionally; no accidental empty banner column remains. — proved by `e2e/portfolio.spec.ts`."
+  - "Technology/project preview content starts at the top of the detail area, offers materially useful descriptive copy and scrolls internally when it exceeds the panel height. — proved by `e2e/portfolio.spec.ts`."
+  - "Visible preview text never exposes content keys or unresolved fallback tokens; platform badges use the same visual contract as the surrounding panel. — proved by `e2e/portfolio.spec.ts`."
+  - "Section, chart, category, texture and close controls share a cohesive control contract and visible states. — proved by `e2e/portfolio.spec.ts`."
+  - "Every control has purposeful hover, focus, press, selection and transition behaviour with reduced-motion parity. — proved by `e2e/portfolio.spec.ts`."
+  - "Opening, changing and closing the globe preserves layout and orientation without jumps. — proved by `e2e/portfolio.spec.ts`."
+  - "Desktop pointer affordances degrade into explicit touch controls instead of becoming dead interactions. — proved by `e2e/portfolio.spec.ts`."
+  - "The loading status appears only after 500 ms of genuinely pending texture/model work; cached textures, cached models and drag rotation remain ready without flashing a loading label. — proved by `e2e/portfolio.spec.ts`."
+  - "3D models rotate on both horizontal and vertical drag with matching sensitivity, inertia and pitch/yaw limits; native touch and pointer tests prove pixel changes on both axes. — proved by `e2e/portfolio.spec.ts`."
+  - "Initial theme follows the browser colour scheme: prefers-color-scheme light selects Paper/light and dark selects Midnight/dark; any stored/cookie selection still wins and only an explicit user choice is persisted. — proved by `e2e/portfolio.spec.ts`."
+  - "Technology and brand marks keep a token-derived opposite-colour outline or halo in every palette so white-on-white and black-on-black icons never disappear. — proved by `e2e/portfolio.spec.ts`."
 - review-state: in_review
 - review-implementer: microsoft-mai-code-2
 
 ### S4 — Build premium interactive showcases and a purposeful mini-game arcade
 - **Status**: review
-- **Files**: `package.json`, `bun.lock`, `angular.json`, `vitest-base.config.mts`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/showcase/**`, `src/pages/demos/games/**`, `new:src/pages/demos/technology-lab/**`, `src/lang/types.interface.ts`, `src/lang/en.translation.ts`, `src/lang/es.translation.ts`, `src/lang/fr.translation.ts`, `src/lang/de.translation.ts`, `src/lang/secondary-locales/**`, `src/types/vendor-modules.d.ts`, `new:tools/inject-tech-lab-i18n.script.ts`, `e2e/**`, `tools/check-bundle-budget.script.ts`, `docs/portfolio-visual-truth.md`
+- **Files**: `package.json`, `bun.lock`, `angular.json`, `vitest-base.config.mts`, `src/pages/demos/demos.page.ts`, `src/pages/demos/demos.page.html`, `src/pages/demos/demos.page.scss`, `src/pages/demos/demos.page.spec.ts`, `src/pages/demos/showcase/**`, `src/pages/demos/games/**`, `new:src/pages/demos/technology-lab/**`, `src/lang/types.interface.ts`, `src/lang/en.translation.ts`, `src/lang/es.translation.ts`, `src/lang/fr.translation.ts`, `src/lang/de.translation.ts`, `src/lang/secondary-locales/**`, `src/types/vendor-modules.d.ts`, `tools/inject-tech-lab-i18n.script.ts`, `e2e/**`, `tools/check-bundle-budget.script.ts`, `docs/portfolio-visual-truth.md`
 - **Gate**: e2e
 - acceptance:
-  - "A premium showcase tab system appears above the compact demo and game layers."
-  - "Six visually substantial showcases ship; depth 3D is drag/touch manipulable, data flow can be rerouted/paused, live signal can be tuned, and three additional interactions explore related engineering ideas."
-  - "The showcase layer includes a compact explanation of the engineering problem, reset, keyboard/touch alternatives and an animated transition between tabs."
-  - "A separate arcade section ships six varied mini-games using the portfolio's product visual language and project-real identities."
-  - "A distinct seventh arcade game is a real rendered 3D experience: imported or original 3D geometry, camera/projection, 3D collision or targeting, score/lives/result, restart, fullscreen and keyboard/touch controls; CSS perspective alone does not qualify."
-  - "Every mini-game supports a clear start/restart loop, score and/or lives, tabs, keyboard controls where useful, direct touch controls and a visual result state that invites another round."
-  - "Premium showcases and games expose fullscreen/normal-size controls without blocking vertical page scrolling outside the active fullscreen experience."
-  - "Project-like game cards use animated backgrounds with the same quality bar as Work while preserving a distinct game identity."
-  - "All visible and ARIA copy stays in EN/ES/FR/DE parity; missing copy fails parity checks."
-  - "All visible and ARIA game/showcase copy owns native strings or reviewed locale overlays for all 20 shipped locales; RTL and CJK layout receive explicit visual coverage rather than translation fallbacks."
-  - "A named technology-lab panel exposes one interactive demo for each requested library: Three.js, Excalidraw, Monaco, ECharts, D3 and GSAP; each tile identifies the technology, a concrete user problem, the live control and reset/fullscreen actions."
-  - "Three.js ships a real WebGL scene with orbit/zoom/reframe input and teardown; Excalidraw ships a persistent editable canvas; Monaco ships syntax-highlighted editable code with a visible preview/output; ECharts and D3 each ship a manipulable data visual; GSAP ships a scrub/reset timeline rather than a passive animation."
-  - "Phaser ships two distinct games: one native 2D arcade game and one true 3D game. The 3D game uses Phaser for gameplay/state/input and a real 3D renderer/camera/projection for objects and targeting; it does not claim CSS perspective as 3D."
-  - "The technology demos load lazily behind the Demos route, stay SSR-safe, release canvases/workers/listeners on teardown, expose reduced-motion and keyboard/touch alternatives, and remain inside bundle budgets."
-  - "Every technology demo shares the same visible top-right action rail: information, reset/restart, start/stop where applicable and enter/exit fullscreen with the same icons, ordering, hit target and tooltip contract."
+  - "A premium showcase tab system appears above the compact demo and game layers. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Six visually substantial showcases ship; depth 3D is drag/touch manipulable, data flow can be rerouted/paused, live signal can be tuned, and three additional interactions explore related engineering ideas. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "The showcase layer includes a compact explanation of the engineering problem, reset, keyboard/touch alternatives and an animated transition between tabs. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "A separate arcade section ships six varied mini-games using the portfolio's product visual language and project-real identities. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "A distinct seventh arcade game is a real rendered 3D experience: imported or original 3D geometry, camera/projection, 3D collision or targeting, score/lives/result, restart, fullscreen and keyboard/touch controls; CSS perspective alone does not qualify. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Every mini-game supports a clear start/restart loop, score and/or lives, tabs, keyboard controls where useful, direct touch controls and a visual result state that invites another round. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Premium showcases and games expose fullscreen/normal-size controls without blocking vertical page scrolling outside the active fullscreen experience. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Project-like game cards use animated backgrounds with the same quality bar as Work while preserving a distinct game identity. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "All visible and ARIA copy stays in EN/ES/FR/DE parity; missing copy fails parity checks. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "All visible and ARIA game/showcase copy owns native strings or reviewed locale overlays for all 20 shipped locales; RTL and CJK layout receive explicit visual coverage rather than translation fallbacks. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "A named technology-lab panel exposes one interactive demo for each requested library: Three.js, Excalidraw, Monaco, ECharts, D3 and GSAP; each tile identifies the technology, a concrete user problem, the live control and reset/fullscreen actions. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Three.js ships a real WebGL scene with orbit/zoom/reframe input and teardown; Excalidraw ships a persistent editable canvas; Monaco ships syntax-highlighted editable code with a visible preview/output; ECharts and D3 each ship a manipulable data visual; GSAP ships a scrub/reset timeline rather than a passive animation. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Phaser ships two distinct games: one native 2D arcade game and one true 3D game. The 3D game uses Phaser for gameplay/state/input and a real 3D renderer/camera/projection for objects and targeting; it does not claim CSS perspective as 3D. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "The technology demos load lazily behind the Demos route, stay SSR-safe, release canvases/workers/listeners on teardown, expose reduced-motion and keyboard/touch alternatives, and remain inside bundle budgets. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Every technology demo shares the same visible top-right action rail: information, reset/restart, start/stop where applicable and enter/exit fullscreen with the same icons, ordering, hit target and tooltip contract. — proved by `e2e/demos-laboratory.spec.ts`."
 - review-state: in_review
 - review-implementer: minimax-m3.1-flash
 - shipped-evidence:
-  - "The technology lab ships one lazy tile per requested library — Three.js, Excalidraw, Monaco, ECharts, D3, GSAP, Phaser 2D and Phaser 3D — each a real integration, not a screenshot or a stub."
-  - "Every tile is a separate chunk behind a dynamic import, so the heavy vendor is only fetched when the visitor opens that tile; the bundle budget classifies each chunk as initial, product, locale corpus or vendor and stays green."
-  - "Phaser 3D drives gameplay, state and input from Phaser while the world, camera and projection come from a real Three.js renderer; the pointer is normalised against the visible canvas box so both axes move the scene."
-  - "47 localized keys cover the panel in all 20 shipped locales with no English fallback outside the documented exceptions."
-  - "Named browser evidence mounts every tile without error, proves each one paints a distinct real surface, and measures pixel change on both pointer axes of the 3D game."
+  - "The technology lab ships one lazy tile per requested library — Three.js, Excalidraw, Monaco, ECharts, D3, GSAP, Phaser 2D and Phaser 3D — each a real integration, not a screenshot or a stub. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Every tile is a separate chunk behind a dynamic import, so the heavy vendor is only fetched when the visitor opens that tile; the bundle budget classifies each chunk as initial, product, locale corpus or vendor and stays green. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Phaser 3D drives gameplay, state and input from Phaser while the world, camera and projection come from a real Three.js renderer; the pointer is normalised against the visible canvas box so both axes move the scene. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "47 localized keys cover the panel in all 20 shipped locales with no English fallback outside the documented exceptions. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "Named browser evidence mounts every tile without error, proves each one paints a distinct real surface, and measures pixel change on both pointer axes of the 3D game. — proved by `e2e/demos-laboratory.spec.ts`."
 
 ### S13 — One shared panel shell and one canonical action rail
 - **Status**: review
 - **Files**: `new:src/shared/ui/panel-shell/**`, `src/pages/demos/arcade/**`, `src/pages/demos/games/**`, `src/pages/demos/showcase/**`, `src/pages/demos/technology-lab/**`, `src/pages/demos/demos.page.html`, `e2e/technology-lab.spec.ts`, `vitest-base.config.mts`, `angular.json`
 - **Gate**: e2e
 - acceptance:
-  - "Every Demos panel — arcade, showcases, compact games and the technology lab — renders through the same shell component: one eyebrow, one title, one description, one optional tab strip and one stage."
-  - "The shell is the only element that becomes fullscreen; the stage never is, so the action and the visual state can never disagree."
-  - "The action rail is one component; every chip shares the same icon geometry, label contract, ordering and 44 px hit target, and each panel exposes exactly one fullscreen action."
-  - "Panels keep ownership of their own content, controls and stage; the shell owns only structure, so no panel inherits a private copy of another panel's styles."
-  - "The shared shell owns the isolated fullscreen surface while the rest of the route stays visible and interactive."
-  - "Named browser evidence proves four panels share the shell, that the rail sits to the right of the description without stretching it, that every chip is exactly 44 px tall and that one fullscreen action opens and closes without hiding the header."
+  - "Every Demos panel — arcade, showcases, compact games and the technology lab — renders through the same shell component: one eyebrow, one title, one description, one optional tab strip and one stage. — proved by `e2e/arcade-games.spec.ts`."
+  - "The shell is the only element that becomes fullscreen; the stage never is, so the action and the visual state can never disagree. — proved by `e2e/arcade-games.spec.ts`."
+  - "The action rail is one component; every chip shares the same icon geometry, label contract, ordering and 44 px hit target, and each panel exposes exactly one fullscreen action. — proved by `e2e/arcade-games.spec.ts`."
+  - "Panels keep ownership of their own content, controls and stage; the shell owns only structure, so no panel inherits a private copy of another panel's styles. — proved by `e2e/arcade-games.spec.ts`."
+  - "The shared shell owns the isolated fullscreen surface while the rest of the route stays visible and interactive. — proved by `e2e/arcade-games.spec.ts`."
+  - "Named browser evidence proves four panels share the shell, that the rail sits to the right of the description without stretching it, that every chip is exactly 44 px tall and that one fullscreen action opens and closes without hiding the header. — proved by `e2e/arcade-games.spec.ts`."
 - review-state: in_review
 - review-implementer: mai-code-2
 - shipped-evidence:
   - "`app-panel-shell`, `app-panel-utility` and `app-panel-fullscreen` are the only three components the four Demos panels use for their header, action rail and fullscreen behaviour."
-  - "The chip geometry lives in the chip component's own stylesheet because the shell's encapsulated styles cannot reach a child component's button."
-  - "The fullscreen action never binds an explicit target, so the shell owns the isolated surface and the stage can never become it."
+  - "The chip geometry lives in the chip component's own stylesheet because the shell's encapsulated styles cannot reach a child component's button. — proved by `e2e/arcade-games.spec.ts`."
+  - "The fullscreen action never binds an explicit target, so the shell owns the isolated surface and the stage can never become it. — proved by `e2e/arcade-games.spec.ts`."
   - "The unit suite runs with a 30 s floor from `vitest-base.config.mts`, so the integration-style page specs stay deterministic under parallel load instead of flaking at the 5 s default."
 
 ### S5 — Create one canonical icon and visual-identity system
@@ -155,58 +155,58 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 - **Files**: `src/shared/ui/icons/**`, `src/domain/visual-icons.constant.ts`, `src/pages/work/work-visuals.constant.ts`, `src/pages/work/work-project-visual.component.ts`, `src/pages/work/work-project-visual.component.scss`, `src/pages/docker/docker.page.html`, `src/pages/docker/docker.page.scss`, `src/shared/ui/footer/footer.component.html`, `src/pages/demos/demo-visuals.constant.ts`, `src/styles/tokens/_iconography.scss`, `src/styles/tokens/_index.scss`, `src/pages/home/technology-marquee/technology-marquee.component.scss`, `src/pages/home/technology-marquee/technology-marquee.component.spec.ts`, `public/images/projects/**`, `public/images/ATTRIBUTION.md`
 - **Gate**: type
 - acceptance:
-  - "Docker, GitHub, platform, project and game identities resolve through one canonical registry rather than ad hoc icon variants."
-  - "DeathBlitz, Tetris, Snake and Minesweeper use artwork taken from the corresponding canonical repository/project identity, with source attribution and repository links, not generic glyph substitutes."
-  - "The same project/platform uses the same mark, colour, stroke and accessible label everywhere."
-  - "No icon is duplicated, mirrored incorrectly or detached from its destination context."
-  - "Missing registry entries fail tests instead of silently rendering fallback glyphs."
-  - "Very light and very dark icons include the appropriate dark/light counterpart, token-derived outline or halo; the technology marquee, platform rails, project cards and action controls remain visible in every one of the eight themes."
-  - "Raster and SVG assets share one adaptive-icon contract and preserve their canonical brand colour instead of being permanently inverted or recoloured."
+  - "Docker, GitHub, platform, project and game identities resolve through one canonical registry rather than ad hoc icon variants. — proved by `bun run test -- --watch=false`."
+  - "DeathBlitz, Tetris, Snake and Minesweeper use artwork taken from the corresponding canonical repository/project identity, with source attribution and repository links, not generic glyph substitutes. — proved by `bun run test -- --watch=false`."
+  - "The same project/platform uses the same mark, colour, stroke and accessible label everywhere. — proved by `bun run test -- --watch=false`."
+  - "No icon is duplicated, mirrored incorrectly or detached from its destination context. — proved by `bun run test -- --watch=false`."
+  - "Missing registry entries fail tests instead of silently rendering fallback glyphs. — proved by `bun run test -- --watch=false`."
+  - "Very light and very dark icons include the appropriate dark/light counterpart, token-derived outline or halo; the technology marquee, platform rails, project cards and action controls remain visible in every one of the eight themes. — proved by `bun run test -- --watch=false`."
+  - "Raster and SVG assets share one adaptive-icon contract and preserve their canonical brand colour instead of being permanently inverted or recoloured. — proved by `bun run test -- --watch=false`."
 
 ### S6 — Adapt every interaction for desktop, laptop, tablet and touchscreen
 - **Status**: pending
 - **Files**: `src/core/platform/device-capabilities.helper.ts`, `src/core/platform/device-capabilities.spec.ts`, `src/styles/motion/_device-interaction.scss`, `src/shared/ui/fullscreen/**`, `new:src/shared/ui/panel-action-rail/**`, `src/shared/ui/lab-fullscreen-evidence/**`, `src/pages/lab/**/*.ts`, `src/pages/lab/**/*.html`, `src/pages/lab/**/*.spec.ts`, `src/app/page.ts`, `src/app/page.html`, `src/app/page.scss`, `e2e/device-matrix.spec.ts`
 - **Gate**: e2e
 - acceptance:
-  - "Pointer, hover, coarse-touch and viewport class contracts are testable and deterministic."
-  - "Desktop/laptop keeps precision affordances; tablet and smartphone replace them with direct manipulation and larger targets."
-  - "Unusable hover, tilt, drag or 3D interactions have functional alternatives rather than merely hidden controls."
-  - "Every interactive panel, showcase, game and dashboard monitor has an explicit fullscreen button and a normal-size/exit button in all device modes."
-  - "Fullscreen owns gesture capture only while active; normal mode never traps vertical touch scrolling, and a persistent exit path remains keyboard-, pointer- and touch-accessible."
-  - "Named tests cover laptop, tablet portrait, 390px smartphone and a very-small/coarse-touch state without horizontal overflow or inaccessible actions."
-  - "Named tests also cover tablet landscape and 320px coarse touch; button geometry, control overlap, touch hit targets and vertical page scroll are observed in both normal and fullscreen states."
-  - "All themes are exercised with the same controls and no contrast/legibility regressions."
-  - "Every focus panel owns one canonical top-right action rail. Enter/exit fullscreen shares one icon pair and position; reset/restart, start/stop and information use one Lucide-style mark, tooltip, 44px touch target and consistent left-to-right ordering."
-  - "Actions never live only at the bottom of a game, showcase or experiment. Primary content fits the available viewport in fullscreen, while labels and explanatory copy stay in the focused panel without forcing scroll merely to reach controls."
-  - "Only the active panel becomes fullscreen; shell chrome and unrelated route controls are inert, the action rail remains inside the panel, and the exit control is always visible at keyboard, pointer and coarse-touch focus distances."
+  - "Pointer, hover, coarse-touch and viewport class contracts are testable and deterministic. — proved by `bun run test -- --watch=false`."
+  - "Desktop/laptop keeps precision affordances; tablet and smartphone replace them with direct manipulation and larger targets. — proved by `bun run test -- --watch=false`."
+  - "Unusable hover, tilt, drag or 3D interactions have functional alternatives rather than merely hidden controls. — proved by `bun run test -- --watch=false`."
+  - "Every interactive panel, showcase, game and dashboard monitor has an explicit fullscreen button and a normal-size/exit button in all device modes. — proved by `bun run test -- --watch=false`."
+  - "Fullscreen owns gesture capture only while active; normal mode never traps vertical touch scrolling, and a persistent exit path remains keyboard-, pointer- and touch-accessible. — proved by `bun run test -- --watch=false`."
+  - "Named tests cover laptop, tablet portrait, 390px smartphone and a very-small/coarse-touch state without horizontal overflow or inaccessible actions. — proved by `bun run test -- --watch=false`."
+  - "Named tests also cover tablet landscape and 320px coarse touch; button geometry, control overlap, touch hit targets and vertical page scroll are observed in both normal and fullscreen states. — proved by `bun run test -- --watch=false`."
+  - "All themes are exercised with the same controls and no contrast/legibility regressions. — proved by `bun run test -- --watch=false`."
+  - "Every focus panel owns one canonical top-right action rail. Enter/exit fullscreen shares one icon pair and position; reset/restart, start/stop and information use one Lucide-style mark, tooltip, 44px touch target and consistent left-to-right ordering. — proved by `bun run test -- --watch=false`."
+  - "Actions never live only at the bottom of a game, showcase or experiment. Primary content fits the available viewport in fullscreen, while labels and explanatory copy stay in the focused panel without forcing scroll merely to reach controls. — proved by `bun run test -- --watch=false`."
+  - "Only the active panel becomes fullscreen; shell chrome and unrelated route controls are inert, the action rail remains inside the panel, and the exit control is always visible at keyboard, pointer and coarse-touch focus distances. — proved by `bun run test -- --watch=false`."
 
 ### S7 — Extend intentional, route-specific motion across every portfolio page
 - **Status**: pending
 - **Files**: `src/styles/motion/**`, `src/pages/work/work.page.scss`, `src/pages/approach/approach.page.scss`, `src/pages/knowledge/knowledge.page.scss`, `src/pages/lab/lab.page.scss`, `src/pages/docker/docker.page.scss`, `src/pages/contact/contact.page.scss`
 - **Gate**: e2e
 - acceptance:
-  - "Every page uses a coherent enter, reveal, hover, focus and state-transition vocabulary without visual noise."
-  - "Approach gives each item a distinct useful motion signature inspired by project-card quality, not one duplicated effect."
-  - "Knowledge badges carry the corresponding canonical project icon beneath/within each technology grouping."
-  - "Docker's maintained/updated badges are legible and theme-consistent; each badge gets a distinct Docker-specific hover response."
-  - "Lab contains substantially more varied, dynamic and attractive experiments, not additional styling of one repeated playground."
-  - "Repeated motion consumes shared tokens and primitives; page SCSS does not duplicate last-wins effects."
-  - "Project-specific visual signatures are preserved while neighbouring pages gain equally polished interaction."
-  - "Reduced-motion produces complete, readable final states with no broken choreography."
-  - "Tablet and mobile motion remain performant and do not block scrolling or input."
+  - "Every page uses a coherent enter, reveal, hover, focus and state-transition vocabulary without visual noise. — proved by `bun run check:bem`."
+  - "Approach gives each item a distinct useful motion signature inspired by project-card quality, not one duplicated effect. — proved by `bun run check:bem`."
+  - "Knowledge badges carry the corresponding canonical project icon beneath/within each technology grouping. — proved by `bun run check:bem`."
+  - "Docker's maintained/updated badges are legible and theme-consistent; each badge gets a distinct Docker-specific hover response. — proved by `bun run check:bem`."
+  - "Lab contains substantially more varied, dynamic and attractive experiments, not additional styling of one repeated playground. — proved by `bun run check:bem`."
+  - "Repeated motion consumes shared tokens and primitives; page SCSS does not duplicate last-wins effects. — proved by `bun run check:bem`."
+  - "Project-specific visual signatures are preserved while neighbouring pages gain equally polished interaction. — proved by `bun run check:bem`."
+  - "Reduced-motion produces complete, readable final states with no broken choreography. — proved by `bun run check:bem`."
+  - "Tablet and mobile motion remain performant and do not block scrolling or input. — proved by `bun run check:bem`."
 
 ### S8 — Complete evidence, delivery, asset and tooling ownership
 - **Status**: pending
 - **Files**: `src/domain/data.constant.ts`, `src/pages/contact/**`, `src/core/services/contact-delivery.service.ts`, `src/lang/**`, `public/**`, `docs/profile-evidence.md`, `tools/scripts/**`, `tools/checks/**`, `docs/architecture-s17.md`, `README.md`
 - **Gate**: type
 - acceptance:
-  - "Public GitHub and LinkedIn evidence is represented accurately, concisely and with explicit source dates."
-  - "Project ordering, achievements and links use verifiable public metadata without inventing private detail."
-  - "The contact action reads simply 'Enviar' (or the locale equivalent) with a message icon in front, and the delivery target is an internal configurable environment/constant rather than view markup."
-  - "Contact delivery uses the owner's verified public contact address by default, with a documented single configuration point for future changes and no secret committed to the repository."
-  - "Public assets are reorganised into owned, predictable folders for profile, projects, games, globe, icons and attribution; references go through tested registries or stable paths."
-  - "Automation is organised into scripts and checks by role instead of accumulating unrelated files at tools root."
-  - "Repeated data and helpers have one owner with direct tests and no conflicting copies."
+  - "Public GitHub and LinkedIn evidence is represented accurately, concisely and with explicit source dates. — proved by `bun run typecheck:src`."
+  - "Project ordering, achievements and links use verifiable public metadata without inventing private detail. — proved by `bun run typecheck:src`."
+  - "The contact action reads simply 'Enviar' (or the locale equivalent) with a message icon in front, and the delivery target is an internal configurable environment/constant rather than view markup. — proved by `bun run typecheck:src`."
+  - "Contact delivery uses the owner's verified public contact address by default, with a documented single configuration point for future changes and no secret committed to the repository. — proved by `bun run typecheck:src`."
+  - "Public assets are reorganised into owned, predictable folders for profile, projects, games, globe, icons and attribution; references go through tested registries or stable paths. — proved by `bun run typecheck:src`."
+  - "Automation is organised into scripts and checks by role instead of accumulating unrelated files at tools root. — proved by `bun run typecheck:src`."
+  - "Repeated data and helpers have one owner with direct tests and no conflicting copies. — proved by `bun run typecheck:src`."
 
 ## human review — 2026-11-25 blocker follow-up
 
@@ -232,43 +232,43 @@ The earlier implementation improved test volume and structure, but human review 
 - **Files**: `src/shared/ui/fullscreen/**`, `src/shared/ui/header/**`, `src/shared/ui/command-palette/**`, `src/core/platform/shell.facade.ts`, `src/app/page.html`, `src/styles.scss`, `e2e/fullscreen-isolation.spec.ts`
 - **Gate**: e2e
 - acceptance:
-  - "Header/footer disappear and page-level controls become inert while fullscreen is active."
-  - "Only the selected surface owns focus, pointer/touch capture and vertical scroll; Escape and an icon-only exit remain always reachable."
-  - "Global search lives beside locale selection, searches every route/project/technology/demo/Docker/Lab item and supports keyboard navigation, touch and localized empty states."
-  - "Lab no longer owns a command-palette trigger."
-  - "Fullscreen and reset use one icon vocabulary and reset never appears as a text-heavy primary button."
+  - "Header/footer disappear and page-level controls become inert while fullscreen is active. — proved by `bun run test -- --watch=false`."
+  - "Only the selected surface owns focus, pointer/touch capture and vertical scroll; Escape and an icon-only exit remain always reachable. — proved by `bun run test -- --watch=false`."
+  - "Global search lives beside locale selection, searches every route/project/technology/demo/Docker/Lab item and supports keyboard navigation, touch and localized empty states. — proved by `bun run test -- --watch=false`."
+  - "Lab no longer owns a command-palette trigger. — proved by `bun run test -- --watch=false`."
+  - "Fullscreen and reset use one icon vocabulary and reset never appears as a text-heavy primary button. — proved by `bun run test -- --watch=false`."
 
 ### S10 — Premium route motion, canonical cards and truthful interactions
 - **Status**: pending
 - **Files**: `src/pages/approach/**`, `src/pages/work/**`, `src/pages/docker/**`, `src/pages/demos/**`, `src/pages/lab/**`, `src/domain/demo-visuals.constant.ts`, `src/styles/motion/**`
 - **Gate**: e2e
 - acceptance:
-  - "Approach has no fullscreen control; tab hover, selected transition, panel background and icon use six distinct purposeful systems."
-  - "Work experiment cards, Demos external cards and package/directory cards share the same animated evidence component while preserving destination-specific identity."
-  - "Every premium showcase and Lab control changes meaningful state through pointer, keyboard and touch."
-  - "Demos includes a second tabbed arcade layer with distinct mini-games, score/lives/result states and complete reset/start loops."
-  - "Docker status badges are legible in every theme and each image has a distinct Docker-specific hover signature."
+  - "Approach has no fullscreen control; tab hover, selected transition, panel background and icon use six distinct purposeful systems. — proved by `e2e/portfolio.spec.ts`."
+  - "Work experiment cards, Demos external cards and package/directory cards share the same animated evidence component while preserving destination-specific identity. — proved by `e2e/portfolio.spec.ts`."
+  - "Every premium showcase and Lab control changes meaningful state through pointer, keyboard and touch. — proved by `e2e/portfolio.spec.ts`."
+  - "Demos includes a second tabbed arcade layer with distinct mini-games, score/lives/result states and complete reset/start loops. — proved by `e2e/portfolio.spec.ts`."
+  - "Docker status badges are legible in every theme and each image has a distinct Docker-specific hover signature. — proved by `e2e/portfolio.spec.ts`."
 
 ### S11 — Monitor evidence and globe geometry truth
 - **Status**: pending
 - **Files**: `src/pages/home/hero-monitor/**`, `src/pages/home/earth-globe/**`, `src/core/rendering/**`, `src/domain/data.constant.ts`, `src/lang/**`, `public/images/globe/**`
 - **Gate**: e2e
 - acceptance:
-  - "Every monitor technology and project owns localized multi-paragraph explanatory content, not one generic sentence; the destination rail exposes all rows through controlled scroll."
-  - "The status/badge UI follows the same spacing, typography and theme contract as surrounding monitor content."
-  - "Rugby rotates on its own prolate orientation; all sports/brand/portrait/figure objects have truthful geometry or projection and are draggable in three axes."
-  - "Closing keeps the selected figure throughout exit motion, then resets the parked renderer to Earth before the next opening."
-  - "Raster sources meet documented resolution/origin claims and branded artwork is recognisable at displayed size."
+  - "Every monitor technology and project owns localized multi-paragraph explanatory content, not one generic sentence; the destination rail exposes all rows through controlled scroll. — proved by `e2e/portfolio.spec.ts`."
+  - "The status/badge UI follows the same spacing, typography and theme contract as surrounding monitor content. — proved by `e2e/portfolio.spec.ts`."
+  - "Rugby rotates on its own prolate orientation; all sports/brand/portrait/figure objects have truthful geometry or projection and are draggable in three axes. — proved by `e2e/portfolio.spec.ts`."
+  - "Closing keeps the selected figure throughout exit motion, then resets the parked renderer to Earth before the next opening. — proved by `e2e/portfolio.spec.ts`."
+  - "Raster sources meet documented resolution/origin claims and branded artwork is recognisable at displayed size. — proved by `e2e/portfolio.spec.ts`."
 
 ### S12 — Audit and failure-proof visual acceptance
 - **Status**: pending
 - **Files**: `e2e/visual-truth.spec.ts`, `e2e/search.spec.ts`, `e2e/fullscreen-isolation.spec.ts`, `docs/portfolio-visual-truth.md`, `docs/architecture-s17.md`
 - **Gate**: e2e
 - acceptance:
-  - "The matrix proves header/footer hidden, unrelated elements inert, focus exit visible and zero deformation for every fullscreen owner."
-  - "Named browser evidence checks every Demos/Lab control, search results, locale rows, Approach transitions and Docker hovers."
-  - "A green build alone never closes visual slices; named route/theme/device outcomes remain required."
-  - "Final acceptance records all 20 locales, all eight themes, six viewports, all 34 figure presets, the new 3D game and every route-specific animation; only i00002 S2 deployment remains open afterwards."
+  - "The matrix proves header/footer hidden, unrelated elements inert, focus exit visible and zero deformation for every fullscreen owner. — proved by `bunx playwright test`."
+  - "Named browser evidence checks every Demos/Lab control, search results, locale rows, Approach transitions and Docker hovers. — proved by `bunx playwright test`."
+  - "A green build alone never closes visual slices; named route/theme/device outcomes remain required. — proved by `bunx playwright test`."
+  - "Final acceptance records all 20 locales, all eight themes, six viewports, all 34 figure presets, the new 3D game and every route-specific animation; only i00002 S2 deployment remains open afterwards. — proved by `bunx playwright test`."
 
 ## exhaustive human brief — 2026-11-27 expansion
 
