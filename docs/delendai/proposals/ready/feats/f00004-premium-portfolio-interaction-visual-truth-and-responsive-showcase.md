@@ -130,6 +130,7 @@ The accepted proposal history and automated evidence did not fully satisfy the h
   - "Phaser 3D drives gameplay, state and input from Phaser while the world, camera and projection come from a real Three.js renderer; the pointer is normalised against the visible canvas box so both axes move the scene. — proved by `e2e/demos-laboratory.spec.ts`."
   - "47 localized keys cover the panel in all 20 shipped locales with no English fallback outside the documented exceptions. — proved by `e2e/demos-laboratory.spec.ts`."
   - "Named browser evidence mounts every tile without error, proves each one paints a distinct real surface, and measures pixel change on both pointer axes of the 3D game. — proved by `e2e/demos-laboratory.spec.ts`."
+  - "What this slice does not ship: the seventh arcade game. The arcade has six games and all six are CSS perspective; the real 3D work that landed is the Phaser 3D tile of the technology lab, which is a different acceptance."
 
 ### S13 — One shared panel shell and one canonical action rail
 - **Status**: review
@@ -152,7 +153,7 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 
 ### S5 — Create one canonical icon and visual-identity system
 - **Status**: pending
-- **Files**: `src/shared/ui/icons/**`, `src/domain/visual-icons.constant.ts`, `src/pages/work/work-visuals.constant.ts`, `src/pages/work/work-project-visual.component.ts`, `src/pages/work/work-project-visual.component.scss`, `src/pages/docker/docker.page.html`, `src/pages/docker/docker.page.scss`, `src/shared/ui/footer/footer.component.html`, `src/pages/demos/demo-visuals.constant.ts`, `src/styles/tokens/_iconography.scss`, `src/styles/tokens/_index.scss`, `src/pages/home/technology-marquee/technology-marquee.component.scss`, `src/pages/home/technology-marquee/technology-marquee.component.spec.ts`, `public/images/projects/**`, `public/images/ATTRIBUTION.md`
+- **Files**: `src/styles/tokens/_iconography.scss`, `src/pages/work/work-visuals.constant.ts`, `src/domain/demo-visuals.constant.ts`, `src/pages/work/work-project-visual.component.ts`, `src/pages/work/work-project-visual.component.scss`, `src/pages/docker/docker.page.html`, `src/pages/docker/docker.page.scss`, `src/shared/ui/footer/footer.component.html`, `new:src/domain/visual-icons.constant.ts`, `src/styles/tokens/_iconography.scss`, `src/styles/tokens/_index.scss`, `src/pages/home/technology-marquee/technology-marquee.component.scss`, `src/pages/home/technology-marquee/technology-marquee.component.spec.ts`, `public/images/projects/**`, `public/images/ATTRIBUTION.md`
 - **Gate**: type
 - acceptance:
   - "Docker, GitHub, platform, project and game identities resolve through one canonical registry rather than ad hoc icon variants. — proved by `bun run test -- --watch=false`."
@@ -165,7 +166,7 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 
 ### S6 — Adapt every interaction for desktop, laptop, tablet and touchscreen
 - **Status**: pending
-- **Files**: `src/core/platform/device-capabilities.helper.ts`, `src/core/platform/device-capabilities.spec.ts`, `src/styles/motion/_device-interaction.scss`, `src/shared/ui/fullscreen/**`, `new:src/shared/ui/panel-action-rail/**`, `src/shared/ui/lab-fullscreen-evidence/**`, `src/pages/lab/**/*.ts`, `src/pages/lab/**/*.html`, `src/pages/lab/**/*.spec.ts`, `src/app/page.ts`, `src/app/page.html`, `src/app/page.scss`, `e2e/device-matrix.spec.ts`
+- **Files**: `new:src/core/platform/device-capabilities.helper.ts`, `new:src/core/platform/device-capabilities.spec.ts`, `new:src/styles/motion/_device-interaction.scss`, `src/shared/ui/fullscreen-panel.directive.ts`, `src/core/platform/fullscreen-coordinator.service.ts`, `src/shared/ui/panel-shell/**`, `src/shared/ui/lab-fullscreen-evidence/**`, `src/pages/lab/**/*.ts`, `src/pages/lab/**/*.html`, `src/pages/lab/**/*.spec.ts`, `src/app/page.component.ts`, `src/app/page.html`, `src/app/page.scss`, `e2e/device-matrix.spec.ts`
 - **Gate**: e2e
 - acceptance:
   - "Pointer, hover, coarse-touch and viewport class contracts are testable and deterministic. — proved by `bun run test -- --watch=false`."
@@ -197,7 +198,7 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 
 ### S8 — Complete evidence, delivery, asset and tooling ownership
 - **Status**: pending
-- **Files**: `src/domain/data.constant.ts`, `src/pages/contact/**`, `src/core/services/contact-delivery.service.ts`, `src/lang/**`, `public/**`, `docs/profile-evidence.md`, `tools/scripts/**`, `tools/checks/**`, `docs/architecture-s17.md`, `README.md`
+- **Files**: `src/domain/data.constant.ts`, `src/pages/contact/**`, `src/pages/contact/contact-delivery.service.ts`, `src/lang/**`, `public/**`, `new:docs/profile-evidence.md`, `tools/scripts/**`, `new:tools/checks/**`, `docs/architecture-s17.md`, `README.md`
 - **Gate**: type
 - acceptance:
   - "Public GitHub and LinkedIn evidence is represented accurately, concisely and with explicit source dates. — proved by `bun run typecheck:src`."
@@ -229,7 +230,7 @@ The earlier implementation improved test volume and structure, but human review 
 
 ### S9 — Shell-independent fullscreen, global search and interaction isolation
 - **Status**: pending
-- **Files**: `src/shared/ui/fullscreen/**`, `src/shared/ui/header/**`, `src/shared/ui/command-palette/**`, `src/core/platform/shell.facade.ts`, `src/app/page.html`, `src/styles.scss`, `e2e/fullscreen-isolation.spec.ts`
+- **Files**: `src/shared/ui/fullscreen-panel.directive.ts`, `src/core/platform/fullscreen-coordinator.service.ts`, `src/shared/ui/header/**`, `src/shared/ui/command-palette/**`, `src/core/platform/shell.facade.ts`, `src/app/page.html`, `src/styles.scss`, `new:e2e/fullscreen-isolation.spec.ts`
 - **Gate**: e2e
 - acceptance:
   - "Header/footer disappear and page-level controls become inert while fullscreen is active. — proved by `bun run test -- --watch=false`."
@@ -262,7 +263,7 @@ The earlier implementation improved test volume and structure, but human review 
 
 ### S12 — Audit and failure-proof visual acceptance
 - **Status**: pending
-- **Files**: `e2e/visual-truth.spec.ts`, `e2e/search.spec.ts`, `e2e/fullscreen-isolation.spec.ts`, `docs/portfolio-visual-truth.md`, `docs/architecture-s17.md`
+- **Files**: `e2e/visual-truth.spec.ts`, `new:e2e/search.spec.ts`, `new:e2e/fullscreen-isolation.spec.ts`, `docs/portfolio-visual-truth.md`, `docs/architecture-s17.md`
 - **Gate**: e2e
 - acceptance:
   - "The matrix proves header/footer hidden, unrelated elements inert, focus exit visible and zero deformation for every fullscreen owner. — proved by `bunx playwright test`."
