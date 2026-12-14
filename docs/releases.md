@@ -65,6 +65,29 @@ collector of the laboratory, the composition proposal and the release pipeline
 itself. Until then the site is `0.x`, which says exactly what it is: live,
 useful, and still changing shape.
 
+## The credential, and the failure it causes
+
+The publication writes to `CartagoGit/CartagoGit.github.io` with the token
+`PAGES_DEPLOY_TOKEN`. A fine-grained token has to name **the repository of the
+site**, not the repository of the code: a token created for
+`CartagoGit/portfolio` alone cannot publish to the site, and the deployment
+stops with `403 Permission to CartagoGit/CartagoGit.github.io.git denied`.
+
+The release job checks the token against the destination before it builds
+anything, and says which repository is missing.
+
+While the token is being fixed, the publication can be made by hand from a
+release commit:
+
+```console
+bun run build
+cp -a dist/portfolio/browser/. /tmp/pages/
+cd /tmp/pages && git init -q -b gh-pages && git add -A
+git -c user.name=CartagoGit -c user.email=cv2mario@gmail.com commit -q -m "deploy(portfolio): v0.1.0"
+git remote add origin git@github.com:CartagoGit/CartagoGit.github.io.git
+git push --force origin HEAD:refs/heads/gh-pages
+```
+
 ## How a release is cut
 
 ```console

@@ -155,6 +155,15 @@ jobs:
             echo "::error::Missing PAGES_DEPLOY_TOKEN. Create a fine-grained token with Contents: write on CartagoGit/CartagoGit.github.io and add it as a repository Actions secret named PAGES_DEPLOY_TOKEN."
             exit 1
           fi
+          # The token is checked against the destination repository before
+          # anything is built: a token that was created for the repository of
+          # the code and not for the repository of the site is the one failure
+          # this job cannot recover from on its own, and the message says which
+          # repository is missing.
+          if ! git ls-remote "https://x-access-token:${DEPLOY_TOKEN}@github.com/CartagoGit/CartagoGit.github.io.git" >/dev/null 2>&1; then
+            echo "::error::The PAGES_DEPLOY_TOKEN cannot read CartagoGit/CartagoGit.github.io. A fine-grained token needs that repository selected in 'Only select repositories' with Contents: read and write; a token created for CartagoGit/portfolio alone cannot publish to the site."
+            exit 1
+          fi
       - name: Download validated build artifact
         uses: actions/download-artifact@v4
         with:
