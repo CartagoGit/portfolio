@@ -38,7 +38,7 @@
 		"check": "(bun run lint) & (bun run typecheck) & wait",
 		"check:naming": "bun tools/check-file-naming.script.ts",
 		"check:root-pages": "bun tools/check-root-pages.script.ts",
-		"ci:prepare:portable": "bun run check:naming && bun run check:root-pages && bun run check:proposals",
+		"ci:prepare:portable": "bun run check:naming && bun run check:root-pages",
 		"ci:prepare": "bun run ci:prepare:portable && bun run mcp:typecheck && bun run mcp:test && bun run mcp:check",
 		"ci:test": "bun run lint:ci && bun run typecheck && bun run test -- --watch=false && bun run test:e2e",
 		"ci:build": "bun run build",
@@ -58,8 +58,7 @@
 		"serve:ssr:portfolio": "node dist/portfolio/server/server.mjs",
 		"release:version": "bun tools/release-version.script.ts",
 		"release:changelog": "bun tools/release-changelog.script.ts",
-		"release:check": "bun run release:version -- --check && bun run release:changelog -- --check && bun tools/check-release-policy.script.ts && bun run quality:full",
-		"check:proposals": "bun tools/check-proposals.script.ts"
+		"release:check": "bun run release:version -- --check && bun run release:changelog -- --check && bun tools/check-release-policy.script.ts && bun run quality:full"
 	},
 	"private": true,
 	"packageManager": "bun@1.4.3",

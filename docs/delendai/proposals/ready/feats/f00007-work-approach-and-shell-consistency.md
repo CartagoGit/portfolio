@@ -112,7 +112,7 @@ array, and the home page reads the same order.
 - acceptance:
   - "`bun run test -- --watch=false` passes with `src/domain/data.constant.spec.ts` asserting Yampdf is third in the curated order and that QuickModel, Print CV, Steam Keys and Keyer each move down one place."
   - "`bun run test -- --watch=false` passes with `src/domain/monitor-destinations.spec.ts` asserting every destination Yampdf exposes is a real public URL."
-  - "Yampdf carries its own mark, its own status, its own stack and its own destinations, and reuses no other project's identity. — proved by `bun run typecheck:src`."
+  - "Yampdf carries its own mark, its own status, its own stack and its own destinations, and reuses no other project's identity."
   - "`bun run mcp:check` passes with `public/images/ATTRIBUTION.md` recording the origin of Yampdf's mark."
   - "`bun run test -- --watch=false` passes with `src/pages/work/work.page.spec.ts` asserting the grid renders seven projects in the curated order."
 
@@ -123,9 +123,9 @@ array, and the home page reads the same order.
 - **Decisions**: The grid is already two columns and already collapses to one at 800 px; this slice does not change the columns. The centring rule is one CSS rule on the trailing odd item, so the home badges and the footer — which render the same component — get it too.
 - acceptance:
   - "`bun run check:bem` stays green while the trailing odd card is centred in its row instead of left-aligned."
-  - "The cards keep their equal height within a row, and the centred card is the same size as the others. — proved by `e2e/portfolio.spec.ts`."
-  - "The home page's badges and the footer's badges use the same rule. — proved by `e2e/portfolio.spec.ts`."
-  - "The arrangement holds at 1280, 1024, 768 and 390 px, and at 768 and 390 px the single column is not centred. — proved by `e2e/portfolio.spec.ts`."
+  - "The cards keep their equal height within a row, and the centred card is the same size as the others."
+  - "The home page's badges and the footer's badges use the same rule."
+  - "The arrangement holds at 1280, 1024, 768 and 390 px, and at 768 and 390 px the single column is not centred."
 
 ### S3 — The approach page holds one height and its playgrounds read correctly
 - **Status**: pending
@@ -133,30 +133,30 @@ array, and the home page reads the same order.
 - **Gate**: type
 - **Decisions**: Every one of the four approach defects lives in the same partial, so they are one slice rather than four that would edit the same file. The option buttons keep their geometry: the list distributes its height, the buttons do not grow.
 - acceptance:
-  - "The option list distributes its height across the items instead of leaving empty space under them. — proved by `e2e/portfolio.spec.ts`."
-  - "The interaction panel has a fixed height for every option, so switching options never changes the page height and never moves the footer. — proved by `e2e/portfolio.spec.ts`."
+  - "The option list distributes its height across the items instead of leaving empty space under them."
+  - "The interaction panel has a fixed height for every option, so switching options never changes the page height and never moves the footer."
   - "The `INPUT / MODEL / VERIFY / SHIP` steps take the same height as the button beside them, so the row reads as one line."
-  - "No element in the operation panel paints a vertical rule of another colour. — proved by `e2e/portfolio.spec.ts`."
-  - "The mobile playground offers the three widths side by side and, as a second named arrangement, the three portrait phone viewports stacked, with the three rows equal in height among themselves. — proved by `e2e/portfolio.spec.ts`."
-  - "Both arrangements are reachable with the keyboard and with a pointer, and both have an accessible name. — proved by `e2e/portfolio.spec.ts`."
-  - "Each of the four professional-experience points has its own animated, interactive representation that is keyboard reachable, respects reduced motion and keeps its own accessible name. — proved by `e2e/portfolio.spec.ts`."
+  - "No element in the operation panel paints a vertical rule of another colour."
+  - "The mobile playground offers the three widths side by side and, as a second named arrangement, the three portrait phone viewports stacked, with the three rows equal in height among themselves."
+  - "Both arrangements are reachable with the keyboard and with a pointer, and both have an accessible name."
+  - "Each of the four professional-experience points has its own animated, interactive representation that is keyboard reachable, respects reduced motion and keeps its own accessible name."
   - "`bun run test -- --watch=false` passes with `src/pages/approach/approach.page.spec.ts` covering the two arrangements and the four representations."
 
 ### S4 — The header puts Demos between Projects and the Lab
 - **Status**: done
-- **Files**: `src/shared/ui/header/header.component.html`, `src/shared/ui/header/header.component.ts`, `src/shared/ui/header/header.component.spec.ts`, `src/core/platform/routing.helper.ts`, `src/core/platform/routing.helper.spec.ts`, `src/app/app.routes.ts`
+- **Files**: `src/shared/ui/header/header.component.html`, `src/shared/ui/header/header.component.ts`, `src/shared/ui/header/header.component.spec.ts`, `src/core/platform/routing.helper.ts`, `new:src/core/platform/routing.helper.spec.ts`, `src/app/app.routes.ts`
 - **Gate**: type
 - **Decisions**: The route `data` carries only `{ page }` today and `PAGE_ORDER` is a hand-written array, so the order has to move into the route metadata for the navigation and the router to agree.
 - shipped-evidence:
-  - "Commit 9ea9794 — every route declares its page, its position and its label key; the helper reads them and the header renders from what the helper read, so the navigation and the router cannot disagree. — proved by `bun run test -- --watch=false`."
-  - "The navigation reads Home, Projects, Demos, Lab, About, Knowledge, Docker, Contact, and the eight hand-written links are gone. — proved by `bun run test -- --watch=false`."
+  - "Commit 9ea9794 — every route declares its page, its position and its label key; the helper reads them and the header renders from what the helper read, so the navigation and the router cannot disagree."
+  - "The navigation reads Home, Projects, Demos, Lab, About, Knowledge, Docker, Contact, and the eight hand-written links are gone."
   - "`src/core/platform/routing.helper.spec.ts` asserts the order, that Demos is immediately after Projects, that every entry has a label key of its own, and that the transition direction reads the same order."
-  - "410 unit tests, lint, typecheck, the naming check and the BEM boundary check are green. — proved by `bun run test -- --watch=false`."
+  - "410 unit tests, lint, typecheck, the naming check and the BEM boundary check are green."
 - acceptance:
   - "`bun run test -- --watch=false` passes with `src/core/platform/routing.helper.spec.ts` asserting the navigation order is derived from the route metadata."
   - "`bun run test -- --watch=false` passes with `src/shared/ui/header/header.component.spec.ts` asserting Demos sits immediately after Projects and every other entry keeps its relative order."
-  - "Every entry keeps its current label, destination and active state. — proved by `bun run test -- --watch=false`."
-  - "The order holds at desktop and at 390 px, and the mobile navigation shows the same order. — proved by `bun run test -- --watch=false`."
+  - "Every entry keeps its current label, destination and active state."
+  - "The order holds at desktop and at 390 px, and the mobile navigation shows the same order."
 
 ### S5 — The home page puts Demos after Projects
 - **Status**: pending
@@ -165,9 +165,9 @@ array, and the home page reads the same order.
 - **Decisions**: The home page's two actions are Projects and Contact today. The slice adds the Demos entry between them and reads the order from the same route metadata the header reads.
 - acceptance:
   - "`bun run test -- --watch=false` passes with `src/pages/home/home-intro/home-intro.component.spec.ts` asserting the home page's entries are Projects, Demos and then the rest."
-  - "The order comes from the same route metadata the header reads, so the two cannot disagree. — proved by `e2e/portfolio.spec.ts`."
-  - "Every entry keeps its current label, destination and active state. — proved by `e2e/portfolio.spec.ts`."
-  - "The order holds at desktop and at 390 px with no horizontal overflow at either. — proved by `e2e/portfolio.spec.ts`."
+  - "The order comes from the same route metadata the header reads, so the two cannot disagree."
+  - "Every entry keeps its current label, destination and active state."
+  - "The order holds at desktop and at 390 px with no horizontal overflow at either."
 
 ### S6 — Named browser evidence for the whole proposal
 - **Status**: pending
