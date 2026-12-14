@@ -8,9 +8,23 @@ Since `v0.1.0`.
 
 ### Delivered proposals
 
-- `a00002` — Portfolio technical audit, runtime ownership and token-efficient intelligence (`f55f3b2`)
+- `a00002` — Portfolio technical audit, runtime ownership and token-efficient intelligence (`70a6795`)
+- `f00005` — Demos: the technology lab first, visible loading, honest tiles and one uniform tab language (`70a6795`)
+- `f00006` — Showcase and games: real interaction, a header HUD and two arcade rendering fixes (`70a6795`)
+- `f00009` — The library laboratory: eight tiles that really show what each library is for (`70a6795`)
+- `f00010` — The laboratory frees what it mounts: a collector per tab (`70a6795`)
+- `i-63fbc503` — Release pipeline: one version, a written changelog and a publication that runs itself (`4e83387`)
 
 ### Changes
+
+#### docs
+
+- `4e83387` the record says what was delivered, and the numbers are true
+
+#### feat
+
+- `70a6795` the record of what was delivered can be checked (f00010, f00005, f00006, f00009)
+- `c49a744` the console names the build that is running
 
 #### fix
 

@@ -60,9 +60,18 @@ function readProposals(): IProposal[] {
 	return proposals.sort((left, right) => left.id.localeCompare(right.id));
 }
 
-/** The tag the range starts from, or the release branch when nothing is tagged. */
-function previousTag(): string | null {
-	const tags = git('tag', '--sort=-v:refname', '--list', 'v*').split('\n').filter(Boolean);
+/**
+ * The tag the range starts from, or the release branch when nothing is tagged.
+ *
+ * The tag of the version being written is not the start of the range: it is
+ * the end of it. A changelog for v0.1.1 that says "since v0.1.1" describes
+ * nothing, so the tag of the current version is skipped.
+ */
+function previousTag(version: string): string | null {
+	const tags = git('tag', '--sort=-v:refname', '--list', 'v*')
+		.split('\n')
+		.filter(Boolean)
+		.filter((tag) => tag !== `v${version}`);
 	if (tags[0]) return tags[0];
 	/*
 	 * The first release has no tag behind it, and listing the whole history
@@ -153,7 +162,7 @@ function render(release: {
 }
 
 const version = readVersion();
-const from = previousTag();
+const from = previousTag(version);
 const proposals = readProposals();
 const changes = readChanges(from);
 
