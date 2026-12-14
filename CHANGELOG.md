@@ -2,9 +2,9 @@
 
 This file is written by `bun tools/release-changelog.script.ts`; edit nothing here by hand.
 
-## 0.2.0 — 2026-12-14
+## 0.2.1 — 2026-12-14
 
-Since `v0.1.2`.
+Since `v0.2.0`.
 
 ### Delivered proposals
 
@@ -17,11 +17,6 @@ Since `v0.1.2`.
 
 ### Changes
 
-#### docs
+#### fix
 
-- `d83458b` the home page offers Demos between Projects and Contact
-- `f0c6005` the record says what was done, and what was not
-
-#### feat
-
-- `c29a373` the home page offers Demos between Projects and Contact
+- `1545a66` the version does not move the footer
