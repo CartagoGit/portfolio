@@ -970,9 +970,14 @@ app-hero-monitor {
 			transform: translateX(-50%);
 			backdrop-filter: blur(14px);
 
+			/*
+			 * The two lines of text have their own rows: the origin is
+			 * the third and the hint the fourth. They used to share the
+			 * second row with the textures, so both were painted over the
+			 * buttons and neither could be read.
+			 */
 			p {
 				grid-column: 1;
-				grid-row: 2;
 				margin: 0;
 				color: var(--muted);
 				font: 500 0.62rem tokens.$font-mono, monospace;

@@ -218,6 +218,74 @@ test('visual truth: all 34 globe presets render in every device class', async ({
 	}
 });
 
+test('visual truth: the globe and the bottom panel keep out of each other', async ({ page }) => {
+	test.setTimeout(240_000);
+	/*
+	 * The globe and the bottom panel are two fixed boxes in two coordinate
+	 * systems, so nothing but a declared band keeps them from meeting. The
+	 * panel's own rows have to hold as well: the origin and the hint were
+	 * painted over the texture buttons, and the textures could not be read.
+	 */
+	for (const viewport of [
+		{ name: 'desktop', width: 1280, height: 900 },
+		{ name: 'laptop', width: 1366, height: 768 },
+		{ name: 'short', width: 1280, height: 600 },
+		{ name: 'tablet', width: 800, height: 600 },
+		{ name: 'phone', width: 390, height: 844 },
+	] as const) {
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		await openRoute(page);
+		await page.locator('.hero-monitor__fullscreen').click();
+		await expect(page.locator('app-hero-monitor')).toHaveClass(/app-hero-monitor--fullscreen/);
+		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+		await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+		await page.waitForTimeout(600);
+
+		const layout = await page.evaluate(() => {
+			const box = (selector: string): DOMRect | null => {
+				const element = document.querySelector(selector);
+				return element ? element.getBoundingClientRect() : null;
+			};
+			const overlap = (a: DOMRect | null, b: DOMRect | null): number => {
+				if (!a || !b) return 0;
+				return Math.max(
+					0,
+					Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+				);
+			};
+			const panel = document.querySelector(
+				'.hero-monitor__earth-controls'
+			) as HTMLElement;
+			return {
+				globeOverPanel: overlap(
+					box('.hero-monitor__orb--one'),
+					box('.hero-monitor__earth-controls')
+				),
+				originOverTextures: overlap(
+					box('.hero-monitor__earth-origin'),
+					box('.hero-monitor__earth-textures')
+				),
+				hintOverTextures: overlap(
+					box('.hero-monitor__earth-drag-hint'),
+					box('.hero-monitor__earth-textures')
+				),
+				originOverHint: overlap(
+					box('.hero-monitor__earth-origin'),
+					box('.hero-monitor__earth-drag-hint')
+				),
+				panelClipped: panel.scrollHeight > panel.clientHeight + 1,
+			};
+		});
+
+		expect(layout.globeOverPanel, `${viewport.name}: the globe clears the panel`).toBe(0);
+		expect(layout.originOverTextures, `${viewport.name}: the origin clears the textures`).toBe(0);
+		expect(layout.hintOverTextures, `${viewport.name}: the hint clears the textures`).toBe(0);
+		expect(layout.originOverHint, `${viewport.name}: the origin clears the hint`).toBe(0);
+		expect(layout.panelClipped, `${viewport.name}: the panel shows all of itself`).toBe(false);
+		await captureVisual(page, `panel-${viewport.name}`);
+	}
+});
+
 test('visual truth: interactive product surfaces keep an explicit fullscreen exit path', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await openRoute(page);

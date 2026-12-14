@@ -45,6 +45,15 @@ app-hero-monitor {
 
 	.hero-monitor {
 		@extend %accessibility-monitor-block !optional;
+		/*
+		 * The band the bottom panel owns.
+		 *
+		 * The globe and the panel are two fixed boxes in two coordinate
+		 * systems, so nothing but a declared band keeps them from meeting.
+		 * The band is the height the panel can reach, and the globe is
+		 * centred and sized in the space that is left above it.
+		 */
+		--earth-panel-band: 18rem;
 		/* Geometry remains responsive before the later human-review refinements override it. */
 		@media (max-width: 900px) {
 			padding-top: 3rem;
@@ -449,22 +458,22 @@ app-hero-monitor {
 		&__orb--one%accessibility-orb-front-state {
 			position: fixed !important;
 			z-index: 1001 !important;
-			top: 43% !important;
+			top: calc((100dvh - var(--earth-panel-band)) / 2) !important;
 			left: 50% !important;
-			width: min(60vmin, 620px) !important;
-			height: min(60vmin, 620px) !important;
+			width: min(60vmin, 620px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+			height: min(60vmin, 620px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
 			overflow: visible !important;
 
 			@media (max-width: 900px) {
-				top: 41% !important;
-				width: min(84vw, 470px) !important;
-				height: min(84vw, 470px) !important;
+				top: calc((100dvh - var(--earth-panel-band)) / 2) !important;
+				width: min(84vw, 470px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+				height: min(84vw, 470px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
 			}
 
 			@media (max-width: 540px) {
-				top: 34% !important;
-				width: min(76vw, 390px) !important;
-				height: min(76vw, 390px) !important;
+				top: calc((100dvh - var(--earth-panel-band)) / 2) !important;
+				width: min(76vw, 390px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+				height: min(76vw, 390px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
 			}
 		}
 
@@ -476,7 +485,7 @@ app-hero-monitor {
 			bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
 			left: 50% !important;
 			width: min(840px, calc(100vw - 1.5rem)) !important;
-			max-height: calc(48dvh - 1rem);
+			max-height: min(calc(48dvh - 1rem), var(--earth-panel-band));
 			grid-template-columns: minmax(0, 1fr) auto !important;
 			grid-template-rows: auto auto auto auto !important;
 			gap: 0.4rem 0.65rem;
@@ -575,16 +584,18 @@ app-hero-monitor {
 				hyphens: none;
 			}
 
-			@media (max-width: 900px) {
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-			}
-
 			@media (min-width: 541px) {
 				grid-column: 1 !important;
 				grid-row: 1 !important;
 			}
 
-			@media (max-width: 540px) {
+			/*
+			 * Below a tablet the six categories do not fit side by side, and
+			 * two columns turned them into three rows: the panel grew past
+			 * half the screen and the textures fell out of it. They travel
+			 * in one row instead, the way a phone already shows them.
+			 */
+			@media (max-width: 900px) {
 				display: grid !important;
 				height: 46px !important;
 				max-height: 46px;
