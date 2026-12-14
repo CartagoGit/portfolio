@@ -149,7 +149,15 @@ for (const path of listProposals(PROPOSALS)) {
 		 * visible.
 		 */
 		if (sliceStatus === 'done' || sliceStatus === 'review') {
-			for (const raw of [...slice.matchAll(/`([^`]+)`/g)]
+			/*
+			 * Only the list of files of the slice is read, and not every
+			 * path the prose mentions: a decision that explains why a
+			 * file was not created names that file, and it is not a
+			 * file the slice edited.
+			 */
+			const filesLine =
+				/^- \*\*Files\*\*: (.+)$/m.exec(slice)?.[1] ?? '';
+			for (const raw of [...filesLine.matchAll(/`([^`]+)`/g)]
 				.map((match) => match[1] ?? '')
 				.filter(
 					(path) =>

@@ -104,17 +104,26 @@ array, and the home page reads the same order.
 
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
-### S1 — Yampdf joins the projects in third position
-- **Status**: pending
-- **Files**: `src/domain/data.constant.ts`, `src/domain/types.interface.ts`, `src/domain/monitor-destinations.helper.ts`, `new:src/domain/data.constant.spec.ts`, `src/domain/monitor-destinations.spec.ts`, `src/pages/work/work.page.ts`, `src/pages/work/work.page.html`, `src/pages/work/work.page.spec.ts`, `src/pages/home/profile-links/profile-links.component.ts`, `src/lang/**`, `public/icons/projects/**`, `public/images/ATTRIBUTION.md`
+### S1 — Yampdf joins the projects and DelendAI is commented out
+- **Status**: done
+- **Files**: `src/domain/data.constant.ts`, `src/domain/types.interface.ts`, `src/domain/monitor-destinations.helper.ts`, `src/domain/monitor-destinations.spec.ts`, `src/pages/work/work.page.ts`, `src/pages/work/work.page.html`, `src/pages/work/work.page.spec.ts`, `src/pages/home/profile-links/profile-links.component.ts`, `src/lang/**`, `public/icons/projects/**`, `public/images/ATTRIBUTION.md`
 - **Gate**: type
 - **Decisions**: The ordering already comes from one source — `CURATED_PROJECT_ORDER` sorts both the public links and the hero panels through `projectPriority` — so this slice adds an entry and a destination record, and does not introduce a second ordering. `public/images/projects/` does not exist and is not created: Yampdf's mark is an icon under `public/icons/projects/`.
+
+  The slice was planned as "Yampdf joins the projects in third position", and it was shipped as "Yampdf joins the projects and DelendAI is commented out", because DelendAI's repository is unreachable and its entry had to go. Yampdf is therefore first, the grid renders six projects, and the test of the curated order lives in `src/domain/monitor-destinations.spec.ts` — the file that exists — rather than in a `src/domain/data.constant.spec.ts` that was never created.
+
+  Every DelendAI entry is commented out behind a `DELENDAI-BLOCKED` marker, and the marker says how to bring it back: uncomment the blocks and the order below the marker is the one to restore, with DelendAI first and Yampdf second.
+- shipped-evidence:
+  - "The commit `2dfa5f8` is the one that shipped it: Yampdf is first in `CURATED_PROJECT_ORDER`, DelendAI is commented out behind `DELENDAI-BLOCKED`, and YamPdf carries its own mark, status, stack and destinations — proved by `bun run typecheck:src`."
+  - "`src/domain/monitor-destinations.spec.ts` asserts the curated order and that every destination is a real public URL — proved by `bun run test -- --watch=false`."
+  - "`public/images/ATTRIBUTION.md` records the origin of Yampdf's mark — proved by `bun run mcp:check`."
+  - "`src/pages/work/work.page.spec.ts` asserts the grid renders six projects in the curated order — proved by `bun run test -- --watch=false`."
 - acceptance:
-  - "`bun run test -- --watch=false` passes with `src/domain/data.constant.spec.ts` asserting Yampdf is third in the curated order and that QuickModel, Print CV, Steam Keys and Keyer each move down one place."
-  - "`bun run test -- --watch=false` passes with `src/domain/monitor-destinations.spec.ts` asserting every destination Yampdf exposes is a real public URL."
+  - "The curated order names Yampdf first, and the six projects the grid renders are in that order — proved by `bun run test -- --watch=false`."
+  - "Every destination Yampdf exposes is a real public URL — proved by `bun run test -- --watch=false`."
   - "Yampdf carries its own mark, its own status, its own stack and its own destinations, and reuses no other project's identity. — proved by `bun run typecheck:src`."
-  - "`bun run mcp:check` passes with `public/images/ATTRIBUTION.md` recording the origin of Yampdf's mark."
-  - "`bun run test -- --watch=false` passes with `src/pages/work/work.page.spec.ts` asserting the grid renders seven projects in the curated order."
+  - "`public/images/ATTRIBUTION.md` records the origin of Yampdf's mark — proved by `bun run mcp:check`."
+  - "The grid renders the six projects in the curated order, and DelendAI is not among them — proved by `bun run test -- --watch=false`."
 
 ### S2 — The odd last card is centred
 - **Status**: pending

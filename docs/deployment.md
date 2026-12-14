@@ -1,15 +1,41 @@
 # Portfolio deployment
 
-## Pipeline order
+## Two workflows, two jobs
 
-The workflow in `.github/workflows/portfolio-pages.yml` has four dependent jobs:
+There are two workflows, and only one of them publishes.
 
-1. `preparation` — locked Bun install, filename convention, root pages, DelendAI configuration/content and local plugin contract.
-2. `tests` — strict lint, app/E2E TypeScript, Angular unit/integration tests and Playwright browser regressions.
-3. `build` — production browser + SSR output and a named artifact containing `dist/portfolio`.
-4. `deploy` — publishes only `dist/portfolio/browser` to `CartagoGit/CartagoGit.github.io` after every previous job passes.
+`.github/workflows/portfolio-pages.yml` **gates every commit** and publishes
+nothing: `preparation` → `tests` → `build`. It runs on every pull request and
+every push to `develop` or `main`, and it stops at the build.
 
-Pull requests run through `build` but never deploy. Pushes to `develop` or `main`, and manual dispatches, can reach `deploy`.
+`.github/workflows/portfolio-release.yml` **publishes a release**: `preparation`
+→ `tests` → `build` → `deploy`. It runs when a tag `v*.*.*` is pushed, and the
+`deploy` job publishes only `dist/portfolio/browser` to the `gh-pages` branch of
+`CartagoGit/CartagoGit.github.io`.
+
+The reason for two is that a site which changes without a version cannot say
+what is live. The gates run on every commit and the publication happens on a
+tag, so what a visitor is looking at always has a name.
+
+## How a release is cut
+
+```console
+bun run release:version -- --bump patch
+bun run release:changelog
+bun run release:check
+git commit -am "release: v0.1.1"
+git tag v0.1.1
+git push origin develop --follow-tags
+```
+
+`release:check` runs the version check, the changelog check, the release policy
+and the whole quality gate, and it stops before any tag exists when one of them
+does not pass. The artefacts it produces are the browser tree and the server
+tree in `dist/portfolio`, and the URL it publishes to is
+`https://cartagogit.github.io/`.
+
+The rules that say what a patch, a minor and a major are live in
+[`docs/releases.md`](releases.md).
 
 The preparation job installs the stable DelendAI release to run the plugin contract gates. When that install fails — the repository is currently unreachable — the job names the gates it skipped in the log and runs the portable ones, so the pipeline can still publish. The skipped gates return the moment the forge is installable again.
 
@@ -55,7 +81,11 @@ In `CartagoGit/CartagoGit.github.io`, *Settings → Pages → Build and deployme
 
 ## When it publishes
 
-On every push to `develop` and to `main`, and on a manual dispatch. The release proposal `i-63fbc503` turns that into a tag, so that what is live can always be named.
+On a tag, and on nothing else. A push to `develop` or `main` passes the gates
+and stops there; the tag is what publishes.
+
+A release can also be dispatched by hand from the Actions tab, with the tag it
+publishes as the input.
 
 ## Failure policy
 

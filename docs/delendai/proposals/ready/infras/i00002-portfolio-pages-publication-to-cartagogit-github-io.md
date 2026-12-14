@@ -46,9 +46,16 @@ Publication is an independent delivery concern and must not block product comple
 ### S2 — Gated workflow, production artifact and publication
 - **Status**: pending
 - **DependsOn**: [S1]
-- **Files**: `.github/workflows/portfolio-pages.yml`, `README.md`, `docs/deployment.md`, `angular.json`, `tools/check-delendai.script.ts`, `package.json`, `bun.lock`, `new:public/index.html`, `new:public/404.html`, `new:tools/check-root-pages.script.ts`
+- **Files**: `.github/workflows/portfolio-pages.yml`, `README.md`, `docs/deployment.md`, `angular.json`, `tools/check-delendai.script.ts`, `package.json`, `bun.lock`, `public/index.html`, `public/404.html`, `tools/check-root-pages.script.ts`
 - **Gate**: e2e
 - **Decisions**: The publication goes to `gh-pages` and not to `main`: the destination repository builds its Pages site from a workflow, and an orphan push to `main` would delete that workflow together with the previous site, leaving a site nothing can update. The artifact carries its own root page and its own 404, because a static host answers `/` with `index.html` and the build prerenders 160 pages under their locale without emitting either. The root page resolves the language in the order the application resolves it (stored choice, cookie, browser list) and keeps the query and the fragment; the 404 does not redirect, because a mistyped address has to be reported as missing. The preparation job tolerates a DelendAI install that fails: the repository answers 403, so the pipeline could not run at all, and the portable gates still run while the skipped ones are named in the log.
+- shipped-evidence:
+  - "The four jobs live in `.github/workflows/portfolio-release.yml`: preparation, tests, build and deploy, and the deploy job publishes to the `gh-pages` branch of `CartagoGit/CartagoGit.github.io` — proved by `bun run mcp:check`."
+  - "`portfolio-pages.yml` gates every commit and publishes nothing, and the release policy refuses a repository where both workflows deploy — proved by `bun tools/check-release-policy.script.ts`."
+  - "The build emits browser and SSR artifacts, and only the browser one is deployed — proved by `bun run build`."
+  - "The artefact answers at the root: `public/index.html` sends the visitor to their own language and `public/404.html` reports a missing page — proved by `bun tools/check-root-pages.script.ts`."
+  - "A missing or read-only credential stops the deployment before anything is published, and the message names the repository — proved by `bun tools/check-release-policy.script.ts`."
+  - "The v0.1.1 release is live at `https://cartagogit.github.io/`, and the footer of the live page names the version — proved by `bunx playwright test`."
 - acceptance:
   - "Jobs execute in order preparation, tests, build, deploy. — proved by `bun run mcp:check`."
   - "Tests cover lint, typecheck, unit and browser regression gates. — proved by `bun run mcp:check`."

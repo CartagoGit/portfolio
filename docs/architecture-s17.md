@@ -7,7 +7,7 @@
 | Route composition | `DemosPageComponent`, `ContactPageComponent`, `LabPageComponent`, `WorkPageComponent` | Routes compose focused pieces and localized data; page classes do not own multiple game/form/playground state machines. |
 | Hero orchestration | `HeroMonitorComponent` | Preview selection, monitor expansion, depth transitions and console state. |
 | Chart/destination metadata | `hero-monitor.catalog.ts` | Pure labels, icon paths and effect registries; directly tested. |
-| Globe metadata | `earth-texture.catalog.ts` | 30 typed presets, categories, locale labels and origin labels; directly tested. |
+| Globe metadata | `earth-texture.catalog.ts` | 34 typed presets, categories, locale labels and origin labels; directly tested. |
 | Globe controls | `EarthGlobeControlsComponent` | Category tabs, texture buttons, ARIA state and close emission. Parent owns only the selected values. |
 | Globe rendering | `EarthGlobeComponent` + `EarthRenderer` | The component owns input, RAF, texture LRU and route teardown; the renderer owns WebGL upload, shader compilation, context listeners and idempotent GPU release. |
 | Runtime teardown | `HeroMonitorFacade` + fullscreen coordinator owners | Queued panel/effect timers and frames are cancelled and cleared; destroyed facades reject late scheduling. Named WEBGL-01 evidence proves repeated route entry owns one canvas and no stale node. |

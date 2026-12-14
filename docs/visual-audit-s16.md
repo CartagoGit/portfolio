@@ -13,7 +13,7 @@ The executable matrix lives in `e2e/visual-truth.spec.ts` and covers all eight r
 - The monitor offers 14 chart variants in two rows and a controlled destination rail.
 - Globe controls mount through `EarthGlobeControlsComponent`; desktop and mobile both report zero overflow for the control panel itself.
 - At 390×844 the control panel is 240 px high, arranged as category rail, texture rail, origin, hint and full-width close action. Both rails scroll independently and do not overlap copy.
-- All 30 presets load, retain the selected style and report WebGL error `0`; failed network requests: 0.
+- All 34 presets load, retain the selected style and report WebGL error `0`; failed network requests: 0.
 - Saturn renders the planet and rings inside the same shader/quaternion path. The CSS ring pseudo-elements are disabled.
 - Every newly generated map is 4096×2048 and reproducible through `tools/generators/generate-globe-assets.py`.
 

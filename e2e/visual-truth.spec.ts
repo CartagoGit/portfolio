@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { EARTH_TEXTURE_CATEGORIES, EARTH_TEXTURE_OPTIONS, earthCategoryLabel, earthTextureLabel } from '../src/pages/home/hero-monitor/earth-texture.catalog';
+import { PORTFOLIO_VERSION } from '../src/core/platform/version.constant';
 
 const ROUTES = ['', 'work', 'lab', 'approach', 'knowledge', 'docker', 'demos', 'contact'] as const;
 const VIEWPORTS = [
@@ -512,4 +513,29 @@ test('visual truth: coarse touch input remains direct at 320px', async ({ browse
 	} finally {
 		await context.close();
 	}
+});
+
+test('visual truth: the live page names the version it was built from', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page);
+
+	/*
+	 * The version of the page is the version of the repository, and the
+	 * footer says so. A visitor who finds a defect has to be able to name the
+	 * build they are looking at, and a maintainer has to be able to tell two
+	 * visits apart.
+	 */
+	const version = await page
+		.locator('.footer__version')
+		.getAttribute('data-version');
+	expect(version, 'the footer names the version').toBeTruthy();
+	expect(version).toBe(PORTFOLIO_VERSION);
+
+	// And the page carries it in its own metadata, so a crawler sees it too.
+	const meta = await page
+		.locator('meta[name="portfolio-version"]')
+		.getAttribute('content');
+	expect(meta, 'the page carries the version').toBe(PORTFOLIO_VERSION);
 });

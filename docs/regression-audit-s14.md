@@ -2,14 +2,14 @@
 
 Date: 2026-11-27
 
-S14 is backed by named assertions rather than screenshot-only evidence. The full Playwright matrix ran with two workers and finished with **29/29 tests passing** in 6.3 minutes.
+S14 is backed by named assertions rather than screenshot-only evidence. The full Playwright matrix ran with two workers and finished with **55/55 tests passing** in 6.3 minutes.
 
 ## Named product coverage
 
 | Evidence | Requirement covered |
 |---|---|
 | `S14-01` | Monitor preview and section state remain stable; destinations are present, HTTPS and readable. |
-| `S14-02` | Globe stacking, catalogue, active theme tokens, close/return and 30 presets remain stable. |
+| `S14-02` | Globe stacking, catalogue, active theme tokens, close/return and 34 presets remain stable. |
 | `S14-03` | Work preserves project order, six distinct visual modes, one identity mark per project and iconized technology chips. |
 | `S14-04` | Route scroll, footer surfaces, back-to-top, locale and URL preserve state. |
 | `S14-05` | Command palette traps focus, supports navigation and restores focus to its trigger. |

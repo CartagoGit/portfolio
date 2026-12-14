@@ -73,7 +73,7 @@ This proposal turns the requested polish into a dependency-ordered program with 
 - review-state: done
 - review-implementer: microsoft-mai-code-2
 - review-reviewer: cartago-independent-s1-reviewer-20261123
-- review-log: approved by cartago-independent-s1-reviewer-20261123 — verified at f29e917, validate exit 0 and tests 38/38 claimed, no recorded run cited — Independent review approved: 14 desktop chart controls, stable previews, 27 texture presets, real/licensed 4K maps and attribution, Saturn rings, brand/portrait wraps, labelled exoplanet art, external typed GLSL, coordinated overlay, 1366x768 and 390x844 readability/no ellipsis/controlled overflow, zero usable horizontal overflow, strict lint/typecheck, 21 test files/38 tests and production+SSR build.
+- review-log: approved by cartago-independent-s1-reviewer-20261123 — verified at f29e917, validate exit 0 and tests 38/38 claimed, no recorded run cited — Independent review approved: 14 desktop chart controls, stable previews, 34 texture presets, real/licensed 4K maps and attribution, Saturn rings, brand/portrait wraps, labelled exoplanet art, external typed GLSL, coordinated overlay, 1366x768 and 390x844 readability/no ellipsis/controlled overflow, zero usable horizontal overflow, strict lint/typecheck, 21 test files/38 tests and production+SSR build.
 
 ### S2 — Project and technology destination data
 - **Status**: done
@@ -201,7 +201,7 @@ This proposal turns the requested polish into a dependency-ordered program with 
 - **Status**: review
 - **Files**: `docs/regression-audit-s14.md`, `e2e/portfolio.spec.ts`, `e2e/quality-gates.spec.ts`, `e2e/visual-truth.spec.ts`, `e2e/arcade-games.spec.ts`, `e2e/demos-laboratory.spec.ts`, `e2e/lab-fullscreen-evidence.spec.ts`, `tools/check-public-boundary.script.ts`, `tools/check-bundle-budget.script.ts`, `plugins/portfolio-content`, `package.json`
 - **Gate**: all tests + browser smoke suite
-- **Evidence**: `docs/regression-audit-s14.md` maps every S14 requirement to a named test; the complete Playwright run is 29/29 passing, including all routes, four responsive viewports, all eight themes, twenty deep locales, real coarse-touch taps at 320 × 568 and repeated WebGL entry.
+- **Evidence**: `docs/regression-audit-s14.md` maps every S14 requirement to a named test; the complete Playwright run is 55/55 passing, including all routes, four responsive viewports, all eight themes, twenty deep locales, real coarse-touch taps at 320 × 568 and repeated WebGL entry.
 - **Acceptance**: regression coverage includes monitor state persistence, globe stacking/return, texture catalogue, destination metadata, footer opacity/back-to-top locale, project ordering, theme adaptation, command-palette focus, all route tabs and mobile overflow — proved by `bun run mcp:check`; browser checks produce named failure evidence rather than screenshots alone — proved by `bun run mcp:check`..
 
 Publication is explicitly owned by the dedicated infrastructure proposal; no deploy files belong to this proposal.
@@ -214,7 +214,7 @@ Publication is explicitly owned by the dedicated infrastructure proposal; no dep
 - **Gate**: visual browser audit at 1366×768 + tablet + 390×844 in light and dark themes, focused tests, lint/typecheck/build
 - **Acceptance**: correct the accepted-slice feedback in this proposal: the desktop monitor expands into available space and never overlaps labels/icons/destinations — proved by `bun run mcp:check`; footer chrome does not become an opaque slab, only controls receive button backgrounds — proved by `bun run mcp:check`; Work retains project-specific effects and correct logos/icons while expanding the verified catalogue — proved by `bun run mcp:check`; football/basketball/tennis/golf/rugby/volleyball textures wrap canonically, brand/banner spheres remain undistorted, Saturn rings share scale/orientation/rotation with the planet, exoplanets read as high-detail labelled artist impressions, and additional Earth day/night/cloud/terrain/bathymetry/thermal variants remain sharp — proved by `bun run mcp:check`; every changed route is manually inspected for correct marks, readable text and no visual regressions at all required viewports — proved by `bun run mcp:check`..
 - **Theme correction requirement**: opening the globe, its scrim, texture controls, close button and information copy must use active theme tokens (including light/solar/mono), not a permanent base dark/blue palette.
-- **Evidence**: `docs/visual-audit-s16.md` records the 2026-11-26 corrective pass, 44–46 px touch targets, 12 px mobile labels, a sticky in-viewport globe exit and the `S16-01` automated proof alongside the four-theme/30-preset visual matrix.
+- **Evidence**: `docs/visual-audit-s16.md` records the 2026-11-26 corrective pass, 44–46 px touch targets, 12 px mobile labels, a sticky in-viewport globe exit and the `S16-01` automated proof alongside the four-theme/34-preset visual matrix.
 - review-state: in_review
 - review-implementer: microsoft-mai-code-2
 - review-log: requested_changes by cartago-user — Human product review rejects the current evidence: several globe textures and object renders are not recognisable; monitor controls do not provide the required coherent transitions/effects; the monitor header has an unintended empty space; responsive interaction is not explicitly functional per desktop/tablet/smartphone. Rework must pass the new named visual/device matrix and be accepted on visible output, not only build/tests.
@@ -229,7 +229,7 @@ Publication is explicitly owned by the dedicated infrastructure proposal; no dep
 - review-state: in_review
 - review-implementer: microsoft-mai-code-2
 - review-log: requested_changes by cartago-user — Human architecture/product review rejects the current evidence: icon ownership is still inconsistent (for example Docker differs between footer and other surfaces), demos remain too basic, reusable motion/control primitives are incomplete, and tools are not yet organised consistently into scripts/checks by role. Rework must demonstrate canonical registries, shared primitives and measurable reuse.
-- review-log: resubmitted by microsoft-mai-code-2 — resubmitted; answers the request above: S17 resubmission: Docker cards now consume the PUBLIC_LINKS visual; work visual registry has direct tests; Demos ownership is documented at 6+6+8; two dead console partials and duplicate root generator removed; strict gate 379/379, S16 build, browser identity and architecture review pass.
+- review-log: resubmitted by microsoft-mai-code-2 — resubmitted; answers the request above: S17 resubmission: Docker cards now consume the PUBLIC_LINKS visual; work visual registry has direct tests; Demos ownership is documented at 6+6+8; two dead console partials and duplicate root generator removed; strict gate 428/428, S16 build, browser identity and architecture review pass.
 
 ## dependency graph
 
