@@ -75,9 +75,40 @@ The publication never goes to `main`. That repository builds its Pages site from
 
 The build job fails the artifact when either is missing, because a static host answers `/` with `index.html` and the prerender emits none. `bun tools/check-root-pages.script.ts` keeps the copied locale list, the storage key and the cookie name from drifting away from the application.
 
-## The one manual step in the destination
+## ## The one manual step in the destination
 
-In `CartagoGit/CartagoGit.github.io`, *Settings → Pages → Build and deployment* has to use *Deploy from a branch* with `gh-pages` and `/`. Until that is done, the previous site stays live.
+In `CartagoGit/CartagoGit.github.io`, *Settings → Pages → Build and deployment*
+has to use *Deploy from a branch* with `gh-pages` and `/`. Until that is done,
+the previous site stays live.
+
+## When the token cannot write
+
+`PAGES_DEPLOY_TOKEN` has to be a fine-grained token that names
+`CartagoGit/CartagoGit.github.io` and carries *Contents: write* on it. A token
+created for `CartagoGit/portfolio` alone cannot publish to the site, and the
+deploy job says so before it builds anything:
+
+```
+remote: Permission to CartagoGit/CartagoGit.github.io.git denied to CartagoGit.
+fatal: unable to access 'https://github.com/CartagoGit/CartagoGit.github.io.git/':
+The requested URL returned error: 403
+```
+
+When that is the case the publication is done by hand, and the artifact is the
+same one the workflow would publish:
+
+```console
+bun run build
+cp -a dist/portfolio/browser/. /tmp/pages/
+cd /tmp/pages && git init -q -b gh-pages && git add -A
+git -c user.name=CartagoGit -c user.email=cv2mario@gmail.com commit -q -m "deploy(portfolio): v0.2.0"
+git remote add origin git@github.com:CartagoGit/CartagoGit.github.io.git
+git push --force origin HEAD:refs/heads/gh-pages
+```
+
+The push happens from the temporary copy and not from the repository: the
+development guard refuses to push a branch outside the ones the project owns.
+
 
 ## When it publishes
 

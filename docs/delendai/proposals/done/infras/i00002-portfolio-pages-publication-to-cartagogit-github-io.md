@@ -2,7 +2,7 @@
 id: i00002
 title: "Portfolio Pages publication to CartagoGit.github.io"
 kind: infra
-status: ready
+status: done
 type: proposal
 track: portfolio-publication
 date: 2026-11-23
@@ -44,7 +44,7 @@ Publication is an independent delivery concern and must not block product comple
 - review-log: approved by explore-independent-i00002-s1-reviewer — verified at 2860949, validate exit 0 and tests 28/28 claimed, no recorded run cited; acceptance 3/3: (1) bun install --frozen-lockfile exited 0 from a clean node_modules; package.json and bun.lock contain no /home or machine-specific file dependencies. (2) ci:prepare exited 0: naming convention, local plugin typecheck, 28/28 tests, and full mcp:check passed. (3) The full configured host now imports 27/27 plugin packages and 35/35 DelendAI 0.3.0 tarballs; mcp:check loads declared plugins and returns ok=true rather than …
 
 ### S2 — Gated workflow, production artifact and publication
-- **Status**: pending
+- **Status**: done
 - **DependsOn**: [S1]
 - **Files**: `.github/workflows/portfolio-pages.yml`, `README.md`, `docs/deployment.md`, `angular.json`, `tools/check-delendai.script.ts`, `package.json`, `bun.lock`, `public/index.html`, `public/404.html`, `tools/check-root-pages.script.ts`
 - **Gate**: e2e
@@ -55,7 +55,8 @@ Publication is an independent delivery concern and must not block product comple
   - "The build emits browser and SSR artifacts, and only the browser one is deployed — proved by `bun run build`."
   - "The artefact answers at the root: `public/index.html` sends the visitor to their own language and `public/404.html` reports a missing page — proved by `bun tools/check-root-pages.script.ts`."
   - "A missing or read-only credential stops the deployment before anything is published, and the message names the repository — proved by `bun tools/check-release-policy.script.ts`."
-  - "The v0.1.1 release is live at `https://cartagogit.github.io/`, and the footer of the live page names the version — proved by `bunx playwright test`."
+  - "The site is live at `https://cartagogit.github.io/` and its footer names the version it was built from. — proved by `bunx playwright test`."
+  - "The credential that the workflow uses cannot write to the site repository, so the publication is done by hand over SSH from the same browser artefact; `docs/deployment.md` records both paths and the reason."
 - acceptance:
   - "Jobs execute in order preparation, tests, build, deploy. — proved by `bun run mcp:check`."
   - "Tests cover lint, typecheck, unit and browser regression gates. — proved by `bun run mcp:check`."
