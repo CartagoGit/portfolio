@@ -172,7 +172,7 @@ test('visual truth: all themes keep monitor and globe controls in the active tok
 			const figuresTab = themePage.getByRole('tab', { name: earthCategoryLabel('es', 'figures'), exact: true });
 			await figuresTab.click();
 			await expect(figuresTab).toHaveAttribute('aria-selected', 'true');
-			await expect(themePage.getByRole('button', { name: 'Mando 3D', exact: true })).toHaveCount(1);
+			await expect(themePage.getByRole('button', { name: 'Mando', exact: true })).toHaveCount(1);
 			for (const option of EARTH_TEXTURE_OPTIONS.filter(({ id }) => id.startsWith('model-'))) {
 				await themePage.getByRole('button', { name: earthTextureLabel('es', option.id), exact: true }).click();
 				await expect(themePage.locator('app-earth-globe')).toHaveAttribute('data-texture-style', option.id);
@@ -543,7 +543,7 @@ test('visual truth: coarse touch input remains direct at 320px', async ({ browse
 		const figuresTab = page.getByRole('tab', { name: earthCategoryLabel('es', 'figures'), exact: true });
 		await figuresTab.click();
 		await expect(figuresTab).toHaveAttribute('aria-selected', 'true');
-		await expect(page.getByRole('button', { name: 'Mando 3D', exact: true })).toHaveCount(1);
+		await expect(page.getByRole('button', { name: 'Mando', exact: true })).toHaveCount(1);
 		for (const option of EARTH_TEXTURE_OPTIONS.filter(({ id }) => id.startsWith('model-'))) {
 			await page.getByRole('button', { name: earthTextureLabel('es', option.id), exact: true }).tap();
 			await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', option.id);

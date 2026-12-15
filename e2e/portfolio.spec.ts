@@ -95,7 +95,7 @@ test('S14-02 globe catalogue, token theme, stacking and return are stable', asyn
 	await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
 
 	await expect(page.getByRole('tab')).toHaveCount(6);
-	const expectedCounts = [6, 10, 3, 5, 7, 3];
+	const expectedCounts = [6, 10, 3, 5, 6, 3];
 	let total = 0;
 	for (let category = 0; category < expectedCounts.length; category += 1) {
 		await page.locator('.hero-monitor__earth-categories button').nth(category).click();
@@ -252,10 +252,10 @@ test('S2-01 downloaded meshes render, rotate, restore and remain recognisable', 
 	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
 	await page.getByRole('tab', { name: 'Figuras', exact: true }).click();
 	const models = [
-		['Mando 3D', 'model-gamepad'],
-		['Balón americano 3D', 'model-football'],
-		['Elefante tallado 3D', 'model-elephant'],
-		['Roca lunar 3D', 'model-moon-rock'],
+		['Mando', 'model-gamepad'],
+		['Balón americano', 'model-football'],
+		['Elefante tallado', 'model-elephant'],
+		['Roca lunar', 'model-moon-rock'],
 	] as const;
 	for (const [label, style] of models) {
 		await page.getByRole('button', { name: label, exact: true }).click();
@@ -279,7 +279,7 @@ test('S2-01 downloaded meshes render, rotate, restore and remain recognisable', 
 	await expect(figure).toHaveAttribute('data-texture-style', 'clouds');
 	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
 	await page.getByRole('tab', { name: 'Figuras', exact: true }).click();
-	await page.getByRole('button', { name: 'Mando 3D', exact: true }).click();
+	await page.getByRole('button', { name: 'Mando', exact: true }).click();
 	await expect(figure).toHaveAttribute('data-render-state', 'ready');
 	expect(failures).toEqual([]);
 });
@@ -289,12 +289,12 @@ test('S2-02 a failed 3D asset exposes a labelled fallback instead of a blank can
 	await openSpanishRoute(page);
 	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
 	await page.getByRole('tab', { name: 'Figuras', exact: true }).click();
-	await page.getByRole('button', { name: 'Mando 3D', exact: true }).click();
+	await page.getByRole('button', { name: 'Mando', exact: true }).click();
 	await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', 'model-gamepad');
 	await expect(page.locator('app-earth-globe')).toHaveAttribute('data-render-state', 'error');
 	await expect(page.locator('.earth-globe__status')).toContainText('No se pudo renderizar la figura 3D');
 	await expect(page.locator('.earth-globe__status-fallback')).toHaveCount(1);
-	await page.getByRole('button', { name: 'Balón americano 3D', exact: true }).click();
+	await page.getByRole('button', { name: 'Balón americano', exact: true }).click();
 	await expect(page.locator('app-earth-globe')).toHaveAttribute('data-render-state', 'ready');
 });
 
