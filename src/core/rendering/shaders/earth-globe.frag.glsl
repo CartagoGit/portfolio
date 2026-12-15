@@ -93,10 +93,6 @@ void main() {
       float onTheFront = smoothstep(0.08, 0.5, surface.z);
       vec3 artwork = texture2D(earthTexture, clamp(decalUv, 0.001, 0.999)).rgb;
       color = mix(sampled, artwork, onTheFront);
-    } else if (textureEffect == 7) {
-      vec2 heartPoint = (spherical - vec2(0.51, 0.46)) * vec2(2.8, 4.4);
-      float heartMask = 1.0 - smoothstep(0.08, 0.42, length(heartPoint));
-      color = mix(color, vec3(0.78, 0.76, 0.66), heartMask * 0.58);
     } else if (textureEffect == 10) {
       float equator = 1.0 - smoothstep(0.012, 0.042, abs(rotated.y));
       float meridian = 1.0 - smoothstep(0.012, 0.045, abs(rotated.x));

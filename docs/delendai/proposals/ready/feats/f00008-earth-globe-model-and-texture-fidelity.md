@@ -169,10 +169,15 @@ as part of the surface.
   - "Named browser evidence in `e2e/portfolio.spec.ts` captures a brand at two rotations and asserts the painted pixels moved."
 
 ### S5 — Pluto reads as Pluto
-- **Status**: pending
-- **Files**: `src/core/rendering/shaders/earth-globe.frag.glsl`, `public/images/ATTRIBUTION.md`
+- **Status**: done
+- **Files**: `src/core/rendering/shaders/earth-globe.frag.glsl`, `public/images/ATTRIBUTION.md`, `src/pages/home/earth-globe/earth-globe.component.spec.ts`, `e2e/portfolio.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The heart is drawn from the texture rather than as a flat-colour mask over it. The asset is not replaced and its attribution record is not rewritten.
+- shipped-evidence:
+  - "The flat mask is gone: the heart was painted over ordinary ground in a place where the texture has none, and every part of Pluto's body now comes from the New Horizons mosaic. — proved by `bun run test -- --watch=false`."
+  - "The asset is untouched and its attribution record still stands."
+  - "`bun run test -- --watch=false` passes with `src/pages/home/earth-globe/earth-globe.component.spec.ts` asserting the shader paints no flat heart."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` sweeps the body so every longitude faces the visitor and counts the pale pixels: the painted mask reached 12752 and the heart that comes from the texture reaches 2880."
 - acceptance:
   - "No region of Pluto's body is a flat colour: every part of the surface comes from the texture. — proved by `bun run test -- --watch=false`."
   - "The heart is recognisable at the size the globe draws it. — proved by `bun run test -- --watch=false`."

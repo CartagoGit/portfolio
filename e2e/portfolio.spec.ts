@@ -401,6 +401,75 @@ test('S08-01 the globe panel reads as two different things at every width', asyn
 	);
 });
 
+test('S08-05 no region of Pluto is a flat colour', async ({ page }) => {
+	await page.addInitScript(() =>
+		window.localStorage.setItem('cartago-theme', 'dark')
+	);
+	await openSpanishRoute(page);
+	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+	await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+	await page.getByRole('tab', { name: 'Planetas', exact: true }).click();
+	await page.getByRole('button', { name: 'Plut\u00f3n', exact: true }).click();
+	const figure = page.locator('app-earth-globe');
+	await expect(figure).toHaveAttribute('data-texture-style', 'pluto');
+	await expect(figure).toHaveAttribute('data-render-state', 'ready');
+	await expect(figure).toHaveAttribute('data-depth', 'front');
+	await page.waitForTimeout(900);
+	await figure.focus();
+
+	/*
+	 * The body is swept so every longitude faces the visitor once, and the
+	 * pale pixels are counted in every frame. The mask painted a shape of a
+	 * constant colour over the surface and it reached 12752 pale pixels; the
+	 * heart that comes from the New Horizons mosaic reaches 2880.
+	 */
+	let palest = 0;
+	for (let step = 0; step < 26; step += 1) {
+		await page.keyboard.press('ArrowLeft');
+		await page.waitForTimeout(120);
+		const shot = (
+			await page.locator('.earth-globe__canvas').screenshot()
+		).toString('base64');
+		const pale = await page.evaluate(async (data) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${data}`;
+			await image.decode();
+			const surface = document.createElement('canvas');
+			surface.width = image.width;
+			surface.height = image.height;
+			const context = surface.getContext('2d');
+			if (!context) return 0;
+			context.drawImage(image, 0, 0);
+			const pixels = context.getImageData(
+				0,
+				0,
+				surface.width,
+				surface.height
+			).data;
+			let count = 0;
+			for (let index = 0; index < pixels.length; index += 4) {
+				if ((pixels[index + 3] ?? 0) <= 8) continue;
+				const red = pixels[index] ?? 0;
+				const green = pixels[index + 1] ?? 0;
+				const blue = pixels[index + 2] ?? 0;
+				if (
+					Math.abs(red - 199) < 26 &&
+					Math.abs(green - 194) < 26 &&
+					Math.abs(blue - 168) < 26
+				)
+					count += 1;
+			}
+			return count;
+		}, shot);
+		palest = Math.max(palest, pale);
+	}
+
+	expect(
+		palest,
+		'no region of Pluto is painted as a flat colour'
+	).toBeLessThan(6000);
+});
+
 test('S08-04 a brand turns with the body when the visitor drags', async ({ page }) => {
 	/*
 	 * The artwork used to be sampled in screen space, so it stayed exactly

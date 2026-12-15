@@ -16,6 +16,16 @@ describe('EarthGlobeComponent', () => {
 		);
 		expect(EARTH_GLOBE_SHADERS.fragment).not.toContain('frontUv');
 	});
+	it('paints Pluto from its texture, so no region of its body is a flat colour', async () => {
+		/*
+		 * The heart was painted over the surface as a flat colour, in a place
+		 * where the texture has ordinary ground: the real heart is in the
+		 * New Horizons mosaic and the shader covered it with a shape of its
+		 * own. Now every part of the body comes from the texture.
+		 */
+		expect(EARTH_GLOBE_SHADERS.fragment).not.toContain('heartMask');
+		expect(EARTH_GLOBE_SHADERS.fragment).not.toContain('0.78, 0.76, 0.66');
+	});
 	it('renders a canvas', async () => {
 		await TestBed.configureTestingModule({
 			imports: [EarthGlobeComponent],
