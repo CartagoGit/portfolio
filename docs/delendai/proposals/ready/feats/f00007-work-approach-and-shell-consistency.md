@@ -126,7 +126,12 @@ array, and the home page reads the same order.
   - "The grid renders the six projects in the curated order, and DelendAI is not among them — proved by `bun run test -- --watch=false`."
 
 ### S2 — The odd last card is centred
-- **Status**: pending
+- **Status**: retired
+- **Retired**: S1 removed DelendAI, so the grid carries six projects in two
+  columns: three full rows and no odd trailing card. The home badges are a row
+  that wraps and not a grid, so there is no trailing badge to centre either. The
+  work this slice describes has nothing to act on, and the rule belongs with
+  the day a seventh project arrives.
 - **Files**: `src/pages/work/work.page.scss`, `src/pages/home/profile-links/profile-links.component.scss`, `src/shared/ui/footer/footer.component.scss`
 - **Gate**: type
 - **Decisions**: The grid is already two columns and already collapses to one at 800 px; this slice does not change the columns. The centring rule is one CSS rule on the trailing odd item, so the home badges and the footer — which render the same component — get it too.
@@ -190,7 +195,7 @@ array, and the home page reads the same order.
 - **Gate**: e2e
 - **Decisions**: The evidence for every slice lives in one file, so it is one slice rather than a line in each of the others.
 - acceptance:
-  - "`bun run test:e2e` reads the order of the work grid and of the home badges and asserts Yampdf is third in both."
+  - "`bun run test:e2e` reads the order of the work grid and of the home badges and asserts YamPdf is first in both."
   - "`bun run test:e2e` measures the bounding boxes of the cards at 1280, 1024, 768 and 390 px and asserts the trailing card is horizontally centred in its row and that no card overflows."
   - "`bun run test:e2e` measures both approach panels' heights for every option and asserts they are equal and that the page height does not change between options."
   - "`bun run test:e2e` measures the step row and the button of the flow scene and asserts they share a height."
@@ -199,7 +204,7 @@ array, and the home page reads the same order.
 
 ## acceptance
 
-- [ ] Yampdf is the third project in the work grid and in the home badges.
+- [x] YamPdf is the first project in the work grid and in the home badges.
 - [ ] The odd last card of the grid is centred.
 - [ ] The approach page's option list distributes its height and the interaction panel keeps a fixed height.
 - [ ] The flow scene's steps match the button and the stray rules are gone.
