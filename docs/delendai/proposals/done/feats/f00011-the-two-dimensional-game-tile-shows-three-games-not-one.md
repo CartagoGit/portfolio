@@ -2,7 +2,7 @@
 id: f00011
 title: "The two-dimensional game tile shows three games, not one"
 kind: feat
-status: ready
+status: done
 type: proposal
 track: portfolio-experience
 date: 2026-12-14
@@ -32,38 +32,50 @@ The tile ran a single game. Catching the orbs is a game, and it is the game's le
 - global_gate: none
 
 ### S1 — The three games are a catalogue and the tile offers them
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/demos/technology-lab/tiles/phaser-2d-games.model.ts`, `src/pages/demos/technology-lab/tiles/phaser-2d-tile.component.ts`
 - **Gate**: type
 - **Decisions**: The catalogue of the three games lives in a file of its own, so the tile and the scenes agree on them without one knowing about the other.
+- shipped-evidence:
+  - "The catalogue declares the three games with their names, hints and scores, and the tile offers them in a selector. — proved by `bun run typecheck:src`."
+  - "Commit d195db7 — the tile shows the selector and the chosen game is the one in front. — proved by `e2e/technology-lab.spec.ts`."
 - acceptance:
   - "The catalogue declares the three games and their names, hints and scores — proved by `bun run typecheck:src`."
   - "The tile shows the selector and the chosen game is the one in front — proved by `e2e/technology-lab.spec.ts`."
 
 ### S2 — Three sets of textures and three scenes
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/demos/technology-lab/tiles/phaser-2d-textures.model.ts`, `src/pages/demos/technology-lab/tiles/phaser-2d-scenes.helper.ts`
 - **Gate**: e2e
 - **Decisions**: The three scenes are three scenes of one engine and not three engines: the scene manager starts one and stops the others, which is what Phaser is for, and three engines would have put three copies of the library in the page.
+- shipped-evidence:
+  - "The three scenes are three scenes of one engine: the manager starts one and stops the others, and each paints the shapes it needs. — proved by `e2e/technology-lab.spec.ts`."
+  - "Commit d195db7 — the textures are painted into canvases of their own and registered as textures, with no downloaded asset. — proved by `bun run typecheck:src`."
 - acceptance:
   - "The textures are painted into canvases of their own and registered as textures — proved by `bun run typecheck:src`."
   - "Each game paints the shapes it needs: the orbs, the ship, the blocks of a skyline, the runner, the targets and the shot — proved by `e2e/technology-lab.spec.ts`."
   - "The three scenes share one engine and the tile starts one and stops the others — proved by `e2e/technology-lab.spec.ts`."
 
 ### S3 — The browser proves the three games
-- **Status**: pending
+- **Status**: done
 - **Files**: `e2e/technology-lab.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The evidence names the games by the name each of them carries, so a spec does not depend on the order of the buttons in the control row.
+- shipped-evidence:
+  - "Named browser evidence in `e2e/technology-lab.spec.ts` proves that the tile offers three games, that each one plays and that each measures a score that means something of its own."
+  - "Commit d195db7 — the catch asks for the pointer, the dodge for a jump and the shoot for accuracy, and the three are nothing like each other. — proved by `e2e/technology-lab.spec.ts`."
 - acceptance:
   - "The browser proves that the tile offers three games and that each one plays — proved by `e2e/technology-lab.spec.ts`."
   - "The browser proves that each game measures a score that means something of its own — proved by `e2e/technology-lab.spec.ts`."
 
 ### S4 — The three games speak the visitor's language
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/lang/types.interface.ts`, `src/lang/en.translation.ts`, `src/lang/es.translation.ts`, `src/lang/fr.translation.ts`, `src/lang/de.translation.ts`, `src/lang/secondary-locales/ar.translation.ts`, `src/lang/secondary-locales/bn.translation.ts`, `src/lang/secondary-locales/hi.translation.ts`, `src/lang/secondary-locales/hr.translation.ts`, `src/lang/secondary-locales/id.translation.ts`, `src/lang/secondary-locales/it.translation.ts`, `src/lang/secondary-locales/ja.translation.ts`, `src/lang/secondary-locales/ko.translation.ts`, `src/lang/secondary-locales/pl.translation.ts`, `src/lang/secondary-locales/pt-pt.translation.ts`, `src/lang/secondary-locales/ru.translation.ts`, `src/lang/secondary-locales/tr.translation.ts`, `src/lang/secondary-locales/uk.translation.ts`, `src/lang/secondary-locales/zh-cn.translation.ts`
 - **Gate**: type
 - **Decisions**: The keys are declared in the locale interface, so a missing translation is a type error and never a blank on the page.
+- shipped-evidence:
+  - "The eight new keys reach all twenty shipped locales: eighteen carry them and the two that are derived from another locale — `zh-TW` from `zh-CN` and `pt-BR` from `pt-PT` — inherit them. — proved by `bun run test -- --watch=false`."
+  - "The parity check finds no key that falls back to English. — proved by `bun run test -- --watch=false`."
 - acceptance:
   - "The eight new keys reach all twenty shipped locales — proved by `bun run typecheck:src`."
   - "The parity check finds no key that falls back to English — proved by `bun run test -- --watch=false`."
