@@ -14,7 +14,6 @@ import { TranslatePipe } from '../../../lang/translate.pipe';
 import { TabSelectionDirective } from '../../../shared/ui/tab-strip/tab-selection.directive';
 import { nextRovingIndex } from './hero-monitor-motion.helper';
 import {
-	closeSphereLabel,
 	EARTH_TEXTURE_CATEGORIES,
 	EARTH_TEXTURE_OPTIONS,
 	earthCategoryLabel,
@@ -47,7 +46,6 @@ export class EarthGlobeControlsComponent {
 	readonly isModel = computed(() => earthTextureIsModel(this.textureStyle()));
 	readonly categoryChange = output<IEarthTextureCategory>();
 	readonly textureChange = output<IEarthTextureStyle>();
-	readonly dismiss = output<MouseEvent>();
 
 	categoryLabel(category: IEarthTextureCategory): string {
 		return earthCategoryLabel(this.locale(), category);
@@ -59,10 +57,6 @@ export class EarthGlobeControlsComponent {
 
 	originLabel(): string {
 		return earthTextureOriginLabel(this.locale(), this.textureStyle());
-	}
-
-	closeLabel(): string {
-		return closeSphereLabel(this.locale());
 	}
 
 	selectCategory(category: IEarthTextureCategory, event: Event): void {
@@ -127,10 +121,6 @@ export class EarthGlobeControlsComponent {
 		return style === active ? 0 : -1;
 	}
 
-	close(event: MouseEvent): void {
-		event.stopPropagation();
-		this.dismiss.emit(event);
-	}
 
 	private _moveFocus(options: {
 		readonly event: KeyboardEvent;

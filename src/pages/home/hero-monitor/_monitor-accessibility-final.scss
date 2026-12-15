@@ -486,8 +486,8 @@ app-hero-monitor {
 			left: 50% !important;
 			width: min(840px, calc(100vw - 1.5rem)) !important;
 			max-height: min(calc(48dvh - 1rem), var(--earth-panel-band));
-			grid-template-columns: minmax(0, 1fr) auto !important;
-			grid-template-rows: auto auto auto auto auto !important;
+			grid-template-columns: minmax(0, 1fr) !important;
+			grid-template-rows: auto auto auto auto !important;
 			gap: 0.4rem 0.65rem;
 			padding: 0.5rem;
 			overflow-y: auto;
@@ -519,20 +519,13 @@ app-hero-monitor {
 				transition: opacity 0.38s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.48s;
 			}
 
-			@media (min-width: 541px) {
-				%accessibility-earth-close {
-					grid-column: 2 !important;
-					grid-row: 1 / 6 !important;
-				}
-			}
-
 			@media (max-width: 540px) {
 				width: calc(100vw - 1rem) !important;
 				max-height: none !important;
 				padding: 0.45rem !important;
 				overflow: hidden !important;
 				grid-template-columns: minmax(0, 1fr) !important;
-				grid-template-rows: auto 46px 46px auto auto 46px !important;
+				grid-template-rows: auto 46px 46px auto !important;
 				gap: 0.3rem !important;
 
 				%accessibility-earth-origin,
@@ -545,17 +538,6 @@ app-hero-monitor {
 				%accessibility-earth-origin { grid-row: 4 !important; }
 				%accessibility-earth-drag-hint { grid-row: 1 !important; }
 
-				%accessibility-earth-close {
-					position: relative !important;
-					right: auto;
-					bottom: auto;
-					grid-column: 1 !important;
-					grid-row: 6 !important;
-					width: 100% !important;
-					min-width: 0 !important;
-					height: 46px !important;
-					min-height: 46px !important;
-				}
 			}
 
 			@media (max-width: 900px) {
@@ -752,34 +734,19 @@ app-hero-monitor {
 		&__earth-origin {
 			@extend %accessibility-earth-origin !optional;
 			grid-row: 4;
-			color: var(--ink) !important;
-			font-weight: 700;
-		}
-
-		&__earth-drag-hint {
-			@extend %accessibility-earth-drag-hint !optional;
-			grid-row: 1;
 			color: var(--muted) !important;
 			font-weight: 500;
 		}
 
-		&__earth-close {
-			@extend %accessibility-earth-close !optional;
-			grid-column: 2;
-			grid-row: 1 / 6;
-			min-width: 116px;
-			padding: 0.6rem 0.7rem;
-			font-size: 0.75rem;
-			transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-
-			&:active { transform: scale(0.96); }
-
-			@media (max-width: 900px) {
-				min-width: 0;
-				font-size: 0.75rem !important;
-			}
-
-			@media (prefers-reduced-motion: reduce) { transition-duration: 0.01ms; }
+		/*
+		 * The header is the line that tells the visitor what they can do, so
+		 * it is the one line of the panel that is read first.
+		 */
+		&__earth-drag-hint {
+			@extend %accessibility-earth-drag-hint !optional;
+			grid-row: 1;
+			color: var(--ink) !important;
+			font-weight: 700;
 		}
 
 		/* Distinct drawing systems for every S1 chart type. */

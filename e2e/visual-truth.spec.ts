@@ -180,7 +180,7 @@ test('visual truth: all themes keep monitor and globe controls in the active tok
 				await expect(themePage.locator('app-earth-globe canvas')).toHaveCSS('opacity', '1', { timeout: 10_000 });
 				await captureVisual(themePage, `theme-${theme}-${option.id}`);
 			}
-			await themePage.locator('.hero-monitor__earth-close').click();
+			await themePage.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
 		} finally {
 			await context.close();
 		}
@@ -213,7 +213,7 @@ test('visual truth: all 33 globe presets render in every device class', async ({
 				await captureVisual(page, `preset-${viewport.name}-${option.id}`);
 			}
 		}
-		await page.locator('.hero-monitor__earth-close').click();
+		await page.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
 		await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', 'clouds');
 	}
 });
@@ -428,14 +428,10 @@ test('S16-01 mobile monitor and globe controls are readable and touchable', asyn
 	await expect(controls).toBeVisible();
 	const controlHeights = await controls.locator('button:visible').evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
 	expect(Math.min(...controlHeights)).toBeGreaterThanOrEqual(44);
-	const close = controls.locator('.hero-monitor__earth-close');
-	await expect(close).toBeInViewport();
-	const closeBox = await close.boundingBox();
-	expect(closeBox ? closeBox.y + closeBox.height : 900).toBeLessThanOrEqual(844);
 	await page.getByRole('tab', { name: 'Planetas', exact: true }).click();
 	await page.getByRole('button', { name: 'Saturno', exact: true }).click();
 	await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', 'saturn');
-	await close.click();
+	await page.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
 	await expect(controls).toHaveCount(0);
 });
 
@@ -562,14 +558,14 @@ test('visual truth: coarse touch input remains direct at 320px', async ({ browse
 		await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await expect(page.locator('app-earth-globe')).toHaveAttribute('data-render-state', 'ready');
 		await captureVisual(page, 'coarse-touch-320-globe-model');
-		await page.locator('.hero-monitor__earth-close').tap();
+		await page.locator('.hero-monitor__globe-scrim').tap({ position: { x: 8, y: 8 } });
 		await expect(page.locator('app-hero-monitor')).not.toHaveClass(/hero-monitor-host--earth-front/, { timeout: 2_000 });
 		await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', 'clouds');
 		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).tap();
 		await page.getByRole('tab', { name: 'Planetas', exact: true }).tap();
 		await page.getByRole('button', { name: 'Saturno', exact: true }).tap();
 		await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', 'saturn');
-		await page.locator('.hero-monitor__earth-close').tap();
+		await page.locator('.hero-monitor__globe-scrim').tap({ position: { x: 8, y: 8 } });
 
 		await openRoute(page, { route: 'demos', mount: true });
 		await page.locator('#showcase-tab-flow').tap();

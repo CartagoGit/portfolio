@@ -116,7 +116,7 @@ test('S14-02 globe catalogue, token theme, stacking and return are stable', asyn
 	// Comparing the parsed channels proves the scrim uses the theme token.
 	expect(parseRgba(themeMatch.scrim)).toEqual(parseRgba(themeMatch.token));
 
-	await page.locator('.hero-monitor__earth-close').click();
+	await page.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
 	await expect(page.locator('.hero-monitor__earth-controls')).not.toHaveClass(/is-active/, { timeout: 2_000 });
 	await expect(page.locator('app-hero-monitor')).not.toHaveClass(/app-hero-monitor--earth-front/, { timeout: 2_000 });
 });
@@ -275,7 +275,7 @@ test('S2-01 downloaded meshes render, rotate, restore and remain recognisable', 
 	await page.mouse.move(box!.x + box!.width * .7, box!.y + box!.height * .62, { steps: 4 });
 	await page.mouse.up();
 	await expect(figure).toHaveAttribute('data-render-state', 'ready');
-	await page.locator('.hero-monitor__earth-close').click();
+	await page.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
 	await expect(figure).toHaveAttribute('data-texture-style', 'clouds');
 	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
 	await page.getByRole('tab', { name: 'Figuras', exact: true }).click();
@@ -468,6 +468,54 @@ test('S08-02 the panel header names what the visitor is dragging', async ({ page
 		expect(label, `${viewport.name}: the globe is named`).toBeTruthy();
 		expect(label, `${viewport.name}: the globe is named`).not.toContain('modelo');
 	}
+});
+
+test('S08-03 exactly one control closes the globe', async ({ page }) => {
+	await openSpanishRoute(page);
+	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+	await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+	await expect(page.locator('.hero-monitor__orb--one')).toHaveAttribute('data-depth', 'front');
+	await page.waitForTimeout(700);
+
+	/*
+	 * The panel used to carry a close button, the scrim behind the sphere was
+	 * a labelled close control of its own, and the fullscreen toggle was a
+	 * third way out. The scrim is the one control that remains, and it has to
+	 * be reachable with the keyboard.
+	 */
+	const closers = await page.evaluate(() => {
+		const named = (selector: string): readonly string[] =>
+			[...document.querySelectorAll(selector)]
+				.filter((element) => {
+					const label = element.getAttribute('aria-label') ?? '';
+					return /cerrar|close/i.test(label);
+				})
+				.map((element) => element.className);
+		return {
+			scrim: named('.hero-monitor__globe-scrim'),
+			panel: named('.hero-monitor__earth-controls button'),
+			fullscreen: named('.hero-monitor__fullscreen'),
+			scrimTabIndex: document
+				.querySelector('.hero-monitor__globe-scrim')
+				?.getAttribute('tabindex'),
+		};
+	});
+	expect(closers.scrim, 'the scrim closes the globe').toHaveLength(1);
+	expect(closers.panel, 'the panel carries no close control').toHaveLength(0);
+	expect(
+		closers.fullscreen,
+		'the fullscreen toggle is not a way out of the globe'
+	).toHaveLength(0);
+	expect(
+		closers.scrimTabIndex,
+		'the one control is reachable with the keyboard'
+	).toBe('0');
+
+	// And it really closes the globe.
+	await page.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
+	await expect(
+		page.locator('.hero-monitor__earth-controls.is-active')
+	).toHaveCount(0);
 });
 
 test('S08-05 no region of Pluto is a flat colour', async ({ page }) => {

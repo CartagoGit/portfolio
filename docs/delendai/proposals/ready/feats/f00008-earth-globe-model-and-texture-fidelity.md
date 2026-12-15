@@ -147,10 +147,15 @@ as part of the surface.
   - "Named browser evidence in `e2e/portfolio.spec.ts` reads the header with and without a figure open and asserts the two sentences differ."
 
 ### S3 — One close control
-- **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/_monitor-laptop-final.scss`
+- **Status**: done
+- **Files**: `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/_monitor-laptop-final.scss`, `e2e/portfolio.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The scrim is the close control that stays; `hero-monitor__earth-close` and the fullscreen toggle stop being close controls, and no orphan style is left behind in either partial.
+- shipped-evidence:
+  - "The panel no longer carries a close button: the scrim behind the sphere is the one control that closes the globe, and it is reachable with the keyboard. — proved by `e2e/portfolio.spec.ts`."
+  - "No style rule for the removed control is left in `_monitor-accessibility-final.scss` or `_monitor-laptop-final.scss`, and the panel is one column wide."
+  - "The fullscreen toggle still enters and leaves fullscreen."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` counts the controls that close the globe while it is open and asserts there is one."
 - acceptance:
   - "Exactly one control closes the globe, and it is reachable with the keyboard. — proved by `e2e/portfolio.spec.ts`."
   - "No style rule for the removed control remains in `src/pages/home/hero-monitor/_monitor-accessibility-final.scss` or `src/pages/home/hero-monitor/_monitor-laptop-final.scss`."
