@@ -132,6 +132,9 @@ export const de: ITranslationMap = {
 			earthTextureInfrared: 'Infrarot',
 			earthDragHint:
 				'Ziehen und loslassen, damit sich der Globus weiterdreht.',
+			earthDragHintModel:
+			        'Ziehen und loslassen, damit sich das Modell weiterdreht.',
+			earthGlobeLabel: 'Interaktiver Globus',
 			earthModelLoading: '3D-Figur wird geladen…',
 			earthModelError:
 				'Die 3D-Figur konnte nicht dargestellt werden. Wähle eine andere Figur.',

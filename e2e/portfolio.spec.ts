@@ -401,6 +401,75 @@ test('S08-01 the globe panel reads as two different things at every width', asyn
 	);
 });
 
+test('S08-02 the panel header names what the visitor is dragging', async ({ page }) => {
+	for (const viewport of [
+		{ name: 'desktop', width: 1440, height: 900 },
+		{ name: 'laptop', width: 1024, height: 768 },
+		{ name: 'tablet', width: 768, height: 1024 },
+		{ name: 'phone', width: 390, height: 844 },
+	] as const) {
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		await openSpanishRoute(page);
+		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+		await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+		await expect(page.locator('.hero-monitor__orb--one')).toHaveAttribute('data-depth', 'front');
+		await page.waitForTimeout(700);
+
+		const header = page.locator('.hero-monitor__earth-drag-hint');
+		const sphere = (await header.textContent())?.trim() ?? '';
+		expect(sphere, `${viewport.name}: the header names the sphere`).toContain('esfera');
+		await expect(header).toBeVisible();
+
+		/*
+		 * The header sits above the panel and never over a button: the kinds,
+		 * the gallery and the origin are all below it.
+		 */
+		const layout = await page.evaluate(() => {
+			const box = (selector: string): DOMRect | null => {
+				const element = document.querySelector(selector);
+				return element ? element.getBoundingClientRect() : null;
+			};
+			const overlap = (a: DOMRect | null, b: DOMRect | null): number =>
+				a && b ? Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) : 0;
+			const hint = box('.hero-monitor__earth-drag-hint');
+			return {
+				aboveKinds: hint ? hint.bottom <= (box('.hero-monitor__earth-categories')?.top ?? 0) : false,
+				overKinds: overlap(hint, box('.hero-monitor__earth-categories')),
+				overGallery: overlap(hint, box('.hero-monitor__earth-textures')),
+				overOrigin: overlap(hint, box('.hero-monitor__earth-origin')),
+			};
+		});
+		expect(layout.overKinds, `${viewport.name}: the header clears the kinds`).toBe(0);
+		expect(layout.overGallery, `${viewport.name}: the header clears the gallery`).toBe(0);
+		expect(layout.overOrigin, `${viewport.name}: the header clears the origin`).toBe(0);
+
+		/*
+		 * A figure is dragged, not a sphere, so the sentence has to change when
+		 * a figure opens.
+		 */
+		await page.getByRole('tab', { name: 'Figuras', exact: true }).click();
+		await page.getByRole('button', { name: 'Mando', exact: true }).click();
+		await expect(page.locator('app-earth-globe')).toHaveAttribute(
+			'data-texture-style',
+			'model-gamepad'
+		);
+		await page.waitForTimeout(700);
+		const model = (await header.textContent())?.trim() ?? '';
+		expect(model, `${viewport.name}: the header names the model`).toContain('modelo');
+		expect(model, `${viewport.name}: the header changes with the figure`).not.toBe(
+			sphere
+		);
+
+		/*
+		 * The globe's accessible name is a name and not the sentence, so it
+		 * does not change under the visitor.
+		 */
+		const label = await page.locator('app-earth-globe').getAttribute('aria-label');
+		expect(label, `${viewport.name}: the globe is named`).toBeTruthy();
+		expect(label, `${viewport.name}: the globe is named`).not.toContain('modelo');
+	}
+});
+
 test('S08-05 no region of Pluto is a flat colour', async ({ page }) => {
 	await page.addInitScript(() =>
 		window.localStorage.setItem('cartago-theme', 'dark')

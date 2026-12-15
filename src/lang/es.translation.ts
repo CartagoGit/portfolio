@@ -150,6 +150,9 @@ export const es: ITranslationMap = {
 			earthTextureInfrared: 'Infrarrojo',
 			earthDragHint:
 				'Arrastra y suelta para mantener la esfera en movimiento.',
+			earthDragHintModel:
+			        'Arrastra y suelta para mantener el modelo en movimiento.',
+			earthGlobeLabel: 'Globo interactivo',
 			earthModelLoading: 'Cargando figura 3D…',
 			earthModelError:
 				'No se pudo renderizar la figura 3D. Elige otra figura.',

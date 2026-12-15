@@ -4,6 +4,12 @@
 	[attr.inert]="active() ? null : ''"
 	[attr.aria-hidden]="active() ? null : 'true'"
 	[attr.aria-label]="'pages.home.earthControlsLabel' | translate">
+	<p class="hero-monitor__earth-drag-hint">
+		{{
+			(isModel() ? 'pages.home.earthDragHintModel' : 'pages.home.earthDragHint') |
+				translate
+		}}
+	</p>
 	<div
 		appTabSelection
 		class="hero-monitor__earth-categories"
@@ -45,7 +51,6 @@
 		}
 	</div>
 	<p class="hero-monitor__earth-origin" aria-live="polite">{{ originLabel() }}</p>
-	<p class="hero-monitor__earth-drag-hint">{{ 'pages.home.earthDragHint' | translate }}</p>
 	<button
 		class="hero-monitor__earth-close"
 		type="button"

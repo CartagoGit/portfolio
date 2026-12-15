@@ -133,6 +133,9 @@ export const fr: ITranslationMap = {
 			earthTextureInfrared: 'Infrarouge',
 			earthDragHint:
 				'Faites glisser puis relâchez pour conserver le mouvement du globe.',
+			earthDragHintModel:
+			        'Faites glisser puis lâchez pour conserver le mouvement du modèle.',
+			earthGlobeLabel: 'Globe interactif',
 			earthModelLoading: 'Chargement de la figure 3D…',
 			earthModelError:
 				'La figure 3D n’a pas pu être rendue. Choisissez une autre figure.',

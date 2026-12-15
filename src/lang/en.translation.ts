@@ -150,6 +150,8 @@ export const en: ITranslationMap = {
 			earthTextureTerrain: 'Terrain',
 			earthTextureInfrared: 'Infrared',
 			earthDragHint: 'Drag and release to keep the globe moving.',
+			earthDragHintModel: 'Drag and release to keep the model turning.',
+			earthGlobeLabel: 'Interactive globe',
 			earthModelLoading: 'Loading 3D figure…',
 			earthModelError:
 				'The 3D figure could not be rendered. Choose another figure.',

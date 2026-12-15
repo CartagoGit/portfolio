@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '../../../core/platform/locale.helper';
-import { closeSphereLabel, EARTH_TEXTURE_CATEGORIES, EARTH_TEXTURE_OPTIONS, earthCategoryLabel, earthTextureLabel, earthTextureOriginLabel } from './earth-texture.catalog';
+import { closeSphereLabel, EARTH_TEXTURE_CATEGORIES, EARTH_TEXTURE_OPTIONS, earthCategoryLabel, earthTextureIsModel, earthTextureLabel, earthTextureOriginLabel } from './earth-texture.catalog';
 
 describe('earth texture catalog', () => {
 	it('owns one unique 33-preset catalogue across six categories', () => {
@@ -10,6 +10,17 @@ describe('earth texture catalog', () => {
 		expect(EARTH_TEXTURE_OPTIONS.filter(({ category }) => category === 'figures').map(({ id }) => id)).toEqual([
 			'beach-ball', 'disco', 'model-gamepad', 'model-football', 'model-elephant', 'model-moon-rock',
 		]);
+	});
+
+	it('tells the figures from the textures', () => {
+		expect(earthTextureIsModel('model-gamepad')).toBe(true);
+		expect(earthTextureIsModel('model-football')).toBe(true);
+		expect(earthTextureIsModel('model-elephant')).toBe(true);
+		expect(earthTextureIsModel('model-moon-rock')).toBe(true);
+		for (const option of EARTH_TEXTURE_OPTIONS.filter(
+			({ id }) => !id.startsWith('model-')
+		))
+			expect(earthTextureIsModel(option.id), option.id).toBe(false);
 	});
 
 	it('localizes every preset, category, origin and close action in all 20 locales', () => {

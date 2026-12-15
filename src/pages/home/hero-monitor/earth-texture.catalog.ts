@@ -104,3 +104,20 @@ export function earthTextureOriginLabel(locale: ILocale, style: IEarthTextureSty
 export function closeSphereLabel(locale: ILocale): string {
 	return (EARTH_TEXTURE_LABELS[locale] ?? EARTH_TEXTURE_LABELS.en)!.closeSphere;
 }
+
+/**
+ * The entries that are figures rather than textures.
+ *
+ * A figure is dragged by the visitor, and the sentence in the panel has to
+ * name the thing that is actually being dragged.
+ */
+const EARTH_MODEL_STYLES: readonly IEarthTextureStyle[] = [
+	'model-gamepad',
+	'model-football',
+	'model-elephant',
+	'model-moon-rock',
+];
+
+export function earthTextureIsModel(style: IEarthTextureStyle): boolean {
+	return EARTH_MODEL_STYLES.includes(style);
+}

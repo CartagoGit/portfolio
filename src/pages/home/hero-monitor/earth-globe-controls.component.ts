@@ -18,6 +18,7 @@ import {
 	EARTH_TEXTURE_CATEGORIES,
 	EARTH_TEXTURE_OPTIONS,
 	earthCategoryLabel,
+	earthTextureIsModel,
 	earthTextureLabel,
 	earthTextureOriginLabel,
 } from './earth-texture.catalog';
@@ -37,6 +38,13 @@ export class EarthGlobeControlsComponent {
 	readonly options = computed(() =>
 		EARTH_TEXTURE_OPTIONS.filter(({ category }) => category === this.category())
 	);
+	/**
+	 * Whether the visitor is dragging a figure or a sphere.
+	 *
+	 * The sentence in the panel has to name the thing that is really being
+	 * dragged, and that changes when a figure opens.
+	 */
+	readonly isModel = computed(() => earthTextureIsModel(this.textureStyle()));
 	readonly categoryChange = output<IEarthTextureCategory>();
 	readonly textureChange = output<IEarthTextureStyle>();
 	readonly dismiss = output<MouseEvent>();

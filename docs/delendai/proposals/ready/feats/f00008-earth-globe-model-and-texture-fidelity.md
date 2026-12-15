@@ -130,10 +130,15 @@ as part of the surface.
   - "Named browser evidence in `e2e/portfolio.spec.ts` measures both levels at the four widths and asserts they differ in geometry and do not overlap."
 
 ### S2 — The panel's header names what the visitor is dragging
-- **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/lang/**`, `src/lang/i18n-parity.spec.ts`
+- **Status**: done
+- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/earth-globe-controls.component.ts`, `src/pages/home/hero-monitor/hero-monitor.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/lang/**`, `src/lang/i18n-parity.spec.ts`, `e2e/portfolio.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The hint stops being the globe's `interactionLabel`, so the accessible name of the globe and the sentence in the panel become two different strings.
+- shipped-evidence:
+  - "The sentence is the header of the panel: it sits above the kinds, the gallery and the origin, and it names the 3D model when a figure is open and the sphere when it is not. — proved by `e2e/portfolio.spec.ts`."
+  - "The globe's accessible name is a name and not the sentence, so it does not change under the visitor when a figure opens."
+  - "`bun run test -- --watch=false` passes with `src/lang/i18n-parity.spec.ts` green in all 20 locales."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` reads the header with and without a figure open at 1440, 1024, 768 and 390 px and asserts the two sentences differ and the header never overlaps a button."
 - acceptance:
   - "The panel's header says what is draggable: the 3D model when a figure is open and the sphere when it is not. — proved by `e2e/portfolio.spec.ts`."
   - "The globe's accessible name does not change when a figure opens. — proved by `e2e/portfolio.spec.ts`."

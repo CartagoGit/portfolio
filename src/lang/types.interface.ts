@@ -143,6 +143,8 @@ export interface ITranslationMap {
 			earthTextureTerrain: string;
 			earthTextureInfrared: string;
 			earthDragHint: string;
+			earthDragHintModel: string;
+			earthGlobeLabel: string;
 			earthModelLoading: string;
 			earthModelError: string;
 			monitorChoose: string;
