@@ -401,6 +401,93 @@ test('S08-01 the globe panel reads as two different things at every width', asyn
 	);
 });
 
+test('S08-04 a brand turns with the body when the visitor drags', async ({ page }) => {
+	/*
+	 * The artwork used to be sampled in screen space, so it stayed exactly
+	 * where it was while the body turned under the visitor's drag: the two
+	 * frames were pixel for pixel the same. It is now placed by the body's
+	 * own point, so the artwork moves with the body.
+	 */
+	await page.addInitScript(() =>
+		window.localStorage.setItem('cartago-theme', 'dark')
+	);
+	await openSpanishRoute(page);
+	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+	await expect(page.locator('.hero-monitor__earth-controls')).toHaveClass(/is-active/);
+	await page.getByRole('tab', { name: 'Marca y caras', exact: true }).click();
+	await page.getByRole('button', { name: 'Logotipo Cartago', exact: true }).click();
+	const figure = page.locator('app-earth-globe');
+	await expect(figure).toHaveAttribute('data-texture-style', 'cartago-mark');
+	await expect(figure).toHaveAttribute('data-render-state', 'ready');
+	await expect(figure).toHaveAttribute('data-depth', 'front');
+	await page.waitForTimeout(900);
+
+	const canvas = page.locator('.earth-globe__canvas');
+	const before = (await canvas.screenshot()).toString('base64');
+	const box = await figure.boundingBox();
+	expect(box).not.toBeNull();
+	await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(box!.x + box!.width * 0.72, box!.y + box!.height * 0.6, {
+		steps: 8,
+	});
+	await page.mouse.up();
+	await page.waitForTimeout(1000);
+	const after = (await canvas.screenshot()).toString('base64');
+
+	const share = await page.evaluate(async ([left, right]) => {
+		const load = async (data: string): Promise<HTMLImageElement> => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${data}`;
+			await image.decode();
+			return image;
+		};
+		const [first, second] = await Promise.all([load(left), load(right)]);
+		const surface = document.createElement('canvas');
+		surface.width = first.width;
+		surface.height = first.height;
+		const context = surface.getContext('2d');
+		if (!context) return 0;
+		context.drawImage(first, 0, 0);
+		const before = context.getImageData(
+			0,
+			0,
+			surface.width,
+			surface.height
+		).data;
+		context.clearRect(0, 0, surface.width, surface.height);
+		context.drawImage(second, 0, 0);
+		const after = context.getImageData(
+			0,
+			0,
+			surface.width,
+			surface.height
+		).data;
+		let changed = 0;
+		let painted = 0;
+		for (let index = 0; index < before.length; index += 4) {
+			if ((before[index + 3] ?? 0) <= 8 && (after[index + 3] ?? 0) <= 8)
+				continue;
+			painted += 1;
+			const difference =
+				Math.abs((before[index] ?? 0) - (after[index] ?? 0)) +
+				Math.abs((before[index + 1] ?? 0) - (after[index + 1] ?? 0)) +
+				Math.abs((before[index + 2] ?? 0) - (after[index + 2] ?? 0));
+			if (difference > 60) changed += 1;
+		}
+		return painted ? changed / painted : 0;
+	}, [before, after] as const);
+
+	/*
+	 * The artwork that stayed flat changed nothing at all: the share was
+	 * zero. An artwork that turns with the body moves most of itself.
+	 */
+	expect(
+		share,
+		'the artwork turns with the body instead of staying flat'
+	).toBeGreaterThan(0.15);
+});
+
 test('S08-06 the catalogue owns no removed entry and no name repeats 3D', async ({ page }) => {
 	await openSpanishRoute(page);
 	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();

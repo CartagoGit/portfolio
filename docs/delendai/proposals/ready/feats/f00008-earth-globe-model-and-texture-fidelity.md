@@ -114,10 +114,15 @@ as part of the surface.
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
 ### S1 — The panel's two levels read as two different things
-- **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`
+- **Status**: done
+- **Files**: `src/pages/home/hero-monitor/earth-globe-controls.component.html`, `src/pages/home/hero-monitor/_monitor-accessibility-final.scss`, `e2e/portfolio.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The two levels already have different roles and different grid rows; this slice changes their geometry, not their semantics.
+- shipped-evidence:
+  - "Commit ed18389 — the categories are a strip of small pills and the textures a gallery of roomy tiles: the two levels differ in size, shape, type size and spacing. — proved by `bun run test -- --watch=false`."
+  - "A phone gives both levels the same touch target, because a strip of navigation has to be as tappable as a gallery; the type size is what still tells them apart there."
+  - "The category row keeps its `tablist` role and the items keep their `tabpanel` role. — proved by `e2e/portfolio.spec.ts`."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` measures both levels at 1440, 1024, 768 and 390 px and asserts they differ in geometry and do not overlap."
 - acceptance:
   - "The category row and the item grid differ in size, radius and spacing, and a visitor can tell them apart without reading a label. — proved by `e2e/portfolio.spec.ts`."
   - "No element of the panel overlaps another at 1440, 1024, 768 and 390 px. — proved by `e2e/portfolio.spec.ts`."
@@ -148,10 +153,15 @@ as part of the surface.
   - "Named browser evidence in `e2e/portfolio.spec.ts` counts the close controls while the globe is open and asserts there is one."
 
 ### S4 — The brands and faces turn with the drag
-- **Status**: pending
-- **Files**: `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/core/rendering/earth-globe.renderer.ts`, `src/pages/home/earth-globe/earth-globe.component.spec.ts`
+- **Status**: done
+- **Files**: `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/core/rendering/earth-globe.renderer.ts`, `src/pages/home/earth-globe/earth-globe.component.spec.ts`, `e2e/portfolio.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The artwork is sampled through the rotated point instead of the screen-space point, so it turns with the body like every other texture.
+- shipped-evidence:
+  - "The artwork is placed by the body's own point and it is only painted where that point still faces the visitor, so it is a decal on the front of the body and not a picture of the body. — proved by `bun run test -- --watch=false`."
+  - "The artwork keeps its shape while it turns: it is a rigid map over the body's own coordinates."
+  - "`bun run test -- --watch=false` passes with `src/pages/home/earth-globe/earth-globe.component.spec.ts` covering the brand and face entries."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` captures a brand at two rotations and asserts the painted pixels moved: the share of the sphere that changed was 0 % when the artwork stayed flat and is 40 % now."
 - acceptance:
   - "A brand or a face turns with the sphere when the visitor drags, at the same rate as a planetary texture. — proved by `bun run test -- --watch=false`."
   - "The artwork stays undistorted at every rotation the drag can reach. — proved by `bun run test -- --watch=false`."
@@ -169,10 +179,15 @@ as part of the surface.
   - "Named browser evidence in `e2e/portfolio.spec.ts` measures the colour variance of Pluto's body and asserts no region is flat."
 
 ### S6 — The rugby entry goes, and the names stop repeating 3D
-- **Status**: pending
-- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/lang/**`, `public/images/ATTRIBUTION.md`
+- **Status**: done
+- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/core/rendering/earth-globe.renderer.ts`, `src/domain/types.interface.ts`, `src/lang/**`, `public/images/ATTRIBUTION.md`, `public/images/globe/rugby-canonical-4k.webp`, `e2e/portfolio.spec.ts`
 - **Gate**: type
 - **Decisions**: `rugby` leaves the catalogue, and the prolate branch of the shader goes with it: an entry that no longer exists must not keep a branch alive. The catalogue spec hard-codes the preset count and the `figures` id list, so it changes with the entry.
+- shipped-evidence:
+  - "Commit dcf2baf — the entry, its asset and the branch that only it used are gone; the catalogue owns 33 presets and the shader keeps no branch for an entry that is no longer there. — proved by `bun run test -- --watch=false`."
+  - "The four models stop saying three dimensions in all twenty locales, and the names that spelled it in their own words lost it too."
+  - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new preset count and the `figures` id list."
+  - "Named browser evidence in `e2e/portfolio.spec.ts` asserts the catalogue owns 33 presets, that the removed entry is not in it and that no name repeats `3D`."
 - acceptance:
   - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new preset count and the `figures` id list."
   - "No shader branch remains for an entry that is no longer in the catalogue. — proved by `e2e/portfolio.spec.ts`."

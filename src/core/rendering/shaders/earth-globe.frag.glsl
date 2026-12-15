@@ -80,8 +80,19 @@ void main() {
     vec3 color = sampled;
 
     if (textureEffect == 8) {
-      vec2 frontUv = vec2(0.5 + point.x * 0.5, 0.5 + point.y * 0.5);
-      color = texture2D(earthTexture, clamp(frontUv, 0.001, 0.999)).rgb;
+      /*
+       * The artwork is on the body and it turns with it.
+       *
+       * It used to be sampled in screen space, so it stayed flat while the
+       * body turned under the visitor's drag. It is now placed by the body's
+       * own point, so the artwork slides across the surface as the body
+       * turns and keeps its shape while it does: it is a decal on the front
+       * of the body and not a picture of the body.
+       */
+      vec2 decalUv = vec2(0.5 + rotated.x * 0.5, 0.5 - rotated.y * 0.5);
+      float onTheFront = smoothstep(0.08, 0.5, surface.z);
+      vec3 artwork = texture2D(earthTexture, clamp(decalUv, 0.001, 0.999)).rgb;
+      color = mix(sampled, artwork, onTheFront);
     } else if (textureEffect == 7) {
       vec2 heartPoint = (spherical - vec2(0.51, 0.46)) * vec2(2.8, 4.4);
       float heartMask = 1.0 - smoothstep(0.08, 0.42, length(heartPoint));

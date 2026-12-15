@@ -1,7 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { EARTH_GLOBE_SHADERS } from '../../../core/rendering/shaders/shaders.barrel';
 import { EarthGlobeComponent } from './earth-globe.component';
 describe('EarthGlobeComponent', () => {
+	it('paints the brand and the face through the body, so they turn with it', async () => {
+		/*
+		 * The brand and the face are artwork, not a map, and they used to be
+		 * sampled in screen space: they stayed flat while the body turned
+		 * under the visitor's drag. The shader now places them with the
+		 * body's own point, so the artwork travels with the body.
+		 */
+		expect(EARTH_GLOBE_SHADERS.fragment).toContain('decalUv');
+		expect(EARTH_GLOBE_SHADERS.fragment).toContain(
+			'0.5 + rotated.x * 0.5'
+		);
+		expect(EARTH_GLOBE_SHADERS.fragment).not.toContain('frontUv');
+	});
 	it('renders a canvas', async () => {
 		await TestBed.configureTestingModule({
 			imports: [EarthGlobeComponent],
