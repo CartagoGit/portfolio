@@ -28,6 +28,12 @@ $space-8: 2rem; // 32px
 $space-10: 2.5rem; // 40px
 $space-12: 3rem; // 48px
 
+// Composition defaults. The composition contract (src/styles/composition)
+// compiles from these; a route states its distinction through the named
+// parameters in `src/styles.scss`, never through a literal of its own.
+$page-pad: $space-12;
+$section-gap: $space-6;
+
 // Sub-grid scale (label / chip spacing). 0.05rem = ~0.8px step.
 $space-2xs: 0.1rem;
 $space-xs: 0.2rem;

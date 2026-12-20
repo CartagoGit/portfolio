@@ -1,0 +1,13 @@
+// The page frame: the outer box of every route.
+//
+// The frame owns the page's padding and nothing else. A route that needs a
+// different padding changes the contract's `--page-pad`; it never declares
+// `padding` of its own.
+//
+// The fallback compiles from the shared scale, so the contract introduces no
+// literal of its own.
+@use '../tokens/scale' as scale;
+
+@mixin page-frame {
+	padding: var(--page-pad, #{scale.$page-pad});
+}

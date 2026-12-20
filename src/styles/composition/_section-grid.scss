@@ -1,0 +1,13 @@
+// The section grid: the grid a route lays its sections out in.
+//
+// The grid owns the rhythm between the sections — the contract's
+// `--section-gap`. A route changes the parameter, never the declaration.
+//
+// The fallback compiles from the shared scale, so the contract introduces no
+// literal of its own.
+@use '../tokens/scale' as scale;
+
+@mixin section-grid {
+	display: grid;
+	gap: var(--section-gap, #{scale.$section-gap});
+}
