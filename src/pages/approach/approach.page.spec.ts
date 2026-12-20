@@ -74,4 +74,82 @@ describe('ApproachPageComponent', () => {
 		expect(component.qualityChecks()[2]).toBe(true);
 		expect(component.systemAccent()).toBe(2);
 	});
+
+	it('offers the two named mobile arrangements and keeps both reachable', async () => {
+		await TestBed.configureTestingModule({ imports: [ApproachPageComponent] }).compileComponents();
+		const fixture = TestBed.createComponent(ApproachPageComponent);
+		fixture.detectChanges();
+		const component = fixture.componentInstance;
+		const element = fixture.nativeElement as HTMLElement;
+		component.selectCapability('mobile');
+		fixture.detectChanges();
+
+		const arrangements = element.querySelectorAll<HTMLButtonElement>('.approach-page__arrangements button');
+		expect(arrangements).toHaveLength(2);
+		for (const arrangement of arrangements) {
+			expect(arrangement.getAttribute('type')).toBe('button');
+			expect(arrangement.tabIndex).toBeGreaterThanOrEqual(0);
+			expect(arrangement.getAttribute('aria-label') ?? arrangement.textContent?.trim()).toBeTruthy();
+			expect(arrangement.textContent?.trim().length).toBeGreaterThan(0);
+		}
+
+		// The widths arrangement shows the three widths side by side.
+		expect(component.mobileArrangement()).toBe('widths');
+		expect(element.querySelector('.approach-page__scene')?.getAttribute('data-arrangement')).toBe('widths');
+		expect(element.querySelectorAll('.approach-page__scene [data-viewport]')).toHaveLength(3);
+		expect(element.querySelectorAll('.approach-page__frame')).toHaveLength(3);
+		// The device preview is the frame the visitor picked.
+		expect(element.querySelectorAll('.approach-page__device')).toHaveLength(1);
+		expect(element.querySelector('.approach-page__device')?.getAttribute('data-viewport')).toBe('390');
+
+		// The portrait arrangement stacks the same three frames.
+		arrangements[1]?.click();
+		fixture.detectChanges();
+		expect(component.mobileArrangement()).toBe('portrait');
+		expect(element.querySelector('.approach-page__scene')?.getAttribute('data-arrangement')).toBe('portrait');
+		expect(element.querySelectorAll('.approach-page__scene [data-viewport]')).toHaveLength(3);
+
+		// The picker still drives the preview in either arrangement.
+		component.setMobileViewport('1280');
+		fixture.detectChanges();
+		expect(element.querySelector('.approach-page__device')?.getAttribute('data-viewport')).toBe('1280');
+		expect(element.querySelectorAll('.approach-page__device')).toHaveLength(1);
+	});
+
+	it('gives every professional-experience point its own interactive representation', async () => {
+		await TestBed.configureTestingModule({ imports: [ApproachPageComponent] }).compileComponents();
+		const fixture = TestBed.createComponent(ApproachPageComponent);
+		fixture.detectChanges();
+		const element = fixture.nativeElement as HTMLElement;
+
+		const points = element.querySelectorAll('.approach-page__experience-point');
+		expect(points).toHaveLength(4);
+		const representations = element.querySelectorAll<HTMLButtonElement>('.approach-page__experience-rep');
+		expect(representations).toHaveLength(4);
+
+		const names = new Set<string>();
+		const kinds = new Set<string>();
+		for (const representation of representations) {
+			const name = representation.getAttribute('aria-label') ?? '';
+			expect(name.length).toBeGreaterThan(0);
+			expect(representation.getAttribute('type')).toBe('button');
+			expect(representation.tabIndex).toBeGreaterThanOrEqual(0);
+			expect(representation.querySelector('.approach-page__experience-visual')).toBeTruthy();
+			names.add(name);
+			kinds.add(representation.getAttribute('data-kind') ?? '');
+		}
+		expect(names.size).toBe(4);
+		expect(kinds.size).toBe(4);
+
+		// Every representation owns its own state: one moves, the others stay.
+		representations[0]?.click();
+		fixture.detectChanges();
+		expect(representations[0]?.getAttribute('data-state')).toBe('1');
+		expect(representations[1]?.getAttribute('data-state')).toBe('0');
+		expect(representations[3]?.getAttribute('data-state')).toBe('0');
+		representations[3]?.click();
+		fixture.detectChanges();
+		expect(representations[3]?.getAttribute('data-state')).toBe('1');
+		expect(representations[0]?.getAttribute('data-state')).toBe('1');
+	});
 });

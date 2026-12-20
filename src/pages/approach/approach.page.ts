@@ -21,6 +21,25 @@ interface ICapabilityVisual {
 	example: string;
 }
 
+/**
+ * The two named arrangements the mobile playground offers: the three widths
+ * side by side and the three portrait phone viewports stacked.
+ */
+type IMobileArrangement = 'widths' | 'portrait';
+
+/** The visual language each professional-experience point is drawn with. */
+type IExperienceKind = 'roles' | 'delivery' | 'forms' | 'scale';
+
+const EXPERIENCE_KINDS: readonly IExperienceKind[] = [
+	'roles',
+	'delivery',
+	'forms',
+	'scale',
+];
+
+/** How many states each representation cycles through when it is activated. */
+const EXPERIENCE_CYCLES: readonly number[] = [3, 2, 4, 3];
+
 const CAPABILITY_VISUALS: Readonly<Record<ICapabilityId, ICapabilityVisual>> = {
 	product: {
 		iconPath: 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z',
@@ -118,9 +137,25 @@ export class ApproachPageComponent {
 	readonly experienceBullets = computed(() =>
 		this._translate.instant('pages.approach.experienceBullets')
 	);
+	/** The four professional-experience points, one representation each. */
+	readonly experiencePoints = computed<readonly string[]>(() =>
+		this.experienceBullets()
+			.split('|')
+			.map((point) => point.trim())
+			.filter((point) => point.length > 0)
+	);
+	/** The state each representation is drawn in; every point owns its own. */
+	readonly experienceStates = signal<readonly number[]>([0, 0, 0, 0]);
 	readonly interactionStep = signal(0);
 	readonly mobileViewports = ['390', '768', '1280'] as const;
 	readonly mobileViewport = signal<(typeof this.mobileViewports)[number]>('390');
+	readonly mobileArrangement = signal<IMobileArrangement>('widths');
+	readonly mobileArrangementLabels = computed<
+		Readonly<Record<IMobileArrangement, string>>
+	>(() => ({
+		widths: this._translate.instant('pages.approach.mobileArrangementWidths'),
+		portrait: this._translate.instant('pages.approach.mobileArrangementPortrait'),
+	}));
 	readonly qualityChecks = signal<readonly boolean[]>([true, true, false, false]);
 	readonly qualityPassed = computed(() => this.qualityChecks().filter(Boolean).length);
 	readonly systemAccent = signal(0);
@@ -152,6 +187,31 @@ export class ApproachPageComponent {
 	setMobileViewport(viewport: '390' | '768' | '1280'): void {
 		this.mobileViewport.set(viewport);
 		this.interactionStep.set(viewport === '390' ? 0 : viewport === '768' ? 1 : 2);
+	}
+
+	/**
+	 * Switches the mobile playground between its two named arrangements.
+	 * Both are reachable with the keyboard and with a pointer, and both carry
+	 * their own accessible name.
+	 */
+	setMobileArrangement(arrangement: IMobileArrangement): void {
+		this.mobileArrangement.set(arrangement);
+		this.interactionStep.set(arrangement === 'portrait' ? 1 : 0);
+	}
+
+	/** The visual language a professional-experience point is drawn with. */
+	experienceKind(index: number): IExperienceKind {
+		return EXPERIENCE_KINDS[index] ?? 'roles';
+	}
+
+	/** Advances one representation through its own cycle. */
+	advanceExperiencePoint(index: number): void {
+		const cycle = EXPERIENCE_CYCLES[index] ?? 1;
+		this.experienceStates.update((states) =>
+			states.map((state, itemIndex) =>
+				itemIndex === index ? (state + 1) % cycle : state
+			)
+		);
 	}
 
 	toggleQualityCheck(index: number): void {

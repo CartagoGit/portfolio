@@ -302,7 +302,9 @@ export const it: ISecondaryLocalePack = {
 				experienceTitleEmphasis: 'consegnati con discrezione.',
 				experienceDetail: 'Costruisco interfacce aziendali per uso ripetuto, dove ruoli, regole longeve e form complessi devono restare comprensibili. Posso spiegare pattern e decisioni senza esporre codice, dati o dettagli dei prodotti dei clienti.',
 				experienceBullets: 'Azioni e permessi dipendenti dal ruolo|Consegna web e Android|Form resilienti e validazione progressiva|Pratiche di architettura e test che scalano',
-			},
+			
+				mobileArrangementWidths: 'Larghezze',
+				mobileArrangementPortrait: 'Verticale',},
 			docker: {
 				terminalStatus: 'immagini pubbliche disponibili',
 				terminalOpen: 'Apri Docker Hub ↗',

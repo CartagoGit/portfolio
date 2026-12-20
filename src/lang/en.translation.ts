@@ -445,6 +445,8 @@ export const en: ITranslationMap = {
 				'I build repeated-use business interfaces where roles, long-lived rules and complex forms need to remain understandable. I can discuss the patterns and decisions without exposing client code, data or product details.',
 			experienceBullets:
 				'Role-dependent actions and permissions|Web and Android delivery|Resilient forms and progressive validation|Architecture and testing practices that scale',
+			mobileArrangementWidths: 'Widths',
+			mobileArrangementPortrait: 'Portrait',
 		},
 		knowledge: {
 			eyebrow: '04 / Knowledge',

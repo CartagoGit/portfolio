@@ -271,7 +271,9 @@ export const tr: ISecondaryLocalePack = {
 				experienceTitleEmphasis: 'sessizce teslim edilir.',
 				experienceDetail: 'Rollerin, uzun süreli kuralların ve karmaşık formların anlaşılır kalması gereken, sürekli kullanılan iş arayüzleri geliştiriyorum. Müşteri kodu, verisi veya ürün ayrıntılarını açığa çıkarmadan kalıpları ve kararları anlatabilirim.',
 				experienceBullets: 'Role bağlı eylemler ve izinler|Web ve Android teslimi|Dayanıklı formlar ve aşamalı doğrulama|Ölçeklenen mimari ve test uygulamaları',
-			},
+			
+				mobileArrangementWidths: 'Genişlikler',
+				mobileArrangementPortrait: 'Dikey',},
 			docker: {
 				terminalStatus: 'herkese açık imajlar mevcut',
 				terminalOpen: 'Docker Hub’ı aç ↗',

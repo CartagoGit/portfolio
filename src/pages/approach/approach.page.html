@@ -60,6 +60,7 @@
 			</header>
 			<p class="approach-page__detail-copy">{{ selectedCapability().detail }}</p>
 			<p class="approach-page__example">{{ capabilityExample(activeCapability()) }}</p>
+			<div class="approach-page__detail-gap" aria-hidden="true"></div>
 
 			<section
 				class="approach-page__playground"
@@ -82,12 +83,40 @@
 						<button type="button" (click)="advanceInteraction()" [attr.aria-label]="interactiveHint()">↻</button>
 					}
 					@case ('mobile') {
-						<div class="approach-page__viewport-picker" role="group">
-							@for (viewport of mobileViewports; track viewport) {
-								<button type="button" [class.is-active]="mobileViewport() === viewport" (click)="setMobileViewport(viewport)">{{ viewport }}</button>
-							}
+						<div class="approach-page__mobile">
+							<div class="approach-page__mobile-controls">
+								<div class="approach-page__arrangements" role="group">
+									<button
+										type="button"
+										[attr.aria-pressed]="mobileArrangement() === 'widths'"
+										(click)="setMobileArrangement('widths')">
+										{{ mobileArrangementLabels().widths }}
+									</button>
+									<button
+										type="button"
+										[attr.aria-pressed]="mobileArrangement() === 'portrait'"
+										(click)="setMobileArrangement('portrait')">
+										{{ mobileArrangementLabels().portrait }}
+									</button>
+								</div>
+								<div class="approach-page__viewport-picker" role="group">
+									@for (viewport of mobileViewports; track viewport) {
+										<button type="button" [class.is-active]="mobileViewport() === viewport" (click)="setMobileViewport(viewport)">{{ viewport }}</button>
+									}
+								</div>
+							</div>
+							<div class="approach-page__scene" [attr.data-arrangement]="mobileArrangement()">
+								@for (viewport of mobileViewports; track viewport) {
+									<div
+										class="approach-page__frame"
+										[class.approach-page__device]="mobileViewport() === viewport"
+										[attr.data-viewport]="viewport"
+										[class.is-active]="mobileViewport() === viewport">
+										<i aria-hidden="true">{{ viewport }}</i><b aria-hidden="true"></b><span aria-hidden="true"></span>
+									</div>
+								}
+							</div>
 						</div>
-						<div class="approach-page__device" [attr.data-viewport]="mobileViewport()"><i>01</i><b></b><span></span><span></span></div>
 					}
 					@case ('quality') {
 						<div class="approach-page__quality-grid">
@@ -140,9 +169,20 @@
 	</div>
 	<div>
 		<p>{{ 'pages.approach.experienceDetail' | translate }}</p>
-		<ul>
-			@for (bullet of experienceBullets().split('|'); track $index) {
-				<li>{{ bullet }}</li>
+		<ul class="approach-page__experience-points">
+			@for (point of experiencePoints(); track $index; let index = $index) {
+				<li class="approach-page__experience-point">
+					<button
+						type="button"
+						class="approach-page__experience-rep"
+						[attr.data-kind]="experienceKind(index)"
+						[attr.data-state]="experienceStates()[index] ?? 0"
+						[attr.aria-label]="point"
+						(click)="advanceExperiencePoint(index)">
+						<span class="approach-page__experience-visual" aria-hidden="true"><i></i><i></i><i></i></span>
+					</button>
+					<span class="approach-page__experience-text">{{ point }}</span>
+				</li>
 			}
 		</ul>
 	</div>

@@ -24,7 +24,14 @@
 
 	&__tabs {
 		display: grid;
-		align-content: start;
+		/*
+		 * The option list distributes the height it is given over its items
+		 * instead of leaving the empty space under them. The buttons keep
+		 * their own geometry: a button that grew would leave the travelling
+		 * selection behind, and the two would disagree about where the
+		 * selection is.
+		 */
+		align-content: space-between;
 		gap: .42rem;
 
 		@media (max-width: 760px) {
@@ -201,8 +208,17 @@
 	&__detail {
 		position: relative;
 		display: grid;
+		/*
+		 * The panel holds one height for every option, so switching options
+		 * never changes the page height and never moves the footer. The rows
+		 * are named: the heading, the copy and the example are text, and text
+		 * is the one thing on this page that changes its height with the
+		 * option and with the language, so the gap row absorbs that
+		 * difference and the playground keeps its own height.
+		 */
+		grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
 		min-width: 0;
-		min-height: 650px;
+		height: 860px;
 		align-content: start;
 		overflow: hidden;
 		padding: clamp(1.3rem, 4vw, 2.5rem);
@@ -213,9 +229,19 @@
 		outline: 0;
 
 		@media (max-width: 760px) {
-			min-height: 0;
+			grid-template-rows: none;
+			height: auto;
 			padding: 1.2rem;
 		}
+	}
+
+	/*
+	 * The row that absorbs the difference between two options: the copy, the
+	 * example and the heading change their height with the option and with
+	 * the language, and nothing else on the panel may move when they do.
+	 */
+	&__detail-gap {
+		min-height: 0;
 	}
 
 	&__detail-heading {
@@ -276,6 +302,12 @@
 
 	&__detail-heading h3 {
 		max-width: 12ch;
+		/*
+		 * The title keeps three lines of room whatever it says, so the
+		 * heading, the playground and the proof below it stay where they are
+		 * when the option changes.
+		 */
+		min-height: 3lh;
 		margin: .3rem 0 0;
 		color: var(--ink);
 		font-size: clamp(2rem, 4.4vw, 3.65rem);
@@ -290,6 +322,7 @@
 
 	&__detail-copy {
 		max-width: 58ch;
+		min-height: 3lh;
 		margin: 1.2rem 0 0;
 		color: color-mix(in srgb, var(--ink) 84%, var(--muted));
 		font-size: .92rem;
@@ -298,9 +331,24 @@
 
 	&__example {
 		margin: 1rem 0 0;
-		padding-left: 2rem;
-		border-left: 2px solid var(--cyan);
+		min-height: 3lh;
+		padding-left: 1rem;
 		color: var(--ink);
+
+		/*
+		 * The marker is a dot, not a rule: the panel paints no vertical line
+		 * of another colour, and the example keeps its place in the column.
+		 */
+		&::before {
+			display: inline-block;
+			width: 6px;
+			height: 6px;
+			margin-right: .5rem;
+			border-radius: 50%;
+			background: var(--cyan);
+			content: '';
+			vertical-align: middle;
+		}
 	}
 
 	&__tools {
@@ -376,6 +424,7 @@
 		grid-template-rows: auto 1fr;
 		gap: .75rem;
 		min-height: 205px;
+		height: 300px;
 		margin-top: 1.15rem;
 		padding: 1rem;
 		overflow: hidden;
@@ -385,6 +434,7 @@
 
 		@media (max-width: 760px) {
 			grid-template-columns: minmax(0, 1fr);
+			height: auto;
 		}
 
 		&::before {
@@ -409,8 +459,12 @@
 			border: 0;
 		}
 
+		/*
+		 * The scene behind the flow is a soft light, not a set of vertical
+		 * rules: the panel paints no vertical line of another colour.
+		 */
 		&[data-interaction='product']::before {
-			background: repeating-linear-gradient(90deg, transparent 0 25%, color-mix(in srgb, var(--cyan) 34%, transparent) 25.2% 25.8%, transparent 26%);
+			background: radial-gradient(circle at 24% 50%, color-mix(in srgb, var(--cyan) 24%, transparent), transparent 48%);
 		}
 
 		&[data-interaction='architecture']::before {
@@ -436,6 +490,14 @@
 		font-weight: 800;
 	}
 
+	/*
+	 * The button beside the flow keeps its own height, and the row of steps
+	 * takes the same height, so the row reads as one line.
+	 */
+	&__playground > button {
+		align-self: end;
+	}
+
 	&__workflow {
 		position: relative;
 		z-index: 1;
@@ -446,7 +508,7 @@
 
 		& span {
 			display: grid;
-			min-height: 70px;
+			min-height: 40px;
 			place-items: center;
 			padding: .35rem;
 			border: 1px solid var(--line);
@@ -460,7 +522,7 @@
 			border-color: var(--cyan);
 			background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
 			color: var(--cyan);
-			transform: translateY(-6px);
+			transform: translateY(-3px);
 			box-shadow: 0 8px 24px color-mix(in srgb, var(--cyan) 14%, transparent);
 		}
 
@@ -528,52 +590,142 @@
 		}
 	}
 
-	&__device {
+	/*
+	 * The mobile scene: the three viewport frames the playground offers.
+	 * The widths arrangement lays them out side by side, each one at the
+	 * width it stands for; the portrait arrangement stacks the same three
+	 * frames and gives each one the same phone shape.
+	 */
+	&__mobile {
 		position: relative;
-		justify-self: center;
-		align-self: end;
+		z-index: 1;
 		display: grid;
-		width: 104px;
-		height: 68px;
-		grid-template-columns: 28px 1fr;
-		gap: .38rem;
-		padding: .55rem;
-		border: 2px solid var(--cyan);
-		border-radius: 10px;
+		grid-column: 1 / -1;
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: .5rem;
+		min-width: 0;
+	}
+
+	&__mobile-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .4rem;
+	}
+
+	/*
+	 * The two named arrangements of the scene. Each one is a button with its
+	 * own accessible name, so both are reachable with the keyboard and with
+	 * a pointer.
+	 */
+	&__arrangements {
+		display: flex;
+		gap: .3rem;
+
+		& button {
+			min-height: 32px;
+			padding: .3rem .6rem;
+			border: 1px solid color-mix(in srgb, var(--cyan) 40%, var(--line));
+			border-radius: 9px;
+			background: color-mix(in srgb, var(--surface) 88%, transparent);
+			color: var(--muted);
+			font: 800 .75rem tokens.$font-mono, monospace;
+			transition: .25s ease;
+
+			&[aria-pressed='true'] {
+				border-color: var(--lime);
+				color: var(--lime);
+			}
+
+			&:hover,
+			&:focus-visible {
+				border-color: var(--cyan);
+				color: var(--ink);
+			}
+		}
+	}
+
+	&__scene {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: center;
+		gap: .5rem;
+		min-width: 0;
+
+		&[data-arrangement='portrait'] {
+			flex-direction: column;
+			align-items: center;
+			justify-content: flex-end;
+		}
+	}
+
+	&__frame {
+		position: relative;
+		display: grid;
+		grid-template-columns: 24px 1fr;
+		gap: .3rem;
+		width: 72px;
+		height: 50px;
+		padding: .4rem;
+		border: 2px solid var(--line);
+		border-radius: 9px;
 		background: var(--canvas);
-		transition: width .45s tokens.$ease-standard, height .45s tokens.$ease-standard;
+		transition: width .45s tokens.$ease-standard, height .45s tokens.$ease-standard, border-color .3s ease, box-shadow .3s ease;
 
 		&[data-viewport='768'] {
-			width: 160px;
-			height: 94px;
+			width: 104px;
+			height: 70px;
 		}
 
 		&[data-viewport='1280'] {
-			width: 228px;
-			height: 118px;
+			width: 144px;
+			height: 96px;
 		}
 
 		& i {
 			display: grid;
 			grid-row: 1 / 3;
 			place-items: center;
-			border-radius: 6px;
+			border-radius: 5px;
 			background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
 			color: var(--cyan);
-			font: 800 .6rem tokens.$font-mono, monospace;
+			font: 800 .58rem tokens.$font-mono, monospace;
 			font-style: normal;
 		}
 
 		& b,
 		& span {
 			display: block;
+			padding: 0;
+			border: 0;
 			border-radius: 3px;
 			background: color-mix(in srgb, var(--muted) 30%, transparent);
 		}
 
 		& b {
-			height: 12px;
+			height: 10px;
 		}
+	}
+
+	/*
+	 * The portrait arrangement gives the three frames the same phone shape,
+	 * so the three rows read as one column of equal rows.
+	 */
+	&__scene[data-arrangement='portrait'] &__frame {
+		width: 46px;
+		height: 56px;
+	}
+
+	/*
+	 * The selected frame is the device preview: it is the one the visitor
+	 * picked, and it carries the emphasis the preview always had.
+	 */
+	&__device {
+		border-color: var(--cyan);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 16%, transparent);
 	}
 
 	&__quality-grid {
@@ -718,23 +870,218 @@
 		&__playground > button {
 			justify-self: end;
 		}
+
+		/*
+		 * The narrow panel is as tall as its content, so the reserved lines
+		 * of the title, the copy and the example are not needed there.
+		 */
+		&__detail-heading h3,
+		&__detail-copy,
+		&__example {
+			min-height: 0;
+		}
+	}
+
+	/*
+	 * The professional-experience points carry one interactive representation
+	 * each. Every point owns its own graphic, its own motion and its own
+	 * accessible name: the name is the point itself, and the representation
+	 * is a button, so the keyboard reaches it like any other control.
+	 */
+	&__experience-points {
+		display: grid;
+		margin: 1.1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__experience-point {
+		display: grid;
+		grid-template-columns: 72px minmax(0, 1fr);
+		align-items: center;
+		gap: .75rem;
+	}
+
+	&__experience-rep {
+		position: relative;
+		display: grid;
+		width: 72px;
+		height: 52px;
+		place-items: center;
+		padding: .4rem;
+		border: 1px solid color-mix(in srgb, var(--cyan) 34%, var(--line));
+		border-radius: 11px;
+		background: color-mix(in srgb, var(--surface-2) 92%, var(--canvas));
+		color: var(--cyan);
+		animation: approach-rep-card 3.4s ease-in-out infinite;
+		transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+
+		&:hover,
+		&:focus-visible {
+			border-color: var(--cyan);
+			transform: translateY(-2px);
+			box-shadow: 0 10px 26px color-mix(in srgb, var(--cyan) 16%, transparent);
+		}
+	}
+
+	&__experience-visual {
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		gap: .2rem;
+		width: 100%;
+		height: 100%;
+
+		& i {
+			display: block;
+			width: 6px;
+			border-radius: 2px;
+			background: currentColor;
+			opacity: .3;
+			transition: opacity .3s ease, transform .3s ease, height .3s ease;
+		}
+	}
+
+	&__experience-text {
+		color: var(--muted);
+	}
+
+	/*
+	 * One representation per point, each with its own shape and its own
+	 * motion: the roles that change what a person may do, the two surfaces
+	 * one product ships on, the form that validates as it is filled, and the
+	 * layers a practice scales through.
+	 */
+	&__experience-rep[data-kind='roles'] &__experience-visual {
+		& i {
+			height: 58%;
+			animation: approach-rep-roles 2.6s ease-in-out infinite;
+		}
+
+		& i:nth-child(2) {
+			height: 92%;
+			animation-delay: .3s;
+		}
+
+		& i:nth-child(3) {
+			height: 44%;
+			animation-delay: .6s;
+		}
+	}
+
+	&__experience-rep[data-kind='roles'][data-state='0'] &__experience-visual i:nth-child(1),
+	&__experience-rep[data-kind='roles'][data-state='1'] &__experience-visual i:nth-child(2),
+	&__experience-rep[data-kind='roles'][data-state='2'] &__experience-visual i:nth-child(3) {
+		opacity: 1;
+	}
+
+	&__experience-rep[data-kind='delivery'] &__experience-visual {
+		align-items: center;
+
+		& i {
+			width: 34%;
+			height: 42%;
+			border: 1px solid currentColor;
+			border-radius: 3px;
+			background: transparent;
+			opacity: .65;
+		}
+
+		& i:nth-child(2) {
+			width: 22%;
+			height: 76%;
+			border-radius: 5px;
+			animation: approach-rep-delivery 2.4s ease-in-out infinite;
+		}
+
+		& i:nth-child(3) {
+			width: 11%;
+			height: 28%;
+			border-radius: 6px;
+			opacity: .35;
+		}
+	}
+
+	&__experience-rep[data-kind='delivery'][data-state='1'] &__experience-visual i:nth-child(2) {
+		opacity: 1;
+	}
+
+	&__experience-rep[data-kind='forms'] &__experience-visual {
+		align-items: center;
+		gap: .25rem;
+
+		& i {
+			width: 24%;
+			height: 24%;
+			border-radius: 50%;
+			animation: approach-rep-forms 2.8s ease-in-out infinite;
+		}
+
+		& i:nth-child(2) {
+			animation-delay: .25s;
+		}
+
+		& i:nth-child(3) {
+			animation-delay: .5s;
+		}
+	}
+
+	&__experience-rep[data-kind='forms'][data-state='1'] &__experience-visual i:nth-child(1),
+	&__experience-rep[data-kind='forms'][data-state='2'] &__experience-visual i:nth-child(-n+2),
+	&__experience-rep[data-kind='forms'][data-state='3'] &__experience-visual i:nth-child(-n+3) {
+		opacity: 1;
+	}
+
+	&__experience-rep[data-kind='scale'] &__experience-visual {
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		gap: .18rem;
+
+		& i {
+			width: 72%;
+			height: 22%;
+			border-radius: 2px;
+			animation: approach-rep-scale 2.6s ease-in-out infinite;
+		}
+
+		& i:nth-child(2) {
+			width: 52%;
+			animation-delay: .2s;
+		}
+
+		& i:nth-child(3) {
+			width: 32%;
+			animation-delay: .4s;
+		}
+	}
+
+	&__experience-rep[data-kind='scale'][data-state='1'] &__experience-visual i:nth-child(-n+2),
+	&__experience-rep[data-kind='scale'][data-state='2'] &__experience-visual i {
+		opacity: 1;
 	}
 
 	/*
 	 * The shared motion primitive: one place where the capability system stops
-	 * moving for the visitor who asked for less of it.
+	 * moving for the visitor who asked for less of it. The representations
+	 * stop at the state they are in, and that state is the whole drawing.
 	 */
 	@media (prefers-reduced-motion: reduce) {
 		&__tabs button,
 		&__device,
+		&__frame,
 		&__workflow span,
-		&__terminal span {
+		&__terminal span,
+		&__experience-rep,
+		&__experience-visual i {
 			transition-duration: .01ms;
 		}
 
 		&__detail-icon,
 		&__detail-icon::before,
-		&__graph span {
+		&__graph span,
+		&__experience-rep,
+		&__experience-visual i {
 			animation: none;
 		}
 	}
@@ -747,3 +1094,8 @@
 @keyframes approach-icon-system { 50% { transform: translate(9px, -7px) rotate(12deg); } }
 @keyframes approach-icon-terminal { 50% { opacity: .65; transform: translateX(22%); } }
 @keyframes approach-signal-node { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--cyan) 14%, transparent); transform: scale(1.06); } }
+@keyframes approach-rep-card { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 14%, transparent); } }
+@keyframes approach-rep-roles { 50% { opacity: .95; transform: scaleY(1.12); } }
+@keyframes approach-rep-delivery { 50% { transform: translateY(-4px); } }
+@keyframes approach-rep-forms { 50% { opacity: .95; transform: scale(1.15); } }
+@keyframes approach-rep-scale { 50% { opacity: .9; transform: translateX(3px); } }

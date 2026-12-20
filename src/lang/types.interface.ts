@@ -393,6 +393,8 @@ export interface ITranslationMap {
 			experienceTitleTail: string;
 			experienceDetail: string;
 			experienceBullets: string;
+			mobileArrangementWidths: string;
+			mobileArrangementPortrait: string;
 		};
 		knowledge: {
 			eyebrow: string;

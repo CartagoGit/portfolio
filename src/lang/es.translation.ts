@@ -448,6 +448,8 @@ export const es: ITranslationMap = {
 				'Construyo interfaces de uso repetido donde roles, reglas longevas y formularios complejos deben seguir siendo entendibles. Puedo hablar de patrones y decisiones sin exponer código de cliente, datos ni detalles de producto.',
 			experienceBullets:
 				'Acciones y permisos por rol|Entrega web + Android|Formularios resilientes con validación progresiva|Prácticas de arquitectura y pruebas que escalan',
+			mobileArrangementWidths: 'Anchos',
+			mobileArrangementPortrait: 'Vertical',
 		},
 		knowledge: {
 			eyebrow: '04 / Conocimientos',
