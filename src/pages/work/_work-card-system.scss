@@ -331,10 +331,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .8rem;
 
-    @media (max-width: 800px) {
-      grid-template-columns: 1fr;
-    }
-
     @media (max-width: 540px) {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -578,6 +574,10 @@
     margin-top: clamp(3rem, 7vw, 6rem);
     padding-top: clamp(2rem, 5vw, 4rem);
     border-top: var(--border-thin) solid var(--line);
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__experiments h2 {
@@ -605,6 +605,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .8rem;
+
+    @media (max-width: 540px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__experiment-grid > a {
