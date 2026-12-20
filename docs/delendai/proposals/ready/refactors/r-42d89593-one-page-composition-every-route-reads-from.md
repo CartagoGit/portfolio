@@ -36,8 +36,8 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
 - global_gate: none
 
 ### S1 — Declare the composition contract and prove it mechanically
-- **Status**: pending
-- **Files**: `new:src/styles/composition/_index.scss`, `new:src/styles/composition/_page-frame.scss`, `new:src/styles/composition/_heading.scss`, `new:src/styles/composition/_section-grid.scss`, `new:tools/check-composition.script.ts`, `src/styles/tokens/_scale.scss`, `src/styles/tokens/_index.scss`, `src/styles.scss`, `package.json`
+- **Status**: review
+- **Files**: `src/styles/composition/_index.scss`, `src/styles/composition/_page-frame.scss`, `src/styles/composition/_heading.scss`, `src/styles/composition/_section-grid.scss`, `tools/check-composition.script.ts`, `src/styles/tokens/_scale.scss`, `src/styles/tokens/_index.scss`, `src/styles.scss`, `package.json`
 - **Gate**: type
 - **Decisions**: The named parameters a page may change are custom properties, so they live in the `--space-*` block of `src/styles.scss`; `src/styles/tokens/_scale.scss` keeps the SCSS variables the contract compiles from. The checker reads the parameters from the stylesheet, not from the tokens file.
 - acceptance:
@@ -45,6 +45,8 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
   - "`bun tools/check-composition.script.ts` fails when a page stylesheet declares its own page padding, its own heading columns or its own section gap instead of consuming the contract, and reports file and line with the parameter to use."
   - "`bun run quality:product` runs `check:composition`, so the checker is part of the product gate."
   - "`bun tools/check-composition.script.ts` reads every space the contract uses from the `--space-*` custom properties of `src/styles.scss` and the variables of `src/styles/tokens/_scale.scss`, so the contract introduces no literal of its own."
+- review-state: in_review
+- review-implementer: Maya
 
 ### S2 — Home, Work, Knowledge and Lab compose from the contract
 - **Status**: pending

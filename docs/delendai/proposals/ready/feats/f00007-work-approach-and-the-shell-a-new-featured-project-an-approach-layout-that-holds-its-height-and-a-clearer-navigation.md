@@ -190,7 +190,7 @@ array, and the home page reads the same order.
   - "The order holds at desktop and at 390 px with no horizontal overflow at either. — proved by `e2e/portfolio.spec.ts`."
 
 ### S6 — Named browser evidence for the whole proposal
-- **Status**: pending
+- **Status**: review
 - **Files**: `e2e/visual-truth.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The evidence for every slice lives in one file, so it is one slice rather than a line in each of the others.
@@ -201,6 +201,8 @@ array, and the home page reads the same order.
   - "`bun run test:e2e` measures the step row and the button of the flow scene and asserts they share a height."
   - "`bun run test:e2e` switches the mobile playground to the portrait arrangement and measures the three rows' widths, heights and positions."
   - "`bun run test:e2e` reads the header labels and the home page's entries in order and asserts Demos sits immediately after Projects in both."
+- review-state: in_review
+- review-implementer: Hittites
 
 ## acceptance
 

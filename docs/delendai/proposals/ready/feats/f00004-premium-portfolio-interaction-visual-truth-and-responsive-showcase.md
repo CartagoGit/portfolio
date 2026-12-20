@@ -180,7 +180,7 @@ The accepted proposal history and automated evidence did not fully satisfy the h
 
 ### S6 — Adapt every interaction for desktop, laptop, tablet and touchscreen
 - **Status**: pending
-- **Files**: `new:src/core/platform/device-capabilities.helper.ts`, `new:src/core/platform/device-capabilities.spec.ts`, `new:src/styles/motion/_device-interaction.scss`, `src/shared/ui/fullscreen-panel.directive.ts`, `src/core/platform/fullscreen-coordinator.service.ts`, `src/shared/ui/panel-shell/**`, `src/shared/ui/lab-fullscreen-evidence/**`, `src/pages/lab/**/*.ts`, `src/pages/lab/**/*.html`, `src/pages/lab/**/*.spec.ts`, `src/app/page.component.ts`, `src/app/page.html`, `src/app/page.scss`, `e2e/device-matrix.spec.ts`
+- **Files**: `new:src/core/platform/device-capabilities.helper.ts`, `new:src/core/platform/device-capabilities.spec.ts`, `new:src/styles/motion/_device-interaction.scss`, `src/shared/ui/fullscreen-panel.directive.ts`, `src/core/platform/fullscreen-coordinator.service.ts`, `src/shared/ui/panel-shell/**`, `src/shared/ui/lab-fullscreen-evidence/**`, `src/pages/lab/**/*.ts`, `src/pages/lab/**/*.html`, `src/pages/lab/**/*.spec.ts`, `src/app/page.component.ts`, `src/app/page.html`, `src/app/page.scss`
 - **Gate**: e2e
 - acceptance:
   - "Pointer, hover, coarse-touch and viewport class contracts are testable and deterministic. — proved by `bun run test -- --watch=false`."

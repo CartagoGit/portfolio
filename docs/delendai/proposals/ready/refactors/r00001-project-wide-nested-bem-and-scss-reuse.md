@@ -84,13 +84,15 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 - review-log: approved by Susa — verified at dcab630, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 3/3: (1) src/pages~/earth-globe.component.scss:18 (.earth-globe), home-intro/home-intro.component.scss:11, profile-links/profile-links.component.scss:7,… (2) src/pages~/earth-globe.component.scss:52 &__status, :78 &__status-loader, :87 &__status-fallback, :94 &__status.is-error, :11 touch-action pan-… (3) git show dcab630 --name-status lists only the four home stylesheets; no file under src/pages~/** is touched. — approved by Susa. The delivery is a faithful reorganisation: every rule of all four stylesheets keeps its computed declaration, the media queries were folded into the element they refine without changing any winner, and the slice only shares tokens and motion primitives. The guard dropped flat 476 to 446 and duplicates 573 to 564 with no regression — bun run check:bem exits 0 with 76 SCSS files, flat 446, mixed 0, duplicates 564, shell leakage 1; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. The commit contains no markup, TypeScript, copy or src/styles change.
 
 ### S4 — Normalize Work, Approach and Knowledge style systems
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/work/**/*.scss`, `src/pages/approach/**/*.scss`, `src/pages/knowledge/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "The final card/tab primitives have one owner; refinement partials with duplicated selectors are merged or given a single scoped responsibility. — proved by `e2e/portfolio.spec.ts`."
   - "Project, capability and knowledge cards share hover/focus/pressed/reduced-motion primitives without flattening their visual identities. — proved by `e2e/portfolio.spec.ts`."
   - "No flat repeated BEM selectors remain across the three style systems. — proved by `e2e/portfolio.spec.ts`."
+- review-state: in_review
+- review-implementer: Minoans
 
 ### S5 — Normalize Demos showcases and game styles
 - **Status**: review

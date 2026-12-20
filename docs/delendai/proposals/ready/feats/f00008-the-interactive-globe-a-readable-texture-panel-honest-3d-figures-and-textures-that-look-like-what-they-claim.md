@@ -197,7 +197,7 @@ as part of the surface.
 
 ### S6 — The rugby entry goes, and the names stop repeating 3D
 - **Status**: done
-- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/core/rendering/earth-globe.renderer.ts`, `src/domain/types.interface.ts`, `src/lang/**`, `public/images/ATTRIBUTION.md`, `public/images/globe/rugby-canonical-4k.webp`, `e2e/portfolio.spec.ts`
+- **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/core/rendering/shaders/earth-globe.frag.glsl`, `src/core/rendering/earth-globe.renderer.ts`, `src/domain/types.interface.ts`, `src/lang/**`, `public/images/ATTRIBUTION.md`, `e2e/portfolio.spec.ts`
 - **Gate**: type
 - **Decisions**: `rugby` leaves the catalogue, and the prolate branch of the shader goes with it: an entry that no longer exists must not keep a branch alive. The catalogue spec hard-codes the preset count and the `figures` id list, so it changes with the entry.
 - shipped-evidence:

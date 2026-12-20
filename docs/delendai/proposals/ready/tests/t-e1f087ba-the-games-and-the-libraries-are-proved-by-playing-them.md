@@ -94,7 +94,7 @@ The route has fourteen games and eight libraries, and the evidence would pass to
 
 ### S5 — The Demos route is measured in every theme and at every width
 - **Status**: review
-- **Files**: `new:e2e/demos-matrix.spec.ts`
+- **Files**: `e2e/demos-matrix.spec.ts`
 - **Gate**: e2e
 - **Decisions**: none
 - acceptance:

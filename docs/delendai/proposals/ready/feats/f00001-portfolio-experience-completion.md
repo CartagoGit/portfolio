@@ -119,7 +119,7 @@ This proposal turns the requested polish into a dependency-ordered program with 
 
 ### S6 — Approach page visual system and content
 - **Status**: done
-- **Files**: `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.scss`, `src/pages/approach/_approach-capability-system.scss`, `src/pages/approach/approach.page.spec.ts`
+- **Files**: `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.scss`, `src/pages/approach/approach.page.spec.ts`
 - **Gate**: approach page unit tests + responsive Playwright audit
 - **Acceptance**: capability panels never visually jump or clip across selection — proved by `e2e/portfolio.spec.ts`; every capability has a coherent icon/example/proof — proved by `e2e/portfolio.spec.ts`; text is concise, relevant and attractive — proved by `e2e/portfolio.spec.ts`; transitions, focus and theme changes preserve layout and contrast — proved by `e2e/portfolio.spec.ts`..
 - review-state: done
