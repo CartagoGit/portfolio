@@ -16,6 +16,20 @@ import { readTileSurface } from './library.helper';
 
 const GAME_TABS = ['runner', 'shooter', 'lanes', 'penalty', 'rpg', 'maze'] as const;
 
+/**
+ * The deadline the runner is given to answer a jump.
+ *
+ * The jump of the runner lasts eight hundred milliseconds of simulation
+ * and the game advances at most fifty milliseconds of simulation per
+ * frame it paints, so a machine that paints three frames a second spends
+ * about five seconds of the clock on a jump that is over in a moment of
+ * the game. Every wait on the runner is therefore bounded by the state of
+ * the player and not by the clock, and the deadline below is generous
+ * enough for a machine that paints slowly: a runner that never leaves the
+ * ground, or never lands on it, still fails the spec loudly.
+ */
+const RUNNER_JUMP_TIMEOUT = 30_000;
+
 test('Arcade-01 six real games accept and score player actions', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await openDemos(page);
@@ -24,7 +38,24 @@ test('Arcade-01 six real games accept and score player actions', async ({ page }
 	const runner = page.locator('app-runner-game');
 	await startArcadeGame(runner);
 	await pressArcadeDirection(runner, 'up');
-	await expect.poll(() => runner.locator('.runner-game__player').evaluate((element) => getComputedStyle(element).transform)).not.toBe('none');
+	/*
+	 * The runner publishes the height it is at, and the transform of the
+	 * player is a matrix in every state of the game: the height is what
+	 * tells the runner that left the ground from the one that did not.
+	 */
+	await expect
+		.poll(
+			() =>
+				runner
+					.locator('.runner-game__player')
+					.evaluate((element) =>
+						(element as HTMLElement).style.getPropertyValue(
+							'--runner-lift',
+						),
+					),
+			{ timeout: RUNNER_JUMP_TIMEOUT, message: 'The runner has to jump' },
+		)
+		.not.toBe('0px');
 
 	await selectArcadeGame(page, 'shooter');
 	const shooter = page.locator('app-shooter-game');
@@ -408,7 +439,13 @@ async function jumpOverObstacle(
 	game: Locator,
 ): Promise<number> {
 	const before = await readArcadeScore(game);
-	const deadline = Date.now() + 40_000;
+	/*
+	 * The obstacle crosses the track in the frames the game paints, and the
+	 * game advances at most fifty milliseconds of simulation per frame, so
+	 * the obstacle needs a few dozen frames to reach the window of the
+	 * jump: the deadline is the one of a machine that paints slowly.
+	 */
+	const deadline = Date.now() + 90_000;
 	let cooldown = 0;
 	// The stage holds the focus the whole time, so the jump is one key
 	// press away and the runner is still in the air when the obstacle
@@ -490,7 +527,12 @@ async function aimAtTarget(
 	page: Page,
 	request: { readonly game: Locator; readonly target: IShooterPoint },
 ): Promise<void> {
-	const deadline = Date.now() + 5_000;
+	/*
+	 * The aim is moved in rounds of keys, and every round is answered by
+	 * a read of the aim: the deadline is generous enough for a machine
+	 * that answers the keys slowly.
+	 */
+	const deadline = Date.now() + 15_000;
 	let last: IShooterPoint | null = null;
 	while (Date.now() < deadline) {
 		const aim = await readShooterAim(request.game);
@@ -546,7 +588,13 @@ async function hitShooterTarget(
 	const hits = await readShooterHits(game);
 	const score = (await readArcadeStatus(game)).score;
 	await clickShooterTarget(page, game);
-	const deadline = Date.now() + 1_000;
+	/*
+	 * The shot is taken on the click itself and the game writes its hit
+	 * when Angular flushes, so the wait is a wait for the flush and not
+	 * for a frame of the game: it is generous enough for a machine whose
+	 * main thread is busy.
+	 */
+	const deadline = Date.now() + 2_000;
 	while (Date.now() < deadline) {
 		if ((await readShooterHits(game)) > hits) {
 			return (await readArcadeStatus(game)).score - score;
@@ -555,7 +603,7 @@ async function hitShooterTarget(
 	}
 	await aimAtTarget(page, { game, target: await readShooterTarget(game) });
 	await driveArcadeWithKeyboard(page, { game, keys: ['Space'] });
-	const second = Date.now() + 2_000;
+	const second = Date.now() + 4_000;
 	while (Date.now() < second) {
 		if ((await readShooterHits(game)) > hits) {
 			return (await readArcadeStatus(game)).score - score;
@@ -1167,7 +1215,7 @@ test.describe('the six arcade games are played to the end they reach', () => {
 });
 
 test.describe('the six arcade games answer the keyboard and the control pad', () => {
-	test.setTimeout(180_000);
+	test.setTimeout(240_000);
 
 	test('the runner jumps for the keyboard and for the pad', async ({
 		page,
@@ -1178,13 +1226,27 @@ test.describe('the six arcade games answer the keyboard and the control pad', ()
 		await startArcadeGame(game);
 		const player = game.locator('.runner-game__player');
 
+		/*
+		 * The jump of the runner is bounded by its state and not by the
+		 * clock: the player has to leave the ground and to stand on it
+		 * again, and both waits are given the deadline a machine that
+		 * paints slowly needs. A runner that never lands still fails.
+		 */
 		await driveArcadeWithKeyboard(page, { game, keys: ['ArrowUp'] });
-		await expect(player).toHaveClass(/is-airborne/);
-		await expect(player).not.toHaveClass(/is-airborne/);
+		await expect(player).toHaveClass(/is-airborne/, {
+			timeout: RUNNER_JUMP_TIMEOUT,
+		});
+		await expect(player).not.toHaveClass(/is-airborne/, {
+			timeout: RUNNER_JUMP_TIMEOUT,
+		});
 
 		await pressArcadeDirection(game, 'up');
-		await expect(player).toHaveClass(/is-airborne/);
-		await expect(player).not.toHaveClass(/is-airborne/);
+		await expect(player).toHaveClass(/is-airborne/, {
+			timeout: RUNNER_JUMP_TIMEOUT,
+		});
+		await expect(player).not.toHaveClass(/is-airborne/, {
+			timeout: RUNNER_JUMP_TIMEOUT,
+		});
 
 		// the score of the runner is what its obstacles pay
 		expect(await jumpOverObstacle(page, game)).toBe(RUNNER_OBSTACLE_POINTS);
