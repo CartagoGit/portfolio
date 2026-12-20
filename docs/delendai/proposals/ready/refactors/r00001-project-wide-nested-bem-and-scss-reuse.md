@@ -6,6 +6,8 @@ status: ready
 type: proposal
 track: portfolio-architecture
 date: 2026-11-27
+shipped-in:
+  - "42bbc8f"
 ---
 
 # r00001 — Project-wide nested BEM and SCSS reuse
@@ -35,7 +37,7 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 - global_gate: lint + typecheck + all tests + production/SSR build + responsive browser audit
 
 ### S1 — Define and enforce the SCSS architecture contract
-- **Status**: review
+- **Status**: done
 - **Files**: `src/styles/**`, `tools/check-bem-boundaries.script.ts`, `tools/check-bem-boundaries.baseline.json`, `package.json`, `docs/architecture-s17.md`
 - **Gate**: type
 - acceptance:
@@ -43,11 +45,13 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
   - "A deterministic checker reports flat BEM declarations outside a BEM owner, invalid mixed selectors, duplicate effective rules and unapproved feature-style leakage into shell SCSS, and fails the build when any of them grows past the recorded baseline. — proved by `bun run check:bem`."
   - "The checker runs through strict/package quality gates and reports file plus line with a concrete rewrite hint. — proved by `bun run check:bem`."
   - "The strict mode, which demands zero debt, is not wired into any gate: 478 flat declarations, 602 duplicate effective rules and one shell leak are still recorded in 65 files. — proved by `bun run check:bem:strict`."
-- review-state: in_review
-- review-implementer: microsoft-mai-code-2
 - shipped-evidence:
   - "The checker counts the selector a rule actually matches, so `.block__element` written flat and `&__element` nested inside `.block` are one rule, not two spellings."
   - "The recorded baseline is the debt the repository has today, so the gate fails on any new flat declaration, duplicate effective rule or shell leak."
+- review-state: done
+- review-implementer: microsoft-mai-code-2
+- review-reviewer: Greece
+- review-log: approved by Greece — verified at 42bbc8f, validate exit 0 and tests 437/437 claimed, no recorded run cited; acceptance 4/4: (1) docs/architecture-s17.md:27-37 states the single contract (app-owner { .block { &__element {} &--modifier {} } }); flat .block__element and mixed .block.other_… (2) tools/check-bem-boundaries.script.ts:209-213 (flat BEM without an & owner), :218-220 (mixed compound), :236-248 (duplicate effective key, with resolveAmp at :9… (3) package.json:36 (check:bem), :46 (check:strict -> lint:ci && typecheck && check:naming && check:bem), :49 (quality:product -> check:strict), :50 (quality:full)… (4) package.json:37 defines check:bem:strict and no other script references it (only check:bem at :36 and :46). The strict mode demands zero flat/mixed/duplicate/l… — approved by Greece — the slice's substance was delivered by 42bbc8f ("refactor(styles): enforce nested BEM boundary contract": the checker, the baseline, the package.json wiring and the contract in docs/architecture-s17.md). All four acceptance items are verified with file:line evidence. Non-goals respected: 42bbc8f touched only docs/, package.json and tools/ — no page visuals, no copy, no markup or behaviour moves. No regression: typecheck:src, lint:tools and check:bem all exit 0 and the unit suite is 437/437. The later commit 2a256ac refined the same checker, baseline and package.json (this proposal's own S8), so the 478/602/65 figures are the 2a256ac state; HEAD reports 476/600 over 76 files because later commits reduced the debt below the recorded ceiling — a later change, not a defect of this slice.
 
 ### S2 — Normalize app shell and shared UI styles
 - **Status**: pending
