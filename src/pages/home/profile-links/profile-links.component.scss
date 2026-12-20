@@ -3,6 +3,7 @@
 :host {
 	display: block;
 }
+
 .profile-links {
 	display: grid;
 	gap: 0.65rem;
@@ -56,36 +57,32 @@
 		flex: none;
 		object-fit: contain;
 	}
-}
 
-:host(.profile-links-host--compact) {
-	.profile-links {
+	:host(.profile-links-host--compact) & {
 		margin: 0;
-
-		&__section {
-			display: block;
-		}
-
-		&__label {
-			display: none;
-		}
-
-		&__list {
-			flex-wrap: nowrap;
-			gap: 0.3rem;
-		}
-
-		&__badge {
-			border-color: color-mix(in srgb, var(--line) 92%, transparent);
-			background: var(--surface);
-			box-shadow: 0 8px 24px var(--shadow-strong);
-		}
 	}
-}
 
-@media (max-width: 640px) {
-	:host(.profile-links-host--compact) .profile-links {
-		&__badge {
+	:host(.profile-links-host--compact) &__section {
+		display: block;
+	}
+
+	:host(.profile-links-host--compact) &__label {
+		display: none;
+	}
+
+	:host(.profile-links-host--compact) &__list {
+		flex-wrap: nowrap;
+		gap: 0.3rem;
+	}
+
+	:host(.profile-links-host--compact) &__badge {
+		border-color: color-mix(in srgb, var(--line) 92%, transparent);
+		background: var(--surface);
+		box-shadow: 0 8px 24px var(--shadow-strong);
+	}
+
+	@media (max-width: 640px) {
+		:host(.profile-links-host--compact) &__badge {
 			width: 34px;
 			height: 34px;
 			justify-content: center;
@@ -96,7 +93,8 @@
 				display: none;
 			}
 		}
-		&__icon {
+
+		:host(.profile-links-host--compact) &__icon {
 			width: 20px;
 			height: 20px;
 		}

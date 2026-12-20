@@ -31,14 +31,17 @@
 		width: var(--space-6);
 		pointer-events: none;
 	}
+
 	&::before {
 		left: 0;
 		background: linear-gradient(to right, var(--surface), transparent);
 	}
+
 	&::after {
 		right: 0;
 		background: linear-gradient(to left, var(--surface), transparent);
 	}
+
 	&__track {
 		display: flex;
 		flex: none;
@@ -49,9 +52,11 @@
 		padding-bottom: 0;
 		animation: technology-scroll 82s linear infinite;
 	}
+
 	&:hover &__track {
 		animation-play-state: paused;
 	}
+
 	&__token {
 		position: relative;
 		display: grid;
@@ -89,6 +94,11 @@
 				transform: translate(-50%, 0);
 			}
 		}
+
+		&:hover,
+		&:focus {
+			width: 27px;
+		}
 	}
 
 	&__tooltip {
@@ -107,40 +117,36 @@
 		white-space: nowrap;
 		pointer-events: none;
 	}
-}
 
-.technology-marquee__token:hover,
-.technology-marquee__token:focus {
-	width: 27px;
-}
+	@media (max-width: 640px) {
+		& {
+			margin: 0.65rem 0 1rem;
+			padding: 0.62rem 1.2rem;
+		}
 
-@media (max-width: 640px) {
-	.technology-marquee {
-		margin: 0.65rem 0 1rem;
-		padding: 0.62rem 1.2rem;
-	}
-	.technology-marquee__track {
-		gap: 0.6rem;
-		animation-duration: 88s;
-	}
-	.technology-marquee__token,
-	.technology-marquee__token:hover,
-	.technology-marquee__token:focus {
-		width: 25px;
-	}
-	.technology-marquee__token svg {
-		width: 19px;
-		height: 19px;
-	}
-}
+		&__track {
+			gap: 0.6rem;
+			animation-duration: 88s;
+		}
 
-.technology-marquee {
+		&__token,
+		&__token:hover,
+		&__token:focus {
+			width: 25px;
+		}
+
+		&__token svg {
+			width: 19px;
+			height: 19px;
+		}
+	}
+
 	&--reverse {
 		margin-top: 0.45rem;
+	}
 
-		.technology-marquee__track {
-			animation-direction: reverse;
-			animation-delay: -41s;
-		}
+	&--reverse &__track {
+		animation-direction: reverse;
+		animation-delay: -41s;
 	}
 }
