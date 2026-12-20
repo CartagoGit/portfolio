@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -7,12 +8,10 @@
 }
 .runner-game {
 	&__stage {
-		position: relative;
+		@include interaction.game-stage;
 		display: grid;
 		min-height: clamp(220px, 31vh, 340px);
 		align-items: end;
-		overflow: hidden;
-		isolation: isolate;
 		background:
 			radial-gradient(
 				circle at 78% 14%,
@@ -25,12 +24,7 @@
 				color-mix(in srgb, var(--surface-2) 82%, var(--canvas)) 68%,
 				var(--canvas)
 			);
-		outline: none;
 		touch-action: manipulation;
-		&:focus-visible {
-			box-shadow: inset 0 0 0 3px
-				color-mix(in srgb, var(--cyan) 70%, transparent);
-		}
 		&::after {
 			position: absolute;
 			z-index: 8;
@@ -534,7 +528,7 @@
 		opacity: 0.42;
 	}
 	&__controls {
-		width: 100%;
+		@include interaction.game-controls;
 	}
 
 	:host[data-game-state='won'] &__road-glow {
@@ -547,6 +541,20 @@
 	}
 	:host[data-game-state='lost'] &__stage {
 		filter: saturate(0.68);
+	}
+	@include interaction.narrow-viewport {
+		/*
+		 * On a narrow screen the board keeps a floor under it.
+		 */
+		&__stage {
+			@include interaction.game-stage-floor;
+		}
+		&__moon {
+			right: 7%;
+		}
+		&__readout {
+			font-size: 0.48rem;
+		}
 	}
 }
 :host[data-game-state='running'] .runner-game {
@@ -640,19 +648,6 @@
 	50% {
 		transform: translateY(calc(var(--runner-lift, 0px) * -1 - 2px))
 			rotate(-4deg);
-	}
-}
-@media (max-width: 600px) {
-	.runner-game {
-		&__stage {
-			min-height: 230px;
-		}
-		&__moon {
-			right: 7%;
-		}
-		&__readout {
-			font-size: 0.48rem;
-		}
 	}
 }
 @media (prefers-reduced-motion: reduce) {

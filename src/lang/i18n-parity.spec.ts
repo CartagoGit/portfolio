@@ -224,9 +224,6 @@ const earthTechnicalStyles: ReadonlySet<IEarthTextureStyle> = new Set([
 	'uranus',
 	'neptune',
 	'pluto',
-	'kepler-186f',
-	'proxima-b',
-	'trappist-1e',
 	'soccer',
 	'basketball',
 	'tennis',
@@ -238,6 +235,15 @@ const earthTechnicalStyles: ReadonlySet<IEarthTextureStyle> = new Set([
 	 * and in Indonesian too.
 	 */
 	'model-gamepad',
+	/*
+	 * An exoplanet is named after the star system it orbits, and that name
+	 * is the same in every language. The panel's origin line already says
+	 * that the image is an artist's impression, so the name of the star
+	 * system carries no such phrase of its own.
+	 */
+	'kepler-186f',
+	'proxima-b',
+	'trappist-1e',
 ]);
 const earthTechnicalCategories: ReadonlySet<IEarthTextureCategory> = new Set([
 	'figures',

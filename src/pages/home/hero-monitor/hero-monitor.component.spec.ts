@@ -69,7 +69,7 @@ describe('HeroMonitorComponent', () => {
 		expect(
 			new Set(component.earthTextureOptions.map(({ category }) => category))
 		).toEqual(new Set(['earth', 'planets', 'exoplanets', 'balls', 'figures', 'playful']));
-		expect(component.earthTextureLabel('kepler-186f')).toContain('impresión artística');
+		expect(component.earthTextureLabel('kepler-186f')).toBe('Kepler-186f');
 		expect(element.querySelectorAll('.hero-monitor__globe-scrim')).toHaveLength(1);
 		expect(element.querySelectorAll('app-earth-globe-controls')).toHaveLength(1);
 		expect(element.querySelectorAll('.hero-monitor__earth-controls')).toHaveLength(1);

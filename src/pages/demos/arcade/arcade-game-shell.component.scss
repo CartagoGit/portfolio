@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -118,8 +119,7 @@
 		flex: 0 0 auto;
 		gap: 0.5rem;
 		button {
-			min-width: 44px;
-			min-height: 44px;
+			@include interaction.hit-target;
 			padding: 0.62rem 0.9rem;
 			border: var(--border-thin) solid var(--line);
 			border-radius: 10px;
@@ -259,7 +259,7 @@
 		justify-content: center;
 		gap: 0.5rem;
 		min-width: 0;
-		min-height: 44px;
+		@include interaction.hit-target-height;
 		padding: 0.08rem 0.15rem;
 	}
 	/*
@@ -295,9 +295,11 @@
 			inset 0 0 0 1px color-mix(in srgb, var(--danger) 52%, transparent),
 			inset 0 0 42px color-mix(in srgb, var(--danger) 8%, transparent);
 	}
-}
-@media (max-width: 600px) {
-	.arcade-game-shell {
+	@include interaction.narrow-viewport {
+		/*
+		 * On a narrow screen the chrome around the board steps aside so the
+		 * playfield keeps the room it needs.
+		 */
 		gap: 0.55rem;
 		padding: 0.7rem;
 		&__identity > span {
@@ -313,9 +315,10 @@
 			flex: 1 1 0;
 		}
 	}
-}
-@media (orientation: landscape) and (max-height: 560px) {
-	.arcade-game-shell {
+	@include interaction.landscape-viewport {
+		/*
+		 * On a short landscape screen the chrome steps aside further.
+		 */
 		gap: 0.36rem;
 		padding: 0.5rem;
 		&__identity h3 {

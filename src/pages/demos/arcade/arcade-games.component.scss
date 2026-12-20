@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -125,7 +126,7 @@
 	&__utility {
 		display: inline-flex;
 		min-width: 112px;
-		min-height: 44px;
+		@include interaction.hit-target-height;
 		align-items: center;
 		gap: 0.45rem;
 		padding: 0.36rem 0.52rem;
@@ -178,7 +179,7 @@
 		width: auto;
 		min-width: 128px;
 		height: auto;
-		min-height: 44px;
+		@include interaction.hit-target-height;
 		padding: 0.36rem 0.52rem;
 		color: var(--ink);
 		cursor: pointer;
@@ -250,9 +251,11 @@
 			}
 		}
 	}
-}
-@media (max-width: 880px) {
-	.arcade-games {
+	@include interaction.narrow-viewport(880px) {
+		/*
+		 * On a narrower screen the heading takes the whole width and the
+		 * utilities share it.
+		 */
 		&__heading {
 			grid-template-columns: minmax(0, 1fr);
 			> div:first-of-type {
@@ -268,9 +271,10 @@
 			justify-content: center;
 		}
 	}
-}
-@media (max-width: 720px) {
-	.arcade-games {
+	@include interaction.narrow-viewport(720px) {
+		/*
+		 * On a phone the panel tightens around the board.
+		 */
 		margin-top: 2.5rem;
 		padding: 0.55rem;
 		border-radius: 18px;
@@ -298,28 +302,32 @@
 			aspect-ratio: auto;
 		}
 	}
-}
-@media (orientation: landscape) and (max-height: 560px) {
-	.arcade-games.is-fallback-fullscreen {
-		padding: 0.45rem;
-		.arcade-games {
-			&__screen {
-				width: min(96vw, 153.6dvh);
-				height: auto;
-				min-height: 0;
-				max-height: 96dvh;
-				aspect-ratio: 8 / 5;
-				gap: 0.35rem;
-			}
-			&__heading {
-				> p,
-				> div:first-of-type > p {
-					display: none;
+	@include interaction.landscape-viewport {
+		/*
+		 * On a short landscape screen the panel gives the board its height
+		 * back.
+		 */
+		&.is-fallback-fullscreen {
+			padding: 0.45rem;
+			.arcade-games {
+				&__screen {
+					width: min(96vw, 153.6dvh);
+					height: auto;
+					min-height: 0;
+					max-height: 96dvh;
+					aspect-ratio: 8 / 5;
+					gap: 0.35rem;
 				}
-			}
-			&__utility {
-				&:not(.arcade-games__utility--fullscreen) small {
-					display: none;
+				&__heading {
+					> p,
+					> div:first-of-type > p {
+						display: none;
+					}
+				}
+				&__utility {
+					&:not(.arcade-games__utility--fullscreen) small {
+						display: none;
+					}
 				}
 			}
 		}

@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -7,26 +8,19 @@
 }
 .penalty-game {
 	&__stage {
-		position: relative;
+		@include interaction.game-stage;
 		display: grid;
 		min-height: clamp(220px, 31vh, 340px);
 		align-content: end;
 		justify-items: center;
 		gap: 0.45rem;
 		padding: 1rem clamp(0.6rem, 4vw, 2rem) 0.7rem;
-		overflow: hidden;
-		isolation: isolate;
 		background: linear-gradient(
 			180deg,
 			color-mix(in srgb, var(--blue) 16%, var(--canvas)) 0 26%,
 			color-mix(in srgb, var(--surface-2) 72%, var(--canvas)) 26% 58%,
 			color-mix(in srgb, var(--lime) 11%, var(--surface)) 58%
 		);
-		outline: none;
-		&:focus-visible {
-			box-shadow: inset 0 0 0 3px
-				color-mix(in srgb, var(--cyan) 70%, transparent);
-		}
 		&::after {
 			position: absolute;
 			z-index: 8;
@@ -493,7 +487,7 @@
 	}
 	&__controls {
 		display: flex;
-		width: 100%;
+		@include interaction.game-controls;
 		align-items: center;
 		justify-content: center;
 		gap: 0.65rem;
@@ -560,8 +554,7 @@
 	}
 	&__zone {
 		display: inline-flex;
-		min-width: 44px;
-		min-height: 44px;
+		@include interaction.hit-target;
 		align-items: center;
 		justify-content: center;
 		gap: 0.35rem;
@@ -603,7 +596,7 @@
 		width: 94px;
 		min-width: 94px;
 		height: 88px;
-		min-height: 44px;
+		@include interaction.hit-target-height;
 		padding: 0.5rem;
 		place-items: center;
 		border: 2px solid color-mix(in srgb, var(--lime) 66%, var(--line));
@@ -674,6 +667,38 @@
 			opacity: 0.4;
 		}
 	}
+	@include interaction.narrow-viewport(620px) {
+		/*
+		 * On a narrow screen the board keeps a floor under it and the
+		 * controls spread along the tray.
+		 */
+		&__stage {
+			@include interaction.game-stage-floor;
+		}
+		&__goal {
+			right: 4%;
+			left: 4%;
+		}
+		&__controls {
+			align-items: stretch;
+		}
+		&__zone-chips {
+			grid-template-columns: repeat(3, minmax(58px, 1fr));
+		}
+		&__zone-chips > span {
+			font-size: 0.46rem;
+		}
+		&__zone-chips > span span {
+			display: none;
+		}
+		&__shoot {
+			width: 82px;
+			min-width: 82px;
+		}
+		&__tray-label kbd {
+			display: none;
+		}
+	}
 }
 :host[data-game-state='running'] .penalty-game {
 	&__crowd i {
@@ -725,36 +750,6 @@
 		opacity: 0;
 		transform: rotate(var(--penalty-angle, 0deg)) translateY(58px)
 			rotate(240deg);
-	}
-}
-@media (max-width: 620px) {
-	.penalty-game {
-		&__stage {
-			min-height: 230px;
-		}
-		&__goal {
-			right: 4%;
-			left: 4%;
-		}
-		&__controls {
-			align-items: stretch;
-		}
-		&__zone-chips {
-			grid-template-columns: repeat(3, minmax(58px, 1fr));
-		}
-		&__zone-chips > span {
-			font-size: 0.46rem;
-		}
-		&__zone-chips > span span {
-			display: none;
-		}
-		&__shoot {
-			width: 82px;
-			min-width: 82px;
-		}
-		&__tray-label kbd {
-			display: none;
-		}
 	}
 }
 @media (prefers-reduced-motion: reduce) {

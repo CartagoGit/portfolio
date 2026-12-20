@@ -1,6 +1,104 @@
 @use 'motion' as motion;
 @use 'tokens/index' as tokens;
 
+/*
+ * The primitives the laboratory and the arcade build on.
+ *
+ * They sit at the top of the file because Sass needs a mixin before the
+ * rule that uses it, and every rule below is written on top of one of them.
+ */
+
+/*
+ * The touch floor every control in the laboratory shares.
+ *
+ * A control a player aims at with a finger is never smaller than a thumb,
+ * whether it belongs to a compact game or to the arcade.
+ */
+@mixin hit-target {
+	min-width: 44px;
+	min-height: 44px;
+}
+
+/*
+ * The touch floor for a control that only needs a height, such as the row
+ * that carries the controls of a playfield.
+ */
+@mixin hit-target-height {
+	min-height: 44px;
+}
+
+/*
+ * The ring a focused control paints around itself.
+ *
+ * `raised` gives a tappable cell the lift it gets when the keyboard reaches
+ * it. A playfield only draws the ring: moving the board would move the game
+ * under the finger that is playing it.
+ */
+@mixin focus-ring($shadow, $raised: false) {
+	&:focus-visible {
+		box-shadow: $shadow;
+		@if $raised {
+			border-color: var(--cyan);
+			transform: translateY(-1px);
+		}
+	}
+}
+
+/*
+ * The playfield an arcade game paints on.
+ *
+ * The surface never scrolls under the finger, keeps its own stacking
+ * context so the game paints above its own background, and shows where the
+ * keyboard is when it reaches the board.
+ */
+@mixin game-stage {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	outline: none;
+	@include focus-ring(
+		inset 0 0 0 3px color-mix(in srgb, var(--cyan) 70%, transparent)
+	);
+}
+
+/*
+ * The floor the playfield keeps on a narrow screen, so the board never
+ * collapses into the controls under it.
+ */
+@mixin game-stage-floor($min-height: 230px) {
+	min-height: $min-height;
+}
+
+/*
+ * The row of controls under a playfield.
+ */
+@mixin game-controls {
+	width: 100%;
+}
+
+/*
+ * The narrow screen the laboratory answers to.
+ *
+ * The arcade answers at 600px, the control pad at 640px and the panel of
+ * games at 720px and 880px; the question is the same one in every case, so
+ * it is asked once.
+ */
+@mixin narrow-viewport($breakpoint: 600px) {
+	@media (max-width: $breakpoint) {
+		@content;
+	}
+}
+
+/*
+ * A short landscape screen: the chrome around the playfield steps aside so
+ * the board keeps the height it needs.
+ */
+@mixin landscape-viewport {
+	@media (orientation: landscape) and (max-height: 560px) {
+		@content;
+	}
+}
+
 .demos-page {
 	width: min(1180px, calc(100% - 3rem));
 	margin: 0 auto;
@@ -50,7 +148,7 @@
 	}
 	&__tabs button {
 		flex: 1;
-		min-height: 44px;
+		@include hit-target-height;
 		padding: 0.65rem 0.8rem;
 		border: var(--border-thin) solid transparent;
 		border-radius: 9px;
@@ -133,7 +231,7 @@
 		}
 	}
 	&__game-copy > button {
-		min-height: 44px;
+		@include hit-target-height;
 		margin-top: 1rem;
 		padding: 0.55rem 0.75rem;
 		border: var(--border-thin) solid var(--line);
@@ -471,7 +569,7 @@
 		}
 	}
 	> button {
-		min-height: 44px;
+		@include hit-target-height;
 		margin-top: 1rem;
 		padding: 0.55rem 0.75rem;
 		border: var(--border-thin) solid var(--line);
@@ -535,8 +633,7 @@
 	width: 100%;
 	> button {
 		display: inline-flex;
-		min-width: 44px;
-		min-height: 44px;
+		@include hit-target;
 		align-items: center;
 		justify-content: center;
 		gap: 0.45rem;
@@ -558,8 +655,7 @@
 	}
 	> a {
 		display: inline-flex;
-		min-width: 44px;
-		min-height: 44px;
+		@include hit-target;
 		align-items: center;
 		justify-content: center;
 		gap: 0.45rem;
@@ -641,8 +737,7 @@
 @mixin grid-cell {
 	position: relative;
 	display: grid;
-	min-width: 44px;
-	min-height: 44px;
+	@include hit-target;
 	place-items: center;
 	border: var(--border-thin) solid var(--line);
 	background: var(--surface-2);
@@ -658,11 +753,10 @@
 		box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 16%, transparent);
 		transform: translateY(-1px);
 	}
-	&:focus-visible {
-		border-color: var(--cyan);
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 16%, transparent);
-		transform: translateY(-1px);
-	}
+	@include focus-ring(
+		0 0 0 3px color-mix(in srgb, var(--cyan) 16%, transparent),
+		true
+	);
 	&:disabled {
 		cursor: not-allowed;
 		opacity: 0.68;

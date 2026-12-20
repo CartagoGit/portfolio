@@ -235,7 +235,7 @@ export const ar: ISecondaryLocalePack = {
 	},
 	earth: {
 		categories: { earth: 'الأرض', planets: 'الكواكب', exoplanets: 'الكواكب الخارجية', balls: 'الكرات', figures: 'الأشكال', playful: 'العلامة والوجوه' },
-		presets: { clouds: 'غيوم حقيقية', natural: 'يوم بلا سحب', night: 'أضواء المدن', terrain: 'التضاريس', bathymetry: 'قياس الأعماق', infrared: 'حراري', sun: 'الشمس', moon: 'القمر', mercury: 'عطارد', venus: 'الزهرة', mars: 'المريخ', jupiter: 'المشتري', saturn: 'زحل', uranus: 'أورانوس', neptune: 'نبتون', pluto: 'بلوتو', 'kepler-186f': 'Kepler-186f · تصور فني', 'proxima-b': 'Proxima b · تصور فني', 'trappist-1e': 'TRAPPIST-1e · تصور فني', soccer: 'كرة القدم', basketball: 'كرة السلة', tennis: 'كرة التنس', golf: 'الغولف', volleyball: 'الكرة الطائرة', 'beach-ball': 'كرة الشاطئ', disco: 'كرة ديسكو', 'cartago-mark': 'علامة Cartago', 'cartago-banner': 'لافتة Cartago', portrait: 'صورة Cartago' },
+		presets: { clouds: 'غيوم حقيقية', natural: 'يوم بلا سحب', night: 'أضواء المدن', terrain: 'التضاريس', bathymetry: 'قياس الأعماق', infrared: 'حراري', sun: 'الشمس', moon: 'القمر', mercury: 'عطارد', venus: 'الزهرة', mars: 'المريخ', jupiter: 'المشتري', saturn: 'زحل', uranus: 'أورانوس', neptune: 'نبتون', pluto: 'بلوتو', 'kepler-186f': 'Kepler-186f', 'proxima-b': 'Proxima b', 'trappist-1e': 'TRAPPIST-1e', soccer: 'كرة القدم', basketball: 'كرة السلة', tennis: 'كرة التنس', golf: 'الغولف', volleyball: 'الكرة الطائرة', 'beach-ball': 'كرة الشاطئ', disco: 'كرة ديسكو', 'cartago-mark': 'علامة Cartago', 'cartago-banner': 'لافتة Cartago', portrait: 'صورة Cartago' },
 		origins: { observed: 'خريطة مرصودة أو مشتقة من البيانات', artist: 'تصور فني — ليس رصدًا', canonical: 'النمط القانوني الأصلي', owned: 'محتوى Cartago مملوك' },
 		closeSphere: 'إغلاق الشكل',
 	},

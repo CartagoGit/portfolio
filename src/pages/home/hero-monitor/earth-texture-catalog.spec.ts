@@ -1,6 +1,44 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '../../../core/platform/locale.helper';
+import type { IEarthTextureStyle } from '../../../domain/types.interface';
 import { closeSphereLabel, EARTH_TEXTURE_CATEGORIES, EARTH_TEXTURE_OPTIONS, earthCategoryLabel, earthTextureIsModel, earthTextureLabel, earthTextureOriginLabel } from './earth-texture.catalog';
+
+/**
+ * The name of an exoplanet is the name of the star system it orbits, and
+ * that name is the same in every language.
+ */
+const EXOPLANETS: ReadonlyArray<readonly [IEarthTextureStyle, string]> = [
+	['kepler-186f', 'Kepler-186f'],
+	['proxima-b', 'Proxima b'],
+	['trappist-1e', 'TRAPPIST-1e'],
+];
+
+/**
+ * The phrases that used to say that an exoplanet was an artist's impression,
+ * in every language they were written in. The origin line of the panel says
+ * it once, so the name of the star system does not repeat it.
+ */
+const ARTIST_IMPRESSION_PHRASES: readonly string[] = [
+	'artist impression',
+	'illustration',
+	'impresión artística',
+	'Künstlerdarstellung',
+	'تصور فني',
+	'শিল্পীর কল্পনা',
+	'कलाकार कल्पना',
+	'umjetnički prikaz',
+	'impresi seniman',
+	'impressione artistica',
+	'アーティスト想像図',
+	'아티스트 상상도',
+	'wizja artystyczna',
+	'impressão artística',
+	'художественное изображение',
+	'sanatçı betimlemesi',
+	'художнє зображення',
+	'艺术想象',
+	'藝術構想',
+];
 
 describe('earth texture catalog', () => {
 	it('owns one unique 33-preset catalogue across six categories', () => {
@@ -32,6 +70,17 @@ describe('earth texture catalog', () => {
 				expect(earthTextureOriginLabel(locale, option.id), `${locale}/${option.id} origin`).toBeTruthy();
 			}
 			expect(closeSphereLabel(locale)).toBeTruthy();
+		}
+	});
+
+	it('names every exoplanet after its star system, without repeating the origin', () => {
+		for (const { id: locale } of LOCALES) {
+			for (const [style, name] of EXOPLANETS) {
+				const label = earthTextureLabel(locale, style);
+				expect(label, `${locale}/${style} label`).toBe(name);
+				for (const phrase of ARTIST_IMPRESSION_PHRASES)
+					expect(label.toLowerCase(), `${locale}/${style} label`).not.toContain(phrase.toLowerCase());
+			}
 		}
 	});
 });

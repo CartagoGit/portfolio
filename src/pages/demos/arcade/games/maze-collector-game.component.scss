@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -7,13 +8,11 @@
 }
 .maze-collector-game {
 	&__stage {
-		position: relative;
+		@include interaction.game-stage;
 		display: grid;
 		min-height: clamp(240px, 35vh, 380px);
 		place-items: center;
 		padding: clamp(0.75rem, 3vw, 1.35rem);
-		overflow: hidden;
-		isolation: isolate;
 		background:
 			radial-gradient(
 				circle at 50% 48%,
@@ -30,12 +29,7 @@
 				color-mix(in srgb, var(--surface-2) 78%, var(--canvas)),
 				var(--canvas)
 			);
-		outline: none;
 		touch-action: none;
-		&:focus-visible {
-			box-shadow: inset 0 0 0 3px
-				color-mix(in srgb, var(--cyan) 70%, transparent);
-		}
 		&::before {
 			position: absolute;
 			inset: 0;
@@ -397,7 +391,7 @@
 		}
 	}
 	&__controls {
-		width: 100%;
+		@include interaction.game-controls;
 	}
 
 	&__stage[data-status='hit'] &__grid {
@@ -408,6 +402,22 @@
 			0 20px 50px
 				color-mix(in srgb, var(--shadow-strong) 72%, transparent),
 			0 0 42px color-mix(in srgb, var(--lime) 20%, transparent);
+	}
+	@include interaction.narrow-viewport(560px) {
+		/*
+		 * On a narrow screen the board keeps a floor under it and the radar
+		 * steps aside.
+		 */
+		&__stage {
+			@include interaction.game-stage-floor(260px);
+			padding: 1.2rem 0.45rem;
+		}
+		&__grid {
+			width: min(94%, 390px);
+		}
+		&__guardian-radar span {
+			display: none;
+		}
 	}
 }
 :host[data-game-state='running'] .maze-collector-game {
@@ -458,20 +468,6 @@
 @keyframes maze-hit-shake {
 	50% {
 		transform: perspective(900px) rotateX(2deg) translateX(3px);
-	}
-}
-@media (max-width: 560px) {
-	.maze-collector-game {
-		&__stage {
-			min-height: 260px;
-			padding: 1.2rem 0.45rem;
-		}
-		&__grid {
-			width: min(94%, 390px);
-		}
-		&__guardian-radar span {
-			display: none;
-		}
 	}
 }
 @media (prefers-reduced-motion: reduce) {

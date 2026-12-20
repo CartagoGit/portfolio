@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -7,10 +8,8 @@
 }
 .lane-rush-game {
 	&__stage {
-		position: relative;
+		@include interaction.game-stage;
 		min-height: clamp(220px, 31vh, 340px);
-		overflow: hidden;
-		isolation: isolate;
 		background:
 			radial-gradient(
 				circle at 50% 12%,
@@ -23,12 +22,7 @@
 				color-mix(in srgb, var(--surface-2) 70%, var(--canvas)) 72%,
 				var(--canvas)
 			);
-		outline: none;
 		touch-action: manipulation;
-		&:focus-visible {
-			box-shadow: inset 0 0 0 3px
-				color-mix(in srgb, var(--cyan) 70%, transparent);
-		}
 	}
 	&__horizon {
 		position: absolute;
@@ -626,7 +620,22 @@
 		}
 	}
 	&__controls {
-		width: 100%;
+		@include interaction.game-controls;
+	}
+	@include interaction.narrow-viewport {
+		/*
+		 * On a narrow screen the board keeps a floor under it and the road
+		 * takes the whole width of it.
+		 */
+		&__stage {
+			@include interaction.game-stage-floor;
+		}
+		&__road {
+			inset-inline: 0;
+		}
+		&__city {
+			height: 36%;
+		}
 	}
 }
 :host[data-game-state='running'] .lane-rush-game {
@@ -685,19 +694,6 @@
 	to {
 		opacity: 0;
 		transform: rotate(var(--lane-angle, 0deg)) translateX(48px) scale(0.25);
-	}
-}
-@media (max-width: 600px) {
-	.lane-rush-game {
-		&__stage {
-			min-height: 230px;
-		}
-		&__road {
-			inset-inline: 0;
-		}
-		&__city {
-			height: 36%;
-		}
 	}
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -7,13 +8,11 @@
 }
 .rpg-battle-game {
 	&__stage {
-		position: relative;
+		@include interaction.game-stage;
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);
 		min-height: clamp(230px, 33vh, 360px);
 		padding: clamp(0.65rem, 2vw, 1rem);
-		overflow: hidden;
-		isolation: isolate;
 		background:
 			radial-gradient(
 				circle at 18% 70%,
@@ -31,11 +30,6 @@
 				var(--surface) 58%,
 				var(--canvas)
 			);
-		outline: none;
-		&:focus-visible {
-			box-shadow: inset 0 0 0 3px
-				color-mix(in srgb, var(--cyan) 70%, transparent);
-		}
 		&::after {
 			position: absolute;
 			z-index: 7;
@@ -599,7 +593,7 @@
 	}
 	&__controls {
 		display: grid;
-		width: 100%;
+		@include interaction.game-controls;
 		grid-template-columns: repeat(4, minmax(72px, 1fr));
 		gap: 0.42rem;
 	}
@@ -741,6 +735,25 @@
 	&__stage[data-effect='heal'] &__fighter--hero &__avatar {
 		filter: drop-shadow(0 0 18px var(--lime));
 	}
+	@include interaction.narrow-viewport(620px) {
+		/*
+		 * On a narrow screen the board keeps a floor under it and the
+		 * commands share the width in two columns.
+		 */
+		&__stage {
+			@include interaction.game-stage-floor(250px);
+		}
+		&__arena {
+			gap: 1.2rem;
+		}
+		&__avatar {
+			width: 72px;
+			height: 112px;
+		}
+		&__controls {
+			grid-template-columns: repeat(2, minmax(110px, 1fr));
+		}
+	}
 }
 :host[data-game-state='running'] .rpg-battle-game {
 	&__mist--one {
@@ -792,23 +805,6 @@
 	to {
 		opacity: 0;
 		transform: rotate(var(--rpg-angle, 0deg)) translateY(64px) scale(0.2);
-	}
-}
-@media (max-width: 620px) {
-	.rpg-battle-game {
-		&__stage {
-			min-height: 250px;
-		}
-		&__arena {
-			gap: 1.2rem;
-		}
-		&__avatar {
-			width: 72px;
-			height: 112px;
-		}
-		&__controls {
-			grid-template-columns: repeat(2, minmax(110px, 1fr));
-		}
 	}
 }
 @media (prefers-reduced-motion: reduce) {

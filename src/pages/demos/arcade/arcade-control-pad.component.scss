@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -40,9 +41,8 @@
 		z-index: 2;
 		display: grid;
 		width: 44px;
-		min-width: 44px;
 		height: 44px;
-		min-height: 44px;
+		@include interaction.hit-target;
 		padding: 0;
 		place-items: center;
 		border: var(--border-thin) solid
@@ -346,15 +346,11 @@
 			border-radius: 50%;
 		}
 	}
-}
-@keyframes arcade-control-halo {
-	50% {
-		opacity: 0.42;
-		transform: scale(1.14);
-	}
-}
-@media (max-width: 640px) {
-	.arcade-control-pad {
+	@include interaction.narrow-viewport(640px) {
+		/*
+		 * On a narrow screen the keyboard hint steps aside and the pad and
+		 * the action share the width between them.
+		 */
 		justify-content: space-between;
 		gap: 0.55rem;
 		&__console {
@@ -366,6 +362,12 @@
 		&__action-cluster {
 			min-width: 92px;
 		}
+	}
+}
+@keyframes arcade-control-halo {
+	50% {
+		opacity: 0.42;
+		transform: scale(1.14);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

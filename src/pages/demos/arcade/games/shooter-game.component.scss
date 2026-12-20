@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../../demos-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -7,10 +8,8 @@
 }
 .shooter-game {
 	&__stage {
-		position: relative;
+		@include interaction.game-stage;
 		min-height: clamp(220px, 31vh, 340px);
-		overflow: hidden;
-		isolation: isolate;
 		background:
 			radial-gradient(
 				circle at 50% 48%,
@@ -23,12 +22,7 @@
 				var(--canvas) 82%
 			);
 		cursor: crosshair;
-		outline: none;
 		touch-action: manipulation;
-		&:focus-visible {
-			box-shadow: inset 0 0 0 3px
-				color-mix(in srgb, var(--cyan) 70%, transparent);
-		}
 		&::before {
 			position: absolute;
 			z-index: 1;
@@ -453,7 +447,7 @@
 		}
 	}
 	&__controls {
-		width: 100%;
+		@include interaction.game-controls;
 	}
 
 	:host[data-game-state='won'] &__target {
@@ -461,6 +455,21 @@
 	}
 	:host[data-game-state='lost'] &__stage {
 		filter: saturate(0.65);
+	}
+	@include interaction.narrow-viewport {
+		/*
+		 * On a narrow screen the board keeps a floor under it and the
+		 * telemetry steps aside.
+		 */
+		&__stage {
+			@include interaction.game-stage-floor;
+		}
+		&__silhouette {
+			height: 38%;
+		}
+		&__telemetry span {
+			display: none;
+		}
 	}
 }
 :host[data-game-state='running'] .shooter-game {
@@ -506,19 +515,6 @@
 		opacity: 0;
 		transform: rotate(var(--shooter-angle, 0deg)) translateY(48px)
 			scale(0.3);
-	}
-}
-@media (max-width: 600px) {
-	.shooter-game {
-		&__stage {
-			min-height: 230px;
-		}
-		&__silhouette {
-			height: 38%;
-		}
-		&__telemetry span {
-			display: none;
-		}
 	}
 }
 @media (prefers-reduced-motion: reduce) {
