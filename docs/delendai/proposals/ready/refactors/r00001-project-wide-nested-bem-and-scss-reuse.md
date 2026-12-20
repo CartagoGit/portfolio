@@ -54,22 +54,26 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 - review-log: approved by Greece — verified at 42bbc8f, validate exit 0 and tests 437/437 claimed, no recorded run cited; acceptance 4/4: (1) docs/architecture-s17.md:27-37 states the single contract (app-owner { .block { &__element {} &--modifier {} } }); flat .block__element and mixed .block.other_… (2) tools/check-bem-boundaries.script.ts:209-213 (flat BEM without an & owner), :218-220 (mixed compound), :236-248 (duplicate effective key, with resolveAmp at :9… (3) package.json:36 (check:bem), :46 (check:strict -> lint:ci && typecheck && check:naming && check:bem), :49 (quality:product -> check:strict), :50 (quality:full)… (4) package.json:37 defines check:bem:strict and no other script references it (only check:bem at :36 and :46). The strict mode demands zero flat/mixed/duplicate/l… — approved by Greece — the slice's substance was delivered by 42bbc8f ("refactor(styles): enforce nested BEM boundary contract": the checker, the baseline, the package.json wiring and the contract in docs/architecture-s17.md). All four acceptance items are verified with file:line evidence. Non-goals respected: 42bbc8f touched only docs/, package.json and tools/ — no page visuals, no copy, no markup or behaviour moves. No regression: typecheck:src, lint:tools and check:bem all exit 0 and the unit suite is 437/437. The later commit 2a256ac refined the same checker, baseline and package.json (this proposal's own S8), so the 478/602/65 figures are the 2a256ac state; HEAD reports 476/600 over 76 files because later commits reduced the debt below the recorded ceiling — a later change, not a defect of this slice.
 
 ### S2 — Normalize app shell and shared UI styles
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/app/*.scss`, `src/shared/ui/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Header, footer, command palette, evidence cards and fullscreen evidence own nested BEM blocks with reusable state/motion primitives. — proved by `bun run typecheck:src`."
   - "The route shell contains layout and shell primitives only; no page or component descendants are appended as flat selector piles. — proved by `bun run typecheck:src`."
   - "All 20 locales, keyboard focus and shell fullscreen/search interactions preserve their current behavior. — proved by `bun run typecheck:src`."
+- review-state: in_review
+- review-implementer: Macedon
 
 ### S3 — Normalize Home styles outside the interactive monitor
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/home/earth-globe/**/*.scss`, `src/pages/home/home-intro/**/*.scss`, `src/pages/home/profile-links/**/*.scss`, `src/pages/home/technology-marquee/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Earth, introduction, profile links and marquee use component-owned nested BEM and share only tokens/motion primitives from `src/styles/`."
   - "The globe keeps loading/error/ready states and touch affordances at all six viewports. — proved by `e2e/portfolio.spec.ts`."
   - "The monitor refactor delivered by `f00004 S3` is included in the final BEM audit but is not duplicated by this slice."
+- review-state: in_review
+- review-implementer: Mycenae
 
 ### S4 — Normalize Work, Approach and Knowledge style systems
 - **Status**: pending
@@ -81,7 +85,7 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
   - "No flat repeated BEM selectors remain across the three style systems. — proved by `e2e/portfolio.spec.ts`."
 
 ### S5 — Normalize Demos showcases and game styles
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/demos/**/*.scss`
 - **Gate**: e2e
 - acceptance:
@@ -94,28 +98,31 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
   - "The repeated 600px and landscape groups now live once in `_demos-interaction-system.scss` — `game-stage-floor($min-height: 230px)`, `narrow-viewport($breakpoint: 600px)` and `landscape-viewport` — and every consumer includes them; no hand-written 44px hit target is left in the arcade."
   - "Commit `7d6419b` carries the cut; the copy half of `9a0c0e3` belongs to `f00008` S7, which is delivered and approved."
   - "State selectors that cross element boundaries (`:host[data-game-state]`, `&[data-effect]`) live at the level of the block that owns them, where `&` resolves to that block."
-- review-state: changes_requested
+- review-state: in_review
 - review-implementer: Kush
-- review-reviewer: Dacia
 - review-log: requested_changes by Kush — changes requested by Kush. The delivery is 10dd6d8 (feat(demos): add technology lab and one shared panel shell). The arcade half takes none of the four shared mixins and the repeated 600px and landscape groups were never moved into the primitives, so both criteria are only partly met. The delivered record is also wrong: it claims no flat BEM selector is left in the src/pages/demos tree and that the guard reports flat 587, while the gate printed flat 598 with 13 flat rules remaining (arcade/arcade-games.component.scss:382,409; games/demo-games.component.scss:77,92,190; showcase/showcase.component.scss:272,739,885,965), corrected only later by 2a256ac. The slice also bundled the technology-lab feature and the shared panel shell (markup/TS, 20 locales, angular.json, package.json, bun.lock, tracked by f00004/e058d82), so the non-goal about redesigning page visuals and the shipped-evidence claim that the compiled CSS is unchanged do not hold for arcade/arcade-games.component.scss:301. Later commits are not defects of this slice, but 33baeee rewrote the arcade shell and all six arcade game stylesheets and fb9349e rewrote arcade-games, demo-games and showcase, so the arcade side judged here is not what HEAD shows.; unmet: Showcase, arcade shell, control pad and every compact/arcade game use nested BEM with shared layout, metrics, board and action mixins. — proved by `e2e/demos-laboratory.spec.ts`. => The arcade half takes none of the four shared mixins. arcade/arcade-game-shell.component.scss:1, arcade/arcade-control-pad.component.scss:1, arcade/arcade-games.component.scss:1 and arcade/games/*.component.scss:1 only @use 'tokens/index' as tokens and never @use '../demos-interaction-system', so the shell, the control pad and the six arcade games re-write the 44px hit target (arcade/arcade-control-pad.component.scss:43, arcade/arcade-game-shell.component.scss:222) that _demos-interaction-system.scss:538,561,644 already owns. The compact games do consume them (games/color-game.component.scss:7,12,15,19 and the same four includes in dice/guess/memory/reaction/reflex/rps/tap; primitives at _demos-interaction-system.scss:414 game-layout, :493 game-metrics, :522 game-board, :530 action-cluster), and showcase/showcase.component.scss:734 plus games/demo-games.component.scss:90 take action-cluster, so the criterion holds for the compact half and not for the arcade half. Reproduce: grep -L "demos-interaction-system" src/pages/demos/arcade/**/*.scss. To approve: the arcade shell, the control pad, arcade-games and the six arcade games must consume the shared layout/metrics/board/action mixins.]; unmet: Repeated 600px/landscape/mobile rules are represented once in the demos interaction primitives. — proved by `e2e/demos-laboratory.spec.ts`. => The repeated 600px and landscape groups were not moved into the primitives. The mixin list at _demos-interaction-system.scss:409-679 is the parent's list verbatim (parent :392,398,407,411,473,502,511,561,586,593,622,631) and the identical &__stage { min-height: 230px; } is repeated in four files (arcade/games/lane-rush-game.component.scss:630, runner-game.component.scss:648, shooter-game.component.scss:514, penalty-game.component.scss:733), with the landscape groups still in two (arcade/arcade-game-shell.component.scss:315, arcade/arcade-games.component.scss:391). The delivery consolidated exactly one duplicated group, demos.page.scss's two 760px blocks (parent :177,:226 -> delivered :260). To approve: the repeated 600px and landscape groups must live once in _demos-interaction-system.scss and be included by their consumers.]
 - review-log: requested_changes by Dacia — changes requested by Dacia. The rework itself is right: both items the previous review demanded are met, the arcade's rules keep their computed declarations, and every gate is green, so the SCSS work needs no redo. What the delivery still gets wrong is its scope and its record. Gates: typecheck:src 0, lint:src 0, test 438/438 (74 files), check:bem 0 - 76 SCSS files, flat 476, mixed 0, duplicates 589, shell leakage 1, no regression (same tree at 9a0c0e3^ was flat 476, duplicates 600); bunx ng build --output-path=/tmp/dacia-build/dist/portfolio 0 and bun tools/check-bundle-budget.script.ts 0 - 228 JS chunks, initial 360000 or less, product 260000 or less, locale corpus 900000 or less, vendor 199 chunks / 14108kB against 15625kB. sass 1.108.2 rule-level compile of 9a0c0e3^ against 9a0c0e3 over 13 demos stylesheets - arcade rules semantically identical, each arcade stylesheet carries +11.7 to +12.3 KB of shared-module CSS. The two defects to fix are recorded in the unmet list.; unmet: Showcase, arcade shell, control pad and every compact/arcade game use nested BEM with shared layout, metrics, board and action mixins. — proved by `e2e/demos-laboratory.spec.ts`. => The delivery is scoped wider than the proposal allows. Commit 9a0c0e3 changes copy and content in 24 files outside src/pages/demos/**/*.scss: src/pages~/earth-texture.catalog.ts:21,29,37,45, src/lang/secondary-locales/*.translation.ts (16 files), src/lang/i18n-parity.spec.ts:224-246, src/pages~/earth-texture-catalog.spec.ts:1-49 and src/pages~/hero-monitor.component.spec.ts. That is f00008 S7's declared file set (docs/delendai/proposals/ready/feats/f00008-...md:213-221), while r00001's non-goals forbid changing copy/content. Reproduce with git show 9a0c0e3 --stat. To approve: deliver the copy change as f00008 S7's work and keep 9a0c0e3 scoped to src/pages/demos/**/*.scss.; unmet: Repeated 600px/landscape/mobile rules are represented once in the demos interaction primitives. — proved by `e2e/demos-laboratory.spec.ts`. => The slice's shipped-evidence is stale and the record now contradicts the gate. docs/delendai/proposals/ready/refactors/r00001-...md:93 still claims the compiled CSS is provably unchanged and :94 still claims flat 478 and duplicates 602, but the gate prints flat 476 and duplicates 589, and the arcade half is not byte-identical: each of the nine arcade stylesheets now carries the shared module's 589-line CSS and the arcade-games chunk grew 17,026 to 28,769 bytes in the production build. To approve: refresh S5's shipped-evidence with the real numbers and the real CSS story.; unmet: All games, fullscreen owners and the future 3D game preserve direct pointer, keyboard and touch controls. — proved by `e2e/demos-laboratory.spec.ts`. => No browser evidence covers this commit. The recorded 69/69 belongs to 3d26df6, seven commits before this slice, and e2e/ changed after it (e2e/game.helper.ts and e2e/library.helper.ts added in 1380cd8); today's playwright test --list still shows 69 tests in 9 files. To approve: record a Playwright run that covers this commit.
 
 ### S6 — Normalize Lab and experiment styles
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/lab/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Lab page and every playground own nested BEM blocks and consume the shared playground system rather than repeating control/status geometry. — proved by `e2e/lab-fullscreen-evidence.spec.ts`."
   - "Responsive/fullscreen evidence remains scroll-safe and aspect-ratio-correct. — proved by `e2e/lab-fullscreen-evidence.spec.ts`."
   - "Reduced motion and high-contrast state selectors stay explicit and tested. — proved by `e2e/lab-fullscreen-evidence.spec.ts`."
+- review-state: in_review
+- review-implementer: Egypt
 
 ### S7 — Normalize Contact and Docker styles
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/contact/**/*.scss`, `src/pages/docker/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Contact form/portrait and Docker cards use one nested BEM block per feature/component with shared state and focus primitives. — proved by `e2e/quality-gates.spec.ts`."
   - "Theme, hover and fullscreen-independent responsive states remain identical or visibly improved. — proved by `e2e/quality-gates.spec.ts`."
+- review-state: in_review
+- review-implementer: Canaan
 
 ### S8 — Make the debt visible and migrate what can be migrated safely
 - **Status**: done
