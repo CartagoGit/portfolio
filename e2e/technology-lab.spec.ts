@@ -1288,6 +1288,7 @@ async function installTileFaults(page: Page): Promise<void> {
 		} as unknown as HTMLCanvasElement['getContext'];
 
 		const originalCreate = Document.prototype.createElement;
+		// eslint-disable-next-line @typescript-eslint/max-params -- the signature of the DOM API is fixed
 		Document.prototype.createElement = function (
 			this: Document,
 			tagName: string,
@@ -1306,7 +1307,7 @@ async function installTileFaults(page: Page): Promise<void> {
 		const originalAppend = Element.prototype.append;
 		Element.prototype.append = function (
 			this: Element,
-			...nodes: (Node | string)[]
+			...nodes: Array<Node | string>
 		): void {
 			if (faults['head'] && this instanceof HTMLHeadElement) {
 				throw new Error('The stylesheet of the library cannot be attached');
@@ -1345,8 +1346,7 @@ async function installTileFaults(page: Page): Promise<void> {
  */
 async function setTileFault(
 	page: Page,
-	fault: IFault,
-	on: boolean,
+	input: { fault: IFault; on: boolean },
 ): Promise<void> {
 	await page.evaluate(
 		(input: { fault: string; on: boolean }) => {
@@ -1358,7 +1358,7 @@ async function setTileFault(
 					link.remove();
 			}
 		},
-		{ fault, on },
+		{ fault: input.fault, on: input.on },
 	);
 }
 
@@ -1472,7 +1472,7 @@ test('the eight tiles name the failure of a library that cannot load, retry it a
 		 * mounted again, and the failure has to be named with a retry.
 		 */
 		await parkTile(lab, probe.id);
-		await setTileFault(page, probe.fault, true);
+		await setTileFault(page, { fault: probe.fault, on: true });
 		await openTile(page, probe.id);
 		await expect
 			.poll(
@@ -1501,7 +1501,7 @@ test('the eight tiles name the failure of a library that cannot load, retry it a
 		 * And the retry boots the library again: the fault is gone, so the
 		 * tile paints what it painted before and holds no failure.
 		 */
-		await setTileFault(page, probe.fault, false);
+		await setTileFault(page, { fault: probe.fault, on: false });
 		await retryTile(lab);
 		const recovered = await waitForTileSurface(lab, probe.id);
 		await expectPaintedSurface(page, {
