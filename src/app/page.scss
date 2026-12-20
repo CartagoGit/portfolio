@@ -19,15 +19,23 @@
 // `src/styles/tokens/_index.scss` without a relative path.
 // =============================================================================
 
+@use 'composition' as composition;
 @use 'tokens' as tokens;
 
+/*
+ * The route composes from the composition contract: the frame's padding and
+ * the heading's columns are parameters the route states, never declarations
+ * it repeats. `.portfolio` is the frame, `.hero` is the heading block.
+ */
 .portfolio {
+	--page-pad: 88px 0 51px;
+
+	@include composition.page-frame;
+
 	display: flex;
 	flex-direction: column;
 	min-height: 100dvh;
 	overflow-x: clip;
-	padding-top: 88px;
-	padding-bottom: 51px;
 	background:
 		radial-gradient(
 			circle at 80% 0,
@@ -45,8 +53,7 @@
 	}
 
 	@media (max-width: 900px) {
-		padding-top: 72px;
-		padding-bottom: 62px;
+		--page-pad: 72px 0 62px;
 	}
 }
 
@@ -83,10 +90,12 @@
 }
 
 .hero {
+	--heading-columns: minmax(420px, 0.72fr) minmax(0, 1.28fr);
+	--section-gap: clamp(2rem, 4vw, 3.5rem);
+
+	@include composition.heading;
+
 	position: relative;
-	display: grid;
-	grid-template-columns: minmax(420px, 0.72fr) minmax(0, 1.28fr);
-	gap: clamp(2rem, 4vw, 3.5rem);
 	width: min(1380px, calc(100% - 3rem));
 	height: auto;
 	min-height: 0;
@@ -132,16 +141,16 @@
 	}
 
 	@media (max-width: 900px) {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 2.25rem;
+		--heading-columns: minmax(0, 1fr);
+		--section-gap: 2.25rem;
 		width: min(100%, calc(100% - 1.7rem));
 		min-height: 0;
 		padding: 2.5rem 0 4rem;
 	}
 
 	@media (max-width: 1180px) and (min-width: 901px) {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 3rem;
+		--heading-columns: minmax(0, 1fr);
+		--section-gap: 3rem;
 		width: min(920px, calc(100% - 3rem));
 		padding-bottom: 4rem;
 

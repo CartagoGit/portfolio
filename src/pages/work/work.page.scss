@@ -1,17 +1,45 @@
 @use 'sass:meta';
+@use 'composition' as composition;
 @use 'motion' as motion;
 @use 'keyframes' as *;
 @use 'tokens/index' as tokens;
+
+/*
+ * The card system owns the project card primitives; the shell keeps the page
+ * furniture around them. The system loads first so the route's own rules —
+ * the frame and the heading it composes from the contract — are the ones that
+ * decide.
+ */
+@include meta.load-css('work-card-system');
 
 :host {
 	display: block;
 }
 
 .work-page {
+	--page-pad: clamp(3rem, 5vw, 5.5rem) 0;
+	--heading-columns: minmax(150px, 0.7fr) minmax(0, 1.5fr) minmax(240px, 0.8fr);
+	--section-gap: clamp(1rem, 3vw, 2.5rem);
+
+	@include composition.page-frame;
+
+	@media (max-width: 900px) {
+		--page-pad: 2.5rem 0 clamp(3rem, 5vw, 5.5rem);
+	}
+
 	/*
 	 * The card system owns the project card primitives; the shell keeps the
 	 * page furniture around them.
 	 */
+	&__heading {
+		@include composition.heading;
+
+		@media (max-width: 900px) {
+			--heading-columns: minmax(0, 1fr);
+			--section-gap: 1rem;
+		}
+	}
+
 	&__card--mcp {
 		grid-row: span 2;
 		min-height: 610px;
@@ -274,4 +302,3 @@
 		transform: rotate(-23deg) scale(1.06);
 	}
 }
-@include meta.load-css('work-card-system');

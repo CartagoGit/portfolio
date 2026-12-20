@@ -1,4 +1,5 @@
 @use 'lab-playground-system' as playground;
+@use 'composition' as composition;
 @use 'motion' as motion;
 @use 'tokens/index' as tokens;
 
@@ -7,14 +8,18 @@
 }
 
 .lab-page {
+	--page-pad: clamp(3rem, 5vw, 5.5rem) 0;
+	--heading-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr) auto;
+	--section-gap: 1.5rem;
+
+	@include composition.page-frame;
+
 	width: min(1380px, calc(100% - 3rem));
 	margin: 0 auto;
-	padding: clamp(3rem, 5vw, 5.5rem) 0;
 
 	&__heading {
-		display: grid;
-		grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr) auto;
-		gap: 1.5rem;
+		@include composition.heading;
+
 		align-items: end;
 		margin-bottom: 3rem;
 
@@ -59,8 +64,8 @@
 	}
 
 	&__experiments {
-		display: grid;
-		gap: 1.5rem;
+		@include composition.section-grid;
+
 		margin-top: clamp(3rem, 7vw, 6rem);
 
 		& > header {
