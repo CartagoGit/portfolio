@@ -1,28 +1,25 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import {
+	type ICompactGameId,
+	openDemos as openDemosRoute,
+	pressCompactGameAction,
+	readCompactPhase,
+	readStatusBar,
+	readStatusBarState,
+	readStatusBarValue,
+	selectCompactGame,
+} from './game.helper';
 
 /**
  * Opens the Demos route and brings the whole page into view.
  *
- * The panels below the laboratory mount when they reach the viewport, so a
- * spec that never scrolls would be waiting for a panel that no visitor would
- * see either. The page is walked to its end, which is what a visitor does.
+ * The harness opens the route and walks it to its end, so every panel of the
+ * route is mounted, and the showcase is asserted here because the four
+ * showcase specs need it.
  */
 async function openDemos(page: Page): Promise<void> {
-	await page.goto('/es/demos', { waitUntil: 'networkidle' });
-	await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-	// The page is walked to its end the way a visitor does: the panels below
-	// the laboratory mount when they reach the viewport, so the walk steps
-	// through the page and the height is read again on every step, because it
-	// grows as each panel mounts.
-	const viewport = await page.evaluate(() => window.innerHeight);
-	let height = await page.evaluate(() => document.body.scrollHeight);
-	for (let top = 0; top <= height; top += Math.round(viewport / 2)) {
-		await page.evaluate((y) => window.scrollTo(0, y), top);
-		await page.waitForTimeout(250);
-		height = await page.evaluate(() => document.body.scrollHeight);
-	}
+	await openDemosRoute(page);
 	await expect(page.locator('app-demos-showcase')).toBeVisible();
-	await expect(page.locator('app-demo-games')).toBeVisible();
 }
 
 test('Demos lab-01 every compact experience reacts to real input', async ({ page }) => {
@@ -233,5 +230,609 @@ test('Demos lab-04 every showcase scene exposes a control the visitor drives', a
 			readout,
 			`${scene} must report the control the visitor moved`,
 		).not.toHaveText(before ?? '');
+	}
+});
+
+/*
+ * The eight compact games.
+ *
+ * The games are proved the same way: the action of the header starts the
+ * game, the game is played to its end with the game's own controls, the
+ * read-out of the header is compared with the state the game computes, and
+ * the action of the header starts the game over.
+ */
+
+/** The state the header publishes while a game waits for the visitor. */
+const READY_STATE = 'Listo para jugar';
+/** The state the header publishes while a game is being played. */
+const RUNNING_STATE = 'Partida en curso';
+/** The state the header publishes when a game is over and won. */
+const WON_STATE = 'Victoria';
+/** The state the header publishes when a game is over and lost. */
+const LOST_STATE = 'Fin de la partida';
+/** The state the header publishes when the dice are on the table. */
+const ROLLED_STATE = 'Gol';
+/** The targets a reflex round holds. */
+const REFLEX_TARGETS = 10;
+/** The choices a colour round holds. */
+const COLOR_CHOICES = 5;
+/** The cards a memory board holds. */
+const MEMORY_CARDS = 12;
+/** The attempts a guess holds. */
+const GUESS_ATTEMPTS = 7;
+/** The touch floor every control of a game keeps. */
+const TOUCH_FLOOR = 44;
+
+/** One value the header has to publish, by the index of the stat. */
+interface IExpectedValue {
+	readonly index: number;
+	readonly value: string | RegExp;
+}
+
+/**
+ * One of the eight compact games, and how it is played to its end.
+ *
+ * The cases are built by a factory, so the readings a game collects while it
+ * is played belong to the spec that plays it.
+ */
+interface ICompactGameCase {
+	/** The id the tab strip publishes for the game. */
+	readonly id: ICompactGameId;
+	/**
+	 * The phase the action of the header leaves the game in.
+	 *
+	 * Four of the games begin on the action of the header and four begin on
+	 * their own controls, so the action leaves the first four in 'running'
+	 * and the last four in a fresh 'ready'.
+	 */
+	readonly startsIn: 'ready' | 'running';
+	/** Plays the game to its end state with the game's own controls. */
+	readonly play: (page: Page, game: Locator) => Promise<void>;
+	/** Asserts that the game holds no progress any more. */
+	readonly assertFresh: (page: Page, game: Locator) => Promise<void>;
+	/**
+	 * The state the game computes when it is over, read from the game's own
+	 * DOM.
+	 */
+	readonly overState: (game: Locator) => Promise<string>;
+	/**
+	 * The values the header has to publish when the game is over: the index
+	 * of the stat and the value the game computes for it.
+	 */
+	readonly overValues: (
+		page: Page,
+		game: Locator,
+	) => Promise<readonly IExpectedValue[]>;
+}
+
+/** Reads the text of a node, with its whitespace collapsed. */
+function normalize(text: string | null): string {
+	return (text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Reads the state a game publishes in its own status line.
+ *
+ * Every compact game publishes the state of the moment in the line it shows
+ * under its own board, and the header publishes the same state next to the
+ * title, so the two are read the same way.
+ */
+async function readOwnState(
+	game: Locator,
+	id: ICompactGameId,
+): Promise<string> {
+	const status = game.locator(`.${id}-game__status`);
+	const line = normalize(await status.textContent());
+	const detail = normalize(await status.locator('strong').textContent());
+	if (detail && line.startsWith(detail)) return detail;
+	return (line.replace(detail, '').split('·')[0] ?? '').trim();
+}
+
+/**
+ * Reads the goal a game is played to, which the header publishes first.
+ *
+ * The tap game and the dice count their rounds, and both write the goal in
+ * the first value of the read-out.
+ */
+async function readGoal(page: Page): Promise<number> {
+	const value = await readStatusBarValue(page, 0);
+	const goal = Number.parseInt(value.split('/')[1] ?? '', 10);
+	return Number.isNaN(goal) ? 0 : goal;
+}
+
+/**
+ * The eight compact games, and how each one of them is played to its end.
+ *
+ * Every game is played with its own controls, the read-out of the header is
+ * compared with what the game computed, and the state the game publishes in
+ * its own DOM is compared with the header too.
+ */
+function compactGameCases(): readonly ICompactGameCase[] {
+	let reflexHits = 0;
+	let memoryMoves = 0;
+	let tapGoal = 0;
+	return [
+		{
+			id: 'reflex',
+			startsIn: 'running',
+			play: async (page, game) => {
+				const score = page
+					.locator('app-demo-games .game-status__stat b')
+					.first();
+				for (let hit = 1; hit <= REFLEX_TARGETS; hit += 1) {
+					await game
+						.locator('.reflex-game__grid button.is-target')
+						.click();
+					await expect(score).toHaveText(`${hit} / ${REFLEX_TARGETS}`);
+				}
+				reflexHits = REFLEX_TARGETS;
+				await expect(game.locator('.reflex-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page) => {
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').first(),
+				).toHaveText(`0 / ${REFLEX_TARGETS}`);
+			},
+			overState: async () => WON_STATE,
+			overValues: async () => [
+				{ index: 0, value: `${reflexHits} / ${REFLEX_TARGETS}` },
+				{ index: 2, value: '0' },
+				{ index: 3, value: WON_STATE },
+			],
+		},
+		{
+			id: 'reaction',
+			startsIn: 'running',
+			play: async (page, game) => {
+				const surface = game.locator('.reaction-game__surface');
+				await expect(surface).toHaveAttribute('data-cue', 'go', {
+					timeout: 20_000,
+				});
+				await surface.click();
+				await expect(game.locator('.reaction-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page, game) => {
+				await expect(
+					game.locator('.reaction-game__surface'),
+				).toHaveAttribute('data-cue', /waiting|go/);
+				await expect(
+					game.locator('.reaction-game__status strong'),
+				).toHaveText('—');
+			},
+			overState: async (game) => {
+				const cue = await game
+					.locator('.reaction-game__surface')
+					.getAttribute('data-cue');
+				return cue === 'complete' ? WON_STATE : LOST_STATE;
+			},
+			overValues: async (page, game) => [
+				{
+					index: 1,
+					value: normalize(
+						await game
+							.locator('.reaction-game__status strong')
+							.textContent(),
+					),
+				},
+				{ index: 2, value: WON_STATE },
+			],
+		},
+		{
+			id: 'memory',
+			startsIn: 'ready',
+			play: async (page, game) => {
+				const cards = game.locator('.memory-game__grid button');
+				const open = game.locator('.memory-game__grid button.is-open');
+				const seen = new Map<number, number[]>();
+				const reveal = async (index: number): Promise<number> => {
+					await cards.nth(index).click();
+					// The card shows its value while it is open, and the pair
+					// closes on its own a moment later.
+					const span = cards.nth(index).locator('span');
+					await expect(span).toHaveText(/[1-6]/);
+					return Number.parseInt(normalize(await span.textContent()), 10);
+				};
+				for (let index = 0; index < MEMORY_CARDS; index += 2) {
+					const first = await reveal(index);
+					const second = await reveal(index + 1);
+					const known = seen.get(first) ?? [];
+					known.push(index);
+					seen.set(first, known);
+					const other = seen.get(second) ?? [];
+					other.push(index + 1);
+					seen.set(second, other);
+					memoryMoves += 1;
+					await expect(open).toHaveCount(0);
+				}
+				for (const indexes of seen.values()) {
+					const first = indexes[0];
+					const second = indexes[1];
+					if (first === undefined || second === undefined) continue;
+					const classes =
+						(await cards.nth(first).getAttribute('class')) ?? '';
+					if (classes.includes('is-matched')) continue;
+					await reveal(first);
+					await reveal(second);
+					memoryMoves += 1;
+					await expect(open).toHaveCount(0);
+				}
+				await expect(game.locator('.memory-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page, game) => {
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').first(),
+				).toHaveText('0');
+				await expect(
+					game.locator('.memory-game__grid button.is-matched'),
+				).toHaveCount(0);
+			},
+			overState: async () => WON_STATE,
+			overValues: async () => [
+				{ index: 0, value: String(memoryMoves) },
+				{ index: 1, value: '6 / 6' },
+				{ index: 2, value: String(memoryMoves) },
+				{ index: 3, value: WON_STATE },
+			],
+		},
+		{
+			id: 'dice',
+			startsIn: 'ready',
+			play: async (page, game) => {
+				await game.locator('.dice-game__die').click();
+				await expect(game.locator('.dice-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page, game) => {
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').first(),
+				).toHaveText('0');
+				await expect(
+					game.locator('.dice-game__history span'),
+				).toHaveCount(0);
+			},
+			overState: async () => ROLLED_STATE,
+			overValues: async (page, game) => {
+				const value = normalize(
+					await game.locator('.dice-game__status strong').textContent(),
+				);
+				return [
+					{ index: 0, value: '1' },
+					{ index: 1, value: `${value}.0` },
+					{ index: 2, value: ROLLED_STATE },
+				];
+			},
+		},
+		{
+			id: 'rps',
+			startsIn: 'ready',
+			play: async (page, game) => {
+				await game.locator('.rps-game__choices button').first().click();
+				await expect(game.locator('.rps-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page) => {
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').first(),
+				).toHaveText('0');
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').nth(1),
+				).toHaveText('0');
+			},
+			overState: async (game) => {
+				const line = normalize(
+					await game.locator('.rps-game__status').textContent(),
+				);
+				return line.includes('Gana el ordenador.') ? LOST_STATE : WON_STATE;
+			},
+			overValues: async (page, game) => {
+				const line = normalize(
+					await game.locator('.rps-game__status').textContent(),
+				);
+				const lost = line.includes('Gana el ordenador.');
+				const drawn = line.includes('Empate.');
+				return [
+					{ index: 0, value: lost || drawn ? '0' : '1' },
+					{ index: 2, value: lost ? '1 / 0' : drawn ? '0 / 1' : '0 / 0' },
+					{ index: 3, value: lost ? LOST_STATE : WON_STATE },
+				];
+			},
+		},
+		{
+			id: 'color',
+			startsIn: 'running',
+			play: async (page, game) => {
+				const options = game.locator('.color-game__options button');
+				for (let round = 1; round <= COLOR_CHOICES; round += 1) {
+					const target = await game
+						.locator('.color-game__target')
+						.evaluate((element) =>
+							getComputedStyle(element)
+								.getPropertyValue('--target-color')
+								.trim(),
+						);
+					const index = await options.evaluateAll(
+						(buttons, color) =>
+							buttons.findIndex(
+								(button) =>
+									getComputedStyle(button)
+										.getPropertyValue('--choice-color')
+										.trim() === color,
+							),
+						target,
+					);
+					expect(
+						index,
+						`the colour of the round ${round} must be on the board`,
+					).toBeGreaterThanOrEqual(0);
+					await options.nth(index).click();
+					await expect(
+						game.locator('.color-game__status'),
+					).toContainText('Acertado.');
+				}
+				await expect(game.locator('.color-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page) => {
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').first(),
+				).toHaveText(`0 / ${COLOR_CHOICES}`);
+			},
+			overState: async () => WON_STATE,
+			overValues: async () => [
+				{ index: 0, value: `${COLOR_CHOICES} / ${COLOR_CHOICES}` },
+				{ index: 1, value: String(COLOR_CHOICES) },
+				{ index: 3, value: WON_STATE },
+			],
+		},
+		{
+			id: 'tap',
+			startsIn: 'running',
+			play: async (page, game) => {
+				tapGoal = await readGoal(page);
+				for (let tap = 1; tap <= tapGoal; tap += 1) {
+					await game.locator('.tap-game__board > button').click();
+				}
+				await expect(
+					game.locator('.tap-game__board > button i'),
+				).toHaveAttribute('style', /--tap-progress:\s*100/);
+				await expect(game.locator('.tap-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page) => {
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').first(),
+				).toHaveText(/^0 \/ \d+$/);
+			},
+			overState: async () => WON_STATE,
+			overValues: async () => [
+				{ index: 0, value: `${tapGoal} / ${tapGoal}` },
+				{ index: 3, value: WON_STATE },
+			],
+		},
+		{
+			id: 'guess',
+			startsIn: 'ready',
+			play: async (page, game) => {
+				const attempts = page
+					.locator('app-demo-games .game-status__stat b')
+					.first();
+				for (let attempt = 1; attempt <= GUESS_ATTEMPTS; attempt += 1) {
+					const range = await readStatusBarValue(page, 1);
+					const bounds = range.match(/\d+/g)?.map(Number) ?? [1, 50];
+					const low = bounds[0] ?? 1;
+					const high = bounds[1] ?? 50;
+					await game
+						.locator('input')
+						.fill(String(Math.floor((low + high) / 2)));
+					await game.locator('button[type="submit"]').click();
+					await expect(attempts).toHaveText(
+						`${attempt} / ${GUESS_ATTEMPTS}`,
+					);
+					const phase = await game
+						.locator('.guess-game')
+						.getAttribute('data-phase');
+					if (phase === 'result') break;
+				}
+				await expect(game.locator('.guess-game')).toHaveAttribute(
+					'data-phase',
+					'result',
+				);
+			},
+			assertFresh: async (page) => {
+				await expect(
+					page.locator('app-demo-games .game-status__stat b').first(),
+				).toHaveText(`0 / ${GUESS_ATTEMPTS}`);
+			},
+			overState: async (game) => {
+				const state = await game
+					.locator('.guess-game__feedback')
+					.getAttribute('data-state');
+				return state === 'correct' ? WON_STATE : LOST_STATE;
+			},
+			overValues: async (page, game) => {
+				const feedback = normalize(
+					await game.locator('.guess-game__feedback').textContent(),
+				);
+				const remaining = Number.parseInt(
+					feedback.match(/(\d+)\s*\/\s*7\s*$/)?.[1] ?? '0',
+					10,
+				);
+				return [
+					{
+						index: 0,
+						value: `${GUESS_ATTEMPTS - remaining} / ${GUESS_ATTEMPTS}`,
+					},
+					{ index: 2, value: WON_STATE },
+				];
+			},
+		},
+	];
+}
+
+test('Demos lab-05 every compact game is played to its end and the header starts it and starts it over', async ({ page }) => {
+	test.setTimeout(240_000);
+	await openDemos(page);
+	for (const gameCase of compactGameCases()) {
+		const game = await selectCompactGame(page, gameCase.id);
+		// The game waits for the visitor.
+		expect(
+			await readCompactPhase(game),
+			`${gameCase.id} waits for the visitor`,
+		).toBe('ready');
+		expect(
+			await readStatusBarState(page),
+			`${gameCase.id} says so in the header`,
+		).toBe(READY_STATE);
+		// The action of the header starts the game.
+		await pressCompactGameAction(page);
+		expect(
+			await readCompactPhase(game),
+			`${gameCase.id} starts on the action of the header`,
+		).toBe(gameCase.startsIn);
+		expect(
+			await readStatusBarState(page),
+			`${gameCase.id} says so in the header`,
+		).toBe(gameCase.startsIn === 'running' ? RUNNING_STATE : READY_STATE);
+		// The game is played to its end with its own controls.
+		await gameCase.play(page, game);
+		expect(
+			await readCompactPhase(game),
+			`${gameCase.id} reaches its end`,
+		).toBe('result');
+		// The action of the header starts it over.
+		await pressCompactGameAction(page);
+		expect(
+			await readCompactPhase(game),
+			`${gameCase.id} starts over`,
+		).toBe(gameCase.startsIn);
+		await gameCase.assertFresh(page, game);
+		// And the game is played to its end again.
+		await gameCase.play(page, game);
+		expect(
+			await readCompactPhase(game),
+			`${gameCase.id} reaches its end again`,
+		).toBe('result');
+	}
+});
+
+test('Demos lab-06 the read-out of the header is the state every game computes', async ({ page }) => {
+	test.setTimeout(240_000);
+	await openDemos(page);
+	for (const gameCase of compactGameCases()) {
+		const game = await selectCompactGame(page, gameCase.id);
+		await pressCompactGameAction(page);
+		await gameCase.play(page, game);
+		expect(
+			await readCompactPhase(game),
+			`${gameCase.id} reaches its end`,
+		).toBe('result');
+		// The read-out of the header is the state the game computes.
+		const state = await gameCase.overState(game);
+		expect(
+			await readStatusBarState(page),
+			`${gameCase.id} publishes the state it computed`,
+		).toBe(state);
+		// The game's own DOM agrees with the header.
+		expect(
+			await readOwnState(game, gameCase.id),
+			`${gameCase.id} agrees with the header`,
+		).toBe(state);
+		// And the rest of the read-out is what the game computed.
+		const values = (await readStatusBar(page)).map((stat) => stat.value);
+		for (const expected of await gameCase.overValues(page, game)) {
+			const actual = values[expected.index] ?? '';
+			if (expected.value instanceof RegExp) {
+				expect(
+					actual,
+					`${gameCase.id} publishes its stat ${expected.index}`,
+				).toMatch(expected.value);
+			} else {
+				expect(
+					actual,
+					`${gameCase.id} publishes its stat ${expected.index}`,
+				).toBe(expected.value);
+			}
+		}
+	}
+});
+
+test('Demos lab-07 every compact game stays contained at 390 px with 44 px controls', async ({ page }) => {
+	test.setTimeout(240_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await openDemos(page);
+	for (const gameCase of compactGameCases()) {
+		const game = await selectCompactGame(page, gameCase.id);
+		// The route does not overflow the viewport.
+		const overflow = await page.evaluate(
+			() =>
+				document.documentElement.scrollWidth -
+				document.documentElement.clientWidth,
+		);
+		expect(
+			overflow,
+			`${gameCase.id} must not overflow the viewport`,
+		).toBeLessThanOrEqual(0);
+		// The game stays inside its own panel.
+		const contained = await game.evaluate(
+			(element) => element.scrollWidth - element.clientWidth,
+		);
+		expect(
+			contained,
+			`${gameCase.id} must stay inside its panel`,
+		).toBeLessThanOrEqual(0);
+		// Every control of the game is at least 44 px.
+		const controls = game.locator('button:visible, input:visible');
+		const sizes = await controls.evaluateAll((elements) =>
+			elements.map((element) => {
+				const bounds = element.getBoundingClientRect();
+				return { width: bounds.width, height: bounds.height };
+			}),
+		);
+		expect(
+			sizes.length,
+			`${gameCase.id} must expose a control`,
+		).toBeGreaterThan(0);
+		for (const size of sizes) {
+			expect(
+				size.width,
+				`${gameCase.id} keeps its controls 44 px wide`,
+			).toBeGreaterThanOrEqual(TOUCH_FLOOR);
+			expect(
+				size.height,
+				`${gameCase.id} keeps its controls 44 px tall`,
+			).toBeGreaterThanOrEqual(TOUCH_FLOOR);
+		}
+		// The action of the header is a control of the game too.
+		const action = page.locator('app-demo-games .game-status__action');
+		await expect(action, `${gameCase.id} keeps the action of the header`).toBeVisible();
+		const actionSize = await action.evaluate((element) => {
+			const bounds = element.getBoundingClientRect();
+			return { width: bounds.width, height: bounds.height };
+		});
+		expect(
+			actionSize.width,
+			`${gameCase.id} keeps the action of the header 44 px wide`,
+		).toBeGreaterThanOrEqual(TOUCH_FLOOR);
+		expect(
+			actionSize.height,
+			`${gameCase.id} keeps the action of the header 44 px tall`,
+		).toBeGreaterThanOrEqual(TOUCH_FLOOR);
 	}
 });
