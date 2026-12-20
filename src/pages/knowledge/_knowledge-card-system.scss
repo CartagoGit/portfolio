@@ -6,12 +6,26 @@
   margin: 0 auto;
   padding: clamp(3rem, 5vw, 5.5rem) 0;
 
+  @media (max-width: 700px) {
+    width: min(100% - 1.7rem, 600px);
+    padding-top: 2.5rem;
+  }
+
   &__heading {
     display: grid;
     grid-template-columns: minmax(150px, .7fr) minmax(0, 1.5fr) minmax(240px, .8fr);
     gap: clamp(1rem, 4vw, 3rem);
     align-items: start;
     margin-bottom: clamp(2rem, 5vw, 4rem);
+
+    @media (max-width: 1100px) {
+      grid-template-columns: minmax(0, 1fr) 1.5fr;
+    }
+
+    @media (max-width: 700px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .9rem;
+    }
   }
 
   &__heading > p:first-child {
@@ -27,6 +41,10 @@
     font-size: clamp(2.3rem, 4.5vw, 4rem);
     line-height: .96;
     letter-spacing: -.06em;
+
+    @media (max-width: 700px) {
+      font-size: clamp(2.2rem, 11vw, 3rem);
+    }
   }
 
   &__heading h2 em {
@@ -41,6 +59,12 @@
     color: color-mix(in srgb, var(--muted) 88%, var(--ink));
     font-size: .9rem;
     line-height: 1.7;
+    /* The page shell kept the subtitle off the heading. */
+    padding-top: var(--space-2);
+
+    @media (max-width: 1100px) {
+      grid-column: 1 / -1;
+    }
   }
 
   &__grid {
@@ -49,6 +73,14 @@
     gap: 1rem;
     animation: none;
     perspective: none;
+
+    @media (max-width: 1100px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 700px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__grid article {
@@ -72,6 +104,11 @@
       transform .3s tokens.$ease-standard,
       border-color .25s ease,
       box-shadow .3s ease;
+
+    @media (max-width: 700px) {
+      min-height: 400px;
+      padding: 1rem;
+    }
   }
 
   &__grid article::after {
@@ -80,6 +117,12 @@
     width: 170px;
     height: 170px;
     opacity: .18;
+    /* The page shell drew the corner disc; the card owns its size. */
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--blue), transparent 70%);
+    content: '';
+    transition: transform .4s;
   }
 
   &__grid article:hover,
@@ -100,6 +143,9 @@
     color: var(--muted);
     font: 700 .75rem tokens.$font-mono, monospace;
     letter-spacing: .08em;
+    /* The page shell kept the counter on its own line. */
+    display: block;
+    text-transform: uppercase;
   }
 
   &__icon {
@@ -206,8 +252,16 @@
       filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--cyan) 28%, transparent));
     }
 
-    span { color: var(--cyan); }
-    span { font-size: .75rem; }
+    & span {
+      color: var(--cyan);
+      font-size: .75rem;
+      /* The page shell kept the arrow a block with its own label style. */
+      display: block;
+      font-family: tokens.$font-mono;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
   }
 
   &__grid article[data-knowledge='frontend']::before,
@@ -235,57 +289,23 @@
   &__grid article[data-knowledge='systems']:hover::before { transform: rotate(12deg) scale(1.08); }
   &__grid article[data-knowledge='backend']::before { background: linear-gradient(145deg, transparent 38%, var(--cyan) 39% 41%, transparent 42% 58%, var(--lime) 59% 61%, transparent 62%); transition: transform .5s ease; }
   &__grid article[data-knowledge='backend']:hover::before { transform: translate(8%, -5%); }
-}
 
-@media (max-width: 1100px) {
-  .knowledge-page {
-    &__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    &__heading {
-      grid-template-columns: minmax(0, 1fr) 1.5fr;
-    }
-    &__heading > p:last-child {
-      grid-column: 1 / -1;
-    }
-  }
-}
-
-@media (max-width: 700px) {
-  .knowledge-page {
-    width: min(100% - 1.7rem, 600px);
-    padding-top: 2.5rem;
-
-    &__heading,
-    &__grid {
-      grid-template-columns: minmax(0, 1fr);
+  /*
+   * The shared motion primitive: the knowledge cards stop moving for the
+   * visitor who asked for less of it.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    &__grid article,
+    &__grid article &__icon,
+    &__grid article nav a {
+      transition-duration: .01ms;
     }
 
-    &__heading {
-      gap: .9rem;
+    &__grid article:hover,
+    &__grid article:focus-within,
+    &__grid article:hover &__icon,
+    &__grid article:focus-within &__icon {
+      transform: none;
     }
-
-    &__heading h2 {
-      font-size: clamp(2.2rem, 11vw, 3rem);
-    }
-
-    &__grid article {
-      min-height: 400px;
-      padding: 1rem;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .knowledge-page__grid article,
-  .knowledge-page__grid article .knowledge-page__icon,
-  .knowledge-page__grid article nav a {
-    transition-duration: .01ms;
-  }
-  .knowledge-page__grid article:hover,
-  .knowledge-page__grid article:focus-within,
-  .knowledge-page__grid article:hover .knowledge-page__icon,
-  .knowledge-page__grid article:focus-within .knowledge-page__icon {
-    transform: none;
   }
 }

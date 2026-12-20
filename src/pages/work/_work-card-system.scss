@@ -6,12 +6,22 @@
   margin: 0 auto;
   padding: clamp(3rem, 5vw, 5.5rem) 0;
 
+  @media (max-width: 900px) {
+    width: min(100% - 1.7rem, 720px);
+    padding-top: 2.5rem;
+  }
+
   &__heading {
     display: grid;
     grid-template-columns: minmax(150px, .7fr) minmax(0, 1.5fr) minmax(240px, .8fr);
     gap: clamp(1rem, 3vw, 2.5rem);
     align-items: start;
     margin-bottom: 2rem;
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
   }
 
   &__heading h2,
@@ -21,6 +31,10 @@
     font-size: clamp(2.3rem, 4vw, 4rem);
     line-height: .96;
     letter-spacing: -.06em;
+
+    @media (max-width: 540px) {
+      font-size: clamp(2rem, 11vw, 2.8rem);
+    }
   }
 
   &__heading h2 em,
@@ -50,6 +64,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__card {
@@ -72,6 +90,18 @@
       transform .32s tokens.$ease-standard,
       border-color .28s ease,
       box-shadow .32s ease;
+    /*
+     * The card is a grid; the shell's flex declarations and the link reset
+     * stay so the card keeps the computed values it had before.
+     */
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+
+    @media (max-width: 540px) {
+      min-height: 0;
+      padding: 1rem;
+    }
 
     &:hover,
     &:focus-within {
@@ -107,12 +137,20 @@
     justify-content: space-between;
     gap: .75rem;
     min-width: 0;
+
+    @media (max-width: 540px) {
+      align-items: flex-start;
+      flex-direction: column;
+    }
   }
 
   &__number {
     color: var(--muted);
     font: 700 .75rem tokens.$font-mono, monospace;
     letter-spacing: .1em;
+    /* The page shell reset the number. */
+    margin: 0;
+    text-transform: uppercase;
   }
 
   &__status {
@@ -125,6 +163,11 @@
     font: 700 .75rem/1.25 tokens.$font-mono, monospace;
     text-align: right;
     overflow-wrap: anywhere;
+
+    @media (max-width: 540px) {
+      max-width: 100%;
+      text-align: left;
+    }
   }
 
   &__identity {
@@ -160,6 +203,8 @@
 
   &__content {
     min-width: 0;
+    /* The page shell capped the card copy. */
+    max-width: 440px;
   }
 
   &__content > p {
@@ -204,6 +249,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .45rem;
     align-self: end;
+
+    @media (max-width: 540px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__destinations a {
@@ -224,7 +273,7 @@
       transform .25s ease,
       background .25s ease;
 
-    span {
+    & span {
       grid-column: 1;
       grid-row: 1;
       color: var(--muted);
@@ -233,7 +282,7 @@
       text-transform: uppercase;
     }
 
-    b {
+    & b {
       grid-column: 1;
       grid-row: 2;
       min-width: 0;
@@ -242,7 +291,7 @@
       overflow-wrap: anywhere;
     }
 
-    i {
+    & i {
       grid-column: 2;
       grid-row: 1 / 3;
       align-self: center;
@@ -265,18 +314,37 @@
     gap: clamp(1.5rem, 6vw, 6rem);
     margin-top: clamp(3rem, 7vw, 6rem);
     padding-top: clamp(2rem, 5vw, 4rem);
+    /* The shell's padding keeps the sides flush with the card grid. */
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
     border-top: var(--border-thin) solid var(--line);
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
   }
 
   &__directory-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .8rem;
+
+    @media (max-width: 800px) {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 540px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   &__directory-grid > a {
     position: relative;
     display: grid;
+    /* The shell aligned the cards to the top; the card grid owns the columns. */
+    align-content: start;
     min-height: 170px;
     grid-template-columns: 48px minmax(0, 1fr) auto;
     grid-template-rows: auto auto 1fr;
@@ -293,7 +361,22 @@
       border-color .25s ease,
       box-shadow .28s ease;
 
-    > span {
+    &::before {
+      position: absolute;
+      top: -35px;
+      right: -26px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--blue), transparent 70%);
+      content: '';
+      opacity: .26;
+      transition:
+        transform .35s,
+        opacity .35s;
+    }
+
+    & > span {
       grid-column: 2;
       grid-row: 1;
       color: var(--cyan);
@@ -302,29 +385,35 @@
       text-transform: uppercase;
     }
 
-    > b {
+    & > b {
       grid-column: 2;
       grid-row: 2;
       font-size: 1rem;
       letter-spacing: -.025em;
     }
 
-    > small {
+    & > small {
       grid-column: 1 / -1;
       grid-row: 3;
       align-self: end;
       color: var(--muted);
       font-size: .75rem;
       line-height: 1.45;
+      /* The shell capped the summary. */
+      max-width: 220px;
     }
 
-    > i {
+    & > i {
       grid-column: 3;
       grid-row: 1 / 3;
       align-self: center;
       color: var(--cyan);
       font-size: 1.2rem;
       font-style: normal;
+      /* The shell pinned the arrow to the corner of the card. */
+      position: absolute;
+      right: 1rem;
+      bottom: .85rem;
     }
 
     &:hover,
@@ -332,6 +421,11 @@
       border-color: var(--cyan);
       box-shadow: 0 18px 44px #0005;
       transform: translateY(-4px);
+    }
+
+    &:hover::before {
+      opacity: .55;
+      transform: scale(2.1);
     }
   }
 
@@ -346,8 +440,8 @@
     border-radius: 12px;
     background: color-mix(in srgb, var(--cyan) 8%, var(--surface-2));
 
-    img,
-    svg {
+    & img,
+    & svg {
       width: 27px;
       height: 27px;
       object-fit: contain;
@@ -532,20 +626,20 @@
     text-decoration: none;
     transition: transform .28s tokens.$ease-standard, border-color .25s ease, box-shadow .28s ease;
 
-    > span {
+    & > span {
       grid-column: 2;
       color: var(--cyan);
       font: 800 .75rem tokens.$font-mono, monospace;
     }
 
-    > h3 {
+    & > h3 {
       grid-column: 2 / -1;
       margin: 0;
       font-size: 1.08rem;
       line-height: 1.15;
     }
 
-    > p {
+    & > p {
       grid-column: 2 / -1;
       margin: 0;
       color: var(--muted);
@@ -553,7 +647,7 @@
       line-height: 1.5;
     }
 
-    > i {
+    & > i {
       grid-column: 3;
       grid-row: 1;
       color: var(--cyan);
@@ -566,6 +660,10 @@
       border-color: var(--cyan);
       box-shadow: 0 18px 44px var(--shadow-strong);
       transform: translateY(-4px);
+
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+      }
     }
   }
 
@@ -581,11 +679,28 @@
     background: color-mix(in srgb, var(--cyan) 9%, var(--surface-2));
     color: var(--cyan);
 
-    svg,
-    img {
+    & svg,
+    & img {
       width: 30px;
       height: 30px;
       object-fit: contain;
+    }
+  }
+
+  /*
+   * The shared motion primitive: the cards, their glow and their links stop
+   * moving for the visitor who asked for less of it.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    &__card,
+    &__card-glow,
+    &__destinations a,
+    &__directory-grid > a {
+      transition-duration: .01ms;
+    }
+
+    &__card[data-project]::after {
+      animation: none;
     }
   }
 }
@@ -594,66 +709,4 @@
 @keyframes work-scan {
   0%, 100% { transform: translateX(-80px); opacity: .08; }
   50% { transform: translateX(80px); opacity: .32; }
-}
-
-@media (max-width: 900px) {
-  .work-page {
-    width: min(100% - 1.7rem, 720px);
-    padding-top: 2.5rem;
-
-    &__heading,
-    &__directory {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
-    }
-
-    &__grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .work-page__experiments { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 540px) {
-  .work-page {
-    &__heading h2,
-    &__directory h2 {
-      font-size: clamp(2rem, 11vw, 2.8rem);
-    }
-
-    &__card {
-      min-height: 0;
-      padding: 1rem;
-    }
-
-    &__card-header {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    &__status {
-      max-width: 100%;
-      text-align: left;
-    }
-
-    &__destinations,
-    &__directory-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .work-page__experiment-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .work-page__card,
-  .work-page__card-glow,
-  .work-page__destinations a,
-  .work-page__directory-grid > a {
-    transition-duration: .01ms;
-  }
-  .work-page__card[data-project]::after { animation: none; }
-  .work-page__experiment-grid > a:hover,
-  .work-page__experiment-grid > a:focus-visible { transform: none; }
 }
