@@ -1,12 +1,9 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
 	type ICompactGameId,
+	type ICompactPhase,
 	openDemos as openDemosRoute,
 	pressCompactGameAction,
-	readCompactPhase,
-	readStatusBar,
-	readStatusBarState,
-	readStatusBarValue,
 	selectCompactGame,
 } from './game.helper';
 
@@ -28,6 +25,12 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 	const reflex = page.locator('app-reflex-game');
 	// The action that starts the game is the icon in the panel header.
 	await page.locator('app-demo-games .game-status__action').click();
+	// The game counts a hit only while it runs, so the wait for the phase
+	// is the wait for the board to accept the click.
+	await expectCompactPhase(reflex, {
+		phase: 'running',
+		message: 'the reflex game runs after the action of the header',
+	});
 	await reflex.locator('.reflex-game__grid button.is-target').click();
 	// The score lives in the header of the panel, not inside the board.
 	await expect(
@@ -66,6 +69,12 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 	await page.locator('#demo-tab-color').click();
 	const color = page.locator('app-color-game');
 	await page.locator('app-demo-games .game-status__action').click();
+	// The action of the header picks the colour of the round, so the wait
+	// for the phase is the wait for the colour to be the one of the round.
+	await expectCompactPhase(color, {
+		phase: 'running',
+		message: 'the colour game runs after the action of the header',
+	});
 	const targetColor = await color.locator('.color-game__target').evaluate((element) => getComputedStyle(element).getPropertyValue('--target-color').trim());
 	const choiceIndex = await color.locator('.color-game__options button').evaluateAll((buttons, colorValue) => buttons.findIndex((button) => getComputedStyle(button).getPropertyValue('--choice-color').trim() === colorValue), targetColor);
 	await color.locator('.color-game__options button').nth(choiceIndex).click();
@@ -329,15 +338,254 @@ async function readOwnState(
 }
 
 /**
+ * How long a waiting read waits for the page to publish what it asserts.
+ *
+ * The page publishes its state through Angular, so a value read right after
+ * an action can still be the one the action replaced. Every read that
+ * follows an action waits for the page to publish the new value, with this
+ * deadline, and it fails with the name of the wait when the deadline passes.
+ */
+const READ_TIMEOUT = 15_000;
+
+/** A phase a compact game has to publish, and the name of the wait. */
+interface IExpectedPhase {
+	/** The phase the game has to publish. */
+	readonly phase: ICompactPhase;
+	/** The name of the wait, written in the failure. */
+	readonly message: string;
+}
+
+/** A value the header has to publish, and the name of the wait. */
+interface IExpectedText {
+	/** The value the header has to publish. */
+	readonly value: string | RegExp;
+	/** The name of the wait, written in the failure. */
+	readonly message: string;
+}
+
+/** A value of the read-out of the header, by its position. */
+interface IExpectedStat extends IExpectedText {
+	/** The position of the value in the read-out of the header. */
+	readonly index: number;
+}
+
+/** A pattern a value has to match, and the name of the wait. */
+interface IWaitedValue {
+	/** The pattern the value has to match. */
+	readonly pattern: RegExp;
+	/** The name of the wait, written in the failure. */
+	readonly message: string;
+}
+
+/** A pattern a value of the read-out of the header has to match. */
+interface IWaitedStat extends IWaitedValue {
+	/** The position of the value in the read-out of the header. */
+	readonly index: number;
+}
+
+/** The state a game has to publish in its own status line. */
+interface IExpectedState {
+	/** The game whose own status line is read. */
+	readonly id: ICompactGameId;
+	/** The state the game has to publish. */
+	readonly state: string;
+	/** The name of the wait, written in the failure. */
+	readonly message: string;
+}
+
+/**
+ * Waits for a compact game to publish a phase.
+ *
+ * The phase is an attribute of the game, so the wait is the attribute
+ * assertion of Playwright, which repeats itself until the deadline passes.
+ */
+async function expectCompactPhase(
+	game: Locator,
+	expected: IExpectedPhase,
+): Promise<void> {
+	await expect(
+		game.locator('[data-phase]').first(),
+		expected.message,
+	).toHaveAttribute('data-phase', expected.phase, { timeout: READ_TIMEOUT });
+}
+
+/**
+ * The locator of a value of the read-out of the header, by its position.
+ */
+function statusBarValue(page: Page, index: number): Locator {
+	return page.locator('app-demo-games .game-status__stat b').nth(index);
+}
+
+/**
+ * The locator of the state of the read-out of the header, its last value.
+ */
+function statusBarState(page: Page): Locator {
+	return page.locator('app-demo-games .game-status__stat b').last();
+}
+
+/**
+ * Waits for a value of the read-out of the header to publish what it holds.
+ *
+ * A string is matched with the assertion of Playwright, which normalizes the
+ * whitespace of the text, and a pattern is matched against the trimmed text,
+ * because the page writes the value with the whitespace of its template.
+ */
+async function expectText(
+	value: Locator,
+	expected: IExpectedText,
+): Promise<void> {
+	if (expected.value instanceof RegExp) {
+		await waitText(value, {
+			pattern: expected.value,
+			message: expected.message,
+		});
+		return;
+	}
+	await expect(value, expected.message).toHaveText(expected.value, {
+		timeout: READ_TIMEOUT,
+	});
+}
+
+/**
+ * Waits for a value to match a pattern and reads it.
+ *
+ * The read is repeated until the value matches the pattern, so a value the
+ * page has not published yet is never read as if it were published. The
+ * wait fails with the name of the wait when the deadline passes.
+ */
+async function waitText(
+	value: Locator,
+	expected: IWaitedValue,
+): Promise<string> {
+	let text = '';
+	await expect
+		.poll(
+			async () => {
+				text = ((await value.textContent()) ?? '').trim();
+				return expected.pattern.test(text);
+			},
+			{ timeout: READ_TIMEOUT, message: expected.message },
+		)
+		.toBe(true);
+	return text;
+}
+
+/**
+ * Waits for the read-out of the header to publish a value.
+ */
+async function expectStatusBarValue(
+	page: Page,
+	expected: IExpectedStat,
+): Promise<void> {
+	await expectText(statusBarValue(page, expected.index), expected);
+}
+
+/**
+ * Waits for the state of the read-out of the header, which is its last value.
+ */
+async function expectStatusBarState(
+	page: Page,
+	expected: IExpectedText,
+): Promise<void> {
+	await expectText(statusBarState(page), expected);
+}
+
+/**
+ * Waits for a value of the read-out of the header and reads it.
+ */
+async function waitStatusBarValue(
+	page: Page,
+	expected: IWaitedStat,
+): Promise<string> {
+	return await waitText(statusBarValue(page, expected.index), {
+		pattern: expected.pattern,
+		message: expected.message,
+	});
+}
+
+/**
+ * Waits for a game to publish a state in its own status line.
+ */
+async function expectOwnState(
+	game: Locator,
+	expected: IExpectedState,
+): Promise<void> {
+	await expect
+		.poll(async () => await readOwnState(game, expected.id), {
+			timeout: READ_TIMEOUT,
+			message: expected.message,
+		})
+		.toBe(expected.state);
+}
+
+/**
+ * Reads how much the document overflows its viewport.
+ */
+async function readOverflow(page: Page): Promise<number> {
+	return await page.evaluate(
+		() =>
+			document.documentElement.scrollWidth -
+			document.documentElement.clientWidth,
+	);
+}
+
+/**
+ * Reads the smallest side of a set of controls, in pixels.
+ *
+ * A control that is not laid out yet has no size, and a set with no control
+ * at all reads zero, so the wait fails instead of passing by accident.
+ */
+async function readSmallestSide(
+	controls: Locator,
+	side: 'width' | 'height',
+): Promise<number> {
+	const sizes = await controls.evaluateAll(
+		(elements, key) =>
+			elements.map((element) => {
+				const bounds = element.getBoundingClientRect();
+				return key === 'width' ? bounds.width : bounds.height;
+			}),
+		side,
+	);
+	if (sizes.length === 0) return 0;
+	return sizes.reduce(
+		(smallest, size) => Math.min(smallest, size),
+		Number.POSITIVE_INFINITY,
+	);
+}
+
+/**
+ * Reads one side of an element, in pixels.
+ */
+async function readSide(
+	element: Locator,
+	side: 'width' | 'height',
+): Promise<number> {
+	return await element.evaluate((node, key) => {
+		const bounds = node.getBoundingClientRect();
+		return key === 'width' ? bounds.width : bounds.height;
+	}, side);
+}
+
+/**
  * Reads the goal a game is played to, which the header publishes first.
  *
- * The tap game and the dice count their rounds, and both write the goal in
- * the first value of the read-out.
+ * The tap game counts its taps, and it writes the goal in the first value of
+ * the read-out. The read waits for a fresh game, so the goal is never the
+ * one of the round before, and it fails loudly when the header publishes no
+ * goal at all.
  */
 async function readGoal(page: Page): Promise<number> {
-	const value = await readStatusBarValue(page, 0);
-	const goal = Number.parseInt(value.split('/')[1] ?? '', 10);
-	return Number.isNaN(goal) ? 0 : goal;
+	const value = await waitStatusBarValue(page, {
+		index: 0,
+		pattern: /^0 \/ \d+$/,
+		message: 'the tap game publishes the goal of the round',
+	});
+	const goal = Number.parseInt(value.split('/')[1]?.trim() ?? '', 10);
+	if (Number.isNaN(goal) || goal <= 0) {
+		throw new Error(`The tap game published an unreadable goal: ${value}`);
+	}
+	return goal;
 }
 
 /**
@@ -616,9 +864,11 @@ function compactGameCases(): readonly ICompactGameCase[] {
 				);
 			},
 			assertFresh: async (page) => {
-				await expect(
-					page.locator('app-demo-games .game-status__stat b').first(),
-				).toHaveText(/^0 \/ \d+$/);
+				await expectStatusBarValue(page, {
+					index: 0,
+					value: /^0 \/ \d+$/,
+					message: 'the tap game holds no tap of the round before',
+				});
 			},
 			overState: async () => WON_STATE,
 			overValues: async () => [
@@ -634,7 +884,11 @@ function compactGameCases(): readonly ICompactGameCase[] {
 					.locator('app-demo-games .game-status__stat b')
 					.first();
 				for (let attempt = 1; attempt <= GUESS_ATTEMPTS; attempt += 1) {
-					const range = await readStatusBarValue(page, 1);
+					const range = await waitStatusBarValue(page, {
+						index: 1,
+						pattern: /^\d+—\d+$/,
+						message: 'the guess game publishes the range of the secret',
+					});
 					const bounds = range.match(/\d+/g)?.map(Number) ?? [1, 50];
 					const low = bounds[0] ?? 1;
 					const high = bounds[1] ?? 50;
@@ -692,43 +946,43 @@ test('Demos lab-05 every compact game is played to its end and the header starts
 	for (const gameCase of compactGameCases()) {
 		const game = await selectCompactGame(page, gameCase.id);
 		// The game waits for the visitor.
-		expect(
-			await readCompactPhase(game),
-			`${gameCase.id} waits for the visitor`,
-		).toBe('ready');
-		expect(
-			await readStatusBarState(page),
-			`${gameCase.id} says so in the header`,
-		).toBe(READY_STATE);
+		await expectCompactPhase(game, {
+			phase: 'ready',
+			message: `${gameCase.id} waits for the visitor`,
+		});
+		await expectStatusBarState(page, {
+			value: READY_STATE,
+			message: `${gameCase.id} says so in the header`,
+		});
 		// The action of the header starts the game.
 		await pressCompactGameAction(page);
-		expect(
-			await readCompactPhase(game),
-			`${gameCase.id} starts on the action of the header`,
-		).toBe(gameCase.startsIn);
-		expect(
-			await readStatusBarState(page),
-			`${gameCase.id} says so in the header`,
-		).toBe(gameCase.startsIn === 'running' ? RUNNING_STATE : READY_STATE);
+		await expectCompactPhase(game, {
+			phase: gameCase.startsIn,
+			message: `${gameCase.id} starts on the action of the header`,
+		});
+		await expectStatusBarState(page, {
+			value: gameCase.startsIn === 'running' ? RUNNING_STATE : READY_STATE,
+			message: `${gameCase.id} says so in the header`,
+		});
 		// The game is played to its end with its own controls.
 		await gameCase.play(page, game);
-		expect(
-			await readCompactPhase(game),
-			`${gameCase.id} reaches its end`,
-		).toBe('result');
+		await expectCompactPhase(game, {
+			phase: 'result',
+			message: `${gameCase.id} reaches its end`,
+		});
 		// The action of the header starts it over.
 		await pressCompactGameAction(page);
-		expect(
-			await readCompactPhase(game),
-			`${gameCase.id} starts over`,
-		).toBe(gameCase.startsIn);
+		await expectCompactPhase(game, {
+			phase: gameCase.startsIn,
+			message: `${gameCase.id} starts over`,
+		});
 		await gameCase.assertFresh(page, game);
 		// And the game is played to its end again.
 		await gameCase.play(page, game);
-		expect(
-			await readCompactPhase(game),
-			`${gameCase.id} reaches its end again`,
-		).toBe('result');
+		await expectCompactPhase(game, {
+			phase: 'result',
+			message: `${gameCase.id} reaches its end again`,
+		});
 	}
 });
 
@@ -737,38 +991,37 @@ test('Demos lab-06 the read-out of the header is the state every game computes',
 	await openDemos(page);
 	for (const gameCase of compactGameCases()) {
 		const game = await selectCompactGame(page, gameCase.id);
+		// The action of the header starts the game, and the wait for the
+		// phase is the wait for the game to accept its own controls.
 		await pressCompactGameAction(page);
+		await expectCompactPhase(game, {
+			phase: gameCase.startsIn,
+			message: `${gameCase.id} starts on the action of the header`,
+		});
 		await gameCase.play(page, game);
-		expect(
-			await readCompactPhase(game),
-			`${gameCase.id} reaches its end`,
-		).toBe('result');
+		await expectCompactPhase(game, {
+			phase: 'result',
+			message: `${gameCase.id} reaches its end`,
+		});
 		// The read-out of the header is the state the game computes.
 		const state = await gameCase.overState(game);
-		expect(
-			await readStatusBarState(page),
-			`${gameCase.id} publishes the state it computed`,
-		).toBe(state);
+		await expectStatusBarState(page, {
+			value: state,
+			message: `${gameCase.id} publishes the state it computed`,
+		});
 		// The game's own DOM agrees with the header.
-		expect(
-			await readOwnState(game, gameCase.id),
-			`${gameCase.id} agrees with the header`,
-		).toBe(state);
+		await expectOwnState(game, {
+			id: gameCase.id,
+			state,
+			message: `${gameCase.id} agrees with the header`,
+		});
 		// And the rest of the read-out is what the game computed.
-		const values = (await readStatusBar(page)).map((stat) => stat.value);
 		for (const expected of await gameCase.overValues(page, game)) {
-			const actual = values[expected.index] ?? '';
-			if (expected.value instanceof RegExp) {
-				expect(
-					actual,
-					`${gameCase.id} publishes its stat ${expected.index}`,
-				).toMatch(expected.value);
-			} else {
-				expect(
-					actual,
-					`${gameCase.id} publishes its stat ${expected.index}`,
-				).toBe(expected.value);
-			}
+			await expectStatusBarValue(page, {
+				index: expected.index,
+				value: expected.value,
+				message: `${gameCase.id} publishes its stat ${expected.index}`,
+			});
 		}
 	}
 });
@@ -779,60 +1032,62 @@ test('Demos lab-07 every compact game stays contained at 390 px with 44 px contr
 	await openDemos(page);
 	for (const gameCase of compactGameCases()) {
 		const game = await selectCompactGame(page, gameCase.id);
+		// The game is in view before it is measured.
+		await expect(game).toBeVisible();
 		// The route does not overflow the viewport.
-		const overflow = await page.evaluate(
-			() =>
-				document.documentElement.scrollWidth -
-				document.documentElement.clientWidth,
-		);
-		expect(
-			overflow,
-			`${gameCase.id} must not overflow the viewport`,
-		).toBeLessThanOrEqual(0);
+		await expect
+			.poll(async () => await readOverflow(page), {
+				timeout: READ_TIMEOUT,
+				message: `${gameCase.id} must not overflow the viewport`,
+			})
+			.toBeLessThanOrEqual(0);
 		// The game stays inside its own panel.
-		const contained = await game.evaluate(
-			(element) => element.scrollWidth - element.clientWidth,
-		);
-		expect(
-			contained,
-			`${gameCase.id} must stay inside its panel`,
-		).toBeLessThanOrEqual(0);
+		await expect
+			.poll(
+				async () =>
+					await game.evaluate(
+						(element) => element.scrollWidth - element.clientWidth,
+					),
+				{
+					timeout: READ_TIMEOUT,
+					message: `${gameCase.id} must stay inside its panel`,
+				},
+			)
+			.toBeLessThanOrEqual(0);
 		// Every control of the game is at least 44 px.
 		const controls = game.locator('button:visible, input:visible');
-		const sizes = await controls.evaluateAll((elements) =>
-			elements.map((element) => {
-				const bounds = element.getBoundingClientRect();
-				return { width: bounds.width, height: bounds.height };
-			}),
-		);
-		expect(
-			sizes.length,
-			`${gameCase.id} must expose a control`,
-		).toBeGreaterThan(0);
-		for (const size of sizes) {
-			expect(
-				size.width,
-				`${gameCase.id} keeps its controls 44 px wide`,
-			).toBeGreaterThanOrEqual(TOUCH_FLOOR);
-			expect(
-				size.height,
-				`${gameCase.id} keeps its controls 44 px tall`,
-			).toBeGreaterThanOrEqual(TOUCH_FLOOR);
-		}
+		await expect
+			.poll(async () => await controls.count(), {
+				timeout: READ_TIMEOUT,
+				message: `${gameCase.id} must expose a control`,
+			})
+			.toBeGreaterThan(0);
+		await expect
+			.poll(async () => await readSmallestSide(controls, 'width'), {
+				timeout: READ_TIMEOUT,
+				message: `${gameCase.id} keeps its controls 44 px wide`,
+			})
+			.toBeGreaterThanOrEqual(TOUCH_FLOOR);
+		await expect
+			.poll(async () => await readSmallestSide(controls, 'height'), {
+				timeout: READ_TIMEOUT,
+				message: `${gameCase.id} keeps its controls 44 px tall`,
+			})
+			.toBeGreaterThanOrEqual(TOUCH_FLOOR);
 		// The action of the header is a control of the game too.
 		const action = page.locator('app-demo-games .game-status__action');
 		await expect(action, `${gameCase.id} keeps the action of the header`).toBeVisible();
-		const actionSize = await action.evaluate((element) => {
-			const bounds = element.getBoundingClientRect();
-			return { width: bounds.width, height: bounds.height };
-		});
-		expect(
-			actionSize.width,
-			`${gameCase.id} keeps the action of the header 44 px wide`,
-		).toBeGreaterThanOrEqual(TOUCH_FLOOR);
-		expect(
-			actionSize.height,
-			`${gameCase.id} keeps the action of the header 44 px tall`,
-		).toBeGreaterThanOrEqual(TOUCH_FLOOR);
+		await expect
+			.poll(async () => await readSide(action, 'width'), {
+				timeout: READ_TIMEOUT,
+				message: `${gameCase.id} keeps the action of the header 44 px wide`,
+			})
+			.toBeGreaterThanOrEqual(TOUCH_FLOOR);
+		await expect
+			.poll(async () => await readSide(action, 'height'), {
+				timeout: READ_TIMEOUT,
+				message: `${gameCase.id} keeps the action of the header 44 px tall`,
+			})
+			.toBeGreaterThanOrEqual(TOUCH_FLOOR);
 	}
 });
