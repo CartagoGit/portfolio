@@ -93,7 +93,7 @@ export class LaneRushGameComponent implements OnDestroy {
 	advance(deltaMs: number): void {
 		if (this.phase() !== 'running') return;
 		const elapsed = Math.max(0, deltaMs);
-		const seconds = Math.min(50, elapsed) / 1000;
+		const seconds = elapsed / 1000;
 		this._elapsedMs += elapsed;
 		this.time.set(
 			Math.max(0, Math.ceil((RUN_DURATION_MS - this._elapsedMs) / 1000))
