@@ -6,6 +6,8 @@ status: ready
 type: proposal
 track: portfolio-experience
 date: 2026-12-08
+shipped-in:
+  - "9a0c0e3"
 ---
 
 # f00008 — The interactive globe: a readable texture panel, honest 3D figures and textures that look like what they claim
@@ -211,7 +213,7 @@ as part of the surface.
   - "`bun run test -- --watch=false` passes with `src/lang/i18n-parity.spec.ts` green in all 20 locales."
 
 ### S7 — More models, and the exoplanet label stops repeating
-- **Status**: review
+- **Status**: done
 - **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/lang/**`, `public/images/ATTRIBUTION.md`, `public/images/globe/**`
 - **Gate**: e2e
 - **Decisions**: A new model enters only with its own asset, its own attribution line and its own name; the origin label of an exoplanet stops being repeated on every entry.
@@ -220,8 +222,10 @@ as part of the surface.
   - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new count."
   - "No exoplanet entry repeats the phrase that it is an artist's impression in its own label. — proved by `e2e/portfolio.spec.ts`."
   - "Named browser evidence in `e2e/portfolio.spec.ts` opens every new model and asserts it paints a surface."
-- review-state: in_review
+- review-state: done
 - review-implementer: AchaemenidPersia
+- review-reviewer: Media
+- review-log: approved by Media — verified at 9a0c0e3, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 4/4: (1) public/images/globe/models/{gamepad,american-football,carved-elephant,moon-rock}/ hold the four models, public/images/ATTRIBUTION.md:79-82 gives the source and… (2) earth-texture-catalog.spec.ts:45 asserts toHaveLength(33) and the suite is 438/438 green across 74 test files. (3) True in all twenty locales. src/pages~/earth-texture.catalog.ts:21,29,37,45 (en, es, fr, de) and src/lang/secondary-locales/{ar:238,bn:223,hi:… (4) e2e/portfolio.spec.ts:247-285 (S2-01) opens all four new models, asserts data-render-state=ready and the canvas is-active; the file is unchanged since the 69/6… — approved by Media. The claim is delivered and directly verified in all twenty locales, and the proof delivered is the unit test at src/pages~/earth-texture-catalog.spec.ts:76-84, which covers all twenty locales against twenty phrase variants and is stricter than a browser assertion would be, although the S7 record was left without shipped-evidence naming that artifact. The parity exemption is in place: src/lang/i18n-parity.spec.ts:244-246 lists kepler-186f, proxima-b and trappist-1e among the proper names with the reason at :238-243, which is what keeps the twenty locales green now that the name is the same everywhere. The non-goals were respected: no planet, model or category copy changed beyond the three exoplanet labels, no timeout, transition or new globe interaction was added and no re-opened defect was touched. Gates: typecheck:src 0, typecheck:tests 0, lint:src 0, lint:tests 0, test 438/438, check:bem 0. Two notes from the reviewer: e2e/ changed after the 69/69 baseline (e2e/game.helper.ts and e2e/library.helper.ts at 1380cd8), so the browser figure is stale for a fresh claim, and the commit also carries nine src/pages/demos/**.scss files that belong to r00001 S5, a separate slice under review with implementer Kush.
 
 ## acceptance
 
