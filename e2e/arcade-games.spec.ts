@@ -19,14 +19,14 @@ const GAME_TABS = ['runner', 'shooter', 'lanes', 'penalty', 'rpg', 'maze'] as co
 /**
  * The deadline the runner is given to answer a jump.
  *
- * The jump of the runner lasts eight hundred milliseconds of simulation
- * and the game advances at most fifty milliseconds of simulation per
- * frame it paints, so a machine that paints three frames a second spends
- * about five seconds of the clock on a jump that is over in a moment of
- * the game. Every wait on the runner is therefore bounded by the state of
- * the player and not by the clock, and the deadline below is generous
- * enough for a machine that paints slowly: a runner that never leaves the
- * ground, or never lands on it, still fails the spec loudly.
+ * The jump of the runner lasts eight hundred milliseconds of simulation and
+ * the game runs on a fixed step, so a machine that paints slowly plays the
+ * jump in more frames of the clock than a fast one: the game ends the same
+ * way on every machine, but it takes longer to get there. Every wait on the
+ * runner is therefore bounded by the state of the player and not by the
+ * clock, and the deadline below is generous enough for a machine that paints
+ * slowly: a runner that never leaves the ground, or never lands on it, still
+ * fails the spec loudly.
  */
 const RUNNER_JUMP_TIMEOUT = 30_000;
 
@@ -440,10 +440,10 @@ async function jumpOverObstacle(
 ): Promise<number> {
 	const before = await readArcadeScore(game);
 	/*
-	 * The obstacle crosses the track in the frames the game paints, and the
-	 * game advances at most fifty milliseconds of simulation per frame, so
-	 * the obstacle needs a few dozen frames to reach the window of the
-	 * jump: the deadline is the one of a machine that paints slowly.
+	 * The obstacle crosses the track in the frames the game paints, and
+	 * the game runs on a fixed step, so the obstacle needs a few dozen
+	 * frames to reach the window of the jump: the deadline is the one of
+	 * a machine that paints slowly.
 	 */
 	const deadline = Date.now() + 90_000;
 	let cooldown = 0;
