@@ -1,0 +1,32 @@
+/*
+ * The state and focus primitives the contact surfaces and the docker cards
+ * share.
+ *
+ * This module carries mixins and nothing else: a mixin emits no CSS of its
+ * own, so a stylesheet that uses it only pays for the rules it includes.
+ * The focus ring and the touch floor are the ones the laboratory and the
+ * arcade already own, so they are forwarded here and these two surfaces
+ * take them from a single door instead of writing them again.
+ */
+@forward '../demos/demos-interaction-system' show focus-ring, hit-target-height;
+
+/*
+ * The accent a control takes when the pointer or the keyboard reaches it.
+ *
+ * The border, the tint, the colour and the lift are the same gesture
+ * everywhere: the control says that it is the one under the pointer, and
+ * the keyboard says the same thing with the same gesture.
+ */
+@mixin accent-state($background: null, $lift: 0) {
+	&:hover,
+	&:focus-visible {
+		border-color: var(--cyan);
+		@if $background != null {
+			background: $background;
+		}
+		color: var(--cyan);
+		@if $lift != 0 {
+			transform: translateY($lift);
+		}
+	}
+}

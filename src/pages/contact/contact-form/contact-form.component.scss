@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../_contact-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -25,7 +26,7 @@
 	&__direct {
 		display: inline-flex;
 		align-items: center;
-		min-height: 44px;
+		@include interaction.hit-target-height;
 		color: var(--muted);
 		font: 700 0.75rem/1.2 tokens.$font-mono, monospace;
 		text-decoration: underline;
@@ -36,17 +37,20 @@
 			color: var(--cyan);
 		}
 	}
+
 	&__error {
 		margin-top: -0.45rem;
 		color: var(--coral, #ff7a59);
 		font-size: 0.75rem;
 		line-height: 1.4;
 	}
+
 	&__feedback {
 		margin: 0;
 		font-size: 0.78rem;
 		line-height: 1.55;
 	}
+
 	&__honeypot {
 		position: absolute;
 		left: -10000px;
@@ -55,121 +59,112 @@
 		overflow: hidden;
 	}
 
-}
-
-.contact-form label {
-	display: grid;
-	gap: 0.45rem;
-	color: var(--muted);
-	font: 700 0.75rem/1.4 tokens.$font-mono, monospace;
-}
-
-.contact-form input,
-.contact-form textarea {
-	width: 100%;
-	padding: 0.78rem;
-	border: var(--border-thin) solid var(--line);
-	border-radius: 8px;
-	background: var(--surface-2);
-	color: var(--ink);
-	font: 400 0.875rem/1.5 tokens.$font-body;
-	outline: 0;
-}
-
-.contact-form textarea {
-	resize: none;
-	height: 116px;
-	min-height: 116px;
-	max-height: 116px;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-}
-
-.contact-form input:focus,
-.contact-form textarea:focus {
-	border-color: var(--cyan);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 18%, transparent);
-}
-
-.contact-form input[aria-invalid='true'],
-.contact-form textarea[aria-invalid='true'] {
-	border-color: var(--coral, #ff7a59);
-}
-
-
-
-.contact-form button,
-.contact-form__feedback a {
-	min-height: 44px;
-	padding: 0.65rem 0.85rem;
-	border: var(--border-thin) solid var(--cyan);
-	border-radius: 9px;
-	background: var(--cyan);
-	color: var(--canvas);
-	font: 800 0.75rem/1.2 tokens.$font-mono, monospace;
-	text-decoration: none;
-}
-
-.contact-form button {
-	justify-self: start;
-	display: inline-flex;
-	align-items: center;
-	gap: .55rem;
-}
-
-.contact-form button svg {
-	width: 18px;
-	height: 18px;
-	flex: 0 0 18px;
-}
-
-.contact-form button:disabled {
-	opacity: 0.58;
-	cursor: wait;
-}
-
-
-
-.contact-form__feedback.is-success {
-	color: var(--lime);
-}
-
-.contact-form__feedback.is-error {
-	display: grid;
-	gap: 0.65rem;
-	padding: 0.85rem;
-	border: 1px solid color-mix(in srgb, var(--coral, #ff7a59) 55%, var(--line));
-	border-radius: 10px;
-	background: color-mix(in srgb, var(--coral, #ff7a59) 8%, var(--surface-2));
-	color: var(--ink);
-}
-
-.contact-form__feedback p {
-	margin: 0;
-}
-
-.contact-form__feedback a {
-	justify-self: start;
-	display: inline-flex;
-	align-items: center;
-}
-
-
-
-@media (prefers-reduced-motion: reduce) {
-	.contact-form * {
-		scroll-behavior: auto;
+	& label {
+		display: grid;
+		gap: 0.45rem;
+		color: var(--muted);
+		font: 700 0.75rem/1.4 tokens.$font-mono, monospace;
 	}
-}
 
-@media (min-width: 761px) {
-	.contact-form {
+	& input,
+	& textarea {
+		width: 100%;
+		padding: 0.78rem;
+		border: var(--border-thin) solid var(--line);
+		border-radius: 8px;
+		background: var(--surface-2);
+		color: var(--ink);
+		font: 400 0.875rem/1.5 tokens.$font-body;
+		outline: 0;
+		@include interaction.focus-ring(0 0 0 3px color-mix(in srgb, var(--cyan) 18%, transparent));
+	}
+
+	& textarea {
+		resize: none;
+		height: 116px;
+		min-height: 116px;
+		max-height: 116px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	& input:focus,
+	& textarea:focus {
+		border-color: var(--cyan);
+	}
+
+	& input[aria-invalid='true'],
+	& textarea[aria-invalid='true'] {
+		border-color: var(--coral, #ff7a59);
+	}
+
+	& button,
+	&__feedback a {
+		@include interaction.hit-target-height;
+		padding: 0.65rem 0.85rem;
+		border: var(--border-thin) solid var(--cyan);
+		border-radius: 9px;
+		background: var(--cyan);
+		color: var(--canvas);
+		font: 800 0.75rem/1.2 tokens.$font-mono, monospace;
+		text-decoration: none;
+	}
+
+	& button {
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+		gap: .55rem;
+	}
+
+	& button svg {
+		width: 18px;
+		height: 18px;
+		flex: 0 0 18px;
+	}
+
+	& button:disabled {
+		opacity: 0.58;
+		cursor: wait;
+	}
+
+	&__feedback.is-success {
+		color: var(--lime);
+	}
+
+	&__feedback.is-error {
+		display: grid;
+		gap: 0.65rem;
+		padding: 0.85rem;
+		border: 1px solid color-mix(in srgb, var(--coral, #ff7a59) 55%, var(--line));
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--coral, #ff7a59) 8%, var(--surface-2));
+		color: var(--ink);
+	}
+
+	&__feedback p {
+		margin: 0;
+	}
+
+	&__feedback a {
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		& * {
+			scroll-behavior: auto;
+		}
+	}
+
+	@media (min-width: 761px) {
 		gap: .68rem;
-	}
 
-	.contact-form textarea {
-		height: 82px;
-		min-height: 82px;
-		max-height: 82px;
+		& textarea {
+			height: 82px;
+			min-height: 82px;
+			max-height: 82px;
+		}
 	}
 }

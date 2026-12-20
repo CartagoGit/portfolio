@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use '../contact/_contact-interaction-system' as interaction;
 
 :host {
 	display: block;
@@ -75,7 +76,9 @@
 		font: 600 .82rem/2 tokens.$font-mono, monospace;
 		white-space: nowrap;
 
-		b { color: var(--lime); }
+		& b {
+			color: var(--lime);
+		}
 	}
 
 	&__terminal > div {
@@ -104,12 +107,9 @@
 		font-size: .78rem;
 		font-weight: 800;
 		text-decoration: none;
-	}
 
-	&__terminal > a:hover,
-	&__terminal > a:focus-visible {
-		border-color: var(--cyan);
-		color: var(--cyan);
+		@include interaction.accent-state;
+		@include interaction.focus-ring(0 0 0 3px color-mix(in srgb, var(--cyan) 18%, transparent));
 	}
 
 	&__catalogue {
@@ -337,13 +337,9 @@
 		font-weight: 800;
 		text-align: center;
 		text-decoration: none;
-	}
 
-	&__image nav a:hover,
-	&__image nav a:focus-visible {
-		border-color: var(--cyan);
-		background: color-mix(in srgb, var(--cyan) 10%, var(--surface));
-		color: var(--cyan);
+		@include interaction.accent-state(color-mix(in srgb, var(--cyan) 10%, var(--surface)));
+		@include interaction.focus-ring(0 0 0 3px color-mix(in srgb, var(--cyan) 18%, transparent));
 	}
 
 	&__status-badges {
@@ -353,7 +349,7 @@
 		justify-content: flex-end;
 		gap: .3rem;
 
-		b {
+		& b {
 			padding: .28rem .48rem;
 			border: 1px solid color-mix(in srgb, var(--cyan) 38%, var(--line));
 			border-radius: 999px;
@@ -363,63 +359,23 @@
 			white-space: nowrap;
 		}
 
-		b:first-child {
+		& b:first-child {
 			border-color: color-mix(in srgb, var(--lime) 48%, var(--line));
 			background: color-mix(in srgb, var(--lime) 10%, var(--surface));
 		}
 	}
 
-	&__image:hover .docker-page__status-badges b:first-child,
-	&__image:focus-within .docker-page__status-badges b:first-child {
+	&__image:hover &__status-badges b:first-child,
+	&__image:focus-within &__status-badges b:first-child {
 		animation: docker-status-maintained .9s ease;
 	}
 
-	&__image:hover .docker-page__status-badges b:nth-child(2),
-	&__image:focus-within .docker-page__status-badges b:nth-child(2) {
+	&__image:hover &__status-badges b:nth-child(2),
+	&__image:focus-within &__status-badges b:nth-child(2) {
 		animation: docker-status-updated .9s ease .08s;
 	}
 
-	@keyframes docker-status-maintained {
-		50% {
-			transform: translateY(-3px);
-			box-shadow: 0 5px 18px color-mix(in srgb, var(--lime) 18%, transparent);
-		}
-	}
-
-	@keyframes docker-status-updated {
-		50% {
-			transform: translateX(3px);
-			box-shadow: 0 5px 18px color-mix(in srgb, var(--cyan) 18%, transparent);
-		}
-	}
-
-	@keyframes docker-container-grid {
-		to { background-position: 64px 0; }
-	}
-
-	@keyframes docker-shell-scan {
-		50% { transform: translateX(12%); opacity: .7; }
-	}
-
-	@keyframes docker-shell-cursor {
-		50% { opacity: .12; }
-	}
-
-	@keyframes docker-angular-turn {
-		50% { transform: rotate(9deg) scale(1.06); }
-	}
-
-	@keyframes docker-nest-network {
-		50% { transform: rotate(45deg) translate(5px, -5px) scale(1.06); }
-	}
-
-	@keyframes docker-graphql-orbit {
-		to { transform: rotate(1turn); }
-	}
-}
-
-@media (max-width: 860px) {
-	.docker-page {
+	@media (max-width: 860px) {
 		width: min(100% - 1.7rem, 680px);
 
 		&__heading {
@@ -430,10 +386,8 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
-}
 
-@media (max-width: 540px) {
-	.docker-page {
+	@media (max-width: 540px) {
 		&__heading h2 {
 			font-size: clamp(2.4rem, 12vw, 3.4rem);
 		}
@@ -453,29 +407,68 @@
 			text-align: left;
 		}
 
-		&__image > header > .docker-page__status-badges {
+		&__image > header > &__status-badges {
 			grid-column: 1 / -1;
 			max-width: none;
 			justify-content: flex-start;
 		}
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&__image {
+			transition-duration: .01ms;
+
+			&:hover,
+			&:focus-within {
+				transform: none;
+			}
+		}
+
+		&__status-badges b {
+			animation: none !important;
+		}
+
+		&__image::before,
+		&__image::after {
+			animation: none !important;
+		}
+	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.docker-page__image {
-		transition-duration: .01ms;
+@keyframes docker-status-maintained {
+	50% {
+		transform: translateY(-3px);
+		box-shadow: 0 5px 18px color-mix(in srgb, var(--lime) 18%, transparent);
 	}
-	.docker-page__image:hover,
-	.docker-page__image:focus-within {
-		transform: none;
-	}
+}
 
-	.docker-page__status-badges b {
-		animation: none !important;
+@keyframes docker-status-updated {
+	50% {
+		transform: translateX(3px);
+		box-shadow: 0 5px 18px color-mix(in srgb, var(--cyan) 18%, transparent);
 	}
+}
 
-	.docker-page__image::before,
-	.docker-page__image::after {
-		animation: none !important;
-	}
+@keyframes docker-container-grid {
+	to { background-position: 64px 0; }
+}
+
+@keyframes docker-shell-scan {
+	50% { transform: translateX(12%); opacity: .7; }
+}
+
+@keyframes docker-shell-cursor {
+	50% { opacity: .12; }
+}
+
+@keyframes docker-angular-turn {
+	50% { transform: rotate(9deg) scale(1.06); }
+}
+
+@keyframes docker-nest-network {
+	50% { transform: rotate(45deg) translate(5px, -5px) scale(1.06); }
+}
+
+@keyframes docker-graphql-orbit {
+	to { transform: rotate(1turn); }
 }
