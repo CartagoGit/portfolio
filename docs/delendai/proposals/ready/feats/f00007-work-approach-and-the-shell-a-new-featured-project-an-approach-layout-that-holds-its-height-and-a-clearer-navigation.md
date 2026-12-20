@@ -6,6 +6,8 @@ status: ready
 type: proposal
 track: portfolio-experience
 date: 2026-12-08
+shipped-in:
+  - "728d8be"
 ---
 
 # f00007 — Work, Approach and the shell: a new featured project, an approach layout that holds its height and a clearer navigation
@@ -190,7 +192,7 @@ array, and the home page reads the same order.
   - "The order holds at desktop and at 390 px with no horizontal overflow at either. — proved by `e2e/portfolio.spec.ts`."
 
 ### S6 — Named browser evidence for the whole proposal
-- **Status**: review
+- **Status**: done
 - **Files**: `e2e/visual-truth.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The evidence for every slice lives in one file, so it is one slice rather than a line in each of the others.
@@ -201,8 +203,10 @@ array, and the home page reads the same order.
   - "`bun run test:e2e` measures the step row and the button of the flow scene and asserts they share a height."
   - "`bun run test:e2e` switches the mobile playground to the portrait arrangement and measures the three rows' widths, heights and positions."
   - "`bun run test:e2e` reads the header labels and the home page's entries in order and asserts Demos sits immediately after Projects in both."
-- review-state: in_review
+- review-state: done
 - review-implementer: Hittites
+- review-reviewer: Elamite
+- review-log: approved by Elamite — verified at 728d8be, validate exit 0 and tests 24/24 claimed, no recorded run cited; acceptance 6/6: (1) e2e/visual-truth.spec.ts:760 (S6-01); the DOM order is read with evaluateAll at :766 (.work-page__card h3) and :775 (.profile-links__section--projects .profile… (2) e2e/visual-truth.spec.ts:786 (S6-02), CARD_WIDTHS at :80, getBoundingClientRect and the computed gridTemplateColumns at :801-820, the per-row centring as equal… (3) e2e/visual-truth.spec.ts:891 (S6-03) measures .approach-page__tabs against .approach-page__detail for all six options (:895-906) and PASSES. :910 (S6-03b, the … (4) e2e/visual-truth.spec.ts:937 (S6-04) measures the four steps against each other (:947-953) and PASSES; :962 (S6-04b, the step row against the button) is a reco… (5) e2e/visual-truth.spec.ts:985 (S6-05) measures the device per width and PASSES; :1020 (S6-05b, the portrait arrangement) is a recorded EXPECTED FAILURE with the… (6) e2e/visual-truth.spec.ts:1072 (S6-06); the header labels are read at :1077 and asserted at :1082, the home entries are read at :1087 and asserted at :1097, and… — approved by Elamite. The gate: PORTFOLIO_E2E_PRODUCTION=1 PORTFOLIO_E2E_PORT=4446 bunx playwright test e2e/visual-truth.spec.ts exits 0 with 27 passed over 6.8m, run twice with the same result; that is 24 real passes (18 pre-existing and 6 new) plus 3 expected failures; bun run typecheck:e2e, bun run lint:e2e and bun run check:naming all exit 0. The three test.fail specs are an honest record, not a cover-up: each executes the real measurement and fails on the real assertion with the real defect — the page height 1859 against 1811 on the systems option, the step row 70px against the button's 142.3px, and the absent portrait control — each reason names the missing sibling slice S3, and the JSON reporter records expected 3, unexpected 0, so when S3 lands they flip to unexpected pass and the suite goes red until the markers are removed. What a reader must believe: criteria 1, 2 and 6 hold today, criterion 3 holds for the two panels only, criteria 4 and 5 do not hold today and are recorded as known failures — this slice is evidence, not behaviour. Two caveats for the record: the bare green line 27 passed hides the three expected failures, and test.fail cannot distinguish still failing from failing for a different reason, so the JSON and HTML reports must be read alongside the summary.
 
 ## acceptance
 

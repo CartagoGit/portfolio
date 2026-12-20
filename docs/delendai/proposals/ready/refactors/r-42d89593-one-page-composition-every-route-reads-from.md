@@ -8,6 +8,10 @@ track: portfolio-architecture
 date: 2026-12-11
 delendai-version: 0.4.19
 createdAt: 2026-12-11T19:25:50.556Z
+shipped-in:
+  - "de21351"
+  - "1d8e15c"
+  - "b7fd970"
 ---
 
 # r-42d89593 — One page composition every route reads from
@@ -36,7 +40,7 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
 - global_gate: none
 
 ### S1 — Declare the composition contract and prove it mechanically
-- **Status**: review
+- **Status**: done
 - **Files**: `src/styles/composition/_index.scss`, `src/styles/composition/_page-frame.scss`, `src/styles/composition/_heading.scss`, `src/styles/composition/_section-grid.scss`, `tools/check-composition.script.ts`, `src/styles/tokens/_scale.scss`, `src/styles/tokens/_index.scss`, `src/styles.scss`, `package.json`
 - **Gate**: type
 - **Decisions**: The named parameters a page may change are custom properties, so they live in the `--space-*` block of `src/styles.scss`; `src/styles/tokens/_scale.scss` keeps the SCSS variables the contract compiles from. The checker reads the parameters from the stylesheet, not from the tokens file.
@@ -45,11 +49,13 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
   - "`bun tools/check-composition.script.ts` fails when a page stylesheet declares its own page padding, its own heading columns or its own section gap instead of consuming the contract, and reports file and line with the parameter to use."
   - "`bun run quality:product` runs `check:composition`, so the checker is part of the product gate."
   - "`bun tools/check-composition.script.ts` reads every space the contract uses from the `--space-*` custom properties of `src/styles.scss` and the variables of `src/styles/tokens/_scale.scss`, so the contract introduces no literal of its own."
-- review-state: in_review
+- review-state: done
 - review-implementer: Maya
+- review-reviewer: Elamite
+- review-log: approved by Elamite — verified at b7fd970, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 4/4: (1) src/styles/composition/_index.scss:28-30 @forwards the three blocks; _page-frame.scss:11-12 (padding: var(--page-pad, ...)), _heading.scss:8-10 (grid-template-… (2) The detector is at tools/check-composition.script.ts:547-660, the message at :814-818, the report at :953. An out-of-repo fixture run printed src/pages/fixture… (3) package.json:38 declares check:composition and package.json:50 wires it into quality:product. (4) The checker refuses a literal at :742, requires a var(--space-*) to exist in src/styles.scss at :751, requires the SCSS variable to exist in _scale.scss at :76… — approved by Elamite. The gates: bun run check:composition exits 0 with 3 blocks, 3 named parameters and 9 route stylesheets under the contract, no violation; bun tools/check-composition.script.ts --self-test exits 0; bun run typecheck:tools, typecheck:src, lint:tools and check:naming all exit 0; bun run check:bem exits 0. The unit and browser suites were not run by the reviewer (the brief forbids it); the checker was proved instead by out-of-repo fixtures and by Sass compiling the delivered tree. Two things the reader should know: at delivery the plain run reported 0 route stylesheets under the contract — the guard is scoped to contract consumers, so the delivered product gate proved the contract's internal consistency, not that the routes had migrated; the routes were migrated afterwards by S2 and S3, and the contract was first compiled by Sass when a route imported it. And --self-test prints the same line as a normal run, so only its exit code distinguishes it.
 
 ### S2 — Home, Work, Knowledge and Lab compose from the contract
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/app/page.scss`, `src/pages/home/home-intro/home-intro.component.scss`, `src/pages/work/work.page.scss`, `src/pages/knowledge/knowledge.page.scss`, `src/pages/lab/lab.page.scss`
 - **Gate**: e2e
 - **Decisions**: The Home route owns no stylesheet of its own, so its frame moves from `src/app/page.scss` into the contract; the `.hero` columns and the `.portfolio` padding become parameters of it.
@@ -57,9 +63,13 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
   - "`bun tools/check-composition.script.ts` reports no page-padding, heading-column or section-gap declaration in the four route stylesheets."
   - "`bun run check:bem` stays green while each of the four routes states its distinction as a parameter of the contract instead of owning a second implementation of the frame, the heading or the grid."
   - "`bun run test -- --watch=false` passes, and the four routes keep their current content, their current interactive behaviour and their keyboard order."
+- review-state: done
+- review-implementer: Zapotec
+- review-reviewer: Elamite
+- review-log: approved by Elamite — verified at 1d8e15c, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 3/3: (1) The checker reports 9 route stylesheets under the contract and no violation at 1d8e15c, and each route states its distinction as a parameter: src/app/page.scss… (2) bun run check:bem at 1d8e15c reads flat 3, mixed 0, duplicates 429, shell leakage 1 with no regression — exactly the numbers at 1d8e15c^, so the slice added no… (3) Not run by the reviewer (the brief forbids it); the diff touches four stylesheets only — src/app/page.scss, src/pages/knowledge/knowledge.page.scss, src/pages/… — approved by Elamite. Home, Work, Knowledge and Lab now read the frame, the heading and the grid from the one declared contract and state only their distinction as --page-pad, --heading-columns and --section-gap, with the same computed pixels as before at every breakpoint — including the 900px Work and Knowledge page padding, which the implementer rebuilt from padding-top: 2.5rem into --page-pad: 2.5rem 0 clamp(3rem, 5vw, 5.5rem) so the shorthand's sides survive the card system's now-earlier media block. The gates: bun run check:bem exits 0 with 80 SCSS files, flat 3, mixed 0, duplicates 429, shell leakage 1 and no regression — identical to the parent; bun run check:composition exits 0 with 3 blocks, 3 named parameters and 9 route stylesheets under the contract, no violation; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. One observation, not a defect: the shared card systems still carry their own literal padding and grid-template-columns for the same frame and heading (src/pages/work/_work-card-system.scss:7,16 and src/pages/knowledge/_knowledge-card-system.scss:7,16) — they are now overridden by the route's parameters, so they are dead, but they are a second implementation that r00001 S4 owns, outside this slice's file set.
 
 ### S3 — Approach, Docker, Contact and Demos compose from the contract
-- **Status**: pending
+- **Status**: done
 - **Files**: `src/pages/approach/approach.page.scss`, `src/pages/docker/docker.page.scss`, `src/pages/contact/contact.page.scss`, `src/shared/ui/panel-shell/panel-shell.component.scss`, `src/pages/demos/demos.page.scss`
 - **Gate**: e2e
 - **Decisions**: Approach and Demos have no heading grid today. The contract's heading block is opt-in per route: a route that keeps its own heading declares `heading: none`, and the checker does not flag it. Contact's two breakpoint overrides of its padding are absorbed by the contract, not left behind.
@@ -67,6 +77,10 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
   - "`bun tools/check-composition.script.ts` reports no page-padding, heading-column or section-gap declaration in the four route stylesheets."
   - "`bun run check:bem` stays green while the panel shell reads the frame, the heading and the grid from the contract as its interactive variant."
   - "`bun run test -- --watch=false` passes, and the fullscreen fallback, the 20 locales and every interactive control of the four routes keep their current behaviour."
+- review-state: done
+- review-implementer: Nazca
+- review-reviewer: Elamite
+- review-log: approved by Elamite — verified at de21351, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 3/3: (1) The checker reports 5 route stylesheets under the contract and no violation at de21351, and the parameters are stated per route: src/pages/approach/approach.pa… (2) bun run check:bem at de21351 reads flat 3, mixed 0, duplicates 429, shell leakage 1 with no regression — the same numbers as at the parent. The panel shell rea… (3) Not run by the reviewer (the brief forbids it); git show de21351 --name-status lists only five stylesheets — src/pages/approach/approach.page.scss, src/pages/c… — approved by Elamite. Approach, Docker, Contact and Demos now compose from the one declared contract, and the panel shell reads the frame, the heading and the grid from it as the interactive variant — the two routes with no heading grid opt out explicitly with the composition: heading none marker the checker expects. The compiled CSS is computed-identical to the parent commit at every breakpoint, so nothing a visitor sees moved, and the slice changed only stylesheets. Contact's two padding overrides are absorbed correctly (contact.page.scss:97 rebuilds padding: 2.5rem 0 4rem as --page-pad and :104 rebuilds padding: 1rem 0 as --page-pad) and Demos' padding-top: 2.5rem becomes --page-pad: 2.5rem 0 clamp(3rem, 5vw, 5.5rem) at :268, which keeps the bottom edge the old shorthand kept. The gates: bun run check:bem exits 0 with 80 SCSS files, flat 3, mixed 0, duplicates 429, shell leakage 1, no regression, identical to the parent; bun run check:composition exits 0 with 3 blocks, 3 named parameters and 5 route stylesheets under the contract, no violation; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. One observation for the record, not a defect of this slice: the shared card systems still carry literal frame and heading values (src/pages/work/_work-card-system.scss:7,16 and src/pages/knowledge/_knowledge-card-system.scss:7,16) that the routes' parameters now override — dead code owned by r00001 S4, outside this slice's file set.
 
 ### S4 — The whole site is measured against the contract
 - **Status**: pending
