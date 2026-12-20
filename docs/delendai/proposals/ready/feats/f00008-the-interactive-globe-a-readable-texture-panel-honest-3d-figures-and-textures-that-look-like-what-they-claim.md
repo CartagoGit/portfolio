@@ -222,6 +222,11 @@ as part of the surface.
   - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new count."
   - "No exoplanet entry repeats the phrase that it is an artist's impression in its own label. — proved by `e2e/portfolio.spec.ts`."
   - "Named browser evidence in `e2e/portfolio.spec.ts` opens every new model and asserts it paints a surface."
+- shipped-evidence:
+  - "The three exoplanets carry their bare names in all twenty shipped locales: `src/pages/home/hero-monitor/earth-texture.catalog.ts:21,29,37,45` for en, es, fr and de, and the sixteen packs under `src/lang/secondary-locales/` for the rest — including the literal copies in pt-br and zh-tw. The origin line still says it: the catalog keeps `artist: 'Artist impression — not an observation'` and every pack keeps its own `artist:` origin, so the phrase moved out of the name and stayed in the origin."
+  - "`src/pages/home/hero-monitor/earth-texture-catalog.spec.ts:76-84` proves it in all twenty locales against twenty phrase variants, so a label that regains the phrase fails the suite; `src/lang/i18n-parity.spec.ts:244-246` keeps the three ids among the proper names with the reason at :238-243, which is what holds the twenty locales green now that the name is the same everywhere."
+  - "`e2e/portfolio.spec.ts:247-285` opens all four new models, asserts `data-render-state=ready` and the canvas `is-active`, and the four assets live in `public/images/globe/models/` with their source and licence in `public/images/ATTRIBUTION.md:79-82`."
+  - "Gates: `bun run typecheck:src` 0, `bun run typecheck:tests` 0, `bun run lint:src` 0, `bun run lint:tests` 0, `bun run check:bem` 0 and `bun run test -- --watch=false` 438/438 over 74 files."
 - review-state: done
 - review-implementer: AchaemenidPersia
 - review-reviewer: Media
