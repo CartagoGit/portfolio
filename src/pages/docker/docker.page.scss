@@ -1,3 +1,4 @@
+@use 'composition' as composition;
 @use 'tokens/index' as tokens;
 @use '../contact/_contact-interaction-system' as interaction;
 
@@ -6,14 +7,18 @@
 }
 
 .docker-page {
+	--page-pad: clamp(3rem, 5vw, 5.5rem) 0;
+	--heading-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	--section-gap: clamp(1.5rem, 6vw, 6rem);
+
+	@include composition.page-frame;
+
 	width: min(1180px, calc(100% - 3rem));
 	margin: 0 auto;
-	padding: clamp(3rem, 5vw, 5.5rem) 0;
 
 	&__heading {
-		display: grid;
-		grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-		gap: clamp(1.5rem, 6vw, 6rem);
+		@include composition.heading;
+
 		align-items: center;
 		margin-bottom: clamp(2.5rem, 6vw, 5rem);
 	}
@@ -379,7 +384,7 @@
 		width: min(100% - 1.7rem, 680px);
 
 		&__heading {
-			grid-template-columns: minmax(0, 1fr);
+			--heading-columns: minmax(0, 1fr);
 		}
 
 		&__catalogue {

@@ -1,3 +1,4 @@
+@use 'composition' as composition;
 @use 'tokens/index' as tokens;
 
 /**
@@ -16,10 +17,13 @@
 }
 
 .panel-shell {
+	--page-pad: clamp(0.75rem, 2vw, 1.25rem);
+
+	@include composition.page-frame;
+
 	position: relative;
 	isolation: isolate;
 	margin-top: clamp(2.5rem, 5vw, 4.5rem);
-	padding: clamp(0.75rem, 2vw, 1.25rem);
 	overflow: hidden;
 	border: var(--border-thin) solid
 		color-mix(in srgb, var(--cyan) 34%, var(--line));
@@ -83,22 +87,26 @@
 	}
 
 	&__screen {
-		display: grid;
+		--section-gap: 0.65rem;
+
+		@include composition.section-grid;
+
 		grid-template-rows: auto auto minmax(0, 1fr);
-		gap: 0.65rem;
 		min-width: 0;
 		min-height: 42rem;
 	}
 
 	&__heading {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 0.7rem 1rem;
+		--heading-columns: minmax(0, 1fr) auto;
+		--section-gap: 0.7rem 1rem;
+
+		@include composition.heading;
+
 		align-items: end;
 		padding: clamp(0.35rem, 1vw, 0.65rem);
 
 		@media (max-width: 760px) {
-			grid-template-columns: minmax(0, 1fr);
+			--heading-columns: minmax(0, 1fr);
 		}
 	}
 
@@ -163,6 +171,8 @@
 	 * inside the remaining area.
 	 */
 	&.is-fallback-fullscreen {
+		--page-pad: clamp(0.75rem, 2.5vw, 1.5rem);
+
 		position: fixed;
 		z-index: 9999;
 		inset: 0;
@@ -171,7 +181,6 @@
 		height: 100dvh;
 		min-height: 0;
 		margin: 0;
-		padding: clamp(0.75rem, 2.5vw, 1.5rem);
 		place-items: start center;
 		overflow-y: auto;
 		border-radius: 0;

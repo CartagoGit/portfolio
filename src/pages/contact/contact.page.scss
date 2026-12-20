@@ -1,3 +1,4 @@
+@use 'composition' as composition;
 @use 'tokens/index' as tokens;
 @use './_contact-interaction-system' as interaction;
 
@@ -6,14 +7,17 @@
 }
 
 .contact-page {
-	display: grid;
-	grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
-	gap: clamp(2rem, 7vw, 7rem);
+	--page-pad: clamp(3rem, 5vw, 5rem) 0;
+	--heading-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+	--section-gap: clamp(2rem, 7vw, 7rem);
+
+	@include composition.page-frame;
+	@include composition.heading;
+
 	align-items: center;
 	width: min(1180px, calc(100% - 3rem));
 	min-height: 68vh;
 	margin: 0 auto;
-	padding: clamp(3rem, 5vw, 5rem) 0;
 
 	&__content {
 		max-width: 600px;
@@ -88,16 +92,16 @@
 	}
 
 	@media (max-width: 760px) {
-		grid-template-columns: minmax(0, 1fr);
+		--heading-columns: minmax(0, 1fr);
 		width: min(100% - 1.7rem, 600px);
-		padding: 2.5rem 0 4rem;
+		--page-pad: 2.5rem 0 4rem;
 	}
 
 	@media (min-width: 761px) {
-		grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr);
-		gap: clamp(2.5rem, 5vw, 5rem);
+		--heading-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+		--section-gap: clamp(2.5rem, 5vw, 5rem);
 		min-height: calc(100dvh - 152px);
-		padding: 1rem 0;
+		--page-pad: 1rem 0;
 
 		& h2 {
 			font-size: clamp(2.35rem, 3.7vw, 3.8rem);

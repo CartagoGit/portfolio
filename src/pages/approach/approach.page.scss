@@ -1,4 +1,5 @@
 @use 'sass:meta';
+@use 'composition' as composition;
 @use 'tokens/index' as tokens;
 
 :host {
@@ -12,10 +13,14 @@
  * that owns it, and the narrow-layout refinements ride inside the rule they
  * refine.
  */
+// composition: heading none — the route keeps its own heading: it has no heading grid.
 .approach-page {
+	--page-pad: var(--space-8) 0;
+
+	@include composition.page-frame;
+
 	width: min(1180px, calc(100% - 3rem));
 	margin: auto;
-	padding: var(--space-8) 0;
 
 	// ---- the page shell ----
 
@@ -61,11 +66,13 @@
 	}
 
 	&__experience {
+		--section-gap: clamp(2rem, 8vw, 8rem);
+
+		@include composition.section-grid;
+
 		width: min(1180px, calc(100% - 3rem));
 		margin: 5rem auto;
-		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: clamp(2rem, 8vw, 8rem);
 
 		@media (max-width: 760px) {
 			width: min(100% - 1.7rem, 560px);

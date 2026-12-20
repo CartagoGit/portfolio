@@ -1,12 +1,17 @@
+@use 'composition' as composition;
 @use 'tokens/index' as tokens;
 
 :host {
 	display: block;
 }
+// composition: heading none — the route keeps its own heading: it has no heading grid.
 .demos-page {
+	--page-pad: clamp(3rem, 5vw, 5.5rem) 0;
+
+	@include composition.page-frame;
+
 	width: min(1180px, calc(100% - 3rem));
 	margin: 0 auto;
-	padding: clamp(3rem, 5vw, 5.5rem) 0;
 
 	&__heading {
 		> p:first-child {
@@ -260,7 +265,7 @@
 @media (max-width: 760px) {
 	.demos-page {
 		width: min(100% - 1.7rem, 600px);
-		padding-top: 2.5rem;
+		--page-pad: 2.5rem 0 clamp(3rem, 5vw, 5.5rem);
 
 		&__links {
 			grid-template-columns: minmax(0, 1fr);
