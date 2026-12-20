@@ -443,9 +443,15 @@ async function readShooterAim(game: Locator): Promise<IShooterPoint> {
 	});
 }
 
-/** Reads where the target of the shooter is and how much life it has left. */
+/**
+ * Reads where the target of the shooter is and how much life it has left.
+ *
+ * The life of a target is a number of this module, and the body of the
+ * read runs in the browser, where the module does not exist: the life is
+ * handed over to the read as an argument instead of being named in it.
+ */
 async function readShooterTarget(game: Locator): Promise<IShooterTarget> {
-	return game.locator('.shooter-game__target').evaluate((node) => {
+	return game.locator('.shooter-game__target').evaluate((node, lifeMs) => {
 		const element = node as HTMLElement;
 		const life = element.querySelector('.shooter-game__target-life') as
 			| HTMLElement
@@ -457,9 +463,9 @@ async function readShooterTarget(game: Locator): Promise<IShooterTarget> {
 		return {
 			x: Number.parseFloat(element.style.left) || 0,
 			y: Number.parseFloat(element.style.top) || 0,
-			remainingMs: (remaining / 100) * SHOOTER_TARGET_LIFE_MS,
+			remainingMs: (remaining / 100) * lifeMs,
 		};
-	});
+	}, SHOOTER_TARGET_LIFE_MS);
 }
 
 /** Reads the targets the shooter has hit. */
@@ -471,24 +477,42 @@ async function readShooterHits(game: Locator): Promise<number> {
 	return match ? Number.parseInt(match[0], 10) : 0;
 }
 
-/** Moves the aim of the shooter onto the target with the keyboard. */
+/**
+ * Moves the aim of the shooter onto the target with the keyboard.
+ *
+ * The aim is read again after every round of keys, and a round is only
+ * asked for once the aim has moved: the game writes the aim after Angular
+ * flushes, and a round asked for too early would ask for keys the aim has
+ * already taken. The wait is bounded, and an aim that never reaches the
+ * target ends it.
+ */
 async function aimAtTarget(
 	page: Page,
 	request: { readonly game: Locator; readonly target: IShooterPoint },
 ): Promise<void> {
-	const aim = await readShooterAim(request.game);
-	const keys: IArcadeKey[] = [];
-	const horizontal = Math.round(
-		(request.target.x - aim.x) / SHOOTER_AIM_STEP,
-	);
-	const vertical = Math.round((request.target.y - aim.y) / SHOOTER_AIM_STEP);
-	for (let step = 0; step < Math.abs(horizontal); step += 1) {
-		keys.push(horizontal > 0 ? 'ArrowRight' : 'ArrowLeft');
+	const deadline = Date.now() + 5_000;
+	let last: IShooterPoint | null = null;
+	while (Date.now() < deadline) {
+		const aim = await readShooterAim(request.game);
+		if (last && aim.x === last.x && aim.y === last.y) {
+			await page.waitForTimeout(20);
+			continue;
+		}
+		last = aim;
+		const horizontal = Math.round(
+			(request.target.x - aim.x) / SHOOTER_AIM_STEP,
+		);
+		const vertical = Math.round((request.target.y - aim.y) / SHOOTER_AIM_STEP);
+		if (horizontal === 0 && vertical === 0) return;
+		const keys: IArcadeKey[] = [];
+		for (let step = 0; step < Math.abs(horizontal); step += 1) {
+			keys.push(horizontal > 0 ? 'ArrowRight' : 'ArrowLeft');
+		}
+		for (let step = 0; step < Math.abs(vertical); step += 1) {
+			keys.push(vertical > 0 ? 'ArrowDown' : 'ArrowUp');
+		}
+		await driveArcadeWithKeyboard(page, { game: request.game, keys });
 	}
-	for (let step = 0; step < Math.abs(vertical); step += 1) {
-		keys.push(vertical > 0 ? 'ArrowDown' : 'ArrowUp');
-	}
-	await driveArcadeWithKeyboard(page, { game: request.game, keys });
 }
 
 /**
@@ -552,25 +576,31 @@ async function readLanesLane(game: Locator): Promise<number> {
 }
 
 /**
- * Waits for the first time the score of the game changes and returns what
- * it grew by.
+ * Waits for the lane-rush to take a crystal and returns the score it shows.
  *
- * The read-out is polled every few milliseconds, because the score of
- * the lane-rush grows by the points of a crystal and by the points of a
- * car that was passed, and only the first of the two is measured here.
+ * The score of the lane-rush grows by twenty-five points for every car
+ * that is passed and by two hundred for every crystal that is taken, and
+ * the two can be paid in the same moment, so the read-out of the score
+ * alone cannot tell them apart. The game publishes a burst of its own the
+ * moment it takes a crystal, and that burst is what is waited for here.
+ *
+ * The wait is bounded: a lane-rush that never takes a crystal fails it
+ * loudly instead of reporting a score that never grew.
  */
-async function readFirstScoreChange(
+async function waitForLaneCrystalScore(
 	page: Page,
 	game: Locator,
 ): Promise<number> {
-	const before = (await readArcadeStatus(game)).score;
+	const burst = game.locator('.lane-rush-game__burst[data-kind="coin"]');
 	const deadline = Date.now() + 30_000;
 	while (Date.now() < deadline) {
-		const score = (await readArcadeStatus(game)).score;
-		if (score !== before) return score - before;
+		if ((await burst.count()) > 0) {
+			const score = (await readArcadeStatus(game)).score;
+			if (score >= LANES_CRYSTAL_POINTS) return score;
+		}
 		await page.waitForTimeout(40);
 	}
-	return 0;
+	throw new Error('The lane-rush never took a crystal');
 }
 
 /** Reads the zone the penalty game has selected. */
@@ -701,11 +731,41 @@ async function readMazeCrystals(game: Locator): Promise<number> {
 }
 
 /**
+ * Waits for the collector to step from the cell it stands on to the next.
+ *
+ * The game writes the cell the collector stands on after Angular flushes,
+ * so the step is waited for instead of being read once: a read that comes
+ * too early still sees the cell the collector came from. A collector the
+ * guardian caught goes back to the door it started at, and the wait ends
+ * as soon as the game says it was hit.
+ */
+async function waitForMazeStep(
+	page: Page,
+	request: {
+		readonly game: Locator;
+		readonly from: number;
+		readonly step: number;
+	},
+): Promise<boolean> {
+	const deadline = Date.now() + 5_000;
+	while (Date.now() < deadline) {
+		const actors = await readMazeActors(request.game);
+		if (actors.player === request.from + request.step) return true;
+		const status = await request.game
+			.locator('[arcade-stage]')
+			.getAttribute('data-status');
+		if (status === 'hit') return false;
+		await page.waitForTimeout(20);
+	}
+	return false;
+}
+
+/**
  * Walks the collector along a leg of its route.
  *
- * The cell the collector stands on is read after every step: when the
- * guardian catches it, the game sends it back to the door it started at,
- * and the leg has to be walked again.
+ * The cell the collector stands on is waited for after every step: when
+ * the guardian catches it, the game sends it back to the door it started
+ * at, and the leg has to be walked again.
  */
 async function walkMazeLeg(
 	page: Page,
@@ -722,7 +782,6 @@ async function walkMazeLeg(
 			game: request.game,
 			keys: [MAZE_KEYS[move]],
 		});
-		const after = await readMazeActors(request.game);
 		const step =
 			move === 'up'
 				? -MAZE_WIDTH
@@ -731,13 +790,28 @@ async function walkMazeLeg(
 					: move === 'left'
 						? -1
 						: 1;
-		if (after.player !== before.player + step) return false;
+		if (
+			!(
+				await waitForMazeStep(page, {
+					game: request.game,
+					from: before.player,
+					step,
+				})
+			)
+		) {
+			return false;
+		}
 	}
 	const actors = await readMazeActors(request.game);
 	return actors.player === request.end;
 }
 
-/** Waits until the guardian stands where it cannot reach the last leg. */
+/**
+ * Waits until the guardian stands where it cannot reach the last leg.
+ *
+ * The wait is bounded, and a guardian that never opens its gap fails it
+ * loudly instead of letting the collector walk into it.
+ */
 async function waitForMazeGap(page: Page, game: Locator): Promise<void> {
 	const route = MAZE_GUARDIAN_ROUTE.map(([x, y]) => y * MAZE_WIDTH + x);
 	const deadline = Date.now() + 30_000;
@@ -747,6 +821,7 @@ async function waitForMazeGap(page: Page, game: Locator): Promise<void> {
 		if (index >= 0 && MAZE_GUARDIAN_GAP.includes(index)) return;
 		await page.waitForTimeout(100);
 	}
+	throw new Error('The guardian of the maze never opened its gap');
 }
 
 /**
@@ -1125,13 +1200,17 @@ test.describe('the six arcade games answer the keyboard and the control pad', ()
 
 		const aim = await readShooterAim(game);
 		await driveArcadeWithKeyboard(page, { game, keys: ['ArrowRight'] });
-		const withKeyboard = await readShooterAim(game);
-		expect(withKeyboard.x).toBeCloseTo(aim.x + SHOOTER_AIM_STEP, 1);
-		expect(withKeyboard.y).toBeCloseTo(aim.y, 1);
+		await expect
+			.poll(async () => (await readShooterAim(game)).x)
+			.toBeCloseTo(aim.x + SHOOTER_AIM_STEP, 1);
+		await expect
+			.poll(async () => (await readShooterAim(game)).y)
+			.toBeCloseTo(aim.y, 1);
 
 		await pressArcadeDirection(game, 'left');
-		const withPad = await readShooterAim(game);
-		expect(withPad.x).toBeCloseTo(withKeyboard.x - SHOOTER_AIM_STEP, 1);
+		await expect
+			.poll(async () => (await readShooterAim(game)).x)
+			.toBeCloseTo(aim.x, 1);
 
 		// the score of the shooter is what its targets pay
 		const paid = await hitShooterTarget(page, game);
@@ -1149,20 +1228,23 @@ test.describe('the six arcade games answer the keyboard and the control pad', ()
 		const game = await selectArcadeGame(page, 'lanes');
 		await startArcadeGame(game);
 
-		expect(await readLanesLane(game)).toBe(1);
+		await expect.poll(async () => await readLanesLane(game)).toBe(1);
 		await driveArcadeWithKeyboard(page, { game, keys: ['ArrowRight'] });
-		expect(await readLanesLane(game)).toBe(2);
+		await expect.poll(async () => await readLanesLane(game)).toBe(2);
 		await pressArcadeDirection(game, 'left');
-		expect(await readLanesLane(game)).toBe(1);
+		await expect.poll(async () => await readLanesLane(game)).toBe(1);
 		await driveArcadeWithKeyboard(page, { game, keys: ['ArrowLeft'] });
-		expect(await readLanesLane(game)).toBe(0);
+		await expect.poll(async () => await readLanesLane(game)).toBe(0);
 
 		/*
-		 * The score of the lane-rush is what its crystals pay: the first
-		 * crystal of the run comes down the left lane, where the player
-		 * now drives, and it is the first time the score changes.
+		 * The score of the lane-rush is what its crystals pay: the crystal
+		 * of the left lane, where the player now drives, pays two hundred
+		 * points, and the game publishes a burst of its own the moment it
+		 * takes one.
 		 */
-		expect(await readFirstScoreChange(page, game)).toBe(LANES_CRYSTAL_POINTS);
+		const score = await waitForLaneCrystalScore(page, game);
+		expect(score).toBeGreaterThanOrEqual(LANES_CRYSTAL_POINTS);
+		expect(score % 25).toBe(0);
 	});
 
 	test('the penalty moves its zone for the keyboard and for its own tray', async ({
@@ -1173,11 +1255,11 @@ test.describe('the six arcade games answer the keyboard and the control pad', ()
 		const game = await selectArcadeGame(page, 'penalty');
 		await startArcadeGame(game);
 
-		expect(await readPenaltyZone(game)).toBe(1);
+		await expect.poll(async () => await readPenaltyZone(game)).toBe(1);
 		await driveArcadeWithKeyboard(page, { game, keys: ['ArrowLeft'] });
-		expect(await readPenaltyZone(game)).toBe(0);
+		await expect.poll(async () => await readPenaltyZone(game)).toBe(0);
 		await game.locator('.penalty-game__zone').nth(2).click();
-		expect(await readPenaltyZone(game)).toBe(2);
+		await expect.poll(async () => await readPenaltyZone(game)).toBe(2);
 
 		/*
 		 * The score of the shootout is what its goals pay, so the goals
@@ -1245,12 +1327,14 @@ test.describe('the six arcade games answer the keyboard and the control pad', ()
 
 		const before = await readMazeActors(game);
 		await driveArcadeWithKeyboard(page, { game, keys: ['ArrowRight'] });
-		const withKeyboard = await readMazeActors(game);
-		expect(withKeyboard.player).toBe(before.player + 1);
+		await expect
+			.poll(async () => (await readMazeActors(game)).player)
+			.toBe(before.player + 1);
 
 		await pressArcadeDirection(game, 'left');
-		const withPad = await readMazeActors(game);
-		expect(withPad.player).toBe(withKeyboard.player - 1);
+		await expect
+			.poll(async () => (await readMazeActors(game)).player)
+			.toBe(before.player);
 
 		/*
 		 * The score of the collector is what its crystals pay: the
@@ -1263,10 +1347,11 @@ test.describe('the six arcade games answer the keyboard and the control pad', ()
 				leg: ['down', 'down', 'right', 'right'],
 				end: MAZE_CRYSTAL_CELL,
 			}),
+			'The collector has to walk to the crystal',
 		).toBe(true);
-		expect((await readArcadeStatus(game)).score - score).toBe(
-			MAZE_CRYSTAL_POINTS,
-		);
+		await expect
+			.poll(async () => (await readArcadeStatus(game)).score - score)
+			.toBe(MAZE_CRYSTAL_POINTS);
 	});
 });
 
