@@ -15,9 +15,14 @@ import {
 	TabStripComponent,
 } from '../../../shared/ui/tab-strip/tab-strip.component';
 import { PanelUtilityComponent } from '../../../shared/ui/panel-shell/panel-utility.component';
+import {
+	arcadeLocalCopy,
+	isArcadeLocalCopyKey,
+} from './arcade-copy.translation';
 import { ArcadeTextPipe } from './arcade-text.pipe';
-import type { IArcadeGameId, IArcadeTab } from './arcade.types';
+import type { IArcadeTab, IArcadeTabId } from './arcade.types';
 import { LaneRushGameComponent } from './games/lane-rush-game.component';
+import { LunarRoverGameComponent } from './games/lunar-rover-game.component';
 import { MazeCollectorGameComponent } from './games/maze-collector-game.component';
 import { PenaltyGameComponent } from './games/penalty-game.component';
 import { RunnerGameComponent } from './games/runner-game.component';
@@ -31,6 +36,7 @@ const ARCADE_TABS: readonly IArcadeTab[] = [
 	{ id: 'penalty', labelKey: 'penalty' },
 	{ id: 'rpg', labelKey: 'rpg' },
 	{ id: 'maze', labelKey: 'maze' },
+	{ id: 'lunar', labelKey: 'lunarRover' },
 ];
 
 /** 24×24 path data for the informational arcade chips. */
@@ -46,6 +52,7 @@ const KEYBOARD_ICON = 'M3 6h18v12H3zM7 10h2m2 0h2m2 0h2M7 14h2m2 0h6';
 		PanelShellComponent,
 		PanelUtilityComponent,
 		LaneRushGameComponent,
+		LunarRoverGameComponent,
 		MazeCollectorGameComponent,
 		PenaltyGameComponent,
 		RunnerGameComponent,
@@ -68,17 +75,23 @@ export class ArcadeGamesComponent
 	readonly tabItems = computed<readonly ITabItem[]>(() =>
 		this.tabs.map((tab, index) => ({
 			id: tab.id,
-			label: this._translate.instant(tab.labelKey),
+			/*
+			 * The seventh game owns its copy inside the arcade, so its label is
+			 * read from that copy; the six first games keep reading the corpus.
+			 */
+			label: isArcadeLocalCopyKey(tab.labelKey)
+				? arcadeLocalCopy(this._translate.locale(), tab.labelKey)
+				: this._translate.instant(tab.labelKey),
 			badge: (index + 1).toString().padStart(2, '0'),
 		}))
 	);
-	readonly activeGame = signal<IArcadeGameId>('runner');
+	readonly activeGame = signal<IArcadeTabId>('runner');
 	/** 24×24 path data for the informational arcade chips. */
 	readonly GAMEPAD_ICON = GAMEPAD_ICON;
 	readonly KEYBOARD_ICON = KEYBOARD_ICON;
 
-	select(id: IArcadeGameId | string): void {
-		const next = id as IArcadeGameId;
+	select(id: IArcadeTabId | string): void {
+		const next = id as IArcadeTabId;
 		if (next === this.activeGame()) return;
 		this.activeGame.set(next);
 	}

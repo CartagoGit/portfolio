@@ -1,0 +1,119 @@
+@use 'tokens/index' as tokens;
+@use '../../demos-interaction-system' as interaction;
+
+:host {
+	display: block;
+	height: 100%;
+	min-height: 0;
+}
+.lunar-rover-game {
+	&__stage {
+		@include interaction.game-stage;
+		min-height: clamp(240px, 34vh, 380px);
+		/*
+		 * The stage keeps a dark surface of its own: the world is painted by
+		 * a renderer with its own sky, and a pale panel behind it would only
+		 * show around the edges of the canvas.
+		 */
+		background:
+			radial-gradient(
+				circle at 50% 16%,
+				color-mix(in srgb, var(--cyan) 14%, transparent),
+				transparent 36%
+			),
+			linear-gradient(180deg, #070b13 0%, #0b1220 62%, #101a2b 100%);
+		touch-action: manipulation;
+		cursor: crosshair;
+	}
+	&__canvas {
+		position: absolute;
+		inset: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	&__hud {
+		position: absolute;
+		top: 0.6rem;
+		left: 0.6rem;
+		display: flex;
+		align-items: baseline;
+		gap: 0.45rem;
+		padding: 0.3rem 0.55rem;
+		border: var(--border-thin) solid
+			color-mix(in srgb, var(--cyan) 30%, transparent);
+		border-radius: 8px;
+		background: color-mix(in srgb, var(--canvas) 74%, transparent);
+		color: var(--muted);
+		font:
+			700 0.66rem tokens.$font-mono,
+			monospace;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		pointer-events: none;
+		b {
+			color: var(--ink);
+		}
+		i {
+			width: 1px;
+			height: 0.85em;
+			background: var(--line);
+		}
+	}
+	&__result {
+		position: absolute;
+		inset: auto 50% 14% auto;
+		display: grid;
+		gap: 0.2rem;
+		justify-items: center;
+		padding: 0.7rem 1.1rem;
+		border: var(--border-thin) solid
+			color-mix(in srgb, var(--cyan) 46%, transparent);
+		border-radius: 12px;
+		background: color-mix(in srgb, var(--canvas) 86%, transparent);
+		box-shadow: 0 12px 34px
+			color-mix(in srgb, var(--shadow-strong) 60%, transparent);
+		color: var(--muted);
+		text-align: center;
+		transform: translateX(50%);
+		pointer-events: none;
+		strong {
+			color: var(--ink);
+			font-size: 0.95rem;
+			letter-spacing: -0.02em;
+		}
+		span {
+			color: var(--cyan);
+			font:
+				800 1.35rem tokens.$font-mono,
+				monospace;
+		}
+		em {
+			font-size: 0.7rem;
+			font-style: normal;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+		}
+	}
+	&__control-pad {
+		width: 100%;
+	}
+	&__controls {
+		@include interaction.game-controls;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lunar-rover-game * {
+		animation: none !important;
+		transition: none !important;
+	}
+	.lunar-rover-game *::before {
+		animation: none !important;
+		transition: none !important;
+	}
+	.lunar-rover-game *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

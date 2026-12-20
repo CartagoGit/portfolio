@@ -1,7 +1,7 @@
 <app-panel-shell
 	[eyebrow]="'eyebrow' | arcadeText"
 	[title]="'title' | arcadeText"
-	[detail]="'detail' | arcadeText"
+	[detail]="'panelDetail' | arcadeText"
 	titleId="arcade-title"
 	[utilitiesLabel]="'controls' | arcadeText">
 	<app-panel-utility
@@ -47,6 +47,7 @@
 			@case ('penalty') { @defer (on immediate) { <app-penalty-game /> } }
 			@case ('rpg') { @defer (on immediate) { <app-rpg-battle-game /> } }
 			@case ('maze') { @defer (on immediate) { <app-maze-collector-game /> } }
+			@case ('lunar') { @defer (on immediate) { <app-lunar-rover-game /> } }
 		}
 	</div>
 </app-panel-shell>

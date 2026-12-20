@@ -1,0 +1,58 @@
+<app-arcade-game-shell
+	[titleKey]="'lunarRover'"
+	[descriptionKey]="'lunarRoverDetail'"
+	[score]="score()"
+	[lives]="lives()"
+	[time]="time()"
+	[phase]="phase()"
+	[statusKey]="statusKey()"
+	(startGame)="start()"
+	(resetGame)="reset()">
+	<div
+		arcade-stage
+		class="lunar-rover-game__stage"
+		role="group"
+		tabindex="0"
+		[attr.aria-label]="'lunarRover' | arcadeText"
+		[attr.data-status]="statusKey()"
+		[attr.data-renderer]="renderer()"
+		(keydown)="onKeydown($event)"
+		(pointerdown)="onPointerDown($event)">
+		<!--
+			The world of the game. The canvas is painted by a WebGL renderer
+			with a perspective camera; the stage publishes which renderer
+			painted it, so the evidence of the game names its own renderer.
+		-->
+		<canvas
+			#canvas
+			class="lunar-rover-game__canvas"
+			aria-hidden="true"></canvas>
+		<div class="lunar-rover-game__hud">
+			<span>{{ 'ore' | arcadeText }}</span>
+			<b>{{ ore() }} / {{ goal }}</b>
+			<i aria-hidden="true"></i>
+			<span>{{ 'shots' | arcadeText }}</span>
+			<b>{{ shots() }}</b>
+		</div>
+		@if (phase() === 'won' || phase() === 'lost') {
+			<p
+				class="lunar-rover-game__result"
+				data-lunar-result
+				[attr.data-result]="phase()">
+				<strong>{{ statusKey() | arcadeText }}</strong>
+				<span>{{ score() }}</span>
+				<em>{{ 'again' | arcadeText }}</em>
+			</p>
+		}
+	</div>
+	<app-arcade-control-pad
+		arcade-actions
+		class="lunar-rover-game__control-pad"
+		[disabled]="phase() !== 'running'"
+		[directions]="controlDirections"
+		[actionLabelKey]="'fire'"
+		[padClass]="'lunar-rover-game__controls'"
+		[keyboardHint]="'WASD / ARROWS'"
+		(directionChange)="onControlDirection($event)"
+		(action)="fire()" />
+</app-arcade-game-shell>

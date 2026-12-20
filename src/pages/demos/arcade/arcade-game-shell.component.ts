@@ -4,8 +4,8 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import type { IArcadeCopyKey } from '../../../lang/arcade.translation';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import type { IArcadeTextKey } from './arcade-copy.translation';
 import type { IArcadePhase } from './arcade.types';
 import { ArcadeTextPipe } from './arcade-text.pipe';
 
@@ -17,14 +17,14 @@ import { ArcadeTextPipe } from './arcade-text.pipe';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArcadeGameShellComponent {
-	readonly titleKey = input.required<IArcadeCopyKey>();
-	readonly descriptionKey = input.required<IArcadeCopyKey>();
+	readonly titleKey = input.required<IArcadeTextKey>();
+	readonly descriptionKey = input.required<IArcadeTextKey>();
 	readonly score = input(0);
 	readonly lives = input(0);
-	readonly livesLabelKey = input<IArcadeCopyKey>('lives');
+	readonly livesLabelKey = input<IArcadeTextKey>('lives');
 	readonly time = input(0);
 	readonly phase = input<IArcadePhase>('ready');
-	readonly statusKey = input<IArcadeCopyKey>('ready');
+	readonly statusKey = input<IArcadeTextKey>('ready');
 	readonly startGame = output<void>();
 	readonly resetGame = output<void>();
 
