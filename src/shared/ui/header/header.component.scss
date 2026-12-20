@@ -2,6 +2,13 @@
 @use 'keyframes' as *;
 @use 'tokens/index' as tokens;
 
+/*
+ * The shell header is one block: the bar, its brand, its navigation, its
+ * locale and theme menus, its search action and its narrow viewport menu.
+ * Every state — scrolled, hover, focus, open, closing — refines the element
+ * it belongs to instead of restating it.
+ */
+
 :host {
 	display: block;
 	position: fixed;
@@ -9,28 +16,28 @@
 	z-index: 140;
 	height: 88px;
 	view-transition-name: shell-header;
-	transition: background 0.25s ease, box-shadow 0.25s ease;
+	transition:
+		background 0.25s ease,
+		box-shadow 0.25s ease;
 	background: transparent;
 
 	&.header-host--scrolled {
 		background: color-mix(in srgb, var(--canvas) 96%, transparent);
 		backdrop-filter: blur(30px) saturate(165%);
 		-webkit-backdrop-filter: blur(30px) saturate(165%);
-		box-shadow: 0 12px 32px color-mix(in srgb, var(--canvas) 62%, transparent);
+		box-shadow: 0 12px 32px
+			color-mix(in srgb, var(--canvas) 62%, transparent);
 	}
-}
-@media (max-width: 900px) {
-	:host {
+
+	@media (max-width: 900px) {
 		position: fixed;
 		inset: 0 0 auto;
 		height: 72px;
 		background: color-mix(in srgb, var(--canvas) 96%, transparent);
 		backdrop-filter: blur(24px) saturate(145%);
 		-webkit-backdrop-filter: blur(24px) saturate(145%);
-		border-bottom: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
-	}
-	.header {
-		height: 72px;
+		border-bottom: 1px solid
+			color-mix(in srgb, var(--line) 90%, transparent);
 	}
 }
 
@@ -50,6 +57,7 @@
 		background 0.3s ease,
 		border-color 0.3s ease,
 		box-shadow 0.3s ease;
+
 	&__brand {
 		display: inline-flex;
 		align-items: center;
@@ -69,13 +77,14 @@
 		overflow: hidden;
 		background: color-mix(in srgb, var(--blue) 18%, transparent);
 		@include motion.neon-glow;
-	}
-	&__mark img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		filter: drop-shadow(0 0 8px #29d9ff66);
+
+		& img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			filter: drop-shadow(0 0 8px #29d9ff66);
+		}
 	}
 	&__nav {
 		display: flex;
@@ -83,23 +92,50 @@
 		justify-content: center;
 		gap: clamp(0.35rem, 1.7vw, 1.35rem);
 		margin: 0 1.2rem;
-	}
-	&__nav a {
-		padding: 0.45rem 0;
-		color: var(--muted);
-		font: 700 0.75rem tokens.$font-mono;
-		letter-spacing: 0.02em;
-		text-decoration: none;
-	}
-	&__nav a:hover,
-	&__nav a.is-active {
-		color: var(--cyan);
-		text-shadow: 0 0 16px var(--cyan);
+
+		& a {
+			padding: 0.45rem 0;
+			color: var(--muted);
+			font: 700 0.75rem tokens.$font-mono;
+			letter-spacing: 0.02em;
+			text-decoration: none;
+
+			@media (max-width: 900px) {
+				padding: 0.7rem;
+			}
+		}
+		& a:hover,
+		& a.is-active {
+			color: var(--cyan);
+			text-shadow: 0 0 16px var(--cyan);
+		}
+
+		@media (max-width: 900px) {
+			display: none;
+			position: absolute;
+			top: calc(100% + var(--space-2));
+			right: 0;
+			left: 0;
+			padding: 0.65rem;
+			border: var(--border-thin) solid var(--line);
+			border-radius: 12px;
+			background: color-mix(in srgb, var(--surface) 95%, transparent);
+			backdrop-filter: blur(18px);
+
+			&--open {
+				display: flex;
+				flex-direction: column;
+			}
+		}
 	}
 	&__actions {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+
+		@media (max-width: 900px) {
+			order: 3;
+		}
 	}
 	&__locale {
 		position: relative;
@@ -139,7 +175,7 @@
 	&__locale-menu b:first-of-type {
 		display: block;
 		color: var(--ink);
-		font-size: .78rem;
+		font-size: 0.78rem;
 		line-height: 1.2;
 	}
 	&__locale-menu,
@@ -163,6 +199,14 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
+
+		@media (max-width: 900px) {
+			position: fixed;
+			top: calc(72px + var(--space-2));
+			right: 0.85rem;
+			width: min(320px, calc(100vw - 1.7rem));
+			max-height: min(68dvh, 520px);
+		}
 	}
 	&__locale-search {
 		position: sticky;
@@ -181,11 +225,14 @@
 			outline: 0;
 			background: var(--surface-2);
 			color: var(--ink);
-			font: 600 0.75rem tokens.$font-mono, monospace;
+			font:
+				600 0.75rem tokens.$font-mono,
+				monospace;
 
 			&:focus {
 				border-color: var(--cyan);
-				box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 15%, transparent);
+				box-shadow: 0 0 0 3px
+					color-mix(in srgb, var(--cyan) 15%, transparent);
 			}
 		}
 	}
@@ -236,20 +283,36 @@
 		> button {
 			min-width: 6.75rem;
 			justify-content: space-between;
-			padding-inline: .68rem;
+			padding-inline: 0.68rem;
 		}
 	}
 	&__theme-current {
 		display: inline-block;
-		width: .72rem;
-		height: .72rem;
-		flex: 0 0 .72rem;
+		width: 0.72rem;
+		height: 0.72rem;
+		flex: 0 0 0.72rem;
 		border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
 		border-radius: 50%;
 		box-shadow: 0 0 0 2px color-mix(in srgb, var(--canvas) 68%, transparent);
 	}
 	&__menu {
 		display: none;
+
+		@media (max-width: 900px) {
+			display: grid;
+			gap: 4px;
+			margin-left: auto;
+			border: 0;
+			background: transparent;
+			padding: 0.5rem;
+
+			& span:not(.sr-only) {
+				display: block;
+				width: 20px;
+				height: 2px;
+				background: var(--ink);
+			}
+		}
 	}
 	&__search-button {
 		display: grid;
@@ -261,70 +324,31 @@
 		border-radius: 10px;
 		background: color-mix(in srgb, var(--surface) 65%, transparent);
 		color: var(--ink);
-	}
-	&__search-button svg {
-		width: 18px;
-		height: 18px;
-		fill: none;
-		stroke: currentColor;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-width: 1.8;
-	}
-	&__search-button:hover,
-	&__search-button:focus-visible {
-		border-color: var(--cyan);
-		color: var(--cyan);
-		@include motion.neon-glow;
-	}
-}
 
-@media (max-width: 900px) {
-	.header {
+		& svg {
+			width: 18px;
+			height: 18px;
+			fill: none;
+			stroke: currentColor;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-width: 1.8;
+		}
+		&:hover,
+		&:focus-visible {
+			border-color: var(--cyan);
+			color: var(--cyan);
+			@include motion.neon-glow;
+		}
+	}
+
+	/*
+	 * The narrow bar: the same block, sized for the phone. The rule the
+	 * header used to write twice in this viewport — once for the height and
+	 * once for the width — is one owner here.
+	 */
+	@media (max-width: 900px) {
 		width: calc(100% - 1.7rem);
 		height: 72px;
-		&__menu {
-			display: grid;
-			gap: 4px;
-			margin-left: auto;
-			border: 0;
-			background: transparent;
-			padding: 0.5rem;
-		}
-		&__menu span:not(.sr-only) {
-			display: block;
-			width: 20px;
-			height: 2px;
-			background: var(--ink);
-		}
-		&__nav {
-			display: none;
-			position: absolute;
-			top: calc(100% + var(--space-2));
-			right: 0;
-			left: 0;
-			padding: 0.65rem;
-			border: var(--border-thin) solid var(--line);
-			border-radius: 12px;
-			background: color-mix(in srgb, var(--surface) 95%, transparent);
-			backdrop-filter: blur(18px);
-		}
-		&__nav--open {
-			display: flex;
-			flex-direction: column;
-		}
-		&__nav a {
-			padding: 0.7rem;
-		}
-		&__actions {
-			order: 3;
-		}
-		&__locale-menu {
-			position: fixed;
-			top: calc(72px + var(--space-2));
-			right: .85rem;
-			width: min(320px, calc(100vw - 1.7rem));
-			max-height: min(68dvh, 520px);
-		}
 	}
 }

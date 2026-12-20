@@ -4,10 +4,17 @@
  * The utility chip owns its own geometry: every panel action — informative or
  * interactive — renders through this one component, so the visual language
  * cannot drift between panels.
+ *
+ * The chip is one element of the panel shell block and the narrow viewport
+ * refines that same element instead of restating it.
  */
 :host {
 	display: inline-flex;
 	align-self: flex-end;
+
+	@media (max-width: 760px) {
+		align-self: auto;
+	}
 }
 
 .panel-shell {
@@ -81,16 +88,8 @@
 				color-mix(in srgb, var(--cyan) 14%, transparent);
 			transform: translateY(-1px);
 		}
-	}
-}
 
-@media (max-width: 760px) {
-	:host {
-		align-self: auto;
-	}
-
-	.panel-shell {
-		&__utility {
+		@media (max-width: 760px) {
 			min-width: 0;
 		}
 	}

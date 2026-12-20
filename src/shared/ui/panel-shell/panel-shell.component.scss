@@ -5,6 +5,10 @@
  *
  * The arcade proved this composition; every panel now renders from the same
  * tokens, radii, borders and action geometry instead of owning a private copy.
+ *
+ * The shell is one block: the frame, its screen, its heading, its intro, its
+ * action rail and its stage. The narrow viewport and the isolated
+ * fullscreen surface refine those same elements instead of restating them.
  */
 :host {
 	display: block;
@@ -92,6 +96,10 @@
 		gap: 0.7rem 1rem;
 		align-items: end;
 		padding: clamp(0.35rem, 1vw, 0.65rem);
+
+		@media (max-width: 760px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	&__eyebrow {
@@ -138,6 +146,10 @@
 		justify-content: flex-end;
 		gap: 0.35rem;
 		min-width: 0;
+
+		@media (max-width: 760px) {
+			justify-content: flex-start;
+		}
 	}
 
 	&__stage {
@@ -192,17 +204,5 @@
 		min-height: 0;
 		max-height: 100%;
 		overflow: hidden;
-	}
-}
-
-@media (max-width: 760px) {
-	.panel-shell {
-		&__heading {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		&__utilities {
-			justify-content: flex-start;
-		}
 	}
 }

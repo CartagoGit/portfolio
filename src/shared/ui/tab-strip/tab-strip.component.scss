@@ -15,6 +15,7 @@
  * phone. The strip is the same in every panel because the panel cannot
  * change it.
  */
+
 :host {
 	display: block;
 	min-width: 0;
@@ -76,6 +77,10 @@
 		&:active {
 			transform: translateY(1px) scale(0.99);
 		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition-duration: 0.01ms;
+		}
 	}
 
 	&__badge {
@@ -90,13 +95,5 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.tab-strip {
-		&__tab {
-			transition-duration: 0.01ms;
-		}
 	}
 }
