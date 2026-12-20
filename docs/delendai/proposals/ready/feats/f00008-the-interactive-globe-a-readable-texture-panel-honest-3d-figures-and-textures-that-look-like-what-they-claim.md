@@ -211,7 +211,7 @@ as part of the surface.
   - "`bun run test -- --watch=false` passes with `src/lang/i18n-parity.spec.ts` green in all 20 locales."
 
 ### S7 — More models, and the exoplanet label stops repeating
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/home/hero-monitor/earth-texture.catalog.ts`, `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts`, `src/lang/**`, `public/images/ATTRIBUTION.md`, `public/images/globe/**`
 - **Gate**: e2e
 - **Decisions**: A new model enters only with its own asset, its own attribution line and its own name; the origin label of an exoplanet stops being repeated on every entry.
@@ -220,6 +220,8 @@ as part of the surface.
   - "`bun run test -- --watch=false` passes with `src/pages/home/hero-monitor/earth-texture-catalog.spec.ts` asserting the new count."
   - "No exoplanet entry repeats the phrase that it is an artist's impression in its own label. — proved by `e2e/portfolio.spec.ts`."
   - "Named browser evidence in `e2e/portfolio.spec.ts` opens every new model and asserts it paints a surface."
+- review-state: in_review
+- review-implementer: AchaemenidPersia
 
 ## acceptance
 
