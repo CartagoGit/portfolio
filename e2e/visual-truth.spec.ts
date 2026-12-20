@@ -66,6 +66,101 @@ async function expectContained(page: Page, label: string): Promise<void> {
 	expect(delta, `${label} must fit its viewport`).toBeLessThanOrEqual(0);
 }
 
+/** The capability options the approach page offers, in the order it shows them. */
+const APPROACH_CAPABILITIES = [
+	'product',
+	'architecture',
+	'mobile',
+	'quality',
+	'systems',
+	'tooling',
+] as const;
+
+/** The widths the work grid is measured at. */
+const CARD_WIDTHS = [1280, 1024, 768, 390] as const;
+
+/** One measured box, in the coordinates of the viewport. */
+interface IMeasuredBox {
+	readonly x: number;
+	readonly y: number;
+	readonly width: number;
+	readonly height: number;
+	readonly left: number;
+	readonly right: number;
+	readonly top: number;
+	readonly bottom: number;
+}
+
+async function readBox(locator: Locator): Promise<IMeasuredBox | null> {
+	return locator.evaluate((element) => {
+		const rect = element.getBoundingClientRect();
+		return {
+			x: rect.left,
+			y: rect.top,
+			width: rect.width,
+			height: rect.height,
+			left: rect.left,
+			right: rect.right,
+			top: rect.top,
+			bottom: rect.bottom,
+		};
+	});
+}
+
+/**
+ * Waits for the geometry of a locator to settle and returns the box.
+ *
+ * A box read right after an action races the transitions the app animates
+ * with — the mobile device grows over half a second — so a measurement has
+ * to wait for the box to stop moving. The wait is bounded and it fails
+ * loudly: it never answers with a default that would let an assertion pass
+ * by accident.
+ */
+async function settledBox(locator: Locator, timeout = 15_000): Promise<IMeasuredBox> {
+	let previous = await readBox(locator);
+	await expect
+		.poll(
+			async () => {
+				const current = await readBox(locator);
+				const stable =
+					current !== null &&
+					previous !== null &&
+					current.x === previous.x &&
+					current.y === previous.y &&
+					current.width === previous.width &&
+					current.height === previous.height;
+				previous = current;
+				return stable;
+			},
+			{ timeout, message: 'the measured box stops moving' },
+		)
+		.toBe(true);
+	if (!previous) throw new Error('the measured element is not in the page');
+	return previous;
+}
+
+/**
+ * Waits for the page to stop growing and returns its height.
+ *
+ * The height of the document is what the footer and the page-below-the-fold
+ * answer with, so it is the number a visitor feels when an option changes.
+ */
+async function settledPageHeight(page: Page, timeout = 15_000): Promise<number> {
+	let previous = await page.evaluate(() => document.body.scrollHeight);
+	await expect
+		.poll(
+			async () => {
+				const current = await page.evaluate(() => document.body.scrollHeight);
+				const stable = current === previous;
+				previous = current;
+				return stable;
+			},
+			{ timeout, message: 'the page stops growing' },
+		)
+		.toBe(true);
+	return previous;
+}
+
 async function expectAspectRatio(locator: Locator, expected: number): Promise<void> {
 	await expect.poll(async () => {
 		const box = await locator.boundingBox();
@@ -656,3 +751,367 @@ test('visual truth: the live page names the version it was built from', async ({
 	).toBeGreaterThan(0.2);
 	expect(footer.opacity, 'the version is dim, so it does not stand out').toBeLessThan(0.6);
 });
+/*
+ * The evidence for proposal f00007 — the work grid, the home badges, the
+ * approach page's geometry and the navigation order — lives in this file, so
+ * the proposal is proved in one place instead of in a line per slice.
+ */
+
+test('S6-01 the work grid and the home badges put YamPdf first', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page, { route: 'work' });
+	await expect(page.locator('.work-page__card').first()).toBeVisible();
+	const gridOrder = await page
+		.locator('.work-page__card h3')
+		.evaluateAll((cards) => cards.map((card) => card.textContent?.trim() ?? ''));
+	expect(gridOrder.length, 'the work grid renders projects').toBeGreaterThan(0);
+	expect(gridOrder[0], 'the work grid opens with YamPdf').toBe('YamPdf');
+
+	await openRoute(page);
+	const badges = page.locator(
+		'.home-intro app-profile-links .profile-links__section--projects .profile-links__badge',
+	);
+	await expect(badges.first()).toBeVisible();
+	const badgeOrder = await badges.evaluateAll((items) =>
+		items.map((badge) => (badge.textContent?.trim() ?? '').replace('API Source ', '')),
+	);
+	expect(badgeOrder.length, 'the home badges render projects').toBeGreaterThan(0);
+	expect(badgeOrder[0], 'the home badges open with YamPdf').toBe('YamPdf');
+	expect(
+		badgeOrder,
+		'the grid and the badges read one curated order',
+	).toEqual(gridOrder);
+});
+
+test('S6-02 the cards are measured at four widths and the trailing card is centred in its row', async ({ page }) => {
+	test.setTimeout(180_000);
+	for (const width of CARD_WIDTHS) {
+		await page.setViewportSize({ width, height: 900 });
+		await openRoute(page, { route: 'work' });
+		await expect(page.locator('.work-page__card').first()).toBeVisible();
+		/*
+		 * The grid owns the columns, so the grid's own box settles only when
+		 * the cards inside it have settled. The measurement is then one read
+		 * of one layout, and every card is measured against the same frame.
+		 */
+		await settledBox(page.locator('.work-page__grid'));
+		const measured = await page.evaluate(() => {
+			const grid = document.querySelector('.work-page__grid');
+			if (!grid) throw new Error('the work grid is not in the page');
+			const gridRect = grid.getBoundingClientRect();
+			const cards = [...document.querySelectorAll('.work-page__card')].map((card) => {
+				const rect = card.getBoundingClientRect();
+				return {
+					name: card.querySelector('h3')?.textContent?.trim() ?? '',
+					left: rect.left,
+					right: rect.right,
+					top: Math.round(rect.top),
+					width: rect.width,
+					height: rect.height,
+				};
+			});
+			return {
+				grid: { left: gridRect.left, right: gridRect.right },
+				cards,
+				columns: getComputedStyle(grid)
+					.gridTemplateColumns.split(' ')
+					.filter(Boolean).length,
+				overflow:
+					document.documentElement.scrollWidth -
+					document.documentElement.clientWidth,
+			};
+		});
+		expect(measured.cards.length, `${width}: the grid renders cards`).toBeGreaterThan(0);
+
+		const rows = new Map<number, typeof measured.cards>();
+		for (const card of measured.cards) {
+			const row = rows.get(card.top);
+			if (row) row.push(card);
+			else rows.set(card.top, [card]);
+		}
+		const rowList = [...rows.values()];
+		expect(rowList.length, `${width}: the grid has rows`).toBeGreaterThan(0);
+		for (const [index, row] of rowList.entries()) {
+			const first = row[0];
+			const last = row.at(-1);
+			if (!first || !last) throw new Error('the measured row is empty');
+			/*
+			 * The rule of the grid is one: a row is centred in the columns.
+			 * A full row shows it as two equal margins and a lone trailing
+			 * card shows it as one card in the middle — the same rule, read
+			 * from the row that is short.
+			 */
+			expect(
+				Math.abs(
+					first.left - measured.grid.left - (measured.grid.right - last.right),
+				),
+				`${width}: row ${index} is centred in the grid`,
+			).toBeLessThanOrEqual(1);
+			expect(
+				new Set(row.map((card) => Math.round(card.height))).size,
+				`${width}: row ${index} shares one height`,
+			).toBe(1);
+			expect(
+				row.length,
+				`${width}: row ${index} holds at most one column of cards`,
+			).toBeLessThanOrEqual(measured.columns);
+		}
+
+		const trailingRow = rowList.at(-1);
+		if (!trailingRow) throw new Error('the grid has no trailing row');
+		if (trailingRow.length === 1) {
+			const trailing = trailingRow[0];
+			if (!trailing) throw new Error('the trailing row is empty');
+			expect(
+				Math.abs(
+					(trailing.left + trailing.right) / 2 -
+						(measured.grid.left + measured.grid.right) / 2,
+				),
+				`${width}: the trailing card is centred in its row`,
+			).toBeLessThanOrEqual(1);
+		}
+
+		for (const card of measured.cards) {
+			expect(
+				card.left,
+				`${width}: ${card.name} starts inside the grid`,
+			).toBeGreaterThanOrEqual(measured.grid.left - 1);
+			expect(
+				card.right,
+				`${width}: ${card.name} ends inside the grid`,
+			).toBeLessThanOrEqual(measured.grid.right + 1);
+		}
+		expect(
+			measured.overflow,
+			`${width}: no card overflows the page sideways`,
+		).toBeLessThanOrEqual(0);
+	}
+});
+
+test('S6-03 the two approach panels share one height for every option', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page, { route: 'approach' });
+	await expect(page.locator('.approach-page__tabs button')).toHaveCount(6);
+	for (const capability of APPROACH_CAPABILITIES) {
+		await page.locator(`#capability-tab-${capability}`).click();
+		await expect(page.locator('.approach-page__detail')).toHaveAttribute(
+			'data-capability',
+			capability,
+		);
+		const tabs = await settledBox(page.locator('.approach-page__tabs'));
+		const detail = await settledBox(page.locator('.approach-page__detail'));
+		expect(
+			Math.abs(tabs.height - detail.height),
+			`${capability}: the option list and the panel share one height`,
+		).toBeLessThanOrEqual(1);
+	}
+});
+
+test('S6-03 the approach page keeps one height between its options (waits for S3)', async ({ page }) => {
+	/*
+	 * The interaction panel has a minimum height and no height of its own, so
+	 * an option whose content is taller than the minimum grows the panel and
+	 * pushes the footer down. Slice S3 owns that rule; until it lands this
+	 * assertion is expected to fail, and it fails loudly the moment the
+	 * height is fixed.
+	 */
+	test.fail(true, 'S3 has not given the interaction panel a fixed height yet');
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page, { route: 'approach' });
+	await expect(page.locator('.approach-page__tabs button')).toHaveCount(6);
+	const heights: number[] = [];
+	for (const capability of APPROACH_CAPABILITIES) {
+		await page.locator(`#capability-tab-${capability}`).click();
+		await expect(page.locator('.approach-page__detail')).toHaveAttribute(
+			'data-capability',
+			capability,
+		);
+		heights.push(await settledPageHeight(page));
+	}
+	expect(
+		new Set(heights).size,
+		`the page height does not change between options (${heights.join(', ')})`,
+	).toBe(1);
+});
+
+test('S6-04 the flow scene measures its step row and its button', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page, { route: 'approach' });
+	await page.locator('#capability-tab-product').click();
+	await expect(page.locator('.approach-page__playground')).toHaveAttribute(
+		'data-interaction',
+		'product',
+	);
+	const steps = page.locator('.approach-page__workflow span');
+	await expect(steps).toHaveCount(4);
+	const stepHeights = await steps.evaluateAll((elements) =>
+		elements.map((element) => element.getBoundingClientRect().height),
+	);
+	expect(
+		new Set(stepHeights.map((height) => Math.round(height))).size,
+		'the four steps share one height',
+	).toBe(1);
+	const row = await settledBox(page.locator('.approach-page__workflow'));
+	const button = await settledBox(page.locator('.approach-page__playground > button'));
+	expect(row.width, 'the step row has a width').toBeGreaterThan(0);
+	expect(row.height, 'the step row has a height').toBeGreaterThan(0);
+	expect(button.width, 'the button has a width').toBeGreaterThan(0);
+	expect(button.height, 'the button has a height').toBeGreaterThan(0);
+});
+
+test('S6-04 the step row of the flow scene shares the height of its button (waits for S3)', async ({ page }) => {
+	/*
+	 * The steps carry a minimum height of their own next to a button of
+	 * another one, so the row does not read as one line. Slice S3 owns that
+	 * rule; until it lands this assertion is expected to fail, and it fails
+	 * loudly the moment the row is one line.
+	 */
+	test.fail(true, 'S3 has not given the flow steps the height of the button yet');
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page, { route: 'approach' });
+	await page.locator('#capability-tab-product').click();
+	await expect(page.locator('.approach-page__playground')).toHaveAttribute(
+		'data-interaction',
+		'product',
+	);
+	const row = await settledBox(page.locator('.approach-page__workflow'));
+	const button = await settledBox(page.locator('.approach-page__playground > button'));
+	expect(
+		Math.abs(row.height - button.height),
+		`the step row (${row.height}px) and the button (${button.height}px) share one height`,
+	).toBeLessThanOrEqual(1);
+});
+
+test('S6-05 the mobile playground measures the device each width shows', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page, { route: 'approach' });
+	await page.locator('#capability-tab-mobile').click();
+	await expect(page.locator('.approach-page__playground')).toHaveAttribute(
+		'data-interaction',
+		'mobile',
+	);
+	const picker = page.locator('.approach-page__viewport-picker button');
+	await expect(picker).toHaveCount(3);
+	const widths: number[] = [];
+	for (const viewport of ['390', '768', '1280'] as const) {
+		await picker.filter({ hasText: new RegExp(`^${viewport}$`) }).click();
+		await expect(page.locator('.approach-page__device')).toHaveAttribute(
+			'data-viewport',
+			viewport,
+		);
+		const device = await settledBox(page.locator('.approach-page__device'));
+		const playground = await settledBox(page.locator('.approach-page__playground'));
+		expect(device.width, `the ${viewport} device has a width`).toBeGreaterThan(0);
+		expect(device.height, `the ${viewport} device has a height`).toBeGreaterThan(0);
+		expect(
+			device.left,
+			`the ${viewport} device stays inside the playground`,
+		).toBeGreaterThanOrEqual(playground.left - 1);
+		expect(
+			device.right,
+			`the ${viewport} device stays inside the playground`,
+		).toBeLessThanOrEqual(playground.right + 1);
+		widths.push(device.width);
+	}
+	expect(widths[0] ?? 0, 'the widths grow with the viewport').toBeLessThan(widths[1] ?? 0);
+	expect(widths[1] ?? 0, 'the widths grow with the viewport').toBeLessThan(widths[2] ?? 0);
+});
+
+test('S6-05 the mobile playground offers the portrait arrangement and its three rows are measured (waits for S3)', async ({ page }) => {
+	/*
+	 * The playground shows a picker of widths and one device, so the visitor
+	 * never sees the three portrait phones together. Slice S3 owns the second
+	 * named arrangement; until it lands this assertion is expected to fail,
+	 * and it fails loudly the moment the arrangement is there.
+	 */
+	test.fail(true, 'S3 has not given the mobile playground a portrait arrangement yet');
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page, { route: 'approach' });
+	await page.locator('#capability-tab-mobile').click();
+	await expect(page.locator('.approach-page__playground')).toHaveAttribute(
+		'data-interaction',
+		'mobile',
+	);
+	/*
+	 * The switch is looked for by what it offers the visitor — a control whose
+	 * name says it stacks the phones. The search is wide on purpose: the
+	 * slice that lands it owns the wording.
+	 */
+	const arrangement = page.locator('.approach-page__playground button').filter({
+		hasText: /portrait|vertical|stack|pila|apilad|retrato|apaisado/i,
+	});
+	await expect(
+		arrangement.first(),
+		'the mobile playground offers a portrait arrangement',
+	).toBeVisible();
+	await arrangement.first().click();
+	const rows = page.locator('.approach-page__playground [data-viewport]');
+	await expect(rows, 'the portrait arrangement shows three rows').toHaveCount(3);
+	const boxes: IMeasuredBox[] = [];
+	for (const row of await rows.all()) boxes.push(await settledBox(row));
+	for (const [index, box] of boxes.entries()) {
+		expect(box.width, `row ${index} has a width`).toBeGreaterThan(0);
+		expect(box.height, `row ${index} has a height`).toBeGreaterThan(0);
+		if (index === 0) continue;
+		const previous = boxes[index - 1];
+		if (!previous) throw new Error('the measured row is empty');
+		expect(box.top, `row ${index} sits below row ${index - 1}`).toBeGreaterThanOrEqual(
+			previous.bottom - 1,
+		);
+		expect(
+			Math.abs(box.width - previous.width),
+			`row ${index} shares the width of row ${index - 1}`,
+		).toBeLessThanOrEqual(1);
+		expect(
+			Math.abs(box.height - previous.height),
+			`row ${index} shares the height of row ${index - 1}`,
+		).toBeLessThanOrEqual(1);
+	}
+});
+
+test('S6-06 the header and the home page put Demos immediately after Projects', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await openRoute(page);
+	const headerLabels = await page
+		.locator('.header__nav a')
+		.evaluateAll((links) => links.map((link) => link.textContent?.trim() ?? ''));
+	const projects = headerLabels.indexOf('Proyectos');
+	expect(projects, 'the header names the projects page').toBeGreaterThanOrEqual(0);
+	expect(
+		headerLabels[projects + 1],
+		'the header puts Demos immediately after Projects',
+	).toBe('Demos');
+
+	const entries = await page
+		.locator('.home-intro__actions a')
+		.evaluateAll((links) =>
+			links.map((link) => ({
+				href: link.getAttribute('href') ?? '',
+				label: link.textContent?.trim() ?? '',
+			})),
+		);
+	const work = entries.findIndex((entry) => entry.href.endsWith('/work'));
+	expect(work, 'the home page offers the projects page').toBeGreaterThanOrEqual(0);
+	expect(
+		entries[work + 1]?.href,
+		'the home page puts Demos immediately after Projects',
+	).toContain('/demos');
+	expect(
+		entries[work + 1]?.label,
+		'the home page names the demos entry',
+	).toContain('demos');
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	await openRoute(page);
+	await expect(page.locator('.home-intro__actions a').first()).toBeVisible();
+	const narrow = await page
+		.locator('.home-intro__actions a')
+		.evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+	const narrowWork = narrow.findIndex((href) => href.endsWith('/work'));
+	expect(
+		narrowWork,
+		'the home page offers the projects page at 390px',
+	).toBeGreaterThanOrEqual(0);
+	expect(narrow[narrowWork + 1], 'the order holds at 390px').toContain('/demos');
+});
+
