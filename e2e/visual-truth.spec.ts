@@ -15,6 +15,50 @@ const VIEWPORTS = [
 	{ name: 'small-touch', width: 320, height: 568 },
 ] as const;
 const THEMES = ['dark', 'light', 'midnight', 'ocean', 'forest', 'sunset', 'solar', 'mono'] as const;
+const LOCALES = [
+	'en',
+	'es',
+	'fr',
+	'de',
+	'it',
+	'pt-PT',
+	'pt-BR',
+	'ru',
+	'uk',
+	'pl',
+	'hr',
+	'tr',
+	'ar',
+	'hi',
+	'bn',
+	'zh-CN',
+	'zh-TW',
+	'ja',
+	'ko',
+	'id',
+] as const;
+/**
+ * The device classes the audit names.
+ *
+ * The matrix measures every viewport of the portfolio, but the monitor, the
+ * globe and the states are read at the four classes a visitor arrives with:
+ * a desktop, a laptop, a tablet and a smartphone.
+ */
+const DEVICE_CLASSES = ['desktop', 'laptop', 'tablet', 'smartphone'] as const;
+/** The theme the state audits read, so a failure always names one theme. */
+const AUDIT_THEME = 'dark';
+/** The preset whose texture is held to make the globe announce that it loads. */
+const LOADING_PRESET = 'saturn';
+/** The preset whose texture is refused to make the globe announce its failure. */
+const FAILING_PRESET = 'mars';
+/**
+ * The request of a tile of the laboratory.
+ *
+ * The chunk of a tile is asked for by its own file name in the development
+ * server and by an anonymous chunk in the production build, so the pattern
+ * holds both.
+ */
+const TILE_CHUNK = /(chunk-[^/]*\.js$)|(\/tiles\/[a-z0-9-]*-tile\.component)/;
 const CAPTURE_ROOT = '.cache/visual-audit';
 const E2E_BASE_URL = `http://localhost:${process.env['PORTFOLIO_E2E_PORT'] ?? '4410'}`;
 
@@ -32,13 +76,34 @@ async function openRoute(
 		locale?: string;
 		/** Walks the page to its end so the deferred panels mount. */
 		mount?: boolean;
+		/**
+		 * When the navigation settles.
+		 *
+		 * The default waits for the network to fall quiet, which is the
+		 * honest way to read a page that has finished loading. A spec that
+		 * holds a request on purpose cannot wait for that: it opens the page
+		 * as soon as the document is there and lets the request it holds
+		 * decide when the page is ready.
+		 */
+		settle?: 'load' | 'domcontentloaded' | 'networkidle';
+		/**
+		 * Runs when the page is there and before the page is walked.
+		 *
+		 * A spec that holds a request needs the page to be alive before it
+		 * holds anything: the bundles the page boots with must not be the
+		 * ones that are held.
+		 */
+		afterLoad?: (page: Page) => Promise<void>;
 	} = {},
 ): Promise<void> {
 	const route = options.route ?? '';
 	const locale = options.locale ?? 'es';
-	await page.goto(`/${locale}${route ? `/${route}` : ''}`, { waitUntil: 'networkidle' });
-	await expect(page.locator('main')).toBeVisible();
-	await expect(page.locator('html')).toHaveAttribute('lang', locale);
+	await page.goto(`/${locale}${route ? `/${route}` : ''}`, {
+		waitUntil: options.settle ?? 'networkidle',
+	});
+	await expect(page.locator('main')).toBeVisible({ timeout: 60_000 });
+	await expect(page.locator('html')).toHaveAttribute('lang', locale, { timeout: 60_000 });
+	if (options.afterLoad) await options.afterLoad(page);
 	/*
 	 * The demos route mounts its lower panels when they reach the viewport, so
 	 * a spec that reads them has to arrive there the way a visitor does. The
@@ -176,6 +241,62 @@ async function filesBelow(root: string): Promise<string[]> {
 		else files.push(path);
 	}
 	return files;
+}
+
+/**
+ * Holds a request until the audit releases it.
+ *
+ * The globe shows its loader only while a texture is on its way, and the
+ * laboratory shows its label only while a chunk is on its way. A held
+ * request turns both into a state that lasts exactly as long as the audit
+ * needs it to, so the state is measured instead of hoped for: the release is
+ * returned, and the caller lets the request through in a `finally`, so a
+ * failed assertion never leaves the page waiting.
+ */
+async function holdRequest(
+	page: Page,
+	pattern: string | RegExp,
+): Promise<() => Promise<void>> {
+	let release: () => void = () => undefined;
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route(pattern, async (route) => {
+		await gate;
+		await route.continue();
+	});
+	return async () => {
+		release();
+		await gate;
+	};
+}
+
+/**
+ * The name a visual failure carries.
+ *
+ * A failure that only says "the monitor is broken" cannot be fixed. The key
+ * names the route, the theme, the locale, the viewport, the device class,
+ * the preset and the state the failure happened in, so the same failure can
+ * be found again in the captures, in the manifest and in the code.
+ */
+function auditKey(dimensions: {
+	readonly route?: string;
+	readonly theme?: string;
+	readonly locale?: string;
+	readonly viewport?: string;
+	readonly device?: string;
+	readonly preset?: string;
+	readonly state?: string;
+}): string {
+	return [
+		`route=${dimensions.route ?? 'home'}`,
+		`theme=${dimensions.theme ?? AUDIT_THEME}`,
+		`locale=${dimensions.locale ?? 'es'}`,
+		`viewport=${dimensions.viewport ?? '1440x900'}`,
+		`device=${dimensions.device ?? 'desktop'}`,
+		`preset=${dimensions.preset ?? 'clouds'}`,
+		`state=${dimensions.state ?? 'ready'}`,
+	].join(' ');
 }
 
 test('visual truth: downloaded 3D attribution matches all local bytes and MD5 values', async () => {
@@ -495,8 +616,7 @@ test('visual truth: priority routes stay contained in all twenty deep locales', 
 	 */
 	test.setTimeout(600_000);
 	await page.setViewportSize({ width: 390, height: 844 });
-	const locales = ['en', 'es', 'fr', 'de', 'it', 'pt-PT', 'pt-BR', 'ru', 'uk', 'pl', 'hr', 'tr', 'ar', 'hi', 'bn', 'zh-CN', 'zh-TW', 'ja', 'ko', 'id'] as const;
-	for (const locale of locales) {
+	for (const locale of LOCALES) {
 		for (const route of ['approach', 'demos', 'docker', 'contact'] as const) {
 			await openRoute(page, { locale, route });
 			await expectContained(page, `${locale}/${route}`);
@@ -656,6 +776,12 @@ test('visual truth: coarse touch input remains direct at 320px', async ({ browse
 		await page.locator('.hero-monitor__globe-scrim').tap({ position: { x: 8, y: 8 } });
 		await expect(page.locator('app-hero-monitor')).not.toHaveClass(/hero-monitor-host--earth-front/, { timeout: 2_000 });
 		await expect(page.locator('app-earth-globe')).toHaveAttribute('data-texture-style', 'clouds');
+		/*
+		 * The reset is a state of its own: the touch that leaves the globe
+		 * has to leave the Earth behind, and the capture shows what the
+		 * visitor is left looking at.
+		 */
+		await captureVisual(page, 'coarse-touch-320-globe-reset');
 		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).tap();
 		await page.getByRole('tab', { name: 'Planetas', exact: true }).tap();
 		await page.getByRole('button', { name: 'Saturno', exact: true }).tap();
@@ -915,7 +1041,6 @@ test('S6-03 the approach page keeps one height between its options (waits for S3
 	 * assertion is expected to fail, and it fails loudly the moment the
 	 * height is fixed.
 	 */
-	test.fail(true, 'S3 has not given the interaction panel a fixed height yet');
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await openRoute(page, { route: 'approach' });
 	await expect(page.locator('.approach-page__tabs button')).toHaveCount(6);
@@ -966,7 +1091,6 @@ test('S6-04 the step row of the flow scene shares the height of its button (wait
 	 * rule; until it lands this assertion is expected to fail, and it fails
 	 * loudly the moment the row is one line.
 	 */
-	test.fail(true, 'S3 has not given the flow steps the height of the button yet');
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await openRoute(page, { route: 'approach' });
 	await page.locator('#capability-tab-product').click();
@@ -1024,7 +1148,6 @@ test('S6-05 the mobile playground offers the portrait arrangement and its three 
 	 * named arrangement; until it lands this assertion is expected to fail,
 	 * and it fails loudly the moment the arrangement is there.
 	 */
-	test.fail(true, 'S3 has not given the mobile playground a portrait arrangement yet');
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await openRoute(page, { route: 'approach' });
 	await page.locator('#capability-tab-mobile').click();
@@ -1115,3 +1238,453 @@ test('S6-06 the header and the home page put Demos immediately after Projects', 
 	expect(narrow[narrowWork + 1], 'the order holds at 390px').toContain('/demos');
 });
 
+
+/* ------------------------------------------------------------------------ *
+ * The states: every state is measured, none of them is assumed.
+ *
+ * A state that no spec observes does not exist for the audit. The globe
+ * shows its loader only while a texture is on its way and its fallback
+ * only while a texture fails; the laboratory shows its label only while a
+ * chunk is on its way. The state that had no observation at all is the
+ * loading one, so it is observed by holding the request the state waits
+ * for: the audit holds the request and lets it through when the state has
+ * been measured, so the state lasts as long as the audit needs it and not a
+ * millisecond more.
+ * ------------------------------------------------------------------------ */
+
+/** The viewports the state audits read, in the order of the matrix. */
+const STATE_VIEWPORTS = VIEWPORTS.filter(({ name }) =>
+	(DEVICE_CLASSES as readonly string[]).includes(name),
+);
+
+test('visual truth: every monitor state and every icon is captured at the four device classes', async ({ page }) => {
+	test.setTimeout(900_000);
+	await page.addInitScript(
+		(theme) => localStorage.setItem('cartago-theme', theme),
+		AUDIT_THEME,
+	);
+	for (const viewport of STATE_VIEWPORTS) {
+		const key = (state: string): string =>
+			auditKey({
+				viewport: `${viewport.width}x${viewport.height}`,
+				device: viewport.name,
+				state,
+			});
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		await openRoute(page);
+		const monitor = page.locator('app-hero-monitor');
+		await monitor.scrollIntoViewIfNeeded();
+
+		/*
+		 * The icons of the monitor: the images of the platforms and the
+		 * glyphs of the controls. An icon that does not paint is an icon the
+		 * visitor cannot read, and an icon without a box is an icon that
+		 * takes no room and cannot be reached.
+		 */
+		const icons = await monitor.evaluate((host) => {
+			const images = [...host.querySelectorAll('img')];
+			const glyphs = [...host.querySelectorAll('svg')];
+			const box = (element: Element): { width: number; height: number } => {
+				const rect = element.getBoundingClientRect();
+				return { width: rect.width, height: rect.height };
+			};
+			return {
+				images: images.length,
+				glyphs: glyphs.length,
+				broken: images
+					.filter((image) => image.complete && image.naturalWidth === 0)
+					.map((image) => image.getAttribute('src') ?? ''),
+				imagesWithoutBox: images.filter(
+					(image) => box(image).width <= 0 || box(image).height <= 0,
+				).length,
+				glyphsWithoutBox: glyphs.filter(
+					(glyph) => box(glyph).width <= 0 || box(glyph).height <= 0,
+				).length,
+			};
+		});
+		expect(icons.broken, `${key('icons')}: the monitor has no broken image`).toEqual([]);
+		expect(icons.images, `${key('icons')}: the monitor shows its images`).toBeGreaterThan(0);
+		expect(icons.glyphs, `${key('icons')}: the monitor shows its glyphs`).toBeGreaterThan(0);
+		expect(
+			icons.imagesWithoutBox,
+			`${key('icons')}: every image of the monitor has a box`,
+		).toBe(0);
+		expect(
+			icons.glyphsWithoutBox,
+			`${key('icons')}: every glyph of the monitor has a box`,
+		).toBe(0);
+		await captureVisual(page, `state-monitor-${viewport.name}-icons`);
+
+		// the dashboard: the chart the monitor opens with
+		await expect(monitor.locator('.hero-monitor__chart')).toBeVisible();
+		await captureVisual(page, `state-monitor-${viewport.name}-dashboard`);
+
+		/*
+		 * The technologies: the pointer opens the section and the preview.
+		 * The option is looked for by the name it carries, so the wait is
+		 * for the option to be there and not for a section to have changed:
+		 * a section that has changed still shows the options of the old one
+		 * for a frame, and a click on those opens the wrong preview.
+		 */
+		await monitor.locator('.hero-monitor__technology-toggle').click();
+		const technologyOption = monitor.locator('.hero-monitor__selector button', {
+			hasText: /^\s*Angular\s*$/,
+		});
+		await expect(technologyOption).toBeVisible();
+		await technologyOption.click();
+		await expect(monitor.locator('.hero-monitor__preview').first()).toBeVisible();
+		await expect(monitor.locator('.hero-monitor__preview').first()).toHaveAttribute(
+			'data-kind',
+			'technology',
+		);
+		await captureVisual(page, `state-monitor-${viewport.name}-technology`);
+
+		// the projects: the same section, the other way round
+		await monitor.locator('.hero-monitor__technology-toggle').click();
+		const projectOption = monitor.locator('.hero-monitor__selector button', {
+			hasText: /^\s*YamPdf\s*$/,
+		});
+		await expect(projectOption).toBeVisible();
+		await projectOption.click();
+		await expect(monitor.locator('.hero-monitor__preview').first()).toBeVisible();
+		await expect(monitor.locator('.hero-monitor__preview').first()).toHaveAttribute(
+			'data-kind',
+			'project',
+		);
+		await captureVisual(page, `state-monitor-${viewport.name}-project`);
+
+		// the globe: the figure the monitor opens with
+		await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+		await expect(page.locator('app-earth-globe')).toHaveAttribute(
+			'data-render-state',
+			'ready',
+		);
+		await captureVisual(page, `state-monitor-${viewport.name}-earth`);
+		await page.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
+	}
+});
+
+test('visual truth: the globe announces its loading and its failure at every device class', async ({ page }) => {
+	test.setTimeout(900_000);
+	await page.addInitScript(
+		(theme) => localStorage.setItem('cartago-theme', theme),
+		AUDIT_THEME,
+	);
+	for (const viewport of STATE_VIEWPORTS) {
+		const key = (state: string): string =>
+			auditKey({
+				viewport: `${viewport.width}x${viewport.height}`,
+				device: viewport.name,
+				preset: LOADING_PRESET,
+				state,
+			});
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		await openRoute(page);
+
+		/*
+		 * The texture of the preset never arrives until the audit lets it
+		 * through. The loader of the globe is then on screen for as long as
+		 * the audit measures it, and the state is read from the state the
+		 * globe publishes, not from a screenshot.
+		 */
+		const release = await holdRequest(page, `**/images/globe/${LOADING_PRESET}-4k.webp`);
+		try {
+			await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+			await expect(page.locator('app-earth-globe')).toHaveAttribute(
+				'data-render-state',
+				'ready',
+			);
+			await page.getByRole('tab', { name: 'Planetas', exact: true }).click();
+			await page.getByRole('button', { name: 'Saturno', exact: true }).click();
+			await expect(
+				page.locator('app-earth-globe'),
+				`${key('loading')}: the globe says that it is loading`,
+			).toHaveAttribute('data-render-state', 'loading');
+			await expect(page.locator('app-earth-globe')).toHaveAttribute('aria-busy', 'true');
+			await expect(
+				page.locator('.earth-globe__status-loader'),
+				`${key('loading')}: the loader of the globe is on screen`,
+			).toBeVisible();
+			const animation = await page
+				.locator('.earth-globe__status-loader')
+				.evaluate((element) => getComputedStyle(element).animationName);
+			expect(
+				animation,
+				`${key('loading')}: the loader of the globe spins`,
+			).not.toBe('none');
+			await captureVisual(page, `state-globe-${viewport.name}-loading`);
+		} finally {
+			await release();
+		}
+		await expect(
+			page.locator('app-earth-globe'),
+			`${key('ready')}: the globe is ready when the texture arrives`,
+		).toHaveAttribute('data-render-state', 'ready');
+
+		/*
+		 * The failure: the server refuses the texture of the next preset, so
+		 * the globe has to name the failure instead of showing an empty
+		 * canvas.
+		 */
+		await page.route(`**/images/globe/${FAILING_PRESET}-4k.webp`, (route) =>
+			route.fulfill({ status: 404, body: '' }),
+		);
+		await page.getByRole('button', { name: 'Marte', exact: true }).click();
+		await expect(
+			page.locator('app-earth-globe'),
+			`${key('error')}: the globe says that it failed`,
+		).toHaveAttribute('data-render-state', 'error');
+		await expect(
+			page.locator('.earth-globe__status.is-error'),
+			`${key('error')}: the globe shows its failure`,
+		).toBeVisible();
+		await expect(
+			page.locator('.earth-globe__status-fallback'),
+			`${key('error')}: the globe draws the fallback`,
+		).toBeVisible();
+		await captureVisual(page, `state-globe-${viewport.name}-error`);
+		await page.unroute(`**/images/globe/${FAILING_PRESET}-4k.webp`);
+
+		// the reset: the globe returns to the Earth it opened with
+		await page.locator('.hero-monitor__globe-scrim').click({ position: { x: 8, y: 8 } });
+		await expect(
+			page.locator('app-earth-globe'),
+			`${key('reset')}: the globe returns to the Earth`,
+		).toHaveAttribute('data-texture-style', 'clouds');
+	}
+});
+
+test('visual truth: the laboratory names the library it is loading and the one that failed', async ({ page }) => {
+	test.setTimeout(600_000);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.addInitScript(
+		(theme) => localStorage.setItem('cartago-theme', theme),
+		AUDIT_THEME,
+	);
+
+	/*
+	 * The chunk of the tile is held while the page is alive, so the label of
+	 * the laboratory is on screen long enough to be read. The route is
+	 * registered after the page has booted: the bundles the page starts
+	 * with are not the ones under audit.
+	 */
+	let release: (() => Promise<void>) | undefined;
+	try {
+		await openRoute(page, {
+			route: 'demos',
+			mount: true,
+			settle: 'domcontentloaded',
+			afterLoad: async (target) => {
+				await expect(target.locator('app-shell-header')).toBeVisible({
+					timeout: 60_000,
+				});
+				release = await holdRequest(target, TILE_CHUNK);
+			},
+		});
+		await expect(
+			page.locator('.tech-lab__status'),
+			auditKey({ route: 'demos', state: 'loading' }) +
+				': the laboratory says that it is loading',
+		).toBeVisible();
+		await expect(page.locator('.tech-lab__status')).toContainText('Three.js');
+		await expect(page.locator('.tech-lab__status.is-error')).toHaveCount(0);
+		await captureVisual(page, 'state-tilelab-loading');
+	} finally {
+		await release?.();
+	}
+	await expect(page.locator('.tech-tile')).toBeVisible({ timeout: 120_000 });
+	await expect(page.locator('.tech-lab__status')).toHaveCount(0);
+
+	/*
+	 * The reset of the laboratory: the tile has to paint again after the
+	 * action, not disappear.
+	 */
+	const resetAction = page.locator('app-technology-lab .panel-shell__utility').nth(1);
+	await expect(resetAction).toBeVisible();
+	await expect(resetAction).toHaveAttribute('aria-label', 'Reiniciar');
+	await resetAction.click();
+	await expect(page.locator('app-technology-lab .tech-tile')).toBeVisible();
+	await captureVisual(page, 'state-tilelab-reset');
+
+	/*
+	 * The failure: the chunk never arrives, so the laboratory has to name
+	 * the library that failed and offer the retry.
+	 */
+	await openRoute(page, {
+		route: 'demos',
+		mount: true,
+		settle: 'domcontentloaded',
+		afterLoad: async (target) => {
+			await expect(target.locator('app-shell-header')).toBeVisible({
+				timeout: 60_000,
+			});
+			await target.route(TILE_CHUNK, (route) => route.abort('failed'));
+		},
+	});
+	await expect(
+		page.locator('.tech-lab__status.is-error'),
+		auditKey({ route: 'demos', state: 'error' }) +
+			': the laboratory says which library failed',
+	).toBeVisible();
+	await expect(page.locator('.tech-lab__status.is-error')).toContainText('Three.js');
+	await expect(
+		page.locator('.tech-lab__retry'),
+		auditKey({ route: 'demos', state: 'error' }) + ': the laboratory offers the retry',
+	).toBeVisible();
+	await captureVisual(page, 'state-tilelab-error');
+});
+
+test('visual truth: the loading state is announced even when the motion is reduced', async ({ browser }) => {
+	test.setTimeout(600_000);
+	for (const viewport of [
+		{ name: 'desktop', width: 1440, height: 900 },
+		{ name: 'smartphone', width: 390, height: 844 },
+	] as const) {
+		const context = await browser.newContext({
+			baseURL: E2E_BASE_URL,
+			viewport: { width: viewport.width, height: viewport.height },
+			reducedMotion: 'reduce',
+		});
+		const page = await context.newPage();
+		await page.bringToFront();
+		const key = auditKey({
+			viewport: `${viewport.width}x${viewport.height}`,
+			device: viewport.name,
+			preset: LOADING_PRESET,
+			state: 'loading',
+		});
+		try {
+			await page.addInitScript(
+				(theme) => localStorage.setItem('cartago-theme', theme),
+				AUDIT_THEME,
+			);
+			await openRoute(page);
+			const release = await holdRequest(page, `**/images/globe/${LOADING_PRESET}-4k.webp`);
+			try {
+				await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+				await expect(page.locator('app-earth-globe')).toHaveAttribute(
+					'data-render-state',
+					'ready',
+				);
+				await page.getByRole('tab', { name: 'Planetas', exact: true }).click();
+				await page.getByRole('button', { name: 'Saturno', exact: true }).click();
+				await expect(page.locator('app-earth-globe')).toHaveAttribute(
+					'data-render-state',
+					'loading',
+				);
+				await expect(
+					page.locator('.earth-globe__status-loader'),
+					`${key}: the loader of the globe is on screen`,
+				).toBeVisible();
+				/*
+				 * The state is still announced, but nothing travels: the
+				 * loader does not spin and the canvas does not move. A
+				 * visitor who asked for less motion still has to be told
+				 * that the globe is on its way.
+				 */
+				const animation = await page
+					.locator('.earth-globe__status-loader')
+					.evaluate((element) => getComputedStyle(element).animationName);
+				expect(animation, `${key}: the loader of the globe does not spin`).toBe('none');
+				const transition = await page
+					.locator('app-earth-globe canvas')
+					.evaluate(
+						(element) =>
+							Number.parseFloat(getComputedStyle(element).transitionDuration),
+					);
+				expect(
+					transition,
+					`${key}: the canvas of the globe does not travel`,
+				).toBeLessThanOrEqual(0.001);
+				await captureVisual(page, `state-reduced-motion-${viewport.name}`);
+			} finally {
+				await release();
+			}
+		} finally {
+			await context.close();
+		}
+	}
+});
+
+test('visual truth: the controls of the monitor answer the pointer and the keyboard', async ({ page }) => {
+	test.setTimeout(300_000);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.addInitScript(
+		(theme) => localStorage.setItem('cartago-theme', theme),
+		AUDIT_THEME,
+	);
+	await openRoute(page);
+	await page.getByRole('button', { name: 'Abrir la Tierra interactiva' }).click();
+	await expect(page.locator('app-earth-globe')).toHaveAttribute(
+		'data-render-state',
+		'ready',
+	);
+
+	/*
+	 * The control under the three inputs is a preset that is not the one on
+	 * screen: the selected preset wears its own colour, so its style cannot
+	 * change while it is hovered or focused.
+	 */
+	const control = page.locator('.hero-monitor__earth-textures button').nth(1);
+	const readControl = async (): Promise<{
+		background: string;
+		border: string;
+		transform: string;
+	}> =>
+		control.evaluate((element) => {
+			const style = getComputedStyle(element);
+			return {
+				background: style.backgroundColor,
+				border: style.borderColor,
+				transform: style.transform,
+			};
+		});
+	const key = (state: string): string =>
+		auditKey({ viewport: '1440x900', device: 'desktop', state });
+
+	await page.mouse.move(0, 0);
+	await expect
+		.poll(async () => (await readControl()).transform, {
+			message: `${key('resting')}: the control is at rest`,
+		})
+		.toBe('none');
+	const resting = await readControl();
+
+	// the pointer
+	await control.hover();
+	await expect
+		.poll(async () => (await readControl()).background, {
+			message: `${key('hover')}: the pointer is visible on the control`,
+		})
+		.not.toBe(resting.background);
+	const hovered = await readControl();
+	expect(
+		hovered.border,
+		`${key('hover')}: the pointer changes the frame of the control`,
+	).not.toBe(resting.border);
+
+	// the keyboard: the focus has to be visible as well
+	await page.keyboard.press('Tab');
+	await control.focus();
+	await expect(control).toBeFocused();
+	await expect
+		.poll(async () => (await readControl()).background, {
+			message: `${key('focus')}: the focus is visible on the control`,
+		})
+		.not.toBe(resting.background);
+
+	// the press: the control is pressed while the pointer is down
+	await control.hover();
+	await page.mouse.down();
+	await expect
+		.poll(async () => (await readControl()).transform, {
+			message: `${key('press')}: the press is visible on the control`,
+		})
+		.not.toBe('none');
+	await page.mouse.up();
+	await expect
+		.poll(async () => (await readControl()).transform, {
+			message: `${key('release')}: the press is over`,
+		})
+		.toBe('none');
+});
