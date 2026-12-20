@@ -2,6 +2,8 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
+	ElementRef,
+	inject,
 	input,
 	output,
 } from '@angular/core';
@@ -22,6 +24,12 @@ import {
 	earthTextureOriginLabel,
 } from './earth-texture.catalog';
 
+/** The rail that carries the textures of the selected category. */
+const TEXTURE_RAIL_SELECTOR = '.hero-monitor__earth-textures';
+
+/** The strip that carries the categories. */
+const CATEGORY_STRIP_SELECTOR = '[role="tablist"]';
+
 @Component({
 	selector: 'app-earth-globe-controls',
 	imports: [TabSelectionDirective, TranslatePipe],
@@ -29,6 +37,7 @@ import {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EarthGlobeControlsComponent {
+	private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
 	readonly active = input(false);
 	readonly locale = input.required<ILocale>();
 	readonly category = input.required<IEarthTextureCategory>();
@@ -37,6 +46,15 @@ export class EarthGlobeControlsComponent {
 	readonly options = computed(() =>
 		EARTH_TEXTURE_OPTIONS.filter(({ category }) => category === this.category())
 	);
+	/**
+	 * The ids that bind the two strips together.
+	 *
+	 * A tab points at the panel it opens and the panel points back at the tab
+	 * that opened it. That is one contract with two ends, so it is written
+	 * once here instead of twice in the template.
+	 */
+	readonly tabsId = 'earth-texture-tabs';
+	readonly optionsId = 'earth-texture-options';
 	/**
 	 * Whether the visitor is dragging a figure or a sphere.
 	 *
@@ -51,6 +69,11 @@ export class EarthGlobeControlsComponent {
 		return earthCategoryLabel(this.locale(), category);
 	}
 
+	/** The id of the tab that selects a category. */
+	categoryTabId(category: IEarthTextureCategory): string {
+		return `earth-texture-tab-${category}`;
+	}
+
 	textureLabel(style: IEarthTextureStyle): string {
 		return earthTextureLabel(this.locale(), style);
 	}
@@ -62,14 +85,7 @@ export class EarthGlobeControlsComponent {
 	selectCategory(category: IEarthTextureCategory, event: Event): void {
 		event.stopPropagation();
 		this.categoryChange.emit(category);
-		const target = event.currentTarget;
-		const textureRail = target instanceof HTMLElement
-			? target.closest('.hero-monitor__earth-controls')?.querySelector<HTMLElement>('.hero-monitor__earth-textures')
-			: null;
-		if (textureRail) {
-			textureRail.scrollTop = 0;
-			textureRail.scrollLeft = 0;
-		}
+		this._resetTextureRail();
 	}
 
 	selectTexture(style: IEarthTextureStyle, event: Event): void {
@@ -86,15 +102,9 @@ export class EarthGlobeControlsComponent {
 		if (index === null) return;
 		const next = this.categories[index];
 		if (!next) return;
-		this._moveFocus({ event, index, containerSelector: '[role="tablist"]' });
+		this._moveFocus({ event, index, containerSelector: CATEGORY_STRIP_SELECTOR });
 		this.categoryChange.emit(next);
-		const textureRail = (event.currentTarget as HTMLElement | null)
-			?.closest('.hero-monitor__earth-controls')
-			?.querySelector<HTMLElement>('.hero-monitor__earth-textures');
-		if (textureRail) {
-			textureRail.scrollTop = 0;
-			textureRail.scrollLeft = 0;
-		}
+		this._resetTextureRail();
 	}
 
 	navigateTexture(event: KeyboardEvent): void {
@@ -109,7 +119,7 @@ export class EarthGlobeControlsComponent {
 		if (index === null) return;
 		const next = options[index];
 		if (!next) return;
-		this._moveFocus({ event, index, containerSelector: '.hero-monitor__earth-textures' });
+		this._moveFocus({ event, index, containerSelector: TEXTURE_RAIL_SELECTOR });
 		this.textureChange.emit(next.id);
 	}
 
@@ -121,6 +131,25 @@ export class EarthGlobeControlsComponent {
 		return style === active ? 0 : -1;
 	}
 
+	/**
+	 * The rail of textures, found inside this component.
+	 *
+	 * The controls own their own markup, so they look for their own rail
+	 * instead of naming a block of the monitor that owns them.
+	 */
+	private _textureRail(): HTMLElement | null {
+		return this._host.nativeElement.querySelector<HTMLElement>(
+			TEXTURE_RAIL_SELECTOR,
+		);
+	}
+
+	/** A new category starts at the first texture, not at the last one read. */
+	private _resetTextureRail(): void {
+		const rail = this._textureRail();
+		if (!rail) return;
+		rail.scrollTop = 0;
+		rail.scrollLeft = 0;
+	}
 
 	private _moveFocus(options: {
 		readonly event: KeyboardEvent;
@@ -130,8 +159,11 @@ export class EarthGlobeControlsComponent {
 		const { event, index, containerSelector } = options;
 		event.preventDefault();
 		event.stopPropagation();
-		const target = event.currentTarget as HTMLElement | null;
-		const container = target?.closest(containerSelector);
-		queueMicrotask(() => container?.querySelectorAll<HTMLButtonElement>('button')[index]?.focus());
+		queueMicrotask(() => {
+			const buttons = this._host.nativeElement.querySelectorAll<HTMLButtonElement>(
+				`${containerSelector} button`,
+			);
+			buttons[index]?.focus();
+		});
 	}
 }

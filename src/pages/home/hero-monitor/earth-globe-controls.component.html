@@ -14,7 +14,7 @@
 		appTabSelection
 		class="hero-monitor__earth-categories"
 		role="tablist"
-		id="earth-texture-tabs"
+		[id]="tabsId"
 		[attr.aria-label]="'pages.home.earthTextureLabel' | translate">
 		@for (item of categories; track item) {
 			<button
@@ -23,19 +23,19 @@
 				[class.is-active]="category() === item"
 				[attr.aria-selected]="category() === item"
 				[attr.tabindex]="category() === item ? 0 : -1"
-				aria-controls="earth-texture-options"
+				[attr.aria-controls]="optionsId"
 				(keydown)="navigateCategory($event)"
 				(click)="selectCategory(item, $event)"
-				[attr.id]="'earth-texture-tab-' + item">
+				[attr.id]="categoryTabId(item)">
 				{{ categoryLabel(item) }}
 			</button>
 		}
 	</div>
 	<div
 		class="hero-monitor__earth-textures"
-		id="earth-texture-options"
+		[id]="optionsId"
 		role="tabpanel"
-		[attr.aria-labelledby]="'earth-texture-tab-' + category()"
+		[attr.aria-labelledby]="categoryTabId(category())"
 		[attr.aria-label]="categoryLabel(category())">
 		@for (texture of options(); track texture.id) {
 			<button

@@ -56,12 +56,11 @@
 					}
 				</div>
 				<nav [attr.aria-label]="'pages.docker.destinationsAria' | translate">
-					<a [href]="image.hubHref" target="_blank" rel="noreferrer">
-						{{ 'pages.docker.hubLink' | translate }} ↗
-					</a>
-					<a [href]="image.sourceHref" target="_blank" rel="noreferrer">
-						{{ 'pages.docker.sourceLink' | translate }} ↗
-					</a>
+					@for (destination of image.destinations; track destination.kind) {
+						<a [href]="destination.href" target="_blank" rel="noreferrer">
+							{{ destinationLabel(destination) }} ↗
+						</a>
+					}
 				</nav>
 			</article>
 		}
