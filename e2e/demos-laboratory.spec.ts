@@ -45,8 +45,15 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 
 	await page.locator('#demo-tab-memory').click();
 	const memory = page.locator('app-memory-game');
-	await memory.locator('.memory-game__grid button').nth(0).click();
+	const firstCard = memory.locator('.memory-game__grid button').nth(0);
+	await firstCard.click();
+	// The game publishes in the label of a card that it is open, so the wait
+	// is the wait for the click to have been taken.
+	await expect(firstCard).toHaveAttribute('aria-label', MEMORY_OPEN_LABEL, {
+		timeout: READ_TIMEOUT,
+	});
 	await memory.locator('.memory-game__grid button').nth(1).click();
+	// The move the game counted is published in the read-out of the header.
 	await expect(
 		page.locator('app-demo-games .game-status__stat b').first(),
 	).toHaveText('1');
@@ -85,6 +92,11 @@ test('Demos lab-01 every compact experience reacts to real input', async ({ page
 	await page.locator('#demo-tab-tap').click();
 	const tap = page.locator('app-tap-game');
 	await tap.locator('.tap-game__board > button').click();
+	// The first tap starts the game, and the game publishes its phase.
+	await expect(tap.locator('[data-phase]').first()).toHaveAttribute(
+		'data-phase',
+		'running',
+	);
 	await tap.locator('.tap-game__board > button').click();
 	await expect(
 		page.locator('app-demo-games .game-status__stat b').first(),
@@ -267,6 +279,14 @@ const REFLEX_TARGETS = 10;
 const COLOR_CHOICES = 5;
 /** The cards a memory board holds. */
 const MEMORY_CARDS = 12;
+/**
+ * The label a memory card publishes while it is open.
+ *
+ * The game writes in the label of a card that it is open and the value it
+ * holds, so the label is the state the game keeps, and it is what the play
+ * waits for after a click.
+ */
+const MEMORY_OPEN_LABEL = /^Carta abierta (\d)$/;
 /** The attempts a guess holds. */
 const GUESS_ATTEMPTS = 7;
 /** The touch floor every control of a game keeps. */
@@ -676,44 +696,185 @@ function compactGameCases(): readonly ICompactGameCase[] {
 			startsIn: 'ready',
 			play: async (page, game) => {
 				const cards = game.locator('.memory-game__grid button');
-				const open = game.locator('.memory-game__grid button.is-open');
-				const seen = new Map<number, number[]>();
-				const reveal = async (index: number): Promise<number> => {
-					await cards.nth(index).click();
-					// The card shows its value while it is open, and the pair
-					// closes on its own a moment later.
-					const span = cards.nth(index).locator('span');
-					await expect(span).toHaveText(/[1-6]/);
-					return Number.parseInt(normalize(await span.textContent()), 10);
-				};
-				for (let index = 0; index < MEMORY_CARDS; index += 2) {
-					const first = await reveal(index);
-					const second = await reveal(index + 1);
-					const known = seen.get(first) ?? [];
-					known.push(index);
-					seen.set(first, known);
-					const other = seen.get(second) ?? [];
-					other.push(index + 1);
-					seen.set(second, other);
-					memoryMoves += 1;
-					await expect(open).toHaveCount(0);
-				}
-				for (const indexes of seen.values()) {
-					const first = indexes[0];
-					const second = indexes[1];
-					if (first === undefined || second === undefined) continue;
-					const classes =
-						(await cards.nth(first).getAttribute('class')) ?? '';
-					if (classes.includes('is-matched')) continue;
-					await reveal(first);
-					await reveal(second);
-					memoryMoves += 1;
-					await expect(open).toHaveCount(0);
-				}
-				await expect(game.locator('.memory-game')).toHaveAttribute(
-					'data-phase',
-					'result',
+				const matchedCards = game.locator(
+					'.memory-game__grid button.is-matched',
 				);
+				const openCards = game.locator(
+					'.memory-game__grid button.is-open',
+				);
+				const counted = page
+					.locator('app-demo-games .game-status__stat b')
+					.first();
+				// The cards the game has matched, and the value it published
+				// for every card the play opened.
+				const matched = new Set<number>();
+				const values = new Map<number, number>();
+
+				/**
+				 * Opens a card and reads the value the game publishes for it.
+				 *
+				 * The game writes in the label of a card that it is open and
+				 * the value it holds, and it writes the value again in the
+				 * label of a card it has matched, so the value is read from
+				 * the page itself, in the browser, the moment the game
+				 * publishes it: a card the game refuses to open never
+				 * publishes a value, and the play fails instead of going on
+				 * with a card the game did not open.
+				 */
+				const openCard = async (index: number): Promise<number> => {
+					await cards.nth(index).click();
+					const value = await page.evaluate(
+						async ({
+							position,
+							deadline,
+						}: {
+							position: number;
+							deadline: number;
+						}) => {
+							while (Date.now() < deadline) {
+								const card = document.querySelectorAll(
+									'app-memory-game .memory-game__grid button',
+								)[position];
+								const match = card
+									? /^Carta (?:abierta|emparejada) (\d)$/.exec(
+											card.getAttribute('aria-label') ?? '',
+										)
+									: null;
+								if (match?.[1]) return Number(match[1]);
+								await new Promise((resolve) => {
+									setTimeout(resolve, 25);
+								});
+							}
+							return null;
+						},
+						{ position: index, deadline: Date.now() + READ_TIMEOUT },
+					);
+					if (value === null) {
+						throw new Error(
+							`The memory game did not open the card ${index}`,
+						);
+					}
+					values.set(index, value);
+					return value;
+				};
+
+				/** The card the play has never opened. */
+				const firstUnopened = (): number | undefined => {
+					for (let index = 0; index < MEMORY_CARDS; index += 1) {
+						if (!values.has(index) && !matched.has(index)) {
+							return index;
+						}
+					}
+					return undefined;
+				};
+
+				/** The card the play knows that holds a value. */
+				const twinOf = (
+					value: number,
+					except: number,
+				): number | undefined => {
+					for (const [index, known] of values) {
+						if (index === except) continue;
+						if (known === value && !matched.has(index)) return index;
+					}
+					return undefined;
+				};
+
+				// The game is fresh: it has counted no move and it has
+				// matched no card. The moves of the round are counted from
+				// zero, because a round is played more than once.
+				memoryMoves = 0;
+				await expect(
+					counted,
+					'the memory game holds no move of the round before',
+				).toHaveText('0', { timeout: READ_TIMEOUT });
+				await expect(
+					matchedCards,
+					'the memory game has matched no card of the round before',
+				).toHaveCount(0, { timeout: READ_TIMEOUT });
+
+				while (matched.size < MEMORY_CARDS) {
+					// The game has no pair open: the play never clicks a card
+					// while the game waits to close one, so a click is never
+					// swallowed by the guard of the game.
+					await expect(
+						openCards,
+						'the memory game closes the pair it opened',
+					).toHaveCount(0, { timeout: READ_TIMEOUT });
+					const first = firstUnopened();
+					if (first === undefined) break;
+					// The first card of the pair is one the play never
+					// opened.
+					const value = await openCard(first);
+					// The second card is the twin the play already knows,
+					// when the value the card holds is one the play has
+					// seen, and a card the play never opened otherwise.
+					const second = twinOf(value, first) ?? firstUnopened();
+					if (second === undefined) {
+						throw new Error(
+							`The memory game has no card left to pair with the card ${first}`,
+						);
+					}
+					const other = await openCard(second);
+					memoryMoves += 1;
+					// The game counts a move when it forms the pair, so the
+					// wait for the counter is the wait for the pair to have
+					// been played.
+					await expect(
+						counted,
+						'the memory game counts the move of the pair',
+					).toHaveText(String(memoryMoves), { timeout: READ_TIMEOUT });
+					if (value === other) {
+						// The game publishes the match in the count of the
+						// cards it matched, and it closes the pair with it.
+						await expect(
+							matchedCards,
+							'the memory game matches the pair the play opened',
+						).toHaveCount(matched.size + 2, { timeout: READ_TIMEOUT });
+						matched.add(first);
+						matched.add(second);
+					}
+				}
+				// Every card has been opened: the cards the game has not
+				// matched wait for their twin, and the play opens a twin
+				// with the card that waits for it.
+				const groups = new Map<number, number[]>();
+				for (const [index, value] of values) {
+					if (matched.has(index)) continue;
+					const group = groups.get(value) ?? [];
+					group.push(index);
+					groups.set(value, group);
+				}
+				for (const group of groups.values()) {
+					const first = group[0];
+					const second = group[1];
+					if (first === undefined || second === undefined) continue;
+					await openCard(first);
+					await openCard(second);
+					memoryMoves += 1;
+					await expect(
+						counted,
+						'the memory game counts the move of the pair',
+					).toHaveText(String(memoryMoves), { timeout: READ_TIMEOUT });
+					await expect(
+						matchedCards,
+						'the memory game matches the pair the play opened',
+					).toHaveCount(matched.size + 2, { timeout: READ_TIMEOUT });
+					matched.add(first);
+					matched.add(second);
+				}
+				// The game matched the twelve cards of the board before it
+				// ended.
+				await expect(
+					matchedCards,
+					'the memory game matches the twelve cards of the board',
+				).toHaveCount(MEMORY_CARDS, { timeout: READ_TIMEOUT });
+				await expect(
+					game.locator('.memory-game'),
+					'the memory game reaches its end',
+				).toHaveAttribute('data-phase', 'result', {
+					timeout: READ_TIMEOUT,
+				});
 			},
 			assertFresh: async (page, game) => {
 				await expect(
@@ -854,6 +1015,12 @@ function compactGameCases(): readonly ICompactGameCase[] {
 				tapGoal = await readGoal(page);
 				for (let tap = 1; tap <= tapGoal; tap += 1) {
 					await game.locator('.tap-game__board > button').click();
+					// The game publishes the taps of the round in the read-out
+					// of the header, so the wait is the wait for the tap to
+					// have been taken.
+					await expect(
+						page.locator('app-demo-games .game-status__stat b').first(),
+					).toHaveText(`${tap} / ${tapGoal}`);
 				}
 				await expect(
 					game.locator('.tap-game__board > button i'),
