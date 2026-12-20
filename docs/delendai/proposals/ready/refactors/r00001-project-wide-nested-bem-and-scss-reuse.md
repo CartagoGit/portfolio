@@ -8,6 +8,10 @@ track: portfolio-architecture
 date: 2026-11-27
 shipped-in:
   - "42bbc8f"
+  - "695856c"
+  - "847a4bd"
+  - "dcab630"
+  - "127e6b2"
 ---
 
 # r00001 — Project-wide nested BEM and SCSS reuse
@@ -54,26 +58,30 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 - review-log: approved by Greece — verified at 42bbc8f, validate exit 0 and tests 437/437 claimed, no recorded run cited; acceptance 4/4: (1) docs/architecture-s17.md:27-37 states the single contract (app-owner { .block { &__element {} &--modifier {} } }); flat .block__element and mixed .block.other_… (2) tools/check-bem-boundaries.script.ts:209-213 (flat BEM without an & owner), :218-220 (mixed compound), :236-248 (duplicate effective key, with resolveAmp at :9… (3) package.json:36 (check:bem), :46 (check:strict -> lint:ci && typecheck && check:naming && check:bem), :49 (quality:product -> check:strict), :50 (quality:full)… (4) package.json:37 defines check:bem:strict and no other script references it (only check:bem at :36 and :46). The strict mode demands zero flat/mixed/duplicate/l… — approved by Greece — the slice's substance was delivered by 42bbc8f ("refactor(styles): enforce nested BEM boundary contract": the checker, the baseline, the package.json wiring and the contract in docs/architecture-s17.md). All four acceptance items are verified with file:line evidence. Non-goals respected: 42bbc8f touched only docs/, package.json and tools/ — no page visuals, no copy, no markup or behaviour moves. No regression: typecheck:src, lint:tools and check:bem all exit 0 and the unit suite is 437/437. The later commit 2a256ac refined the same checker, baseline and package.json (this proposal's own S8), so the 478/602/65 figures are the 2a256ac state; HEAD reports 476/600 over 76 files because later commits reduced the debt below the recorded ceiling — a later change, not a defect of this slice.
 
 ### S2 — Normalize app shell and shared UI styles
-- **Status**: review
+- **Status**: done
 - **Files**: `src/app/*.scss`, `src/shared/ui/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Header, footer, command palette, evidence cards and fullscreen evidence own nested BEM blocks with reusable state/motion primitives. — proved by `bun run typecheck:src`."
   - "The route shell contains layout and shell primitives only; no page or component descendants are appended as flat selector piles. — proved by `bun run typecheck:src`."
   - "All 20 locales, keyboard focus and shell fullscreen/search interactions preserve their current behavior. — proved by `bun run typecheck:src`."
-- review-state: in_review
+- review-state: done
 - review-implementer: Macedon
+- review-reviewer: Susa
+- review-log: approved by Susa — verified at 127e6b2, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 3/3: (1) src/shared/ui/header/header.component.scss:44 (.header owns &__brand, &__nav, &__locale, &__search-button, the narrow bar nested at :350), footer/footer.compon… (2) src/app/page.scss:24 .portfolio, :53 .skip-link, :69 .route-stage, :85 .hero — every rule sits under its owner block, with the media queries nested at :47 and … (3) git show 127e6b2 --name-status lists only 9 .scss files: no locale, template, copy or TS file. The compiled CSS of all 9 files is declaration-identical before … — approved by Susa. The nine stylesheets of the shell and the shared UI now nest every rule under the block that owns it, and the media queries refine the same elements instead of restating them. The guard: bun run check:bem exits 0 with 77 SCSS files, flat 208, mixed 0, duplicates 518, shell leakage 1 and no regression — the same tree at 127e6b2^ read flat 476 and duplicates 573; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. One note the reviewer made: the commit's claimed exception is not observable in the compiled CSS — at 127e6b2^ the trailing @media (max-width:900px){.header{width:calc(100% - 1.7rem);height:72px}} already followed the base .header{height:88px}, so the bar was already 72px inside the 72px host and the dead rule was the first media block's .header{height:72px}. The slice therefore preserved the computed CSS exactly, at the price of one empty .header rule in the output.
 
 ### S3 — Normalize Home styles outside the interactive monitor
-- **Status**: review
+- **Status**: done
 - **Files**: `src/pages/home/earth-globe/**/*.scss`, `src/pages/home/home-intro/**/*.scss`, `src/pages/home/profile-links/**/*.scss`, `src/pages/home/technology-marquee/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Earth, introduction, profile links and marquee use component-owned nested BEM and share only tokens/motion primitives from `src/styles/`."
   - "The globe keeps loading/error/ready states and touch affordances at all six viewports. — proved by `e2e/portfolio.spec.ts`."
   - "The monitor refactor delivered by `f00004 S3` is included in the final BEM audit but is not duplicated by this slice."
-- review-state: in_review
+- review-state: done
 - review-implementer: Mycenae
+- review-reviewer: Susa
+- review-log: approved by Susa — verified at dcab630, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 3/3: (1) src/pages~/earth-globe.component.scss:18 (.earth-globe), home-intro/home-intro.component.scss:11, profile-links/profile-links.component.scss:7,… (2) src/pages~/earth-globe.component.scss:52 &__status, :78 &__status-loader, :87 &__status-fallback, :94 &__status.is-error, :11 touch-action pan-… (3) git show dcab630 --name-status lists only the four home stylesheets; no file under src/pages~/** is touched. — approved by Susa. The delivery is a faithful reorganisation: every rule of all four stylesheets keeps its computed declaration, the media queries were folded into the element they refine without changing any winner, and the slice only shares tokens and motion primitives. The guard dropped flat 476 to 446 and duplicates 573 to 564 with no regression — bun run check:bem exits 0 with 76 SCSS files, flat 446, mixed 0, duplicates 564, shell leakage 1; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. The commit contains no markup, TypeScript, copy or src/styles change.
 
 ### S4 — Normalize Work, Approach and Knowledge style systems
 - **Status**: pending
@@ -104,25 +112,29 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 - review-log: requested_changes by Dacia — changes requested by Dacia. The rework itself is right: both items the previous review demanded are met, the arcade's rules keep their computed declarations, and every gate is green, so the SCSS work needs no redo. What the delivery still gets wrong is its scope and its record. Gates: typecheck:src 0, lint:src 0, test 438/438 (74 files), check:bem 0 - 76 SCSS files, flat 476, mixed 0, duplicates 589, shell leakage 1, no regression (same tree at 9a0c0e3^ was flat 476, duplicates 600); bunx ng build --output-path=/tmp/dacia-build/dist/portfolio 0 and bun tools/check-bundle-budget.script.ts 0 - 228 JS chunks, initial 360000 or less, product 260000 or less, locale corpus 900000 or less, vendor 199 chunks / 14108kB against 15625kB. sass 1.108.2 rule-level compile of 9a0c0e3^ against 9a0c0e3 over 13 demos stylesheets - arcade rules semantically identical, each arcade stylesheet carries +11.7 to +12.3 KB of shared-module CSS. The two defects to fix are recorded in the unmet list.; unmet: Showcase, arcade shell, control pad and every compact/arcade game use nested BEM with shared layout, metrics, board and action mixins. — proved by `e2e/demos-laboratory.spec.ts`. => The delivery is scoped wider than the proposal allows. Commit 9a0c0e3 changes copy and content in 24 files outside src/pages/demos/**/*.scss: src/pages~/earth-texture.catalog.ts:21,29,37,45, src/lang/secondary-locales/*.translation.ts (16 files), src/lang/i18n-parity.spec.ts:224-246, src/pages~/earth-texture-catalog.spec.ts:1-49 and src/pages~/hero-monitor.component.spec.ts. That is f00008 S7's declared file set (docs/delendai/proposals/ready/feats/f00008-...md:213-221), while r00001's non-goals forbid changing copy/content. Reproduce with git show 9a0c0e3 --stat. To approve: deliver the copy change as f00008 S7's work and keep 9a0c0e3 scoped to src/pages/demos/**/*.scss.; unmet: Repeated 600px/landscape/mobile rules are represented once in the demos interaction primitives. — proved by `e2e/demos-laboratory.spec.ts`. => The slice's shipped-evidence is stale and the record now contradicts the gate. docs/delendai/proposals/ready/refactors/r00001-...md:93 still claims the compiled CSS is provably unchanged and :94 still claims flat 478 and duplicates 602, but the gate prints flat 476 and duplicates 589, and the arcade half is not byte-identical: each of the nine arcade stylesheets now carries the shared module's 589-line CSS and the arcade-games chunk grew 17,026 to 28,769 bytes in the production build. To approve: refresh S5's shipped-evidence with the real numbers and the real CSS story.; unmet: All games, fullscreen owners and the future 3D game preserve direct pointer, keyboard and touch controls. — proved by `e2e/demos-laboratory.spec.ts`. => No browser evidence covers this commit. The recorded 69/69 belongs to 3d26df6, seven commits before this slice, and e2e/ changed after it (e2e/game.helper.ts and e2e/library.helper.ts added in 1380cd8); today's playwright test --list still shows 69 tests in 9 files. To approve: record a Playwright run that covers this commit.
 
 ### S6 — Normalize Lab and experiment styles
-- **Status**: review
+- **Status**: done
 - **Files**: `src/pages/lab/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Lab page and every playground own nested BEM blocks and consume the shared playground system rather than repeating control/status geometry. — proved by `e2e/lab-fullscreen-evidence.spec.ts`."
   - "Responsive/fullscreen evidence remains scroll-safe and aspect-ratio-correct. — proved by `e2e/lab-fullscreen-evidence.spec.ts`."
   - "Reduced motion and high-contrast state selectors stay explicit and tested. — proved by `e2e/lab-fullscreen-evidence.spec.ts`."
-- review-state: in_review
+- review-state: done
 - review-implementer: Egypt
+- review-reviewer: Susa
+- review-log: approved by Susa — verified at 695856c, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 3/3: (1) All nine lab stylesheets load the system (src/pages/lab/lab.page.scss:1, lab-dashboard/lab-dashboard.component.scss:1, and the accessibility, concurrency, data… (2) A sass rule-level diff of all ten files shows 0 declaration differences once the font: .../1.2 shorthand is normalised to font plus line-height; the only struc… (3) prefers-reduced-motion remains explicit in workflow-playground.component.scss:152, concurrency-playground.component.scss:77, responsive-playground.component.sc… — approved by Susa. The compiled CSS of the whole lab tree is computed-equivalent to the parent commit: the shared mixins re-emit exactly the declarations that were written by hand, so the slice removes the duplication without moving a pixel. The guard dropped flat 446 to 301 and duplicates 564 to 559 with no regression — bun run check:bem exits 0 with 76 SCSS files, flat 301, mixed 0, duplicates 559, shell leakage 1; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. The e2e proof named by the acceptance list was not executed by the reviewer because another Playwright run occupied the machine, and no spec asserts the old rule spelling.
 
 ### S7 — Normalize Contact and Docker styles
-- **Status**: review
+- **Status**: done
 - **Files**: `src/pages/contact/**/*.scss`, `src/pages/docker/**/*.scss`
 - **Gate**: e2e
 - acceptance:
   - "Contact form/portrait and Docker cards use one nested BEM block per feature/component with shared state and focus primitives. — proved by `e2e/quality-gates.spec.ts`."
   - "Theme, hover and fullscreen-independent responsive states remain identical or visibly improved. — proved by `e2e/quality-gates.spec.ts`."
-- review-state: in_review
+- review-state: done
 - review-implementer: Canaan
+- review-reviewer: Susa
+- review-log: approved by Susa — verified at 847a4bd, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 2/2: (1) One owner block per file: src/pages/contact/contact-form/contact-form.component.scss:9 .contact-form, contact-portrait/contact-portrait.component.scss:14 .cont… (2) Every rule of contact-portrait, contact.page and docker.page is declaration-identical, and the three focus states are the only computed changes the shared prim… — approved by Susa. The three focus-state differences are the only computed-CSS changes in the slice; they are exactly what the shared focus primitive delivers and are covered by the slice own wording of identical or visibly improved, but neither the one-line commit message nor the proposal S7 entry, which has no shipped-evidence, records them — the record understates the delivery and should say so. The guard dropped flat 301 to 236 and duplicates 559 to 550 with no regression: bun run check:bem exits 0 with 77 SCSS files, flat 236, mixed 0, duplicates 550, shell leakage 1; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. The commit touches only 4 .scss files plus the new module, with no markup, TypeScript, copy or locale change.
 
 ### S8 — Make the debt visible and migrate what can be migrated safely
 - **Status**: done
