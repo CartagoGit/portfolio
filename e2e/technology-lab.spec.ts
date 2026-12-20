@@ -1,4 +1,13 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import type { ITechTileId } from '../src/pages/demos/technology-lab/technology-lab.catalog';
+import {
+	openTechnologyLab,
+	openTile,
+	readTileFailure,
+	readTileSurface,
+	retryTile,
+	waitForTileSurface,
+} from './library.helper';
 
 const TILES = ['three', 'excalidraw', 'monaco', 'echarts', 'd3', 'gsap', 'phaser2d', 'phaser3d'] as const;
 
@@ -1146,4 +1155,460 @@ test('the two-dimensional tile shows three games, each one playable', async ({
 	expect(hud, 'the dodge game measures the distance survived').toMatch(
 		/Resistido|Survived/i,
 	);
+});
+
+/* ------------------------------------------------------------------------ *
+ * The eight library tiles prove the library is doing the work.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * A fault the specs put into the page to stop a library from booting.
+ *
+ * Every fault is a gate on one API the library needs to boot, so taking the
+ * gate away lets the library boot again. The fault has to sit below the
+ * download of the library: a chunk that failed to arrive is remembered by
+ * the browser, so a retry of a blocked download would fail again without
+ * trying, and the evidence would say nothing about the retry.
+ */
+type IFault = 'canvas' | 'context' | 'head' | 'query' | 'svg' | 'textarea';
+
+/**
+ * One tile of the laboratory: what it publishes and what stops it.
+ */
+interface ITileProbe {
+	readonly id: ITechTileId;
+	/** The name the tab strip and the stage of the tile publish. */
+	readonly label: string;
+	/** The name the tile itself publishes when its library fails. */
+	readonly library: string;
+	/** The fault that stops this library from booting. */
+	readonly fault: IFault;
+}
+
+/**
+ * The eight tiles, with the names each one publishes and the fault that
+ * stops its library from booting.
+ *
+ * The fault of a tile is the API its own library needs and the page does
+ * not: a canvas the renderer cannot have, a stylesheet it cannot attach, a
+ * textarea it cannot mount, a graph it cannot draw into, a scene it cannot
+ * find.
+ */
+const TILE_PROBES: readonly ITileProbe[] = [
+	{ id: 'three', label: 'Three.js', library: 'Three.js', fault: 'context' },
+	{
+		id: 'excalidraw',
+		label: 'Excalidraw',
+		library: 'Excalidraw',
+		fault: 'head',
+	},
+	{
+		id: 'monaco',
+		label: 'Monaco',
+		library: 'Monaco Editor',
+		fault: 'textarea',
+	},
+	{
+		id: 'echarts',
+		label: 'ECharts',
+		library: 'Apache ECharts',
+		fault: 'canvas',
+	},
+	{ id: 'd3', label: 'D3', library: 'D3.js', fault: 'svg' },
+	{ id: 'gsap', label: 'GSAP', library: 'GSAP', fault: 'query' },
+	{
+		id: 'phaser2d',
+		label: 'Phaser 2D',
+		library: 'Phaser 2D',
+		fault: 'context',
+	},
+	{
+		id: 'phaser3d',
+		label: 'Phaser 3D',
+		library: 'Phaser 3D',
+		fault: 'context',
+	},
+] as const;
+
+/**
+ * The tiles the specs park on while they open another one.
+ *
+ * The first two are the light ones: parking on a tile loads its library,
+ * and the light libraries load fastest.
+ */
+const PARK_TILES: readonly ITechTileId[] = [
+	'd3',
+	'gsap',
+	'three',
+	'echarts',
+	'excalidraw',
+	'monaco',
+	'phaser2d',
+	'phaser3d',
+];
+
+/**
+ * A surface of a tile and the claim it has to prove.
+ */
+interface ISurfaceClaim {
+	readonly surface: Locator;
+	readonly message: string;
+}
+
+declare global {
+	interface Window {
+		/** The faults the page is running with. */
+		tileFaults?: Record<string, boolean>;
+		/** The labels the page has published while a tile loads. */
+		tileLabels?: string[];
+	}
+}
+
+/**
+ * Installs the faults the specs put into the page.
+ *
+ * The faults are gates, not patches: each one is switched on and off by a
+ * flag the page keeps, so a spec can let a library fail and then let it
+ * boot again.
+ */
+async function installTileFaults(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const faults: Record<string, boolean> = {};
+		window.tileFaults = faults;
+
+		const originalGetContext = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = function (
+			this: HTMLCanvasElement,
+			...args: Parameters<HTMLCanvasElement['getContext']>
+		): ReturnType<HTMLCanvasElement['getContext']> {
+			if (faults['context']) {
+				throw new Error('The canvas of the library has no context');
+			}
+			return originalGetContext.apply(this, args);
+		} as unknown as HTMLCanvasElement['getContext'];
+
+		const originalCreate = Document.prototype.createElement;
+		Document.prototype.createElement = function (
+			this: Document,
+			tagName: string,
+			options?: ElementCreationOptions,
+		): HTMLElement {
+			const tag = String(tagName).toLowerCase();
+			if (faults['canvas'] && tag === 'canvas') {
+				throw new Error('The canvas of the library cannot be created');
+			}
+			if (faults['textarea'] && tag === 'textarea') {
+				throw new Error('The editor of the library cannot be mounted');
+			}
+			return originalCreate.call(this, tagName, options);
+		} as unknown as Document['createElement'];
+
+		const originalAppend = Element.prototype.append;
+		Element.prototype.append = function (
+			this: Element,
+			...nodes: (Node | string)[]
+		): void {
+			if (faults['head'] && this instanceof HTMLHeadElement) {
+				throw new Error('The stylesheet of the library cannot be attached');
+			}
+			return originalAppend.apply(this, nodes);
+		} as unknown as Element['append'];
+
+		const originalSvgAppend = SVGElement.prototype.appendChild;
+		SVGElement.prototype.appendChild = function <T extends Node>(
+			this: SVGElement,
+			node: T,
+		): T {
+			if (faults['svg']) {
+				throw new Error('The drawing of the library cannot be attached');
+			}
+			return originalSvgAppend.call(this, node) as T;
+		} as unknown as SVGElement['appendChild'];
+
+		const originalQuery = Element.prototype.querySelector;
+		Element.prototype.querySelector = function (
+			this: Element,
+			selectors: string,
+		): Element | null {
+			if (faults['query']) return null;
+			return originalQuery.call(this, selectors);
+		} as unknown as Element['querySelector'];
+	});
+}
+
+/**
+ * Turns a fault on or off in the page.
+ *
+ * The stylesheet of a library is attached only once, so the fault that
+ * stops it takes the stylesheet away first: the library has to attach it
+ * again, and that is the moment the fault catches.
+ */
+async function setTileFault(
+	page: Page,
+	fault: IFault,
+	on: boolean,
+): Promise<void> {
+	await page.evaluate(
+		(input: { fault: string; on: boolean }) => {
+			const faults = window.tileFaults;
+			if (!faults) return;
+			faults[input.fault] = input.on;
+			if (input.on && input.fault === 'head') {
+				for (const link of document.querySelectorAll('link[data-tech-lab]'))
+					link.remove();
+			}
+		},
+		{ fault, on },
+	);
+}
+
+/**
+ * Records the labels the page publishes while a tile loads.
+ *
+ * A tile that is loading says which library it is loading, and the label
+ * is on screen for as long as the library takes to arrive. The first tile
+ * of the laboratory is already loading when the page opens, so the label is
+ * read from the live region the page published instead of from a spec that
+ * arrives too late.
+ */
+async function installLabelRecorder(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const labels: string[] = [];
+		window.tileLabels = labels;
+		const collect = (node: Node): void => {
+			if (!(node instanceof Element)) return;
+			if (!node.matches('.tech-tile-status, .tech-lab__status')) return;
+			const text = (node.textContent ?? '').trim();
+			if (text.length > 0) labels.push(text);
+		};
+		const observer = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				for (const node of mutation.addedNodes) collect(node);
+			}
+		});
+		observer.observe(document, { childList: true, subtree: true });
+	});
+}
+
+/**
+ * The labels the page has published so far.
+ */
+async function readPublishedLabels(page: Page): Promise<readonly string[]> {
+	return page.evaluate(() => window.tileLabels ?? []);
+}
+
+/**
+ * Leaves the tile that is on screen.
+ *
+ * The laboratory opens on its first tile, and a tab that is already on
+ * screen does nothing when it is clicked, so a spec that wants to watch a
+ * tile mount has to leave the one that is on screen first. The tile that is
+ * left is marked, so the spec can wait for it to be really gone.
+ */
+async function parkTile(lab: Locator, target: ITechTileId): Promise<void> {
+	const stage = lab.locator('.tech-lab__stage');
+	const mounted = stage.locator('.tech-tile');
+	if ((await mounted.count()) > 0) {
+		await mounted
+			.first()
+			.evaluate((node) => node.setAttribute('data-parked', 'yes'));
+	}
+	const active = await lab
+		.locator('.tech-lab__grid [role="tab"][aria-selected="true"]')
+		.getAttribute('id');
+	const other =
+		PARK_TILES.find((id) => id !== target && `tech-tab-${id}` !== active) ??
+		'three';
+	await lab.locator(`#tech-tab-${other}`).click();
+	await expect(
+		stage.locator('[data-parked="yes"]'),
+		'the tile that was on screen is left behind',
+	).toHaveCount(0);
+}
+
+/**
+ * Waits until a surface paints something.
+ */
+async function expectPaintedSurface(
+	page: Page,
+	claim: ISurfaceClaim,
+): Promise<void> {
+	await expect
+		.poll(
+			async () => (await readTileSurface(page, claim.surface)).painted,
+			{ timeout: 90_000, message: claim.message },
+		)
+		.toBe(true);
+}
+
+test('the eight tiles name the failure of a library that cannot load, retry it and say what they are doing while they load', async ({
+	page,
+}) => {
+	test.setTimeout(600_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await installTileFaults(page);
+	await installLabelRecorder(page);
+	const lab = await openTechnologyLab(page);
+
+	for (const probe of TILE_PROBES) {
+		// The tile loads and paints the surface its library draws.
+		await parkTile(lab, probe.id);
+		await openTile(page, probe.id);
+		const surface = await waitForTileSurface(lab, probe.id);
+		await expectPaintedSurface(page, {
+			surface,
+			message: `${probe.id} paints its surface`,
+		});
+
+		// And it says what it is doing while the library is on its way.
+		const labels = await readPublishedLabels(page);
+		expect(
+			labels.some((label) => label.includes(probe.library)),
+			`${probe.id} says what it is doing while it loads`,
+		).toBe(true);
+
+		/*
+		 * The library cannot load: the fault is put in the page, the tile is
+		 * mounted again, and the failure has to be named with a retry.
+		 */
+		await parkTile(lab, probe.id);
+		await setTileFault(page, probe.fault, true);
+		await openTile(page, probe.id);
+		await expect
+			.poll(
+				async () => (await readTileFailure(lab)).failed,
+				{
+					timeout: 60_000,
+					message: `${probe.id} has to fail when its library cannot load`,
+				},
+			)
+			.toBe(true);
+		const failure = await readTileFailure(lab);
+		expect(
+			failure.library,
+			`${probe.id} names the library that failed`,
+		).toContain(probe.library);
+		expect(
+			failure.reason,
+			`${probe.id} names the reason of the failure`,
+		).not.toBe('');
+		expect(
+			failure.retryLabel,
+			`${probe.id} offers a retry`,
+		).toMatch(/reintentar/i);
+
+		/*
+		 * And the retry boots the library again: the fault is gone, so the
+		 * tile paints what it painted before and holds no failure.
+		 */
+		await setTileFault(page, probe.fault, false);
+		await retryTile(lab);
+		const recovered = await waitForTileSurface(lab, probe.id);
+		await expectPaintedSurface(page, {
+			surface: recovered,
+			message: `${probe.id} paints its surface again after the retry`,
+		});
+		await expect
+			.poll(
+				async () => (await readTileFailure(lab)).failed,
+				{
+					timeout: 60_000,
+					message: `${probe.id} has to be free of the failure after the retry`,
+				},
+			)
+			.toBe(false);
+	}
+});
+
+test('the eight tiles survive being left and re-entered without a second canvas or a stale surface', async ({
+	page,
+}) => {
+	test.setTimeout(600_000);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	const lab = await openTechnologyLab(page);
+	const stage = lab.locator('.tech-lab__stage');
+
+	for (const probe of TILE_PROBES) {
+		await openTile(page, probe.id);
+		const surface = await waitForTileSurface(lab, probe.id);
+		await expectPaintedSurface(page, {
+			surface,
+			message: `${probe.id} paints its surface`,
+		});
+		const canvases = await stage.locator('canvas').count();
+
+		/*
+		 * The surface on screen is marked, so a surface that survived the
+		 * leave would come back with the mark on it.
+		 */
+		await surface.evaluate((node) => node.setAttribute('data-visited', 'yes'));
+		await parkTile(lab, probe.id);
+		await openTile(page, probe.id);
+		const again = await waitForTileSurface(lab, probe.id);
+		await expect(
+			again,
+			`${probe.id} mounts a new surface and not the one it had`,
+		).not.toHaveAttribute('data-visited');
+		await expect(
+			stage.locator('canvas'),
+			`${probe.id} holds one set of canvases and not two`,
+		).toHaveCount(canvases);
+		await expectPaintedSurface(page, {
+			surface: again,
+			message: `${probe.id} paints its surface again`,
+		});
+	}
+});
+
+test('the eight tiles keep their surface and their controls under reduced motion at 390 px', async ({
+	page,
+}) => {
+	test.setTimeout(600_000);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.setViewportSize({ width: 390, height: 844 });
+	const lab = await openTechnologyLab(page);
+	const stage = lab.locator('.tech-lab__stage');
+
+	for (const probe of TILE_PROBES) {
+		await openTile(page, probe.id);
+		const surface = await waitForTileSurface(lab, probe.id);
+		await expectPaintedSurface(page, {
+			surface,
+			message: `${probe.id} keeps its surface at 390 px`,
+		});
+
+		/*
+		 * The controls of the tile are still there, still reachable and
+		 * still big enough to be pressed with a finger.
+		 */
+		const controls = stage.locator(
+			'.tech-tile__controls button, .tech-tile__controls input',
+		);
+		await expect(
+			controls.first(),
+			`${probe.id} keeps its controls at 390 px`,
+		).toBeVisible();
+		const boxes = await controls.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const box = node.getBoundingClientRect();
+				return {
+					width: Math.round(box.width),
+					height: Math.round(box.height),
+				};
+			}),
+		);
+		expect(boxes.length, `${probe.id} has controls to reach`).toBeGreaterThan(
+			0,
+		);
+		for (const box of boxes) {
+			expect(
+				box.height,
+				`${probe.id} keeps its controls at 44 px or more`,
+			).toBeGreaterThanOrEqual(44);
+			expect(
+				box.width,
+				`${probe.id} keeps its controls at 44 px or more`,
+			).toBeGreaterThanOrEqual(44);
+		}
+	}
 });
