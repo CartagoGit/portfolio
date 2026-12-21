@@ -45,6 +45,8 @@ export const zhCn: ISecondaryLocalePack = {
 				showcaseControlGain: '增益',
 				showcaseControlRoute: '路径',
 				showcaseControlSpeed: '速度',
+				showcaseControlPause: '暂停',
+				showcaseControlResume: '继续',
 				showcaseControlLevel: '电平',
 				showcaseControlPercentile: '百分位',
 				showcaseControlCount: '数量',

@@ -201,3 +201,43 @@ describe('ShowcaseComponent', () => {
 		fixture.detectChanges();
 		expect(component.pointer().x).toBeCloseTo(0.15);
 	});
+
+	it('holds the flow and lets it go again', async () => {
+		await TestBed.configureTestingModule({
+			imports: [ShowcaseComponent],
+		}).compileComponents();
+		TestBed.inject(TranslateService).setLocale('es');
+		const fixture = TestBed.createComponent(ShowcaseComponent);
+		fixture.detectChanges();
+		const component = fixture.componentInstance;
+		const element = fixture.nativeElement as HTMLElement;
+
+		/* The flow scene is the one that owns the control. */
+		component.activeScene.set('flow');
+		fixture.detectChanges();
+
+		const button = element.querySelector<HTMLButtonElement>(
+			'.showcase__pause',
+		);
+		expect(button).toBeTruthy();
+		expect(button?.getAttribute('aria-pressed')).toBe('false');
+		expect(
+			element.querySelector('.showcase__flow')?.getAttribute('data-paused'),
+		).toBeNull();
+
+		button?.click();
+		fixture.detectChanges();
+		expect(component.flowPaused()).toBe(true);
+		expect(button?.getAttribute('aria-pressed')).toBe('true');
+		expect(
+			element.querySelector('.showcase__flow')?.getAttribute('data-paused'),
+		).toBe('true');
+
+		button?.click();
+		fixture.detectChanges();
+		expect(component.flowPaused()).toBe(false);
+		expect(button?.getAttribute('aria-pressed')).toBe('false');
+		expect(
+			element.querySelector('.showcase__flow')?.getAttribute('data-paused'),
+		).toBeNull();
+	});

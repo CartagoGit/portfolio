@@ -57,6 +57,8 @@ export const ptPt: ISecondaryLocalePack = {
 				showcaseControlGain: 'Ganho',
 				showcaseControlRoute: 'Rota',
 				showcaseControlSpeed: 'Velocidade',
+				showcaseControlPause: 'Pausar',
+				showcaseControlResume: 'Retomar',
 				showcaseControlLevel: 'Nível',
 				showcaseControlPercentile: 'Percentil',
 				showcaseControlCount: 'Quantidade',

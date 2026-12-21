@@ -79,7 +79,7 @@
 					<span>{{ 'pages.demos.showcaseDepthDetail' | translate }}</span>
 				</div>
 			} @else if (activeScene() === 'flow') {
-				<div class="showcase__visual showcase__flow" [attr.data-route]="flowRoute()" aria-hidden="true">
+								<div class="showcase__visual showcase__flow" [attr.data-route]="flowRoute()" [attr.data-paused]="flowPaused() ? 'true' : null" aria-hidden="true">
 					<svg viewBox="0 0 720 320" preserveAspectRatio="none">
 						<path d="M72 185 C145 40 228 255 310 122 S505 245 640 88" />
 						<path d="M72 185 C180 280 245 88 365 188 S545 84 640 88" />
@@ -214,6 +214,19 @@
 							<output class="showcase__parameter-value">{{
 								flowRate().toFixed(1)
 							}}×</output>
+						</div>
+						<div class="showcase__parameter">
+							<button
+								type="button"
+								class="showcase__pause"
+								[attr.aria-pressed]="flowPaused()"
+								(click)="toggleFlowPaused()">
+								{{
+									(flowPaused()
+										? 'pages.demos.showcaseControlResume'
+										: 'pages.demos.showcaseControlPause') | translate
+								}}
+							</button>
 						</div>
 					}
 					@case ('signal') {

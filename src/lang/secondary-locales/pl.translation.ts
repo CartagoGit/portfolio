@@ -35,6 +35,8 @@ export const pl: ISecondaryLocalePack = {
 				showcaseControlGain: 'Wzmocnienie',
 				showcaseControlRoute: 'Trasa',
 				showcaseControlSpeed: 'Prędkość',
+				showcaseControlPause: 'Pauza',
+				showcaseControlResume: 'Wznów',
 				showcaseControlLevel: 'Poziom',
 				showcaseControlPercentile: 'Percentyl',
 				showcaseControlCount: 'Liczba',

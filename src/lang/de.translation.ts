@@ -522,6 +522,8 @@ export const de: ITranslationMap = {
 			showcaseControlGain: 'Verstärkung',
 			showcaseControlRoute: 'Weg',
 			showcaseControlSpeed: 'Geschwindigkeit',
+			showcaseControlPause: 'Anhalten',
+			showcaseControlResume: 'Fortsetzen',
 			showcaseControlLevel: 'Pegel',
 			showcaseControlPercentile: 'Perzentil',
 			showcaseControlCount: 'Anzahl',

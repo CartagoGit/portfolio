@@ -40,6 +40,8 @@ export const uk: ISecondaryLocalePack = {
 				showcaseControlGain: 'Підсилення',
 				showcaseControlRoute: 'Маршрут',
 				showcaseControlSpeed: 'Швидкість',
+				showcaseControlPause: 'Пауза',
+				showcaseControlResume: 'Продовжити',
 				showcaseControlLevel: 'Рівень',
 				showcaseControlPercentile: 'Перцентиль',
 				showcaseControlCount: 'Кількість',

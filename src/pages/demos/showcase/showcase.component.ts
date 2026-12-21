@@ -84,6 +84,14 @@ export class ShowcaseComponent
 	readonly flowRate = signal(1);
 	/** The route the flow takes, of three. */
 	readonly flowRoute = signal(0);
+	/**
+	 * Whether the flow is held.
+	 *
+	 * A flow that can only be rerouted and never stopped is a picture:
+	 * the pause is the control that says the motion can be held, and the
+	 * scene answers with the attribute the stylesheet reads.
+	 */
+	readonly flowPaused = signal(false);
 	/** How much the cube follows the pointer: 1 is as it was. */
 	readonly depthGain = signal(1);
 	/** The level of the signal, in percent of the drawn bars. */
@@ -359,6 +367,17 @@ export class ShowcaseComponent
 	setFlowRate(event: Event): void {
 		this.flowRate.set(this._number(event));
 	}
+
+	/**
+	 * Holds the flow and lets it go.
+	 *
+	 * The scene is not rebuilt: the attribute changes and the stylesheet
+	 * stops the animation, so the flow keeps the place it was at.
+	 */
+	toggleFlowPaused(): void {
+		this.flowPaused.update((paused) => !paused);
+	}
+
 
 	/** The route the flow takes. */
 	selectRoute(route: number): void {

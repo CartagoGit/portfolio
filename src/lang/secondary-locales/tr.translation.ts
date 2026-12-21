@@ -291,6 +291,8 @@ export const tr: ISecondaryLocalePack = {
 				showcaseControlGain: 'Kazanç',
 				showcaseControlRoute: 'Rota',
 				showcaseControlSpeed: 'Hız',
+				showcaseControlPause: 'Duraklat',
+				showcaseControlResume: 'Devam',
 				showcaseControlLevel: 'Seviye',
 				showcaseControlPercentile: 'Yüzdelik',
 				showcaseControlCount: 'Sayı',

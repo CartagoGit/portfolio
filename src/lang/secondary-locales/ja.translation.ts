@@ -45,6 +45,8 @@ export const ja: ISecondaryLocalePack = {
 				showcaseControlGain: 'ゲイン',
 				showcaseControlRoute: 'ルート',
 				showcaseControlSpeed: '速度',
+				showcaseControlPause: '一時停止',
+				showcaseControlResume: '再開',
 				showcaseControlLevel: 'レベル',
 				showcaseControlPercentile: 'パーセンタイル',
 				showcaseControlCount: '個数',

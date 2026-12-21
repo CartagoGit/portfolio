@@ -43,6 +43,8 @@ export const ru: ISecondaryLocalePack = {
 				showcaseControlGain: 'Усиление',
 				showcaseControlRoute: 'Маршрут',
 				showcaseControlSpeed: 'Скорость',
+				showcaseControlPause: 'Пауза',
+				showcaseControlResume: 'Продолжить',
 				showcaseControlLevel: 'Уровень',
 				showcaseControlPercentile: 'Процентиль',
 				showcaseControlCount: 'Количество',

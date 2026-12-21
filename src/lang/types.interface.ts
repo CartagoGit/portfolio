@@ -619,6 +619,8 @@ export interface ITranslationMap {
 			showcaseControlGain: string;
 			showcaseControlRoute: string;
 			showcaseControlSpeed: string;
+			showcaseControlPause: string;
+			showcaseControlResume: string;
 			showcaseControlLevel: string;
 			showcaseControlPercentile: string;
 			showcaseControlCount: string;

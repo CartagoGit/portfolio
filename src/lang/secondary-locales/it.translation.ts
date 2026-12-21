@@ -321,6 +321,8 @@ export const it: ISecondaryLocalePack = {
 				showcaseControlGain: 'Amplificazione',
 				showcaseControlRoute: 'Percorso',
 				showcaseControlSpeed: 'Velocità',
+				showcaseControlPause: 'Pausa',
+				showcaseControlResume: 'Riprendi',
 				showcaseControlLevel: 'Livello',
 				showcaseControlPercentile: 'Percentile',
 				showcaseControlCount: 'Conteggio',

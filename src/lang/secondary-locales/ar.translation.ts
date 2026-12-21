@@ -59,6 +59,8 @@ export const ar: ISecondaryLocalePack = {
 				showcaseControlGain: 'التكبير',
 				showcaseControlRoute: 'المسار',
 				showcaseControlSpeed: 'السرعة',
+				showcaseControlPause: 'إيقاف مؤقت',
+				showcaseControlResume: 'استئناف',
 				showcaseControlLevel: 'المستوى',
 				showcaseControlPercentile: 'المئين',
 				showcaseControlCount: 'العدد',

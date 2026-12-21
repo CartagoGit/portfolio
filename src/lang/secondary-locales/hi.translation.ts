@@ -56,6 +56,8 @@ export const hi: ISecondaryLocalePack = {
 				showcaseControlGain: 'वर्धितीकरण',
 				showcaseControlRoute: 'मार्ग',
 				showcaseControlSpeed: 'गति',
+				showcaseControlPause: 'रोकें',
+				showcaseControlResume: 'जारी रखें',
 				showcaseControlLevel: 'स्तर',
 				showcaseControlPercentile: 'प्रतिशततमक',
 				showcaseControlCount: 'संख्या',

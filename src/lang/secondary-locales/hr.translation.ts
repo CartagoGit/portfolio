@@ -31,6 +31,8 @@ export const hr: ISecondaryLocalePack = {
 				showcaseControlGain: 'Pojačanje',
 				showcaseControlRoute: 'Ruta',
 				showcaseControlSpeed: 'Brzina',
+				showcaseControlPause: 'Pauza',
+				showcaseControlResume: 'Nastavi',
 				showcaseControlLevel: 'Razina',
 				showcaseControlPercentile: 'Percentil',
 				showcaseControlCount: 'Broj',

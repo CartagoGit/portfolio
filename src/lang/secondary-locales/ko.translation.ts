@@ -45,6 +45,8 @@ export const ko: ISecondaryLocalePack = {
 				showcaseControlGain: '게인',
 				showcaseControlRoute: '경로',
 				showcaseControlSpeed: '속도',
+				showcaseControlPause: '일시정지',
+				showcaseControlResume: '계속',
 				showcaseControlLevel: '레벨',
 				showcaseControlPercentile: '백분위',
 				showcaseControlCount: '개수',

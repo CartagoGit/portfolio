@@ -49,6 +49,8 @@ export const bn: ISecondaryLocalePack = {
 				showcaseControlGain: 'বর্ধিতীকরণ',
 				showcaseControlRoute: 'পথ',
 				showcaseControlSpeed: 'গতি',
+				showcaseControlPause: 'বিরতি',
+				showcaseControlResume: 'চালিয়ে যান',
 				showcaseControlLevel: 'স্তর',
 				showcaseControlPercentile: 'শতাংশ',
 				showcaseControlCount: 'সংখ্যা',

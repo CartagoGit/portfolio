@@ -664,6 +664,8 @@ export const en: ITranslationMap = {
 			showcaseControlGain: 'Gain',
 			showcaseControlRoute: 'Route',
 			showcaseControlSpeed: 'Speed',
+			showcaseControlPause: 'Pause',
+			showcaseControlResume: 'Resume',
 			showcaseControlLevel: 'Level',
 			showcaseControlPercentile: 'Percentile',
 			showcaseControlCount: 'Count',

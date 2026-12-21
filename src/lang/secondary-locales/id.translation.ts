@@ -43,6 +43,8 @@ export const id: ISecondaryLocalePack = {
 				showcaseControlGain: 'Penguatan',
 				showcaseControlRoute: 'Rute',
 				showcaseControlSpeed: 'Kecepatan',
+				showcaseControlPause: 'Jeda',
+				showcaseControlResume: 'Lanjutkan',
 				showcaseControlLevel: 'Tingkat',
 				showcaseControlPercentile: 'Persentil',
 				showcaseControlCount: 'Jumlah',

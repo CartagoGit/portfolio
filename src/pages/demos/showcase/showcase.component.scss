@@ -408,6 +408,19 @@
 				ease-in-out infinite;
 			animation-delay: calc(var(--node-index) * -160ms);
 		}
+		/*
+		 * The pause holds the flow where it is.
+		 *
+		 * The animation is not restarted and the scene is not rebuilt: the
+		 * attribute the control publishes stops the motion and lets it go
+		 * again from the same place, which is what a pause means.
+		 */
+		&[data-paused='true'] {
+			path,
+			> span {
+				animation-play-state: paused;
+			}
+		}
 		> span:nth-of-type(1) {
 			left: 8%;
 			top: 58%;
@@ -845,6 +858,43 @@
 			color: var(--ink);
 			box-shadow: 0 6px 18px
 				color-mix(in srgb, var(--cyan) 18%, transparent);
+		}
+	}
+	/*
+	 * The control that holds the flow.
+	 *
+	 * It reads like the other parameters of the scene and it says the
+	 * state of the flow in its own name, so the name a visitor hears
+	 * is the name they see.
+	 */
+	&__pause {
+		display: inline-flex;
+		min-height: 44px;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+		color: var(--muted);
+		font:
+			700 0.66rem tokens.$font-mono,
+			monospace;
+		cursor: pointer;
+		transition:
+			border-color 0.25s ease,
+			background 0.25s ease,
+			color 0.25s ease;
+	
+		&:hover,
+		&:focus-visible {
+			border-color: var(--cyan);
+			color: var(--ink);
+		}
+		&[aria-pressed='true'] {
+			border-color: var(--cyan);
+			background: color-mix(in srgb, var(--cyan) 20%, var(--surface));
+			color: var(--ink);
 		}
 	}
 	&__status {
