@@ -216,10 +216,14 @@
 							}}×</output>
 						</div>
 						<div class="showcase__parameter">
+							<span class="showcase__parameter-name" id="showcase-pause-name">{{
+								'pages.demos.showcaseControlPause' | translate
+							}}</span>
 							<button
 								type="button"
 								class="showcase__pause"
 								[attr.aria-pressed]="flowPaused()"
+								[attr.aria-labelledby]="'showcase-pause-name'"
 								(click)="toggleFlowPaused()">
 								{{
 									(flowPaused()
