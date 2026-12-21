@@ -2,7 +2,7 @@
 id: r00001
 title: "Project-wide nested BEM and SCSS reuse"
 kind: refactor
-status: ready
+status: done
 type: proposal
 track: portfolio-architecture
 date: 2026-11-27

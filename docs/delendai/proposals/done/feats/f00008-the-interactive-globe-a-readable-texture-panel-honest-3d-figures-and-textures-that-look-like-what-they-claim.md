@@ -2,7 +2,7 @@
 id: f00008
 title: "The interactive globe: a readable texture panel, honest 3D figures and textures that look like what they claim"
 kind: feat
-status: ready
+status: done
 type: proposal
 track: portfolio-experience
 date: 2026-12-08

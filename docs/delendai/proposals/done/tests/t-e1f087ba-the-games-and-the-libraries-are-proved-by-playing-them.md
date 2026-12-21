@@ -2,7 +2,7 @@
 id: t-e1f087ba
 title: "The games and the libraries are proved by playing them"
 kind: test
-status: ready
+status: done
 type: proposal
 track: portfolio-experience
 date: 2026-12-11
