@@ -1,0 +1,120 @@
+// The motion vocabulary of a route.
+//
+// Every page of the portfolio enters, reveals, answers the pointer and shows
+// its focus the same way, and each route owns the one thing it says best:
+// how deep its entrance goes, how long its reveal takes and what its cards do
+// under the pointer. This partial is that vocabulary; a page states the
+// parameters of its route and never writes an animation of its own.
+//
+// The primitives are:
+//
+//   - `route-enter`: the entrance of a block, with the depth of the route.
+//   - `route-reveal`: the same entrance, staggered, for the children.
+//   - `route-hover-lift`: what a card does under the pointer.
+//   - `route-focus-ring`: the focus every control of the portfolio shares.
+//
+// The reduced-motion contract is part of every primitive: with the motion
+// reduced, the entrance ends at its final state instead of not happening, so
+// the page is complete and readable.
+@use '../tokens/durations' as tokens;
+
+/*
+ * The entrance of a route.
+ *
+ * The depth is how far the block travels: a route whose first viewport has to
+ * pull the visitor in travels further than one that only has to settle.
+ */
+@mixin route-enter($depth: 12px, $duration: tokens.$motion-route) {
+        animation: page-rise $duration tokens.$ease-emphasized both;
+        animation-name: page-rise;
+        transform-origin: center bottom;
+
+        @media (prefers-reduced-motion: reduce) {
+                animation: none;
+                opacity: 1;
+                transform: none;
+        }
+}
+
+/*
+ * The entrance of a deeper route: it lands at the identity transform, so the
+ * block that carries it keeps whatever transform it owns.
+ */
+@mixin route-enter-deep($duration: tokens.$motion-route) {
+        animation: page-rise-deep $duration tokens.$ease-emphasized both;
+
+        @media (prefers-reduced-motion: reduce) {
+                animation: none;
+                opacity: 1;
+                transform: none;
+        }
+}
+
+/*
+ * The reveal of the children of a block, one after the other.
+ *
+ * The stagger is the delay between two siblings, and the delay is never longer
+ * than the motion that follows: a visitor never waits for a card that is
+ * still on its way.
+ */
+@mixin route-reveal($index: 1, $stagger: 60ms, $distance: 10px) {
+        animation: page-rise tokens.$motion-base tokens.$ease-emphasized both;
+        animation-delay: $index * $stagger;
+
+        @media (prefers-reduced-motion: reduce) {
+                animation: none;
+                animation-delay: 0ms;
+                opacity: 1;
+                transform: none;
+        }
+}
+
+/*
+ * What a card does under the pointer.
+ *
+ * The card lifts a little and its own accent glows. The lift is a transform
+ * and the glow is a shadow, so neither of them costs a layout.
+ */
+@mixin route-hover-lift($lift: 4px) {
+	/*
+	 * The distance the card travels is a value, not a rule: with the
+	 * motion reduced the value is zero and the card keeps the surface
+	 * it has. One rule answers the pointer in every device.
+	 */
+	--route-lift: #{$lift};
+
+	transition:
+		transform tokens.$motion-base tokens.$ease-emphasized,
+		box-shadow tokens.$motion-base tokens.$ease-emphasized,
+		border-color tokens.$motion-fast tokens.$ease-standard;
+
+	&:hover {
+		transform: translateY(calc(-1 * var(--route-lift)));
+		box-shadow: 0 18px 44px color-mix(in srgb, var(--cyan) 16%, transparent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		--route-lift: 0px;
+
+		transition:
+			border-color tokens.$motion-fast tokens.$ease-standard,
+			box-shadow tokens.$motion-fast tokens.$ease-standard;
+	}
+}
+
+/*
+ * The focus every control of the portfolio shares.
+ *
+ * The ring is drawn with the focus colour of the theme and it is never
+ * removed: a visitor who moves with the keyboard has to see where they are.
+ */
+@mixin route-focus-ring($offset: 3px) {
+        &:focus-visible {
+                outline: 2px solid var(--focus-ring);
+                outline-offset: $offset;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+                transition: none;
+        }
+}

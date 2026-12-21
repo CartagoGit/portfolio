@@ -1,6 +1,7 @@
 @use 'composition' as composition;
 @use 'tokens/index' as tokens;
 @use './_contact-interaction-system' as interaction;
+@use 'motion/route-motion' as route;
 
 :host {
 	display: block;
@@ -20,6 +21,7 @@
 	margin: 0 auto;
 
 	&__content {
+		@include route.route-enter();
 		max-width: 600px;
 		min-width: 0;
 	}
@@ -52,6 +54,7 @@
 	}
 
 	&__links {
+		@include route.route-reveal(1);
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6rem;

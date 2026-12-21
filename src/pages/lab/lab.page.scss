@@ -3,6 +3,7 @@
 @use 'motion' as motion;
 @use 'motion/device-interaction' as device;
 @use 'tokens/index' as tokens;
+@use 'motion/route-motion' as route;
 
 :host {
 	display: block;
@@ -19,6 +20,7 @@
 	margin: 0 auto;
 
 	&__heading {
+		@include route.route-enter();
 		@include composition.heading;
 
 		align-items: end;
@@ -65,6 +67,7 @@
 	}
 
 	&__experiments {
+		@include route.route-enter-deep();
 		@include composition.section-grid;
 
 		margin-top: clamp(3rem, 7vw, 6rem);

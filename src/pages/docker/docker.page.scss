@@ -1,6 +1,7 @@
 @use 'composition' as composition;
 @use 'tokens/index' as tokens;
 @use '../contact/_contact-interaction-system' as interaction;
+@use 'motion/route-motion' as route;
 
 :host {
 	display: block;
@@ -17,6 +18,7 @@
 	margin: 0 auto;
 
 	&__heading {
+		@include route.route-enter();
 		@include composition.heading;
 
 		align-items: center;
@@ -118,6 +120,7 @@
 	}
 
 	&__catalogue {
+		@include route.route-reveal(1);
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1rem;

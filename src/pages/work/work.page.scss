@@ -3,6 +3,7 @@
 @use 'motion' as motion;
 @use 'keyframes' as *;
 @use 'tokens/index' as tokens;
+@use 'motion/route-motion' as route;
 
 /*
  * The card system owns the project card primitives; the shell keeps the page
@@ -32,6 +33,7 @@
 	 * page furniture around them.
 	 */
 	&__heading {
+		@include route.route-enter-deep();
 		@include composition.heading;
 
 		@media (max-width: 900px) {

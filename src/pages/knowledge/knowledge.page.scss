@@ -3,6 +3,7 @@
 @use 'keyframes' as *;
 @use 'tokens/index' as tokens;
 @use 'sass:meta';
+@use 'motion/route-motion' as route;
 
 /*
  * The knowledge card system owns the card primitives; the page shell keeps the
@@ -32,6 +33,7 @@
 	 * the two rules the card system does not claim.
 	 */
 	&__heading {
+		@include route.route-enter();
 		@include composition.heading;
 
 		@media (max-width: 1100px) {
