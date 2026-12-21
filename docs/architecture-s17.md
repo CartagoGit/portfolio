@@ -104,23 +104,28 @@ without opening it:
 
 | Role | Directory | Files |
 |---|---|---|
-| Gates | `tools/checks/` | the nine `check-*.script.ts` files that decide whether the tree is acceptable |
-| Scripts | `tools/scripts/` | `visual-audit.script.ts`, `citation-proposals.script.ts`, `inject-tech-lab-i18n.script.ts`, `link-delendai-core.script.ts`, `migrate-nested-bem.script.ts`, `release-changelog.script.ts`, `release-version.script.ts` |
+| Gates | `tools/checks/` | the fifteen `check-*.script.ts` files that decide whether the tree is acceptable: `check-bem-boundaries`, `check-bundle-budget`, `check-catalogue-copy`, `check-composition`, `check-contact-delivery`, `check-delendai`, `check-file-naming`, `check-icon-marks`, `check-proposals`, `check-public-assets`, `check-public-boundary`, `check-public-evidence`, `check-release-policy`, `check-root-pages` and `check-theme-contrast` |
+| Scripts | `tools/scripts/` | the eight one-off scripts: `citation-proposals`, `inject-tech-lab-i18n`, `link-delendai-core`, `migrate-nested-bem`, `release-changelog`, `release-version`, `visual-audit` and `write-profile-evidence` |
 | Generators | `tools/generators/` | reproducible asset generation; the duplicate root generator is removed |
 | Baseline | `tools/check-bem-boundaries.baseline.json` | the recorded BEM debt the gate compares against |
 
-**This move is still pending.** At HEAD the nine gates are flat in `tools/` and
-`tools/scripts/` holds a single script. The flat layout is the absence of the
-role separation above, not the contract, and the human review rejected it for
-exactly that reason. The migration is finding F-02 of this document; it is
-blocked for this slice because `tools/**`, `package.json`,
-`config/eslint/eslint.config.ts` and `tsconfig.tools.json` are outside the S17
-lock.
-
-The `package.json` paths that have to follow the move: `check:bem`,
-`check:bem:strict`, `check:composition`, `check:naming`, `check:root-pages`,
-`check:proposals`, `check:public-boundary`, `check:bundle-budget`, `mcp:check`,
-`mcp:link`, `migrate:bem`, `release:version` and `release:changelog`.
+**The move is done.** The gates are in `tools/checks/`, the one-off scripts are in
+`tools/scripts/`, and every `package.json` path names the owner it calls:
+`check:bem` and `check:bem:strict` call `tools/checks/check-bem-boundaries.script.ts`,
+`check:composition` calls `tools/checks/check-composition.script.ts`,
+`check:naming` calls `tools/checks/check-file-naming.script.ts`,
+`check:root-pages` calls `tools/checks/check-root-pages.script.ts`,
+`check:proposals` calls `tools/checks/check-proposals.script.ts`,
+`check:public-boundary` and `check:public-assets` and `check:public-evidence`
+and `check:theme-contrast` and `check:icon-marks` and `check:catalogue-copy`
+and `check:contact-delivery` call their owner in the same directory,
+`check:bundle-budget` calls `tools/checks/check-bundle-budget.script.ts`,
+`mcp:check` calls `tools/checks/check-delendai.script.ts`, `mcp:link` and
+`prepare` call `tools/scripts/link-delendai-core.script.ts`, `migrate:bem`
+calls `tools/scripts/migrate-nested-bem.script.ts`, `release:version` and
+`release:changelog` call their owner in `tools/scripts/`, and `release:check`
+calls `tools/checks/check-release-policy.script.ts`. The lint of the tools
+covers both directories: `lint:tools` globs `tools/**/*.script.ts`.
 
 Product scripts in `package.json` compose these owners into `check`, `quality`
 and `mcp` gates; templates and services do not shell out to tooling.
@@ -167,14 +172,14 @@ Verification: `bun run check:bem` must not report a rise in duplicates, and
 the cards keep their art. The unreachable claim follows from the framework's
 encapsulation; this slice did not capture a browser proof of it.
 
-### F-02 — The gates are still flat in `tools/`
+### F-02 — The gates are still flat in `tools/` — CLOSED
 
-The nine `check-*.script.ts` gates sit in `tools/` next to the generators and
-the one-off scripts, and `tools/scripts/` holds a single script. The role
-separation the human asked for is stated in *Tool ownership* above; the move
-belongs to the tooling owner, because `tools/**`, `package.json`,
-`config/eslint/eslint.config.ts` and `tsconfig.tools.json` are outside the S17
-lock.
+The gates sat in `tools/` next to the generators and the one-off scripts, and
+`tools/scripts/` held a single script. The role separation the human asked for
+is stated in *Tool ownership* above, and the move has been made: the fifteen
+gates live in `tools/checks/`, the eight scripts in `tools/scripts/`, the
+generators in `tools/generators/`, and every `package.json` path names the
+owner it calls. The lint of the tools covers both directories.
 
 ### F-03 — The shared layer still has one control primitive, and the hit target is a page concern
 
