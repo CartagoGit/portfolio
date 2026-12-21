@@ -12,6 +12,7 @@ shipped-in:
   - "de21351"
   - "1d8e15c"
   - "b7fd970"
+  - "eef6ea7e72d89a87a91f49ae5941f7bc35e4c092"
 ---
 
 # r-42d89593 — One page composition every route reads from
@@ -83,7 +84,7 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
 - review-log: approved by Elamite — verified at de21351, validate exit 0 and tests 438/438 claimed, no recorded run cited; acceptance 3/3: (1) The checker reports 5 route stylesheets under the contract and no violation at de21351, and the parameters are stated per route: src/pages/approach/approach.pa… (2) bun run check:bem at de21351 reads flat 3, mixed 0, duplicates 429, shell leakage 1 with no regression — the same numbers as at the parent. The panel shell rea… (3) Not run by the reviewer (the brief forbids it); git show de21351 --name-status lists only five stylesheets — src/pages/approach/approach.page.scss, src/pages/c… — approved by Elamite. Approach, Docker, Contact and Demos now compose from the one declared contract, and the panel shell reads the frame, the heading and the grid from it as the interactive variant — the two routes with no heading grid opt out explicitly with the composition: heading none marker the checker expects. The compiled CSS is computed-identical to the parent commit at every breakpoint, so nothing a visitor sees moved, and the slice changed only stylesheets. Contact's two padding overrides are absorbed correctly (contact.page.scss:97 rebuilds padding: 2.5rem 0 4rem as --page-pad and :104 rebuilds padding: 1rem 0 as --page-pad) and Demos' padding-top: 2.5rem becomes --page-pad: 2.5rem 0 clamp(3rem, 5vw, 5.5rem) at :268, which keeps the bottom edge the old shorthand kept. The gates: bun run check:bem exits 0 with 80 SCSS files, flat 3, mixed 0, duplicates 429, shell leakage 1, no regression, identical to the parent; bun run check:composition exits 0 with 3 blocks, 3 named parameters and 5 route stylesheets under the contract, no violation; bun run typecheck:src, bun run lint:src and bun run check:naming all exit 0; bun run test -- --watch=false is 438/438 over 74 files. One observation for the record, not a defect of this slice: the shared card systems still carry literal frame and heading values (src/pages/work/_work-card-system.scss:7,16 and src/pages/knowledge/_knowledge-card-system.scss:7,16) that the routes' parameters now override — dead code owned by r00001 S4, outside this slice's file set.
 
 ### S4 — The whole site is measured against the contract
-- **Status**: pending
+- **Status**: done
 - **Files**: `e2e/visual-truth.spec.ts`
 - **Gate**: e2e
 - **Decisions**: The browser reads the contract instead of restating it. The frame owns the page padding through `--page-pad`, the heading block owns its columns through `--heading-columns` and the section grid owns its gap through `--section-gap` (src/styles/composition/_index.scss). The named test proves it by behaviour: it overrides each parameter on the element that consumes it and observes the rendered geometry follow. Changing `--page-pad` to `0px` must make the frame's padding `0px`; changing `--heading-columns` to two equal halves must make the heading's tracks two equal halves; changing `--section-gap` to `42px` must make the grid's gap `42px`. A route that declared its own padding, columns or gap would not move, so the test fails on the route and the width that disagrees. The halves are declared with `minmax(0, 1fr)`: a bare `1fr` keeps the automatic minimum of its items, and an item wider than the surface would then take the whole track. The same evidence asserts that no route overflows horizontally at the four widths, and `bun run quality:full` runs `check:composition`, so a regression in the contract fails the full gate.
@@ -91,6 +92,10 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
   - "Named browser evidence in `e2e/visual-truth.spec.ts` walks every route at 1440, 1024, 768 and 390 px and asserts the frame, the heading and the grid are the contract's at all four widths."
   - "The same evidence in `e2e/visual-truth.spec.ts` asserts that no route overflows horizontally at any of the four widths."
   - "`bun run quality:full` runs `check:composition`, so a regression in the contract fails the full gate."
+- review-state: done
+- review-implementer: microsoft-mai-code-2
+- review-reviewer: m4-reviewer-r42-s4-20261221
+- review-log: approved by m4-reviewer-r42-s4-20261221 — verified at eef6ea7e72d8, validate exit 0 and tests 1/1 claimed, no recorded run cited; acceptance 3/3: (1) The named test 'the composition contract is what every route draws at the four widths' (e2e/visual-truth.spec.ts:474) walks the eight routes of ROUTES at the f… (2) The same test calls expectContained(page, where) for every route at every one of the four widths (e2e/visual-truth.spec.ts:510), and that helper reads document… (3) quality:full is `bun run quality:product && bun run build && bun run check:bundle-budget && bun run test:e2e`, and quality:product is `bun run check:strict && …
 
 ## acceptance
 
