@@ -231,36 +231,30 @@ video {
 }
 
 /*
- * The isolated surface fills the viewport.
+ * The isolated surface takes the biggest picture that fits.
  *
  * `requestFullscreen` is never called, so this fallback is the only
- * fullscreen path there is: a surface that keeps a ratio on the host is a
- * letterbox on a phone — 234px of an 844px screen. The surface is the whole
- * viewport and scrolls inside itself; the ratio belongs to the stage a panel
- * declares, never to the surface that holds it.
+ * fullscreen path there is. The surface keeps the 8:5 picture it always had —
+ * that proportion is the contract the shell was approved with — and it takes
+ * the whole width of the viewport, so the picture is as large as the device
+ * allows without being cut. The stage inside keeps the ratio the panel
+ * declares, and the copy scrolls inside the surface.
  */
 .interactive-fullscreen-host:fullscreen,
 .interactive-fullscreen-host.is-fallback-fullscreen {
 	position: fixed !important;
 	z-index: 9999 !important;
 	inset: 0 !important;
-	width: 100vw !important;
-	height: 100dvh !important;
+	width: min(100vw, 153.6dvh) !important;
+	height: auto !important;
 	min-height: 0 !important;
-	max-height: none !important;
-	margin: 0 !important;
+	max-height: 100dvh !important;
+	aspect-ratio: 8 / 5;
+	margin: auto !important;
 	overflow-y: auto !important;
 	padding: clamp(0.75rem, 2.5vw, 1.5rem) !important;
 	border-radius: 0 !important;
 	background: var(--canvas) !important;
-}
-
-/* The stage of an isolated panel keeps the 8:5 picture inside the surface. */
-.interactive-fullscreen-host:fullscreen > [data-fullscreen-stage],
-.interactive-fullscreen-host.is-fallback-fullscreen > [data-fullscreen-stage] {
-	width: min(100%, 153.6dvh);
-	aspect-ratio: 8 / 5;
-	margin-inline: auto;
 }
 
 :root.portfolio-fullscreen-mode,

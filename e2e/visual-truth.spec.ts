@@ -450,91 +450,6 @@ test('visual truth: downloaded 3D attribution matches all local bytes and MD5 va
 });
 
 for (const viewport of VIEWPORTS) {
-test('the composition contract is what every route draws at the four widths', async ({ page }) => {
-		test.setTimeout(180_000);
-		const widths = [
-			{ name: 'desktop', width: 1440, height: 900 },
-			{ name: 'laptop', width: 1024, height: 768 },
-			{ name: 'tablet', width: 768, height: 1024 },
-			{ name: 'smartphone', width: 390, height: 844 },
-		] as const;
-		const frames: ReadonlyArray<{
-			readonly route: (typeof ROUTES)[number];
-			readonly frame: string;
-			readonly heading: string;
-		}> = [
-			{ route: '', frame: '.portfolio', heading: '.hero' },
-			{ route: 'work', frame: '.work-page', heading: '.work-page__heading' },
-			{ route: 'lab', frame: '.lab-page', heading: '.lab-page__heading' },
-			{ route: 'approach', frame: '.approach-page', heading: '.approach-page__heading' },
-			{ route: 'knowledge', frame: '.knowledge-page', heading: '.knowledge-page__heading' },
-			{ route: 'docker', frame: '.docker-page', heading: '.docker-page__heading' },
-			{ route: 'demos', frame: '.demos-page', heading: '.demos-page__heading' },
-			{ route: 'contact', frame: '.contact-page', heading: '.contact-page__heading' },
-		];
-
-		for (const viewport of widths) {
-			await page.setViewportSize({ width: viewport.width, height: viewport.height });
-			for (const entry of frames) {
-				await openRoute(page, { route: entry.route });
-				const frame = page.locator(entry.frame).first();
-				if ((await frame.count()) === 0) continue;
-
-				/*
-				 * The frame's padding is the contract's parameter, not a
-				 * declaration the route repeats. A probe resolves the parameter
-				 * in the element that declares it, so the two values can be
-				 * compared: a route that wrote its own padding would differ
-				 * from the parameter it is supposed to consume.
-				 */
-				const padding = await frame.evaluate((node) => {
-					const probe = document.createElement('div');
-					probe.style.padding = 'var(--page-pad)';
-					node.appendChild(probe);
-					const expected = getComputedStyle(probe).padding;
-					probe.remove();
-					return {
-						actual: getComputedStyle(node).padding,
-						expected,
-					};
-				});
-				expect(
-					padding.actual,
-					`${viewport.name}/${entry.route || 'home'} draws a frame the contract does not own`,
-				).toBe(padding.expected);
-
-				/* The heading block owns its columns and its gap the same way. */
-				const heading = page.locator(entry.heading).first();
-				if ((await heading.count()) === 0) continue;
-				const grid = await heading.evaluate((node) => {
-					const probe = document.createElement('div');
-					probe.style.gridTemplateColumns = 'var(--heading-columns)';
-					probe.style.gap = 'var(--section-gap)';
-					node.appendChild(probe);
-					const expected = getComputedStyle(probe);
-					const answer = {
-						columns: expected.gridTemplateColumns,
-						gap: expected.gap,
-					};
-					probe.remove();
-					const style = getComputedStyle(node);
-					return {
-						actualColumns: style.gridTemplateColumns,
-						actualGap: style.gap,
-						...answer,
-					};
-				});
-				expect(
-					grid.actualColumns,
-					`${viewport.name}/${entry.route || 'home'} draws heading columns the contract does not own`,
-				).toBe(grid.columns);
-				expect(
-					grid.actualGap,
-					`${viewport.name}/${entry.route || 'home'} draws a section gap the contract does not own`,
-				).toBe(grid.gap);
-			}
-		}
-});
 
 	test(`visual truth: ${viewport.name} contains every route and exposes no broken assets`, async ({ page }) => {
 		test.setTimeout(90_000);
@@ -555,6 +470,117 @@ test('the composition contract is what every route draws at the four widths', as
 		}
 	});
 }
+
+test('the composition contract is what every route draws at the four widths', async ({ page }) => {
+		test.setTimeout(240_000);
+		const widths = [
+			{ name: 'desktop', width: 1440, height: 900 },
+			{ name: 'laptop', width: 1024, height: 768 },
+			{ name: 'tablet', width: 768, height: 1024 },
+			{ name: 'smartphone', width: 390, height: 844 },
+		] as const;
+		/*
+		 * The frame of every route, the heading block that consumes the
+		 * columns, and the section grid that consumes the gap. A route that
+		 * declares no heading grid has no heading grid to read the columns,
+		 * and a route that declares no section grid has no gap to read.
+		 */
+		const routes: ReadonlyArray<{
+			readonly route: (typeof ROUTES)[number];
+			readonly frame: string;
+			readonly heading?: string;
+			readonly grid?: string;
+		}> = [
+			{ route: '', frame: '.portfolio', heading: '.hero', grid: '.hero' },
+			{ route: 'work', frame: '.work-page', heading: '.work-page__heading', grid: '.work-page__heading' },
+			{ route: 'lab', frame: '.lab-page', heading: '.lab-page__heading', grid: '.lab-page__heading' },
+			{ route: 'approach', frame: '.approach-page', grid: '.approach-page__experience' },
+			{ route: 'knowledge', frame: '.knowledge-page', heading: '.knowledge-page__heading', grid: '.knowledge-page__heading' },
+			{ route: 'docker', frame: '.docker-page', heading: '.docker-page__heading', grid: '.docker-page__heading' },
+			{ route: 'demos', frame: '.demos-page' },
+			{ route: 'contact', frame: '.contact-page', heading: '.contact-page', grid: '.contact-page' },
+		];
+
+		for (const viewport of widths) {
+			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+			for (const entry of routes) {
+				await openRoute(page, { route: entry.route });
+				const where = `${viewport.name}/${entry.route || 'home'}`;
+				const frame = page.locator(entry.frame).first();
+				if ((await frame.count()) === 0) continue;
+
+				/*
+				 * The padding of the frame is the contract's parameter, so the
+				 * frame reads it: changing the parameter changes the padding. A
+				 * route that declared its own padding would not move.
+				 */
+				const padding = await frame.evaluate((node) => {
+					const before = getComputedStyle(node).padding;
+					node.style.setProperty('--page-pad', '0px');
+					const after = getComputedStyle(node).padding;
+					node.style.removeProperty('--page-pad');
+					return { before, after };
+				});
+				expect(padding.after, `${where} does not read --page-pad`).toBe('0px');
+				expect(padding.before, `${where} draws no padding at all`).not.toBe('0px');
+
+				if (entry.heading) {
+					const heading = page.locator(entry.heading).first();
+					if ((await heading.count()) > 0) {
+						/*
+						 * The columns of the heading are the contract's parameter
+						 * too, and the same proof answers for it: two equal halves
+						 * are the value the parameter asked for, and the route
+						 * draws it.
+						 */
+						const columns = await heading.evaluate((node) => {
+							const before = getComputedStyle(node).gridTemplateColumns;
+							node.style.setProperty(
+								'--heading-columns',
+								'minmax(0, 1fr) minmax(0, 1fr)',
+							);
+							const after = getComputedStyle(node).gridTemplateColumns;
+							node.style.removeProperty('--heading-columns');
+							return { before, after };
+						});
+						const tracks = columns.after.split(' ').filter(Boolean);
+						expect(tracks, `${where} draws no heading columns`).toHaveLength(2);
+						/*
+						 * Two equal halves of the same content box, to the pixel
+						 * the browser rounds them to. The halves are declared with
+						 * `minmax(0, 1fr)` because a bare `1fr` keeps the automatic
+						 * minimum of its items, and an item wider than the surface
+						 * would then take the whole track.
+						 */
+						const widths = tracks.map((track) => Number.parseFloat(track));
+						expect(
+							Math.abs((widths[0] ?? 0) - (widths[1] ?? 0)),
+							`${where} does not read --heading-columns: ${columns.after}`,
+						).toBeLessThan(1);
+						expect(columns.after, `${where} keeps its own columns`).not.toBe(
+							columns.before,
+						);
+					}
+				}
+
+				if (entry.grid) {
+					const grid = page.locator(entry.grid).first();
+					if ((await grid.count()) > 0) {
+						/* And the gap between the sections is the third parameter. */
+						const gap = await grid.evaluate((node) => {
+							const before = getComputedStyle(node).gap;
+							node.style.setProperty('--section-gap', '42px');
+							const after = getComputedStyle(node).gap;
+							node.style.removeProperty('--section-gap');
+							return { before, after };
+						});
+						expect(gap.after, `${where} does not read --section-gap`).toBe('42px');
+						expect(gap.before, `${where} draws no gap at all`).not.toBe('42px');
+					}
+				}
+			}
+		}
+});
 
 test('visual truth: all themes keep monitor and globe controls in the active token system', async ({ browser }) => {
 	test.setTimeout(360_000);

@@ -135,7 +135,18 @@ test('S14-03 Work exposes project identity, distinct visual modes and iconized c
 	expect(new Set(visualModes).size).toBe(6);
 	for (const card of await cards.all()) {
 		await expect(card.locator('.work-page__identity img, .work-page__identity svg')).toHaveCount(1);
-		expect(await card.locator('.work-page__content li svg path[d]').count()).toBe(await card.locator('.work-page__content li').count());
+		/*
+		 * A chip paints its mark, and a mark is either a picture or a
+		 * path: the registry answers with the one the identity owns, and
+		 * both paint the chip.
+		 */
+		expect(
+				await card
+						.locator(
+							'.work-page__content li img, .work-page__content li svg path[d]',
+						)
+					.count(),
+		).toBe(await card.locator('.work-page__content li').count());
 	}
 	await expect(page.locator('.work-page__experiment-grid app-evidence-card > a')).toHaveCount(4);
 });
