@@ -1021,9 +1021,19 @@ function compactGameCases(): readonly ICompactGameCase[] {
 						`the colour of the round ${round} must be on the board`,
 					).toBeGreaterThanOrEqual(0);
 					await options.nth(index).click();
-					await expect(
-						game.locator('.color-game__status'),
-					).toContainText('Acertado.');
+					/*
+					 * The message of the board is transient: the next round replaces
+					 * it as soon as it is answered. The round counter is not, so the
+					 * assertion waits for the round to be counted.
+					 */
+					await expect
+							.poll(async () => {
+								const rounds = await page
+										.locator('app-demo-games .game-status__stat b')
+										.allTextContents();
+								return (rounds[1] ?? '').trim();
+							})
+					.toBe(String(round));
 				}
 				await expect(game.locator('.color-game')).toHaveAttribute(
 					'data-phase',
