@@ -58,8 +58,15 @@ const FAILING_PRESET = 'mars';
  * server and by an anonymous chunk in the production build, so the pattern
  * holds both.
  */
+/**
+ * The chunk of a technology tile.
+ *
+ * Only the chunk of the tile is held: a chunk that holds the whole
+ * laboratory keeps the laboratory from ever mounting, and the state the
+ * spec wants to read is a state of a mounted laboratory.
+ */
 const TILE_CHUNK =
-	/(chunk-[^/]*\.js$)|(\/tiles\/[a-z0-9-]*-tile\.component)|(\/[a-z0-9-]*-tile\.component-[^/]*\.js)/;
+	/(\/tiles\/[a-z0-9-]*-tile\.component)|(\/[a-z0-9-]*-tile\.component-[^/]*\.js)/;
 const CAPTURE_ROOT = '.cache/visual-audit';
 const E2E_BASE_URL = `http://localhost:${process.env['PORTFOLIO_E2E_PORT'] ?? '4410'}`;
 
@@ -95,10 +102,19 @@ async function openRoute(
 		 * ones that are held.
 		 */
 		afterLoad?: (page: Page) => Promise<void>;
+		/**
+		 * A request held from before the navigation.
+		 *
+		 * A deferred panel asks for its chunk as soon as the page is there,
+		 * so a request that has to be held has to be held before the page
+		 * navigates — not after it.
+		 */
+		beforeLoad?: (page: Page) => Promise<void>;
 	} = {},
 ): Promise<void> {
 	const route = options.route ?? '';
 	const locale = options.locale ?? 'es';
+	if (options.beforeLoad) await options.beforeLoad(page);
 	await page.goto(`/${locale}${route ? `/${route}` : ''}`, {
 		waitUntil: options.settle ?? 'networkidle',
 	});
@@ -1471,15 +1487,23 @@ test('visual truth: the laboratory names the library it is loading and the one t
 	 */
 	let release: (() => Promise<void>) | undefined;
 	try {
+		/*
+		 * The chunk of the tile is held from before the navigation: the
+		 * laboratory mounts as soon as the page is there and asks for the
+		 * chunk of the tile right away, so a chunk that is already on its
+		 * way cannot be held.
+		 */
 		await openRoute(page, {
 			route: 'demos',
 			mount: true,
 			settle: 'domcontentloaded',
+			beforeLoad: async (target) => {
+				release = await holdRequest(target, TILE_CHUNK);
+			},
 			afterLoad: async (target) => {
 				await expect(target.locator('app-shell-header')).toBeVisible({
 					timeout: 60_000,
 				});
-				release = await holdRequest(target, TILE_CHUNK);
 			},
 		});
 		await expect(
@@ -1515,11 +1539,13 @@ test('visual truth: the laboratory names the library it is loading and the one t
 		route: 'demos',
 		mount: true,
 		settle: 'domcontentloaded',
+			beforeLoad: async (target) => {
+				await target.route(TILE_CHUNK, (route) => route.abort('failed'));
+			},
 		afterLoad: async (target) => {
 			await expect(target.locator('app-shell-header')).toBeVisible({
 				timeout: 60_000,
 			});
-			await target.route(TILE_CHUNK, (route) => route.abort('failed'));
 		},
 	});
 	await expect(
