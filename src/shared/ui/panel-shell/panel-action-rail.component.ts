@@ -1,9 +1,16 @@
 import {
 	ChangeDetectionStrategy,
 	Component,
+	computed,
+	inject,
 	input,
 	output,
 } from '@angular/core';
+import {
+	isCompactViewportClass,
+	resolveDeviceRailLayout,
+} from '../../../core/platform/device-capabilities.helper';
+import { PanelDeviceContextService } from './panel-device-context.service';
 import {
 	fullscreenMark,
 	type IPanelActionKind,
@@ -105,6 +112,12 @@ export function canonicalPanelActions(
  * Every button is a real button — reachable by keyboard, by pointer and by
  * finger — it carries a tooltip, and it honours the 44px touch floor the
  * device helper defines.
+ *
+ * The rail also owns the geometry of the device it is drawn on: it resolves
+ * the size of its actions, the gap between them and the width it needs, and
+ * it publishes the answer on the DOM. The stylesheet draws the published
+ * numbers, so the button a finger reaches is exactly the button the device
+ * asked for.
  */
 @Component({
 	selector: 'app-panel-action-rail',
@@ -113,13 +126,26 @@ export function canonicalPanelActions(
 			class="panel-action-rail"
 			role="group"
 			[attr.aria-label]="label()"
+			[attr.data-panel-action-size]="layout().actionTarget"
+			[attr.data-panel-action-gap]="layout().actionGap"
+			[attr.data-panel-action-count]="layout().actionCount"
+			[attr.data-panel-action-required-width]="layout().requiredWidth"
+			[attr.data-panel-action-available-width]="layout().availableWidth"
+			[attr.data-panel-action-overflow]="layout().overflow ? 'horizontal' : 'none'"
+			[attr.data-device-class]="device().viewportClass"
+			[attr.data-interaction-mode]="device().interactionMode"
+			[attr.data-pointer]="device().pointer"
+			[style.--panel-action-size]="sizeVariable()"
+			[style.--panel-action-gap]="gapVariable()"
 			data-panel-action-rail>
-			@for (action of actions(); track action.id) {
+			@for (action of actions(); track action.id; let index = $index) {
 				<button
 					type="button"
 					class="panel-action-rail__action"
 					[attr.data-panel-action]="action.id"
 					[attr.data-panel-action-state]="action.state ?? null"
+					[attr.data-panel-action-box]="boxOf(index)"
+					[attr.data-device-alternative]="alternativeOf(action)"
 					[attr.data-fullscreen-control]="action.id === 'fullscreen' ? 'panel' : null"
 					[attr.aria-label]="action.label"
 					[attr.aria-pressed]="action.pressed ?? null"
@@ -148,11 +174,64 @@ export class PanelActionRailComponent {
 	/** Emitted when an action is pressed. */
 	readonly activated = output<IPanelAction>();
 
+	private readonly _device = inject(PanelDeviceContextService);
+
 	/** The canonical order, exposed so a panel can assert it. */
 	readonly order = PANEL_ACTION_ORDER;
+
+	/** The device the rail is drawn on. */
+	readonly device = computed(() => this._device.capabilities());
+
+	/**
+	 * The geometry of the rail on this device.
+	 *
+	 * The size of the actions is the comfort target when a finger is the
+	 * pointer and the touch floor otherwise; the width the rail needs is
+	 * compared with the width the viewport has, so an overflow is published
+	 * instead of drawn.
+	 */
+	readonly layout = computed(() => {
+		const capabilities = this.device();
+		return resolveDeviceRailLayout({
+			viewportWidth: capabilities.viewportWidth,
+			actionCount: this.actions().length,
+			touchTarget: capabilities.touchTarget,
+			desiredTarget: capabilities.comfortTarget,
+			compact: isCompactViewportClass(capabilities.viewportClass),
+		});
+	});
+
+	/** The size of one action, as the stylesheet draws it. */
+	readonly sizeVariable = computed(() => `${this.layout().actionTarget}px`);
+
+	/** The gap between two actions, as the stylesheet draws it. */
+	readonly gapVariable = computed(() => `${this.layout().actionGap}px`);
 
 	activate(action: IPanelAction, event: MouseEvent): void {
 		event.stopPropagation();
 		this.activated.emit(action);
+	}
+
+	/**
+	 * The box of one action, measured from the left of the rail.
+	 *
+	 * The rail draws its actions in a row, so the box of an action is the
+	 * size of the action and the distance it keeps from the one before it.
+	 */
+	boxOf(index: number): string {
+		const box = this.layout().boxes[index];
+		if (!box) return '';
+		return `${box.x} ${box.y} ${box.width} ${box.height}`;
+	}
+
+	/**
+	 * The affordance an action replaces, when it replaces one.
+	 *
+	 * The information action is the answer to a device that cannot hover:
+	 * the panel explains itself when the button is pressed, not when the
+	 * pointer wanders over it.
+	 */
+	alternativeOf(action: IPanelAction): string | null {
+		return action.id === 'information' ? 'hover' : null;
 	}
 }

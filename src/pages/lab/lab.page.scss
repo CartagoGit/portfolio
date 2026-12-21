@@ -1,6 +1,7 @@
 @use 'lab-playground-system' as playground;
 @use 'composition' as composition;
 @use 'motion' as motion;
+@use 'motion/device-interaction' as device;
 @use 'tokens/index' as tokens;
 
 :host {
@@ -112,5 +113,17 @@
 			font-family: monospace;
 		}
 	}
+}
+
+/*
+ * A panel that owns the gesture of the fullscreen keeps the scroll of the
+ * page inside itself; a panel that does not own it scrolls with the page.
+ *
+ * The coordinator writes the attribute while the surface is isolated and
+ * takes it away when it is not, so the capture can never outlive the
+ * fullscreen it belongs to.
+ */
+[appFullscreenPanel][data-fullscreen-gesture-capture] {
+	@include device.device-gesture-capture;
 }
 

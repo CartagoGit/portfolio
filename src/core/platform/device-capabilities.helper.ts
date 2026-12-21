@@ -67,6 +67,30 @@ export const DEVICE_TOUCH_TARGET = 44;
 /** The comfortable target a coarse pointer gets on top of the floor. */
 export const DEVICE_COMFORT_TARGET = 48;
 
+/** The gap between two actions of a rail, in pixels. */
+export const DEVICE_RAIL_GAP = 6;
+
+/** The gap between two actions of a rail on a compact viewport, in pixels. */
+export const DEVICE_RAIL_GAP_COMPACT = 4;
+
+/**
+ * The room a panel keeps around its rail, in pixels on each side.
+ *
+ * The rail lives in the top-right corner of a panel, so the width it may
+ * use is the width of the viewport without the margin the panel keeps.
+ */
+export const DEVICE_PANEL_EDGE_PADDING = 24;
+
+/**
+ * The attribute that marks the alternative to an affordance.
+ *
+ * A device that cannot use an interaction as it was drawn needs another way
+ * to do it. The control that does it carries this attribute with the name of
+ * the affordance it replaces, so the demand of the helper and the answer of
+ * the interface can be compared.
+ */
+export const DEVICE_ALTERNATIVE_ATTRIBUTE = 'data-device-alternative';
+
 /** One of the viewports the audit measures, kept as a single table. */
 export interface IDeviceViewportPreset {
 	readonly id: IDeviceViewportClass;
@@ -97,6 +121,18 @@ const DIRECT_VIEWPORT_CLASSES: readonly IDeviceViewportClass[] = [
 	'smartphone',
 	'small-touch',
 ];
+
+/**
+ * True when the viewport is one of the narrow ones.
+ *
+ * The compact classes share one geometry: the same floor for the touch
+ * targets and a tighter gap between them, whatever the pointer is.
+ */
+export function isCompactViewportClass(
+	viewportClass: IDeviceViewportClass,
+): boolean {
+	return DIRECT_VIEWPORT_CLASSES.includes(viewportClass);
+}
 
 /** The width a desktop is measured from. */
 const DESKTOP_MIN_WIDTH = 1280;
@@ -143,6 +179,10 @@ export interface IDeviceCapabilities {
 	readonly primaryInput: IDevicePointerType;
 	/** The viewport class, named as the audit names it. */
 	readonly viewportClass: IDeviceViewportClass;
+	/** The width of the viewport, in CSS pixels. */
+	readonly viewportWidth: number;
+	/** The height of the viewport, in CSS pixels. */
+	readonly viewportHeight: number;
 	/** The orientation the viewport is held in. */
 	readonly orientation: IDeviceOrientation;
 	/** Whether the visitor asked for reduced motion. */
@@ -234,6 +274,8 @@ export function resolveDeviceCapabilities(
 		canHover,
 		primaryInput: input.pointerType,
 		viewportClass,
+		viewportWidth: input.width,
+		viewportHeight: input.height,
 		orientation: input.orientation,
 		reducedMotion: input.reducedMotion,
 		precision: pointer === 'fine' && canHover,
@@ -269,4 +311,106 @@ export function capabilitiesForPreset(
 		orientation: preset.orientation,
 		reducedMotion: options.reducedMotion ?? false,
 	});
+}
+
+/**
+ * The box of one action of a rail, in pixels.
+ *
+ * `x` is the distance from the left edge of the rail; `y` is the distance
+ * from the top edge of the rail.
+ */
+export interface IDeviceActionBox {
+	readonly x: number;
+	readonly y: number;
+	readonly width: number;
+	readonly height: number;
+}
+
+/**
+ * The geometry of a rail on a device.
+ *
+ * The rail is the row of actions every focus panel keeps in its top-right
+ * corner. Its geometry is decided by the device, not by the panel: the
+ * actions are as big as the device asks for, they never touch each other and
+ * they never ask for more width than the viewport has.
+ */
+export interface IDeviceRailLayout {
+	/** The size of one action, in pixels. */
+	readonly actionTarget: number;
+	/** The gap between two actions, in pixels. */
+	readonly actionGap: number;
+	/** How many actions the rail holds. */
+	readonly actionCount: number;
+	/** The width the rail needs, in pixels. */
+	readonly requiredWidth: number;
+	/** The width the rail may use, in pixels. */
+	readonly availableWidth: number;
+	/** True when the rail needs more width than the viewport has. */
+	readonly overflow: boolean;
+	/** The box of every action, from the left of the rail. */
+	readonly boxes: readonly IDeviceActionBox[];
+}
+
+/**
+ * The geometry of a rail on a device.
+ *
+ * The rail never asks for more width than the viewport has. When the width is
+ * short, the rail gives up its gap first and only then the size of its
+ * actions — and never below the touch floor, because a finger that cannot
+ * reach a control cannot use it either. When even the floor does not fit,
+ * the rail says so instead of hiding: the overflow is the answer.
+ *
+ * The function is pure: the same device always draws the same rail.
+ */
+export function resolveDeviceRailLayout(input: {
+	/** The width of the viewport, in CSS pixels. */
+	readonly viewportWidth: number;
+	/** How many actions the rail holds. */
+	readonly actionCount: number;
+	/** The floor every action honours, in pixels. */
+	readonly touchTarget: number;
+	/** The size the device asks for, in pixels. */
+	readonly desiredTarget: number;
+	/** True when the viewport is one of the narrow ones. */
+	readonly compact: boolean;
+}): IDeviceRailLayout {
+	const count = Math.max(0, Math.trunc(input.actionCount));
+	const availableWidth = Math.max(
+		0,
+		Math.round(input.viewportWidth - 2 * DEVICE_PANEL_EDGE_PADDING),
+	);
+	let actionGap = input.compact ? DEVICE_RAIL_GAP_COMPACT : DEVICE_RAIL_GAP;
+	let actionTarget = Math.max(input.touchTarget, input.desiredTarget);
+	let requiredWidth = count * actionTarget + Math.max(0, count - 1) * actionGap;
+
+	if (count > 0 && requiredWidth > availableWidth) {
+		const withoutGap = count * actionTarget;
+		if (withoutGap <= availableWidth) {
+			actionGap = 0;
+			requiredWidth = withoutGap;
+		} else {
+			actionTarget = Math.max(input.touchTarget, Math.floor(availableWidth / count));
+			requiredWidth = count * actionTarget;
+		}
+	}
+
+	const boxes: IDeviceActionBox[] = [];
+	for (let index = 0; index < count; index += 1) {
+		boxes.push({
+			x: index * (actionTarget + actionGap),
+			y: 0,
+			width: actionTarget,
+			height: actionTarget,
+		});
+	}
+
+	return {
+		actionTarget,
+		actionGap,
+		actionCount: count,
+		requiredWidth,
+		availableWidth,
+		overflow: requiredWidth > availableWidth,
+		boxes,
+	};
 }

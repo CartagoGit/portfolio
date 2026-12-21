@@ -10,16 +10,16 @@ import {
 } from '@angular/core';
 import { FullscreenCoordinatorService } from '../../../core/platform/fullscreen-coordinator.service';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import { fullscreenMark } from './panel-action-marks.constant';
 import { PanelUtilityComponent } from './panel-utility.component';
-
-/** 24×24 path data for the canonical fullscreen mark. */
-const FULLSCREEN_ICON = 'M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4';
 
 /**
  * Canonical fullscreen action for every focusable panel.
  *
  * One icon pair, one position and one label contract, so opening and closing
- * fullscreen never depends on the panel that owns it.
+ * fullscreen never depends on the panel that owns it. The mark is the pair
+ * the canonical action rail draws: the corners open when the panel is
+ * normal and close when it is isolated.
  */
 @Component({
 	selector: 'app-panel-fullscreen',
@@ -28,7 +28,7 @@ const FULLSCREEN_ICON = 'M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4';
 		<app-panel-utility
 			[label]="(active() ? exitLabel() : enterLabel()) | translate"
 			[detail]="(active() ? detailExit() : detailEnter()) | translate"
-			[iconPath]="FULLSCREEN_ICON"
+			[iconPaths]="mark()"
 			[pressed]="active()"
 			(activated)="toggle($event)" />
 	`,
@@ -41,8 +41,6 @@ const FULLSCREEN_ICON = 'M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PanelFullscreenComponent implements OnInit, OnDestroy {
-	readonly FULLSCREEN_ICON = FULLSCREEN_ICON;
-
 	/**
 	 * Element that becomes the isolated fullscreen surface. Defaults to the
 	 * enclosing panel shell, which is the element that owns the fallback state.
@@ -57,6 +55,9 @@ export class PanelFullscreenComponent implements OnInit, OnDestroy {
 	private readonly _coordinator = inject(FullscreenCoordinatorService);
 
 	readonly active = computed(() => this._coordinator.active() === this._surface());
+
+	/** The canonical fullscreen mark, in the state the panel is in. */
+	readonly mark = computed(() => fullscreenMark(this.active()));
 
 	ngOnInit(): void {
 		this._sync();

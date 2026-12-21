@@ -51,8 +51,9 @@ export const PANEL_ACTION_MARKS = {
 		'M12 8h.01',
 	],
 	toggle: {
-		running: ['M6 3 20 12 6 21Z'],
-		idle: [
+		/* The triangle is the mark that starts; the square is the mark that stops. */
+		start: ['M6 3 20 12 6 21Z'],
+		stop: [
 			'M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z',
 		],
 	},
@@ -78,7 +79,12 @@ export function fullscreenMark(active: boolean): readonly string[] {
 	return active ? PANEL_ACTION_MARKS.fullscreen.exit : PANEL_ACTION_MARKS.fullscreen.enter;
 }
 
-/** The mark of the start and stop action in the state it is in. */
+/**
+ * The mark of the start and stop action in the state it is in.
+ *
+ * The mark always matches the tooltip: a panel that is running offers the
+ * mark that stops it, an idle panel the mark that starts it.
+ */
 export function toggleMark(running: boolean): readonly string[] {
-	return running ? PANEL_ACTION_MARKS.toggle.running : PANEL_ACTION_MARKS.toggle.idle;
+	return running ? PANEL_ACTION_MARKS.toggle.stop : PANEL_ACTION_MARKS.toggle.start;
 }

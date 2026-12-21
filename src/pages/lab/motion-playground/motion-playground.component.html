@@ -27,6 +27,8 @@
 				min="200"
 				max="1400"
 				step="50"
+				data-device-alternative="tilt"
+				[attr.aria-label]="'pages.lab.durationLabel' | translate"
 				[ngModel]="duration()"
 				(ngModelChange)="duration.set($event)" />
 		</label>

@@ -4,12 +4,16 @@ import {
 	classifyViewportClass,
 	DEVICE_AFFORDANCES,
 	DEVICE_COMFORT_TARGET,
+	DEVICE_PANEL_EDGE_PADDING,
+	DEVICE_RAIL_GAP,
+	DEVICE_RAIL_GAP_COMPACT,
 	DEVICE_TOUCH_TARGET,
 	DEVICE_VIEWPORT_CLASSES,
 	DEVICE_VIEWPORT_PRESETS,
 	type IDeviceCapabilityInput,
 	type IDeviceViewportClass,
 	resolveDeviceCapabilities,
+	resolveDeviceRailLayout,
 } from './device-capabilities.helper';
 
 /**
@@ -215,6 +219,110 @@ describe('device capabilities', () => {
 			if (innerWidth) Object.defineProperty(window, 'innerWidth', innerWidth);
 			if (innerHeight) Object.defineProperty(window, 'innerHeight', innerHeight);
 			delete (globalThis as { matchMedia?: unknown }).matchMedia;
+		}
+	});
+
+	it('carries the size of the viewport it was read from', () => {
+		const tablet = resolveDeviceCapabilities(
+			device({ pointerType: 'touch', hover: false, width: 768, height: 1024 }),
+		);
+		expect(tablet.viewportWidth).toBe(768);
+		expect(tablet.viewportHeight).toBe(1024);
+	});
+
+	it('resolves the geometry of a rail on a wide viewport', () => {
+		const layout = resolveDeviceRailLayout({
+			viewportWidth: 1440,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_TOUCH_TARGET,
+			compact: false,
+		});
+		expect(layout.actionTarget).toBe(DEVICE_TOUCH_TARGET);
+		expect(layout.actionGap).toBe(DEVICE_RAIL_GAP);
+		expect(layout.requiredWidth).toBe(4 * DEVICE_TOUCH_TARGET + 3 * DEVICE_RAIL_GAP);
+		expect(layout.availableWidth).toBe(1440 - 2 * DEVICE_PANEL_EDGE_PADDING);
+		expect(layout.overflow).toBe(false);
+	});
+
+	it('gives a finger the comfortable target and a mouse the floor', () => {
+		const finger = resolveDeviceRailLayout({
+			viewportWidth: 390,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_COMFORT_TARGET,
+			compact: true,
+		});
+		const mouse = resolveDeviceRailLayout({
+			viewportWidth: 1440,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_TOUCH_TARGET,
+			compact: false,
+		});
+		expect(finger.actionTarget).toBe(DEVICE_COMFORT_TARGET);
+		expect(finger.actionGap).toBe(DEVICE_RAIL_GAP_COMPACT);
+		expect(mouse.actionTarget).toBe(DEVICE_TOUCH_TARGET);
+	});
+
+	it('fits a rail of four actions on the narrowest viewport', () => {
+		const layout = resolveDeviceRailLayout({
+			viewportWidth: 320,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_COMFORT_TARGET,
+			compact: true,
+		});
+		expect(layout.overflow).toBe(false);
+		expect(layout.requiredWidth).toBeLessThanOrEqual(layout.availableWidth);
+		expect(layout.actionTarget).toBeGreaterThanOrEqual(DEVICE_TOUCH_TARGET);
+	});
+
+	it('gives up the gap before the size of an action', () => {
+		const layout = resolveDeviceRailLayout({
+			viewportWidth: 230,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_TOUCH_TARGET,
+			compact: false,
+		});
+		/* The gap goes first: the actions keep the floor. */
+		expect(layout.actionGap).toBe(0);
+		expect(layout.actionTarget).toBe(DEVICE_TOUCH_TARGET);
+		expect(layout.overflow).toBe(false);
+	});
+
+	it('says so when even the floor does not fit', () => {
+		const layout = resolveDeviceRailLayout({
+			viewportWidth: 200,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_TOUCH_TARGET,
+			compact: true,
+		});
+		expect(layout.overflow).toBe(true);
+		expect(layout.actionTarget).toBe(DEVICE_TOUCH_TARGET);
+	});
+
+	it('lays the actions of a rail out so that none of them touches another', () => {
+		const layout = resolveDeviceRailLayout({
+			viewportWidth: 390,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_COMFORT_TARGET,
+			compact: true,
+		});
+		expect(layout.boxes).toHaveLength(4);
+		for (const box of layout.boxes) {
+			expect(box.width).toBe(layout.actionTarget);
+			expect(box.height).toBe(layout.actionTarget);
+		}
+		for (let index = 1; index < layout.boxes.length; index += 1) {
+			const previous = layout.boxes[index - 1];
+			const current = layout.boxes[index];
+			expect(current?.x).toBeGreaterThanOrEqual(
+				(previous?.x ?? 0) + (previous?.width ?? 0),
+			);
 		}
 	});
 });

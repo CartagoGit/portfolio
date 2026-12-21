@@ -1,3 +1,4 @@
+@use 'motion/device-interaction' as device;
 @use 'tokens/index' as tokens;
 
 /*
@@ -6,7 +7,8 @@
  * cannot drift between panels.
  *
  * The chip is one element of the panel shell block and the narrow viewport
- * refines that same element instead of restating it.
+ * refines that same element instead of restating it. Its touch floor comes
+ * from the shared device primitives, like every other control.
  */
 :host {
 	display: inline-flex;
@@ -21,8 +23,9 @@
 	&__utility {
 		display: inline-flex;
 		min-width: 112px;
-		height: 44px;
-		min-height: 44px;
+
+		@include device.device-touch-height;
+
 		align-items: center;
 		gap: 0.45rem;
 		padding: 0.36rem 0.52rem;

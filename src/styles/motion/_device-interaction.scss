@@ -17,7 +17,8 @@
 $device-touch-target: 44px;
 $device-comfort-target: 48px;
 $device-icon-size: 20px;
-$device-rail-gap: 0.4rem;
+$device-rail-gap: 6px;
+$device-rail-gap-compact: 4px;
 $device-rail-radius: 10px;
 
 /*
@@ -29,6 +30,17 @@ $device-rail-radius: 10px;
  */
 @mixin device-touch-target($size: $device-touch-target) {
 	min-width: $size;
+	min-height: $size;
+}
+
+/*
+ * The touch floor of a control, without a floor for its width.
+ *
+ * A chip is wider than it is tall by design; what a finger needs is the
+ * height of the control, not its width.
+ */
+@mixin device-touch-height($size: $device-touch-target) {
+	height: $size;
 	min-height: $size;
 }
 

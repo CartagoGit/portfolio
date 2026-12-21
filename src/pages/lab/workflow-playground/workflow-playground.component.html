@@ -44,6 +44,7 @@
 					<div class="workflow-playground__move-controls">
 						<button
 							type="button"
+							data-device-alternative="drag"
 							[disabled]="index === 0"
 							(click)="move(step, -1)"
 							[attr.aria-label]="'pages.lab.moveEarlier' | translate">
@@ -51,6 +52,7 @@
 						</button>
 						<button
 							type="button"
+							data-device-alternative="drag"
 							[disabled]="index === order().length - 1"
 							(click)="move(step, 1)"
 							[attr.aria-label]="'pages.lab.moveLater' | translate">

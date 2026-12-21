@@ -41,6 +41,10 @@ export class PanelDeviceContextService {
 	readonly capabilities = this._capabilities.asReadonly();
 	/** The viewport class, named as the audit names it. */
 	readonly viewportClass = computed(() => this._capabilities().viewportClass);
+	/** The width of the viewport, in CSS pixels. */
+	readonly viewportWidth = computed(() => this._capabilities().viewportWidth);
+	/** The height of the viewport, in CSS pixels. */
+	readonly viewportHeight = computed(() => this._capabilities().viewportHeight);
 	/** What the pointer can do. */
 	readonly pointer = computed(() => this._capabilities().pointer);
 	/** How the portfolio talks to this device. */
@@ -59,6 +63,17 @@ export class PanelDeviceContextService {
 	readonly alternativesRequired = computed(
 		() => this._capabilities().alternativesRequired,
 	);
+
+	/**
+	 * Reads the device again, now.
+	 *
+	 * The browser tells the service that the viewport changed; a caller that
+	 * knows the device changed — a rotation, a fold, a test that applies a
+	 * viewport — asks for the same answer through this method.
+	 */
+	refresh(): void {
+		this._read();
+	}
 
 	constructor() {
 		afterNextRender(() => this._listen());

@@ -7,6 +7,10 @@
  * geometry, the touch floor, the mark and the tooltip come from the shared
  * device primitives, so a panel, a showcase, a game and a dashboard draw the
  * same control on every device.
+ *
+ * The rail publishes the size of its actions and the gap between them as
+ * custom properties and the stylesheet draws exactly those numbers: the
+ * runtime resolves the geometry of the device, the CSS honours it.
  */
 :host {
 	display: inline-flex;
@@ -17,15 +21,56 @@
 	@include device.device-action-rail;
 
 	position: relative;
+	gap: var(--panel-action-gap, 6px);
+
+	/*
+	 * A finger gets the comfortable target.
+	 *
+	 * The runtime publishes the size of the actions for the device it reads
+	 * and this is the answer for the moment before it does: a coarse
+	 * pointer is offered the comfort target, never less than the floor.
+	 */
+	@include device.device-coarse-pointer {
+		--panel-action-size: #{device.$device-comfort-target};
+	}
+
+	/*
+	 * A narrow viewport keeps the floor and tightens the gap, so a rail of
+	 * four actions still fits beside the panel.
+	 */
+	@include device.device-compact-viewport {
+		--panel-action-gap: #{device.$device-rail-gap-compact};
+	}
+
+	/*
+	 * A device that manipulates directly answers the finger without the
+	 * delay of a double tap and without selecting the label of the action.
+	 */
+	@include device.device-direct-mode {
+		user-select: none;
+	}
 
 	&__action {
-		@include device.device-icon-button;
+		@include device.device-icon-button(var(--panel-action-size, 44px));
 
 		position: relative;
 
 		&:focus-visible .panel-action-rail__tip {
 			opacity: 1;
 			transform: translate(-50%, 0);
+		}
+	}
+
+	/*
+	 * A device that cannot hover reads the state of an action from the
+	 * control itself: the pressed action keeps its mark and its ring,
+	 * because no pointer will ever rest on it.
+	 */
+	@include device.device-no-hover {
+		&__action[aria-pressed='true'] {
+			border-color: var(--cyan);
+			background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+			color: var(--cyan);
 		}
 	}
 
