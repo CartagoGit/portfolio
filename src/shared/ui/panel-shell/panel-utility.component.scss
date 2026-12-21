@@ -82,14 +82,36 @@
 			font-size: 0.42rem;
 		}
 
-		&:hover,
+		/*
+		 * The lift is a precision affordance: a pointer that can hover is
+		 * offered it, and a pointer that cannot reads the pressed state of the
+		 * chip instead of waiting for a pointer that will never rest on it.
+		 */
+		@include device.device-hover-capable {
+			&:hover {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 13%, var(--surface-2));
+				box-shadow: 0 0 20px
+					color-mix(in srgb, var(--cyan) 14%, transparent);
+				transform: translateY(-1px);
+			}
+		}
+
 		&:focus-visible,
 		&[aria-pressed='true'] {
 			border-color: var(--cyan);
 			background: color-mix(in srgb, var(--cyan) 13%, var(--surface-2));
-			box-shadow: 0 0 20px
-				color-mix(in srgb, var(--cyan) 14%, transparent);
+			box-shadow: 0 0 20px color-mix(in srgb, var(--cyan) 14%, transparent);
 			transform: translateY(-1px);
+		}
+
+		/*
+		 * A device that manipulates directly gets the comfortable target the
+		 * helper asks for, published by the runtime on the shell instead of
+		 * guessed from a media query.
+		 */
+		@include device.device-direct-mode-ancestor {
+			@include device.device-touch-height(device.$device-comfort-target);
 		}
 
 		@media (max-width: 760px) {

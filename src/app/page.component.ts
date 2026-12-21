@@ -9,6 +9,7 @@ import { ShellFacade } from '../core/platform/shell.facade';
 import { FooterComponent } from '../shared/ui/footer/footer.component';
 import { CommandPaletteComponent } from '../shared/ui/command-palette/command-palette.component';
 import { HeaderComponent } from '../shared/ui/header/header.component';
+import { PanelDeviceContextDirective } from '../shared/ui/panel-shell/panel-device-context.directive';
 import { TranslatePipe } from '../lang/translate.pipe';
 
 @Component({
@@ -18,6 +19,7 @@ import { TranslatePipe } from '../lang/translate.pipe';
 		FooterComponent,
 		CommandPaletteComponent,
 		HeaderComponent,
+		PanelDeviceContextDirective,
 		TranslatePipe,
 	],
 	providers: [ShellFacade],

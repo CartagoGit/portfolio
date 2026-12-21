@@ -2,7 +2,9 @@ import {
 	capabilitiesForPreset,
 	classifyPointer,
 	classifyViewportClass,
+	DEVICE_AFFORDANCE_ATTRIBUTE,
 	DEVICE_AFFORDANCES,
+	DEVICE_ALTERNATIVE_ATTRIBUTE,
 	DEVICE_COMFORT_TARGET,
 	DEVICE_PANEL_EDGE_PADDING,
 	DEVICE_RAIL_GAP,
@@ -14,6 +16,7 @@ import {
 	type IDeviceViewportClass,
 	resolveDeviceCapabilities,
 	resolveDeviceRailLayout,
+	viewportAvailableWidth,
 } from './device-capabilities.helper';
 
 /**
@@ -175,12 +178,13 @@ describe('device capabilities', () => {
 		expect(resolveDeviceCapabilities(device()).alternativesRequired).toEqual([]);
 	});
 
-	it('keeps a large viewport precise even when the pointer is coarse', () => {
+	it('replaces the precision affordances on a large viewport when the pointer is coarse', () => {
 		const wide = resolveDeviceCapabilities(
 			device({ pointerType: 'touch', hover: false, width: 1440, height: 900 }),
 		);
 		expect(wide.viewportClass).toBe('desktop');
 		expect(wide.interactionMode).toBe('direct');
+		expect(wide.precision).toBe(false);
 		expect(wide.alternativesRequired).toContain('drag');
 	});
 
@@ -230,9 +234,9 @@ describe('device capabilities', () => {
 		expect(tablet.viewportHeight).toBe(1024);
 	});
 
-	it('resolves the geometry of a rail on a wide viewport', () => {
+	it('resolves the geometry of a rail inside a wide panel', () => {
 		const layout = resolveDeviceRailLayout({
-			viewportWidth: 1440,
+			availableWidth: viewportAvailableWidth(1440),
 			actionCount: 4,
 			touchTarget: DEVICE_TOUCH_TARGET,
 			desiredTarget: DEVICE_TOUCH_TARGET,
@@ -245,16 +249,49 @@ describe('device capabilities', () => {
 		expect(layout.overflow).toBe(false);
 	});
 
+	it('measures the panel the rail lives in, not the viewport', () => {
+		/*
+		 * The same device, the same viewport, two panels: a rail that fits the
+		 * wide panel overflows the narrow one. A geometry that answered to the
+		 * viewport could not tell them apart.
+		 */
+		const wide = resolveDeviceRailLayout({
+			availableWidth: 480,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_COMFORT_TARGET,
+			compact: true,
+		});
+		const narrow = resolveDeviceRailLayout({
+			availableWidth: 93,
+			actionCount: 4,
+			touchTarget: DEVICE_TOUCH_TARGET,
+			desiredTarget: DEVICE_COMFORT_TARGET,
+			compact: true,
+		});
+		expect(wide.overflow).toBe(false);
+		expect(wide.availableWidth).toBe(480);
+		expect(narrow.availableWidth).toBe(93);
+		expect(narrow.overflow).toBe(true);
+		expect(narrow.actionTarget).toBe(DEVICE_TOUCH_TARGET);
+	});
+
+	it('estimates the width of a panel from the viewport until one is measured', () => {
+		expect(viewportAvailableWidth(1440)).toBe(1440 - 2 * DEVICE_PANEL_EDGE_PADDING);
+		expect(viewportAvailableWidth(320)).toBe(320 - 2 * DEVICE_PANEL_EDGE_PADDING);
+		expect(viewportAvailableWidth(10)).toBe(0);
+	});
+
 	it('gives a finger the comfortable target and a mouse the floor', () => {
 		const finger = resolveDeviceRailLayout({
-			viewportWidth: 390,
+			availableWidth: viewportAvailableWidth(390),
 			actionCount: 4,
 			touchTarget: DEVICE_TOUCH_TARGET,
 			desiredTarget: DEVICE_COMFORT_TARGET,
 			compact: true,
 		});
 		const mouse = resolveDeviceRailLayout({
-			viewportWidth: 1440,
+			availableWidth: viewportAvailableWidth(1440),
 			actionCount: 4,
 			touchTarget: DEVICE_TOUCH_TARGET,
 			desiredTarget: DEVICE_TOUCH_TARGET,
@@ -265,9 +302,10 @@ describe('device capabilities', () => {
 		expect(mouse.actionTarget).toBe(DEVICE_TOUCH_TARGET);
 	});
 
-	it('fits a rail of four actions on the narrowest viewport', () => {
+	it('fits a rail of four actions in the narrowest panel of the narrowest viewport', () => {
+		/* The page frame of a 320px viewport: 320px minus 3rem of margin. */
 		const layout = resolveDeviceRailLayout({
-			viewportWidth: 320,
+			availableWidth: 272,
 			actionCount: 4,
 			touchTarget: DEVICE_TOUCH_TARGET,
 			desiredTarget: DEVICE_COMFORT_TARGET,
@@ -280,7 +318,7 @@ describe('device capabilities', () => {
 
 	it('gives up the gap before the size of an action', () => {
 		const layout = resolveDeviceRailLayout({
-			viewportWidth: 230,
+			availableWidth: 182,
 			actionCount: 4,
 			touchTarget: DEVICE_TOUCH_TARGET,
 			desiredTarget: DEVICE_TOUCH_TARGET,
@@ -294,7 +332,7 @@ describe('device capabilities', () => {
 
 	it('says so when even the floor does not fit', () => {
 		const layout = resolveDeviceRailLayout({
-			viewportWidth: 200,
+			availableWidth: 152,
 			actionCount: 4,
 			touchTarget: DEVICE_TOUCH_TARGET,
 			desiredTarget: DEVICE_TOUCH_TARGET,
@@ -306,7 +344,7 @@ describe('device capabilities', () => {
 
 	it('lays the actions of a rail out so that none of them touches another', () => {
 		const layout = resolveDeviceRailLayout({
-			viewportWidth: 390,
+			availableWidth: viewportAvailableWidth(390),
 			actionCount: 4,
 			touchTarget: DEVICE_TOUCH_TARGET,
 			desiredTarget: DEVICE_COMFORT_TARGET,
@@ -324,5 +362,10 @@ describe('device capabilities', () => {
 				(previous?.x ?? 0) + (previous?.width ?? 0),
 			);
 		}
+	});
+
+	it('names the attribute of an alternative and the attribute of an affordance', () => {
+		expect(DEVICE_ALTERNATIVE_ATTRIBUTE).toBe('data-device-alternative');
+		expect(DEVICE_AFFORDANCE_ATTRIBUTE).toBe('data-device-affordance');
 	});
 });

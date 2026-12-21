@@ -87,7 +87,12 @@ $device-rail-radius: 10px;
 	&:focus-visible {
 		border-color: var(--cyan);
 		background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
-		color: var(--cyan);
+		/*
+		 * The accent tints the surface, never the mark: cyan on a cyan tint
+		 * is unreadable in the warm palettes, and the mark is the only thing
+		 * that names the control.
+		 */
+		color: var(--ink);
 		transform: translateY(-2px);
 	}
 
@@ -208,6 +213,20 @@ $device-rail-radius: 10px;
 }
 
 /*
+ * The rules of a device that replaced the precision affordances, read from
+ * an ancestor.
+ *
+ * A control that belongs to a panel — a chip of the shell, an action of a
+ * route — is not the element the runtime classifies, so it reads the
+ * classification of the surface that holds it.
+ */
+@mixin device-direct-mode-ancestor {
+        :is([data-interaction-mode='direct']) & {
+		@content;
+	}
+}
+
+/*
  * The rules of the compact viewport classes.
  *
  * `tablet`, `tablet-landscape`, `smartphone` and `small-touch` share the
@@ -218,6 +237,25 @@ $device-rail-radius: 10px;
 	&[data-device-class='tablet-landscape'],
 	&[data-device-class='smartphone'],
 	&[data-device-class='small-touch'] {
+		@content;
+	}
+}
+
+/*
+ * The rules of the compact viewport classes, read from an ancestor.
+ *
+ * A layout that belongs to a route — a grid, a section — is not the element
+ * the runtime classifies: the shell of the application carries the device
+ * class and the layout inside it answers to that. Include this mixin inside
+ * a rule to scope it to the narrow devices.
+ */
+@mixin device-compact-viewport-ancestor {
+        :is(
+                [data-device-class='tablet'],
+                [data-device-class='tablet-landscape'],
+                [data-device-class='smartphone'],
+                [data-device-class='small-touch']
+        ) & {
 		@content;
 	}
 }

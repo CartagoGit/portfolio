@@ -6,6 +6,7 @@
 @use './styles/motion/view-transitions';
 @use './styles/motion/index' as motion;
 @use './styles/motion/tab-selection';
+@use './styles/motion/device-interaction' as device;
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
 
@@ -203,6 +204,20 @@ video {
         min-height: 2.75rem;
 }
 
+/*
+ * A device that manipulates directly is offered the comfortable target, the
+ * same one the canonical action rail publishes: the floor stays at 44 px for a
+ * mouse, and a finger gets 48 px where there is room for it. The runtime
+ * publishes the mode on the shell, so the rule reads what the device is
+ * instead of guessing it from a media query.
+ */
+[data-interaction-mode='direct'] .interactive-fullscreen-control {
+        @include device.device-touch-height(device.$device-comfort-target);
+
+        width: device.$device-comfort-target;
+        min-width: device.$device-comfort-target;
+}
+
 .interactive-fullscreen-host {
         position: relative;
 }
@@ -215,21 +230,37 @@ video {
         overscroll-behavior: contain;
 }
 
+/*
+ * The isolated surface fills the viewport.
+ *
+ * `requestFullscreen` is never called, so this fallback is the only
+ * fullscreen path there is: a surface that keeps a ratio on the host is a
+ * letterbox on a phone — 234px of an 844px screen. The surface is the whole
+ * viewport and scrolls inside itself; the ratio belongs to the stage a panel
+ * declares, never to the surface that holds it.
+ */
 .interactive-fullscreen-host:fullscreen,
 .interactive-fullscreen-host.is-fallback-fullscreen {
 	position: fixed !important;
 	z-index: 9999 !important;
 	inset: 0 !important;
-	width: min(96vw, 153.6dvh) !important;
-	height: auto !important;
+	width: 100vw !important;
+	height: 100dvh !important;
 	min-height: 0 !important;
-	max-height: 96dvh !important;
-	aspect-ratio: 8 / 5;
-	margin: auto !important;
+	max-height: none !important;
+	margin: 0 !important;
 	overflow-y: auto !important;
-	padding: clamp(1rem, 3vw, 2.5rem) !important;
+	padding: clamp(0.75rem, 2.5vw, 1.5rem) !important;
 	border-radius: 0 !important;
 	background: var(--canvas) !important;
+}
+
+/* The stage of an isolated panel keeps the 8:5 picture inside the surface. */
+.interactive-fullscreen-host:fullscreen > [data-fullscreen-stage],
+.interactive-fullscreen-host.is-fallback-fullscreen > [data-fullscreen-stage] {
+	width: min(100%, 153.6dvh);
+	aspect-ratio: 8 / 5;
+	margin-inline: auto;
 }
 
 :root.portfolio-fullscreen-mode,

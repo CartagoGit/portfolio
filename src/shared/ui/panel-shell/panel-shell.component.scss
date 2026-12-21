@@ -1,4 +1,5 @@
 @use 'composition' as composition;
+@use 'motion/device-interaction' as device;
 @use 'tokens/index' as tokens;
 
 /**
@@ -213,5 +214,14 @@
 		min-height: 0;
 		max-height: 100%;
 		overflow: hidden;
+
+		/*
+		 * The isolated stage owns the gesture of the panel it holds.
+		 *
+		 * The surface around it is the only thing that scrolls, and the page
+		 * behind it is inert, so a finger that drags the stage drags the
+		 * stage instead of moving the page under it.
+		 */
+		@include device.device-drag-capture;
 	}
 }

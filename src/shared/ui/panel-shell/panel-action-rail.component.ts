@@ -1,14 +1,21 @@
 import {
+	type AfterViewInit,
 	ChangeDetectionStrategy,
 	Component,
 	computed,
+	DestroyRef,
+	effect,
+	ElementRef,
 	inject,
 	input,
 	output,
+	signal,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import {
 	isCompactViewportClass,
 	resolveDeviceRailLayout,
+	viewportAvailableWidth,
 } from '../../../core/platform/device-capabilities.helper';
 import { PanelDeviceContextService } from './panel-device-context.service';
 import {
@@ -74,12 +81,23 @@ export function canonicalPanelActions(
 		});
 	}
 	if (options.toggle) {
+		/*
+		 * A panel that names its running state owns a start and stop pair, so
+		 * the mark swaps with the label. A panel that does not name one is a
+		 * state switch — high contrast on and off, compact density on and off
+		 * — and the pressed state carries it: the mark and the tooltip never
+		 * disagree about what the button does.
+		 */
+		const playback = options.toggle.runningLabel !== undefined;
 		actions.push({
 			id: 'toggle',
-			label: options.toggle.running
-				? (options.toggle.runningLabel ?? options.toggle.label)
-				: options.toggle.label,
-			paths: toggleMark(options.toggle.running),
+			label:
+				options.toggle.running && playback
+					? (options.toggle.runningLabel ?? options.toggle.label)
+					: options.toggle.label,
+			paths: playback
+				? toggleMark(options.toggle.running)
+				: PANEL_ACTION_MARKS.toggle.start,
 			pressed: options.toggle.running,
 			state: options.toggle.running ? 'running' : 'idle',
 		});
@@ -131,10 +149,12 @@ export function canonicalPanelActions(
 			[attr.data-panel-action-count]="layout().actionCount"
 			[attr.data-panel-action-required-width]="layout().requiredWidth"
 			[attr.data-panel-action-available-width]="layout().availableWidth"
+			[attr.data-panel-action-available-source]="availableSource()"
 			[attr.data-panel-action-overflow]="layout().overflow ? 'horizontal' : 'none'"
 			[attr.data-device-class]="device().viewportClass"
 			[attr.data-interaction-mode]="device().interactionMode"
 			[attr.data-pointer]="device().pointer"
+			data-device-affordance="hover"
 			[style.--panel-action-size]="sizeVariable()"
 			[style.--panel-action-gap]="gapVariable()"
 			data-panel-action-rail>
@@ -166,7 +186,7 @@ export function canonicalPanelActions(
 	styleUrl: './panel-action-rail.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PanelActionRailComponent {
+export class PanelActionRailComponent implements AfterViewInit {
 	/** The name of the group of actions, read by a screen reader. */
 	readonly label = input('Panel actions');
 	/** The actions of the rail, in the canonical order. */
@@ -175,6 +195,18 @@ export class PanelActionRailComponent {
 	readonly activated = output<IPanelAction>();
 
 	private readonly _device = inject(PanelDeviceContextService);
+	private readonly _element = inject(ElementRef<HTMLElement>);
+	private readonly _document = inject(DOCUMENT);
+	private readonly _destroyRef = inject(DestroyRef);
+
+	/**
+	 * The width the panel gives the rail, measured from the DOM.
+	 *
+	 * `null` means nothing has been measured yet — the server render, or a
+	 * bench without a layout engine. The rail publishes which of the two it
+	 * used, so an estimate is never read as a measurement.
+	 */
+	private readonly _measured = signal<number | null>(null);
 
 	/** The canonical order, exposed so a panel can assert it. */
 	readonly order = PANEL_ACTION_ORDER;
@@ -183,17 +215,19 @@ export class PanelActionRailComponent {
 	readonly device = computed(() => this._device.capabilities());
 
 	/**
-	 * The geometry of the rail on this device.
+	 * The geometry of the rail inside the panel that owns it.
 	 *
 	 * The size of the actions is the comfort target when a finger is the
 	 * pointer and the touch floor otherwise; the width the rail needs is
-	 * compared with the width the viewport has, so an overflow is published
+	 * compared with the width the panel gives it, so an overflow is published
 	 * instead of drawn.
 	 */
 	readonly layout = computed(() => {
 		const capabilities = this.device();
+		const measured = this._measured();
 		return resolveDeviceRailLayout({
-			viewportWidth: capabilities.viewportWidth,
+			availableWidth:
+				measured ?? viewportAvailableWidth(capabilities.viewportWidth),
 			actionCount: this.actions().length,
 			touchTarget: capabilities.touchTarget,
 			desiredTarget: capabilities.comfortTarget,
@@ -201,11 +235,84 @@ export class PanelActionRailComponent {
 		});
 	});
 
+	/** Where the available width came from: the panel, or the viewport. */
+	readonly availableSource = computed(() =>
+		this._measured() === null ? 'viewport' : 'measured',
+	);
+
+	constructor() {
+		/*
+		 * A device that changes is a panel that may have changed width too,
+		 * so the geometry is read again whenever the classification does.
+		 */
+		effect(() => {
+			this.device();
+			this._measure();
+		});
+	}
+
+	ngAfterViewInit(): void {
+		/* The panel can only be measured once the view exists. */
+		this._observe();
+	}
+
 	/** The size of one action, as the stylesheet draws it. */
 	readonly sizeVariable = computed(() => `${this.layout().actionTarget}px`);
 
 	/** The gap between two actions, as the stylesheet draws it. */
 	readonly gapVariable = computed(() => `${this.layout().actionGap}px`);
+
+	/**
+	 * Reads the width of the panel again, now.
+	 *
+	 * The browser tells the rail through the observer below; a caller that
+	 * knows the panel changed — an isolated surface, a bench that applies a
+	 * geometry — asks for the same answer through this method.
+	 */
+	refresh(): void {
+		this._measure();
+	}
+
+	/**
+	 * The box the rail is laid out in.
+	 *
+	 * The rail is a child of its panel, so the width the panel gives it is the
+	 * width of the element that holds it — not the width of the screen.
+	 */
+	private _availableBox(): HTMLElement | null {
+		const host = this._element.nativeElement as HTMLElement;
+		const parent: HTMLElement | null = host.parentElement;
+		if (parent) return parent;
+		const panel = host.closest('[appfullscreenpanel], app-panel-shell');
+		return panel instanceof HTMLElement ? panel : null;
+	}
+
+	/** Reads the width of the panel and keeps reading it while it changes. */
+	private _observe(): void {
+		this._measure();
+		const view = this._document.defaultView;
+		if (!view) return;
+		const onResize = (): void => this._measure();
+		view.addEventListener('resize', onResize);
+		this._destroyRef.onDestroy(() =>
+			view.removeEventListener('resize', onResize),
+		);
+
+		const box = this._availableBox();
+		const observerConstructor = (
+			view as unknown as { ResizeObserver?: typeof ResizeObserver }
+		).ResizeObserver;
+		if (!box || typeof observerConstructor !== 'function') return;
+		const observer = new observerConstructor(() => this._measure());
+		observer.observe(box);
+		this._destroyRef.onDestroy(() => observer.disconnect());
+	}
+
+	/** Measures the panel; a width of zero is no measurement at all. */
+	private _measure(): void {
+		const width = this._availableBox()?.clientWidth ?? 0;
+		this._measured.set(width > 0 ? Math.round(width) : null);
+	}
 
 	activate(action: IPanelAction, event: MouseEvent): void {
 		event.stopPropagation();

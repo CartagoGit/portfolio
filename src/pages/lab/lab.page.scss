@@ -100,6 +100,19 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1rem;
 		align-items: start;
+
+		/*
+		 * One column on the compact classes.
+		 *
+		 * Two columns at 320px leave 93px inside a card while a four-action
+		 * rail needs 204px: the grid is the reason the actions were out of
+		 * reach, so the grid is what answers. The device class is read from
+		 * the shell of the application, so the rule and the helper agree on
+		 * what the device is.
+		 */
+		@include device.device-compact-viewport-ancestor {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	&__motion-note {

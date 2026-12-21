@@ -91,6 +91,16 @@ export const DEVICE_PANEL_EDGE_PADDING = 24;
  */
 export const DEVICE_ALTERNATIVE_ATTRIBUTE = 'data-device-alternative';
 
+/**
+ * The attribute that marks the affordance a surface really uses.
+ *
+ * The helper asks for an alternative for every interaction the device cannot
+ * perform, but an alternative only makes sense where the interaction exists:
+ * a surface that has no tilt interaction owes no tilt alternative. A surface
+ * that does use one declares it here, and the answer is required from then on.
+ */
+export const DEVICE_AFFORDANCE_ATTRIBUTE = 'data-device-affordance';
+
 /** One of the viewports the audit measures, kept as a single table. */
 export interface IDeviceViewportPreset {
 	readonly id: IDeviceViewportClass;
@@ -343,28 +353,47 @@ export interface IDeviceRailLayout {
 	readonly actionCount: number;
 	/** The width the rail needs, in pixels. */
 	readonly requiredWidth: number;
-	/** The width the rail may use, in pixels. */
+	/** The width the panel gives the rail, in pixels. */
 	readonly availableWidth: number;
-	/** True when the rail needs more width than the viewport has. */
+	/** True when the rail needs more width than the panel gives it. */
 	readonly overflow: boolean;
 	/** The box of every action, from the left of the rail. */
 	readonly boxes: readonly IDeviceActionBox[];
 }
 
 /**
- * The geometry of a rail on a device.
+ * The width a rail may use when the panel has not been measured yet.
  *
- * The rail never asks for more width than the viewport has. When the width is
- * short, the rail gives up its gap first and only then the size of its
+ * The server renders before a browser can answer, so the rail needs a width
+ * to draw with. The viewport minus the room a panel keeps around its rail is
+ * that width — and it is only an estimate: the caller publishes which of the
+ * two it used, so nobody mistakes an estimate for a measurement.
+ */
+export function viewportAvailableWidth(viewportWidth: number): number {
+	return Math.max(
+		0,
+		Math.round(viewportWidth - 2 * DEVICE_PANEL_EDGE_PADDING),
+	);
+}
+
+/**
+ * The geometry of a rail inside the panel that owns it.
+ *
+ * The rail never asks for more width than the panel gives it. When the width
+ * is short, the rail gives up its gap first and only then the size of its
  * actions — and never below the touch floor, because a finger that cannot
  * reach a control cannot use it either. When even the floor does not fit,
  * the rail says so instead of hiding: the overflow is the answer.
  *
- * The function is pure: the same device always draws the same rail.
+ * `availableWidth` is the width of the box the rail is laid out in, measured
+ * from the DOM by the caller. The viewport is not that box: a panel of a
+ * two-column grid at 320px is narrower than the screen it lives on.
+ *
+ * The function is pure: the same width always draws the same rail.
  */
 export function resolveDeviceRailLayout(input: {
-	/** The width of the viewport, in CSS pixels. */
-	readonly viewportWidth: number;
+	/** The width the panel gives the rail, in CSS pixels. */
+	readonly availableWidth: number;
 	/** How many actions the rail holds. */
 	readonly actionCount: number;
 	/** The floor every action honours, in pixels. */
@@ -375,10 +404,7 @@ export function resolveDeviceRailLayout(input: {
 	readonly compact: boolean;
 }): IDeviceRailLayout {
 	const count = Math.max(0, Math.trunc(input.actionCount));
-	const availableWidth = Math.max(
-		0,
-		Math.round(input.viewportWidth - 2 * DEVICE_PANEL_EDGE_PADDING),
-	);
+	const availableWidth = Math.max(0, Math.round(input.availableWidth));
 	let actionGap = input.compact ? DEVICE_RAIL_GAP_COMPACT : DEVICE_RAIL_GAP;
 	let actionTarget = Math.max(input.touchTarget, input.desiredTarget);
 	let requiredWidth = count * actionTarget + Math.max(0, count - 1) * actionGap;

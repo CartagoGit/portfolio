@@ -24,6 +24,21 @@
 	gap: var(--panel-action-gap, 6px);
 
 	/*
+	 * The pairs the rail paints, declared once.
+	 *
+	 * The mark is the ink of the theme in every state: the accent tints the
+	 * surface of the control and never the mark on it, so the control stays
+	 * legible in the eight palettes. The theme audit reads these six values,
+	 * so the pairs it measures are the pairs the rail draws.
+	 */
+	--panel-action-mark: var(--ink);
+	--panel-action-surface: color-mix(in srgb, var(--surface) 92%, transparent);
+	--panel-action-hover-mark: var(--ink);
+	--panel-action-hover-surface: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+	--panel-action-pressed-mark: var(--ink);
+	--panel-action-pressed-surface: color-mix(in srgb, var(--cyan) 26%, var(--surface));
+
+	/*
 	 * A finger gets the comfortable target.
 	 *
 	 * The runtime publishes the size of the actions for the device it reads
@@ -35,6 +50,18 @@
 	}
 
 	/*
+	 * The classification the runtime wrote answers for the device it read, so
+	 * the stylesheet and the helper agree on what the device is instead of
+	 * guessing from a media query. A device that manipulates directly answers
+	 * the finger without the delay of a double tap and without selecting the
+	 * label of the action. The size itself is the one declaration above: the
+	 * runtime writes it, and the pointer answers it when nothing has.
+	 */
+	@include device.device-direct-mode {
+		user-select: none;
+	}
+
+	/*
 	 * A narrow viewport keeps the floor and tightens the gap, so a rail of
 	 * four actions still fits beside the panel.
 	 */
@@ -43,17 +70,25 @@
 	}
 
 	/*
-	 * A device that manipulates directly answers the finger without the
-	 * delay of a double tap and without selecting the label of the action.
+	 * A rail that does not fit the panel it was measured in wraps instead of
+	 * clipping: an action a finger cannot reach is not an action.
 	 */
-	@include device.device-direct-mode {
-		user-select: none;
+	&[data-panel-action-overflow='horizontal'] {
+		flex-wrap: wrap;
 	}
 
 	&__action {
 		@include device.device-icon-button(var(--panel-action-size, 44px));
 
 		position: relative;
+		color: var(--panel-action-mark);
+		background: var(--panel-action-surface);
+
+		&:hover,
+		&:focus-visible {
+			color: var(--panel-action-hover-mark);
+			background: var(--panel-action-hover-surface);
+		}
 
 		&:focus-visible .panel-action-rail__tip {
 			opacity: 1;
@@ -62,15 +97,30 @@
 	}
 
 	/*
+	 * The tooltip is a precision affordance.
+	 *
+	 * A pointer that can hover reads it by resting on the control; a pointer
+	 * that cannot reads the state of the control itself, so the contract of
+	 * the device decides who is offered the bubble.
+	 */
+	@include device.device-hover-capable {
+		&__action:hover .panel-action-rail__tip {
+			opacity: 1;
+			transform: translate(-50%, 0);
+		}
+	}
+
+	/*
 	 * A device that cannot hover reads the state of an action from the
-	 * control itself: the pressed action keeps its mark and its ring,
-	 * because no pointer will ever rest on it.
+	 * control itself: the pressed action keeps its mark on the ink of the
+	 * theme and takes a stronger tint, because no pointer will ever rest on
+	 * it and the mark is the only thing that names it.
 	 */
 	@include device.device-no-hover {
 		&__action[aria-pressed='true'] {
 			border-color: var(--cyan);
-			background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
-			color: var(--cyan);
+			background: var(--panel-action-pressed-surface);
+			color: var(--panel-action-pressed-mark);
 		}
 	}
 

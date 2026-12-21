@@ -4,7 +4,6 @@
 		[informationLabel]="'pages.lab.motionEyebrow' | translate"
 		[informationOpen]="informationOpen()"
 		[toggleLabel]="'pages.lab.playMotion' | translate"
-		[toggleRunningLabel]="'pages.lab.cancelConcurrent' | translate"
 		[running]="running()"
 		[resetLabel]="'pages.lab.resetButton' | translate"
 		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
@@ -27,7 +26,6 @@
 				min="200"
 				max="1400"
 				step="50"
-				data-device-alternative="tilt"
 				[attr.aria-label]="'pages.lab.durationLabel' | translate"
 				[ngModel]="duration()"
 				(ngModelChange)="duration.set($event)" />
