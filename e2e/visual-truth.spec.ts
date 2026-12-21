@@ -450,6 +450,92 @@ test('visual truth: downloaded 3D attribution matches all local bytes and MD5 va
 });
 
 for (const viewport of VIEWPORTS) {
+test('the composition contract is what every route draws at the four widths', async ({ page }) => {
+		test.setTimeout(180_000);
+		const widths = [
+			{ name: 'desktop', width: 1440, height: 900 },
+			{ name: 'laptop', width: 1024, height: 768 },
+			{ name: 'tablet', width: 768, height: 1024 },
+			{ name: 'smartphone', width: 390, height: 844 },
+		] as const;
+		const frames: ReadonlyArray<{
+			readonly route: (typeof ROUTES)[number];
+			readonly frame: string;
+			readonly heading: string;
+		}> = [
+			{ route: '', frame: '.portfolio', heading: '.hero' },
+			{ route: 'work', frame: '.work-page', heading: '.work-page__heading' },
+			{ route: 'lab', frame: '.lab-page', heading: '.lab-page__heading' },
+			{ route: 'approach', frame: '.approach-page', heading: '.approach-page__heading' },
+			{ route: 'knowledge', frame: '.knowledge-page', heading: '.knowledge-page__heading' },
+			{ route: 'docker', frame: '.docker-page', heading: '.docker-page__heading' },
+			{ route: 'demos', frame: '.demos-page', heading: '.demos-page__heading' },
+			{ route: 'contact', frame: '.contact-page', heading: '.contact-page__heading' },
+		];
+
+		for (const viewport of widths) {
+			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+			for (const entry of frames) {
+				await openRoute(page, { route: entry.route });
+				const frame = page.locator(entry.frame).first();
+				if ((await frame.count()) === 0) continue;
+
+				/*
+				 * The frame's padding is the contract's parameter, not a
+				 * declaration the route repeats. A probe resolves the parameter
+				 * in the element that declares it, so the two values can be
+				 * compared: a route that wrote its own padding would differ
+				 * from the parameter it is supposed to consume.
+				 */
+				const padding = await frame.evaluate((node) => {
+					const probe = document.createElement('div');
+					probe.style.padding = 'var(--page-pad)';
+					node.appendChild(probe);
+					const expected = getComputedStyle(probe).padding;
+					probe.remove();
+					return {
+						actual: getComputedStyle(node).padding,
+						expected,
+					};
+				});
+				expect(
+					padding.actual,
+					`${viewport.name}/${entry.route || 'home'} draws a frame the contract does not own`,
+				).toBe(padding.expected);
+
+				/* The heading block owns its columns and its gap the same way. */
+				const heading = page.locator(entry.heading).first();
+				if ((await heading.count()) === 0) continue;
+				const grid = await heading.evaluate((node) => {
+					const probe = document.createElement('div');
+					probe.style.gridTemplateColumns = 'var(--heading-columns)';
+					probe.style.gap = 'var(--section-gap)';
+					node.appendChild(probe);
+					const expected = getComputedStyle(probe);
+					const answer = {
+						columns: expected.gridTemplateColumns,
+						gap: expected.gap,
+					};
+					probe.remove();
+					const style = getComputedStyle(node);
+					return {
+						actualColumns: style.gridTemplateColumns,
+						actualGap: style.gap,
+						...answer,
+					};
+				});
+				expect(
+					grid.actualColumns,
+					`${viewport.name}/${entry.route || 'home'} draws heading columns the contract does not own`,
+				).toBe(grid.columns);
+				expect(
+					grid.actualGap,
+					`${viewport.name}/${entry.route || 'home'} draws a section gap the contract does not own`,
+				).toBe(grid.gap);
+			}
+		}
+});
+
 	test(`visual truth: ${viewport.name} contains every route and exposes no broken assets`, async ({ page }) => {
 		test.setTimeout(90_000);
 		await page.setViewportSize({ width: viewport.width, height: viewport.height });
