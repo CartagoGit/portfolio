@@ -50,7 +50,7 @@
     "check:public-assets": "bun tools/checks/check-public-assets.script.ts",
     "check:contact-delivery": "bun tools/checks/check-contact-delivery.script.ts",
     "check:bundle-budget": "bun tools/checks/check-bundle-budget.script.ts",
-    "quality:product": "bun run check:strict && bun run check:public-boundary && bun run check:public-assets && bun run check:public-evidence && bun run check:contact-delivery && bun run check:composition && bun run check:theme-contrast && bun run check:evidence-doc && bun run test -- --watch=false",
+    "quality:product": "bun run check:strict && bun run check:public-boundary && bun run check:public-assets && bun run check:public-evidence && bun run check:icon-marks && bun run check:catalogue-copy && bun run check:contact-delivery && bun run check:composition && bun run check:theme-contrast && bun run check:evidence-doc && bun run test -- --watch=false",
     "quality:full": "bun run quality:product && bun run build && bun run check:bundle-budget && bun run test:e2e",
     "validate": "(bun run check) & (bun run test) & wait",
     "validate:strict": "(bun run check:strict) & (bun run test) & wait",
@@ -67,7 +67,9 @@
     "check:proposals": "bun tools/checks/check-proposals.script.ts",
     "check:public-evidence": "bun tools/checks/check-public-evidence.script.ts",
     "check:evidence-doc": "bun tools/scripts/write-profile-evidence.script.ts --check",
-    "evidence:write": "bun tools/scripts/write-profile-evidence.script.ts"
+    "evidence:write": "bun tools/scripts/write-profile-evidence.script.ts",
+    "check:icon-marks": "bun tools/checks/check-icon-marks.script.ts",
+    "check:catalogue-copy": "bun tools/checks/check-catalogue-copy.script.ts"
   },
   "private": true,
   "packageManager": "bun@1.4.3",

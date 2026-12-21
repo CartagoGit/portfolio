@@ -1,4 +1,4 @@
-import { siGithub, siNpm } from 'simple-icons';
+import { BRAND_MARKS } from '../../../domain/icons/brand-marks.constant';
 import type {
 	IChartOption,
 	IChartType,
@@ -39,9 +39,9 @@ export const CHART_OPTIONS: readonly IChartOption[] = CHART_TYPES.map((id) => ({
 
 export const DESTINATION_ICON_PATHS: Readonly<Record<IMonitorDestinationKind, string>> = {
 	website: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.93 6h-3.17a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8ZM12 4c.83 1.17 1.51 2.51 1.98 4h-3.96C10.49 6.51 11.17 5.17 12 4ZM9.62 4.44A15.6 15.6 0 0 0 8.24 8H5.07a8.03 8.03 0 0 1 4.55-3.56ZM4.26 10h3.39a17.1 17.1 0 0 0 0 4H4.26a8.08 8.08 0 0 1 0-4Zm.81 6h3.17a15.6 15.6 0 0 0 1.38 3.56A8.03 8.03 0 0 1 5.07 16ZM12 20c-.83-1.17-1.51-2.51-1.98-4h3.96C13.51 17.49 12.83 18.83 12 20Zm2.38-.44A15.6 15.6 0 0 0 15.76 16h3.17a8.03 8.03 0 0 1-4.55 3.56ZM16.35 14a17.1 17.1 0 0 0 0-4h3.39a8.08 8.08 0 0 1 0 4h-3.39Z',
-	repository: siGithub.path,
+	repository: BRAND_MARKS.siGithub.path,
 	documentation: 'M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6v-2H5v-1.3c.3-.2.7-.3 1.2-.3H11v-2H6.2a4 4 0 0 0-1.2.2V5.5c0-.3.2-.5.5-.5h5.5v14h2V5h6c.3 0 .5.2.5.5v7h2v-7a2 2 0 0 0-2-2h-6a2.5 2.5 0 0 0-2 1A2.5 2.5 0 0 0 9.5 3H5Zm9 12-2 2 2 2 5-5-2-2-3 3Z',
-	package: siNpm.path,
+	package: BRAND_MARKS.siNpm.path,
 	release: 'M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3L17.7 7 12 9.7 6.3 7 12 4.3ZM5 8.7l6 3.3v7.2l-6-3.3V8.7Zm8 10.5V12l6-3.3v7.2l-6 3.3Z',
 	profile: 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.7-9 6v2h18v-2c0-3.3-4-6-9-6Z',
 };

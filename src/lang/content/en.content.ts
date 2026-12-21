@@ -1,4 +1,8 @@
-import { HERO_PANELS, PUBLIC_LINKS } from '../../domain/data.constant';
+import {
+	LINK_DETAILS,
+	PROJECT_DETAILS,
+	PROJECT_STATUSES,
+} from '../../domain/catalogue-copy.constant';
 import type { ITranslationMap } from '../types.interface';
 
 /**
@@ -10,18 +14,23 @@ import type { ITranslationMap } from '../types.interface';
  * test surface" where this file said "exhaustive test surface", and the
  * catalogue called a project open source that ships a proprietary licence.
  * One owner, one sentence, one truth.
+ *
+ * The sentences are read from the module that carries the words alone, so
+ * importing them here does not drag the marks of every technology into the
+ * chunk that carries the twenty locales.
  */
 const projectCopy = (id: string): { detail: string; status: string } => {
-	const panel = HERO_PANELS.find((entry) => entry.id === id);
-	if (!panel) throw new Error(`Missing project copy for panel: ${id}`);
-	return { detail: panel.detail, status: panel.status };
+	const detail = PROJECT_DETAILS[id];
+	const status = PROJECT_STATUSES[id];
+	if (!detail || !status)
+		throw new Error(`Missing project copy for panel: ${id}`);
+	return { detail, status };
 };
 
 const linkCopy = (label: string): string => {
-	const link = PUBLIC_LINKS.find((entry) => entry.label === label);
-	if (!link?.detail)
-		throw new Error(`Missing public link copy for: ${label}`);
-	return link.detail;
+	const detail = LINK_DETAILS[label];
+	if (!detail) throw new Error(`Missing public link copy for: ${label}`);
+	return detail;
 };
 
 export const contentEn: ITranslationMap['content'] = {

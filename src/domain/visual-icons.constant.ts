@@ -1,15 +1,4 @@
-import {
-	siAndroid,
-	siDocker,
-	siGithub,
-	siGraphql,
-	siNpm,
-	siOpenapiinitiative,
-	siShell,
-	siSqlite,
-	siTauri,
-	siZsh,
-} from 'simple-icons';
+import { BRAND_MARKS as VECTOR_MARKS } from './icons/brand-marks.constant';
 import { PUBLIC_LINKS, TECHNOLOGY_MARQUEE } from './data.constant';
 import type { IHeroPanelId, IPublicLink } from './types.interface';
 
@@ -208,7 +197,10 @@ const GAME_MARKS: Readonly<Record<string, string>> = {
 	minesweeper: '/images/games/minesweeper.png',
 };
 
-const BRAND_MARKS: Readonly<Record<string, string>> = {
+/**
+ * The marks of the identities that are drawn as an asset of the portfolio.
+ */
+const ASSET_MARKS: Readonly<Record<string, string>> = {
 	cartago: '/icons/cartago.svg',
 };
 
@@ -288,7 +280,7 @@ export function visualIdentity(id: IVisualIdentityId): IVisualIdentity {
 	const metadata = IDENTITY_METADATA[id];
 	if (!metadata) throw new Error(`Missing canonical visual identity: ${id}`);
 	const link = catalogueLink(id);
-	const imageSrc = link?.imageSrc ?? GAME_MARKS[id] ?? BRAND_MARKS[id];
+	const imageSrc = link?.imageSrc ?? GAME_MARKS[id] ?? ASSET_MARKS[id];
 	const iconPath = link?.iconPath;
 	if (!imageSrc && !iconPath) {
 		throw new Error(`Missing canonical mark for visual identity: ${id}`);
@@ -357,44 +349,44 @@ const ADDITIONAL_TECHNOLOGIES: Readonly<Record<string, IVisualMark>> = {
 	Android: {
 		label: 'Android',
 		medium: 'vector',
-		iconPath: siAndroid.path,
-		color: `#${siAndroid.hex}`,
+		iconPath: VECTOR_MARKS.siAndroid.path,
+		color: `#${VECTOR_MARKS.siAndroid.hex}`,
 	},
 	GraphQL: {
 		label: 'GraphQL',
 		medium: 'vector',
-		iconPath: siGraphql.path,
-		color: `#${siGraphql.hex}`,
+		iconPath: VECTOR_MARKS.siGraphql.path,
+		color: `#${VECTOR_MARKS.siGraphql.hex}`,
 	},
 	'OpenAPI Initiative': {
 		label: 'OpenAPI Initiative',
 		medium: 'vector',
-		iconPath: siOpenapiinitiative.path,
-		color: `#${siOpenapiinitiative.hex}`,
+		iconPath: VECTOR_MARKS.siOpenapiinitiative.path,
+		color: `#${VECTOR_MARKS.siOpenapiinitiative.hex}`,
 	},
 	Shell: {
 		label: 'Shell',
 		medium: 'vector',
-		iconPath: siShell.path,
-		color: `#${siShell.hex}`,
+		iconPath: VECTOR_MARKS.siShell.path,
+		color: `#${VECTOR_MARKS.siShell.hex}`,
 	},
 	SQLite: {
 		label: 'SQLite',
 		medium: 'vector',
-		iconPath: siSqlite.path,
-		color: `#${siSqlite.hex}`,
+		iconPath: VECTOR_MARKS.siSqlite.path,
+		color: `#${VECTOR_MARKS.siSqlite.hex}`,
 	},
 	Tauri: {
 		label: 'Tauri',
 		medium: 'vector',
-		iconPath: siTauri.path,
-		color: `#${siTauri.hex}`,
+		iconPath: VECTOR_MARKS.siTauri.path,
+		color: `#${VECTOR_MARKS.siTauri.hex}`,
 	},
 	Zsh: {
 		label: 'Zsh',
 		medium: 'vector',
-		iconPath: siZsh.path,
-		color: `#${siZsh.hex}`,
+		iconPath: VECTOR_MARKS.siZsh.path,
+		color: `#${VECTOR_MARKS.siZsh.hex}`,
 	},
 };
 
@@ -543,8 +535,8 @@ export function brandPath(label: string): string | undefined {
 		(technology) => technology.label === label,
 	);
 	if (marquee) return marquee.iconPath;
-	if (label === 'Docker') return siDocker.path;
-	if (label === 'GitHub') return siGithub.path;
-	if (label === 'npm') return siNpm.path;
+	if (label === 'Docker') return VECTOR_MARKS.siDocker.path;
+	if (label === 'GitHub') return VECTOR_MARKS.siGithub.path;
+	if (label === 'npm') return VECTOR_MARKS.siNpm.path;
 	return undefined;
 }
