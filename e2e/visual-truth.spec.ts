@@ -506,6 +506,10 @@ test('the composition contract is what every route draws at the four widths', as
 			for (const entry of routes) {
 				await openRoute(page, { route: entry.route });
 				const where = `${viewport.name}/${entry.route || 'home'}`;
+
+				/* No route overflows horizontally at any of the four widths. */
+				await expectContained(page, where);
+
 				const frame = page.locator(entry.frame).first();
 				if ((await frame.count()) === 0) continue;
 
