@@ -24,6 +24,8 @@ Since `v0.3.0`.
 
 #### docs
 
+- `5516c58` the two slices name every file their correction touches
+- `ca2c311` the release records what was delivered
 - `c0233a0` the review queue is marked and the file lists match
 - `4a8fda6` three proposals are delivered and live in done
 - `efe33ea` the arcade counts seven games and the records name their tools
@@ -54,6 +56,8 @@ Since `v0.3.0`.
 
 #### fix
 
+- `b6b5712` the record names where the artefact lives, and the check looks
+- `39b2281` the checks of the new checks are clean
 - `675b2de` the named states observe what they name
 - `35ca9a7` one identity answers with one mark, and a missing one fails
 - `30bb2c2` the pieces that change together are measured together
