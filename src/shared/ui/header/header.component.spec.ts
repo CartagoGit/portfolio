@@ -16,7 +16,7 @@ describe('HeaderComponent', () => {
 				id: 'en',
 				label: 'English',
 				detail: 'US + UK',
-				flag: '/icons/flag-en.svg',
+				flag: '/icons/flags/en.svg',
 			},
 		]);
 		fixture.componentRef.setInput('menuOpen', false);

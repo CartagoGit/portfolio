@@ -41,7 +41,6 @@ interface IGlobalCopy {
 		>
 	>;
 	readonly skip: string;
-	readonly send: string;
 	readonly availability: string;
 }
 
@@ -105,7 +104,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Vai al contenuto',
-		send: 'Invia',
 		availability: 'Disponibile per progetti di prodotto',
 	},
 	'pt-PT': {
@@ -167,7 +165,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Ir para o conteúdo',
-		send: 'Enviar',
 		availability: 'Disponível para projetos de produto',
 	},
 	'pt-BR': {
@@ -229,7 +226,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Ir para o conteúdo',
-		send: 'Enviar',
 		availability: 'Disponível para projetos de produto',
 	},
 	ru: {
@@ -291,7 +287,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Перейти к содержимому',
-		send: 'Отправить',
 		availability: 'Открыт к продуктовым проектам',
 	},
 	uk: {
@@ -353,7 +348,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Перейти до вмісту',
-		send: 'Надіслати',
 		availability: 'Відкритий до продуктових проєктів',
 	},
 	pl: {
@@ -415,7 +409,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Przejdź do treści',
-		send: 'Wyślij',
 		availability: 'Dostępny dla projektów produktowych',
 	},
 	hr: {
@@ -477,7 +470,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Preskoči na sadržaj',
-		send: 'Pošalji',
 		availability: 'Dostupan za produktne projekte',
 	},
 	tr: {
@@ -539,7 +531,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'İçeriğe geç',
-		send: 'Gönder',
 		availability: 'Ürün projeleri için müsait',
 	},
 	ar: {
@@ -593,7 +584,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			contact: ['لنبدأ', 'محادثة مفيدة.', 'صف الهدف والسياق والقيود.'],
 		},
 		skip: 'الانتقال إلى المحتوى',
-		send: 'إرسال',
 		availability: 'متاح لمشاريع المنتجات',
 	},
 	hi: {
@@ -634,7 +624,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			contact: ['एक उपयोगी', 'बात शुरू करें।', 'लक्ष्य, संदर्भ और सीमाएँ बताइए।'],
 		},
 		skip: 'सामग्री पर जाएँ',
-		send: 'भेजें',
 		availability: 'प्रोडक्ट प्रोजेक्ट के लिए उपलब्ध',
 	},
 	bn: {
@@ -692,7 +681,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'বিষয়বস্তুর দিকে যান',
-		send: 'পাঠান',
 		availability: 'প্রোডাক্ট প্রজেক্টের জন্য উপলব্ধ',
 	},
 	'zh-CN': {
@@ -730,7 +718,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			contact: ['开始一次', '有价值的交流。', '告诉我目标、背景与限制。'],
 		},
 		skip: '跳到内容',
-		send: '发送',
 		availability: '可承接产品项目',
 	},
 	'zh-TW': {
@@ -768,7 +755,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			contact: ['開始一次', '有價值的交流。', '告訴我目標、背景與限制。'],
 		},
 		skip: '跳至內容',
-		send: '送出',
 		availability: '可承接產品專案',
 	},
 	ja: {
@@ -830,7 +816,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: '本文へ移動',
-		send: '送信',
 		availability: 'プロダクト案件に対応可能',
 	},
 	ko: {
@@ -888,7 +873,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: '본문으로 이동',
-		send: '보내기',
 		availability: '제품 프로젝트 진행 가능',
 	},
 	id: {
@@ -950,7 +934,6 @@ const COPY: Readonly<Record<IGlobalLocale, IGlobalCopy>> = {
 			],
 		},
 		skip: 'Lompat ke konten',
-		send: 'Kirim',
 		availability: 'Tersedia untuk proyek produk',
 	},
 };
@@ -1274,7 +1257,6 @@ function buildTranslation(
 			contact: {
 				...en.pages.contact,
 				...page('contact'),
-				formSubmit: copy.send,
 			},
 		},
 	};

@@ -11,10 +11,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { FullscreenCoordinatorService } from '../../core/platform/fullscreen-coordinator.service';
-import {
-	fullscreenMark,
-	PANEL_ACTION_TARGET,
-} from './panel-shell/panel-action-marks.constant';
+import { fullscreenMark } from './panel-shell/panel-action-marks.constant';
 
 /**
  * The fullscreen control of a focus panel.

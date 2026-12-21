@@ -6,9 +6,9 @@ import {
 } from '@angular/core';
 import {
 	fullscreenMark,
+	type IPanelActionKind,
 	PANEL_ACTION_MARKS,
 	PANEL_ACTION_ORDER,
-	type IPanelActionKind,
 	toggleMark,
 } from './panel-action-marks.constant';
 

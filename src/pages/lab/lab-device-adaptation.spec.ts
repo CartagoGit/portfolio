@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { THEMES } from '../../core/platform/theme.config';
 import {
 	capabilitiesForPreset,
 	DEVICE_COMFORT_TARGET,
@@ -69,7 +68,7 @@ describe('the laboratory on every device', () => {
 			expect(rails).toHaveLength(1);
 			const rail = rails[0] as HTMLElement;
 			const ids = Array.from(
-				rail.querySelectorAll('[data-panel-action]') as NodeListOf<HTMLElement>,
+				rail.querySelectorAll('[data-panel-action]'),
 			).map((action) => action.getAttribute('data-panel-action'));
 			expect(ids[0]).toBe('information');
 			expect(ids.at(-1)).toBe('fullscreen');
@@ -79,7 +78,7 @@ describe('the laboratory on every device', () => {
 	it('gives every action of every rail a tooltip and an accessible name', () => {
 		for (const panel of panels()) {
 			const actions = Array.from(
-				panel.querySelectorAll('[data-panel-action]') as NodeListOf<HTMLButtonElement>,
+				panel.querySelectorAll('[data-panel-action]'),
 			);
 			expect(actions.length).toBeGreaterThanOrEqual(3);
 			for (const action of actions) {
@@ -101,9 +100,10 @@ describe('the laboratory on every device', () => {
 	});
 
 	it('never asks for more width than the narrowest viewport', () => {
-		for (const element of Array.from(
-			fixture.nativeElement.querySelectorAll('*') as NodeListOf<HTMLElement>,
-		)) {
+		const elements: HTMLElement[] = Array.from(
+			fixture.nativeElement.querySelectorAll('*'),
+		);
+		for (const element of elements) {
 			const width = element.style.width;
 			if (!width) continue;
 			const pixels = Number.parseFloat(width);
@@ -153,11 +153,10 @@ describe('the laboratory on every device', () => {
 				(entry) => entry.id === viewport,
 			);
 			expect(preset).toBeDefined();
-			const capabilities = capabilitiesForPreset(
-				preset!,
-				pointer,
-				pointer !== 'touch',
-			);
+			const capabilities = capabilitiesForPreset(preset!, {
+				pointerType: pointer,
+				hover: pointer !== 'touch',
+			});
 
 			expect(capabilities.touchTarget).toBeGreaterThanOrEqual(DEVICE_TOUCH_TARGET);
 			expect(PANEL_ACTION_TARGET).toBeGreaterThanOrEqual(DEVICE_TOUCH_TARGET);
@@ -171,9 +170,7 @@ describe('the laboratory on every device', () => {
 
 			for (const panel of panels()) {
 				const actions = Array.from(
-					panel.querySelectorAll(
-						'[data-panel-action]',
-					) as NodeListOf<HTMLButtonElement>,
+					panel.querySelectorAll('[data-panel-action]'),
 				);
 				expect(actions.length).toBeGreaterThanOrEqual(3);
 				for (const action of actions) {

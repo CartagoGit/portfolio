@@ -186,7 +186,7 @@ export const zhCn: ISecondaryLocalePack = {
 			projects: {
 				overview: { detail: '面向结构化代理工作流、提供隔离能力的项目无关 MCP 服务器。', status: '开源 · CLI + MCP 服务器' },
 				documents: { detail: '用你的语言、真正的 CSS 生成真正的 PDF。C ABI 之后是一个 Rust 内核，每种语言有薄适配器：从 HTML 和 CSS 渲染、合并、拆分与拼版文档——没有服务器，没有守护进程，也没有自创的模板语言。', status: '可用的 pre-alpha · 公开仓库' }, workflows: { detail: '静态发现 API 源码，并导出为 Postman、Bruno、Insomnia、HAR、OpenAPI 和 cURL。', status: '公开仓库 · 多格式导出' },
-				quality: { detail: '具有完整测试面的 SOLID 建模、转换与验证适配器。', status: '开源 · 已测试库' },
+				quality: { detail: '具有完整测试面的 SOLID 建模、转换与验证适配器。', status: '预发布 · 公开仓库' },
 				mobile: { detail: '用于在交付前加密密钥和环境文件的已发布 TypeScript 软件包。', status: '已发布软件包 · 公开 CLI' },
 				tooling: { detail: '通过 Zod 验证、并针对真实纸张调整打印布局的双语 CV 应用。', status: '在线演示 · 可打印' },
 				delivery: { detail: '无需云账户或遥测、本地优先的 Tauri 与 SQLite 桌面管理器。', status: '桌面源码 · 本地优先' },

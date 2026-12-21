@@ -462,7 +462,7 @@ export const tr: ISecondaryLocalePack = {
 			projects: {
 				overview: { detail: 'Yapılandırılmış ajan iş akışları için izole edilmiş yetenekler sunan projeden bağımsız MCP sunucusu.', status: 'Açık kaynak · CLI + MCP sunucusu' },
 				documents: { detail: 'Dilinizden gerçek CSS ile gerçek PDF’ler. C ABI arkasında tek bir Rust çekirdeği ve her dil için ince bağdaştırıcılar: HTML ve CSS’ten belgeyi işleme, birleştirme, bölme ve kompoze etme — sunucu, daemon ya da şablon dili olmadan.', status: 'Çalışan ön-alfa · herkese açık depo' }, workflows: { detail: 'Postman, Bruno, Insomnia, HAR, OpenAPI ve cURL dışa aktarımlarıyla statik API kaynağı keşfi.', status: 'Herkese açık depo · çok formatlı dışa aktarım' },
-				quality: { detail: 'Kapsamlı test yüzeyiyle SOLID modelleme, dönüştürme ve doğrulama bağdaştırıcıları.', status: 'Açık kaynak · test edilmiş kitaplık' },
+				quality: { detail: 'Kapsamlı test yüzeyiyle SOLID modelleme, dönüştürme ve doğrulama bağdaştırıcıları.', status: 'Ön sürüm · herkese açık depo' },
 				mobile: { detail: 'Teslimden önce anahtarları ve ortam dosyalarını şifrelemek için yayımlanmış TypeScript paketi.', status: 'Yayımlanmış paket · herkese açık CLI' },
 				tooling: { detail: 'Gerçek kâğıt için ayarlanmış baskı düzenine sahip, Zod ile doğrulanan iki dilli CV uygulaması.', status: 'Canlı demo · baskıya hazır' },
 				delivery: { detail: 'Bulut hesabı veya telemetri olmadan yerel öncelikli Tauri ve SQLite masaüstü yöneticisi.', status: 'Masaüstü kaynak kodu · yerel öncelikli' },

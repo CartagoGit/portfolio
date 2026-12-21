@@ -2,8 +2,8 @@ import { DEMOS } from './data.constant';
 import type { IDemo } from './types.interface';
 import {
 	demoIdentity,
-	publicLinkIdentity,
 	type IVisualIdentity,
+	publicLinkIdentity,
 } from './visual-icons.constant';
 
 /**

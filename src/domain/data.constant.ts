@@ -74,40 +74,43 @@ const CURATED_PROJECT_ORDER = [
 ] as const;
 
 function projectPriority(label: string): number {
-	const normalized = label === 'API Source Tanit' ? 'Tanit' : label;
-	const index = CURATED_PROJECT_ORDER.findIndex((project) => project === normalized);
+	const index = CURATED_PROJECT_ORDER.findIndex((project) => project === label);
 	return index < 0 ? Number.MAX_SAFE_INTEGER : index;
 }
 
 const PUBLIC_LINK_ITEMS: readonly IPublicLink[] = [
 	{
 		label: 'LinkedIn',
+                identity: 'linkedin',
 		href: 'https://www.linkedin.com/in/mario-cabrero-volarich',
 		group: 'platform',
 		imageSrc: '/icons/linkedin.svg',
-		detail: 'Professional profile, product engineering background and direct contact channel.',
+		detail: 'Professional profile, product engineering background and direct contact.',
 	},
 	{
 		label: 'GitHub',
+                identity: 'github',
 		href: 'https://github.com/CartagoGit',
 		group: 'platform',
 		iconPath: siGithub.path,
-		detail: 'Public repositories, source history and the main delivery surface for open-source work.',
+		detail: 'Public repositories, source history and delivery evidence for open-source work.',
 	},
 	{
 		label: 'Docker Hub',
+                identity: 'docker',
 		href: 'https://hub.docker.com/u/cartagodocker',
 		group: 'platform',
-		imageSrc: '/icons/projects/docker.svg',
-		detail: 'Public container images for reproducible development and deployment environments.',
+		imageSrc: '/images/projects/docker.svg',
+		detail: 'Public container images for reproducible development and deployment.',
 	},
 	{
 		label: 'npm',
+                identity: 'npm',
 		href: 'https://www.npmjs.com/~cartago-git',
 		group: 'platform',
 		iconPath: siNpm.path,
 		color: '#cb3837',
-		detail: 'Published TypeScript packages and command-line tooling delivered for real use.',
+		detail: 'Published TypeScript packages and command-line tooling for real use.',
 	},
 	/*
 	 * DELENDAI-BLOCKED: uncomment when the repository is public again.
@@ -122,44 +125,50 @@ const PUBLIC_LINK_ITEMS: readonly IPublicLink[] = [
 	 */
 	{
 		label: 'YamPdf',
+                identity: 'yampdf',
 		href: 'https://github.com/CartagoGit/yampdf',
 		group: 'project',
-		imageSrc: '/icons/projects/yampdf.webp',
-		detail: 'Real PDFs from your language, with real CSS: render, merge and compose documents from HTML and CSS, with no server and no template language.',
+		imageSrc: '/images/projects/yampdf.webp',
+		detail: 'Real PDFs from your language, with real CSS: render, merge and compose documents, with no server and no template language.',
 	},
 	{
-		label: 'API Source Tanit',
+		label: 'Tanit',
+                identity: 'tanit',
 		href: 'https://github.com/CartagoGit/api-source-tanit',
 		group: 'project',
-		imageSrc: '/icons/projects/tanit.svg',
-		detail: 'Static API discovery across popular backend frameworks with portable export formats.',
+		imageSrc: '/images/projects/tanit.svg',
+		detail: 'Static API discovery across backend frameworks with portable exports.',
 	},
 	{
 		label: 'QuickModel',
+                identity: 'quickmodel',
 		href: 'https://github.com/CartagoGit/quickmodel',
 		group: 'project',
-		imageSrc: '/icons/quickmodel.png',
-		detail: 'Typed serialization and validation library built around SOLID transformation adapters.',
+		imageSrc: '/images/projects/quickmodel.png',
+		detail: 'Typed serialization and validation around SOLID transformation adapters.',
 	},
 	{
 		label: 'Print CV',
+                identity: 'print-cv',
 		href: 'https://cartagogit.github.io/print-cv/',
 		group: 'project',
-		imageSrc: '/icons/projects/print-cv.svg',
+		imageSrc: '/images/projects/print-cv.svg',
 		detail: 'Bilingual Vue CV builder with validation, tests and a deliberate paper layout.',
 	},
 	{
 		label: 'Steam Keys',
+                identity: 'steam-keys',
 		href: 'https://github.com/CartagoGit/steam-keys',
 		group: 'project',
-		imageSrc: '/icons/projects/steam-keys.svg',
-		detail: 'Local-first Tauri desktop manager for private game-key records.',
+		imageSrc: '/images/projects/steam-keys.svg',
+		detail: 'Local-first desktop manager for private game-key records.',
 	},
 	{
 		label: 'Keyer',
+                identity: 'keyer',
 		href: 'https://github.com/CartagoGit/Keyer',
 		group: 'project',
-		imageSrc: '/icons/projects/keyer.svg',
+		imageSrc: '/images/projects/keyer.svg',
 		detail: 'Published CLI and library for encrypting secrets and environment files.',
 	},
 ];
@@ -170,6 +179,96 @@ export const PUBLIC_LINKS: readonly IPublicLink[] = Object.freeze([
 		(left, right) => projectPriority(left.label) - projectPriority(right.label)
 	),
 ]);
+
+/**
+ * The public evidence behind a catalogue entry.
+ *
+ * `source` is the address a reader can open to check the claim, `observedOn`
+ * is the day that source was read, and `claim` is the shortest true sentence
+ * the source supports. A claim with no public source is not published here.
+ */
+export interface IPublicEvidence {
+	readonly source: string;
+	readonly observedOn: string;
+	readonly claim: string;
+}
+
+/**
+ * The evidence behind every public link, keyed by the link's own label.
+ *
+ * The catalogue says what the portfolio shows; this says why it may. The
+ * registry is the machine-readable half of `docs/profile-evidence.md`, which
+ * is the same evidence written for a reader, and `tools/checks/
+ * check-public-evidence.script.ts` proves that no entry is left without a
+ * source and a date.
+ *
+ * The observation dates are the days the sources were read. A source that
+ * could not be read on that day says so in its claim instead of pretending a
+ * date it does not have.
+ */
+export const PUBLIC_EVIDENCE: Readonly<Record<string, IPublicEvidence>> =
+	Object.freeze({
+		LinkedIn: {
+			source: 'https://www.linkedin.com/in/mario-cabrero-volarich',
+			observedOn: '2026-12-21',
+			claim:
+				'Public profile address. The page itself refused an automated read on that day, so the background it describes is taken from the public GitHub profile instead.',
+		},
+		GitHub: {
+			source: 'https://api.github.com/users/CartagoGit',
+			observedOn: '2026-12-21',
+			claim:
+				'Public account with 69 public repositories, 4 followers, joined 2021-10-10, profile README describing a frontend engineering practice.',
+		},
+		'Docker Hub': {
+			source: 'https://hub.docker.com/v2/repositories/cartagodocker/',
+			observedOn: '2026-12-21',
+			claim:
+				'Eight public images, the most recently pushed one on 2026-12-10, each with a public pull count.',
+		},
+		npm: {
+			source: 'https://registry.npmjs.org/-/v1/search?text=maintainer:cartago-git',
+			observedOn: '2026-12-21',
+			claim:
+				'Two published packages: yampdf 0.16.2 on 2026-12-20 and @cartago-git/keyer 1.2.0 on 2024-12-30.',
+		},
+		YamPdf: {
+			source: 'https://github.com/CartagoGit/yampdf',
+			observedOn: '2026-12-21',
+			claim:
+				'Public repository whose README states "working pre-alpha", one Rust core behind a C ABI and thin adapters per language.',
+		},
+		Tanit: {
+			source: 'https://github.com/CartagoGit/api-source-tanit',
+			observedOn: '2026-12-21',
+			claim:
+				'Public repository whose README states API discovery from source code across 25 frameworks with exports to Postman, Insomnia, Bruno, HAR, OpenAPI and cURL.',
+		},
+		QuickModel: {
+			source: 'https://github.com/CartagoGit/quickmodel',
+			observedOn: '2026-12-21',
+			claim:
+				'Public repository under a custom proprietary licence, declared pre-release and not published to npm; its manifest runs the suite with bun test.',
+		},
+		'Print CV': {
+			source: 'https://github.com/CartagoGit/print-cv',
+			observedOn: '2026-12-21',
+			claim:
+				'Public repository under MIT whose README states a Vue 3 and TypeScript CV builder with Zod validation, English and Spanish, and a print mode; the demo is published at cartagogit.github.io/print-cv.',
+		},
+		'Steam Keys': {
+			source: 'https://github.com/CartagoGit/steam-keys',
+			observedOn: '2026-12-21',
+			claim:
+				'Public repository whose README states a local-first Tauri 2, React and SQLite desktop manager with no accounts, no cloud and no telemetry.',
+		},
+		Keyer: {
+			source: 'https://www.npmjs.com/package/@cartago-git/keyer',
+			observedOn: '2026-12-21',
+			claim:
+				'Published package under MIT; version 1.2.0 released on 2024-12-30, a CLI and library that encrypts keys, API keys and environment files.',
+		},
+	});
 
 const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 	/*
@@ -195,10 +294,10 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		metric: 'PDF',
 		detail: 'Real PDFs from your language, with real CSS. One Rust core behind a C ABI, with thin adapters per language: render, merge, split and compose documents from HTML and CSS, with no server, no daemon and no template language.',
 		status: 'Working pre-alpha · public repository',
-		stack: ['TypeScript', 'CLI', 'MCP', 'Docker'],
+		stack: ['TypeScript', 'SDK', 'MCP', 'Docker'],
 		iconPath: siTypescript.path,
 		color: '#8b5cf6',
-		iconAsset: '/icons/projects/yampdf.webp',
+		iconAsset: '/images/projects/yampdf.webp',
 		href: 'https://github.com/CartagoGit/yampdf',
 	},
 	{
@@ -210,19 +309,19 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['TypeScript', 'Static analysis', 'OpenAPI'],
 		iconPath: siTypescript.path,
 		color: '#ffc857',
-		iconAsset: '/icons/projects/tanit.svg',
+		iconAsset: '/images/projects/tanit.svg',
 		href: 'https://github.com/CartagoGit/api-source-tanit',
 	},
 	{
 		id: 'quality',
 		label: 'QuickModel',
 		metric: 'DX',
-		detail: 'SOLID modelling, transformation and validation adapters with a deliberately exhaustive test surface.',
-		status: 'Open source · tested library',
-		stack: ['TypeScript', 'SOLID', 'Vitest'],
+		detail: 'SOLID modelling, transformation and validation adapters with an exhaustive test surface.',
+		status: 'Pre-release · public repository',
+		stack: ['TypeScript', 'SOLID', 'Bun'],
 		iconPath: siTypescript.path,
 		color: '#7c6cff',
-		iconAsset: '/icons/quickmodel.png',
+		iconAsset: '/images/projects/quickmodel.png',
 		href: 'https://github.com/CartagoGit/quickmodel',
 	},
 	{
@@ -234,7 +333,7 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['TypeScript', 'npm', 'CLI'],
 		iconPath: siNpm.path,
 		color: '#cb3837',
-		iconAsset: '/icons/projects/keyer.svg',
+		iconAsset: '/images/projects/keyer.svg',
 		href: 'https://github.com/CartagoGit/Keyer',
 	},
 	{
@@ -246,7 +345,7 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['Vue', 'Zod', 'CSS print'],
 		iconPath: siVuedotjs.path,
 		color: '#42b883',
-		iconAsset: '/icons/projects/print-cv.svg',
+		iconAsset: '/images/projects/print-cv.svg',
 		href: 'https://cartagogit.github.io/print-cv/',
 	},
 	{
@@ -258,7 +357,7 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['Tauri 2', 'SQLite', 'Desktop'],
 		iconPath: siElectron.path,
 		color: '#5ea6ff',
-		iconAsset: '/icons/projects/steam-keys.svg',
+		iconAsset: '/images/projects/steam-keys.svg',
 		href: 'https://github.com/CartagoGit/steam-keys',
 	},
 ];

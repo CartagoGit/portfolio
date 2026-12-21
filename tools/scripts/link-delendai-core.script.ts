@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 const CORE_ENTRY = 'dist/public/index.js';
 const optional = process.argv.includes('--optional');
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const install = resolve(
 	process.env['DELENDAI_PATH'] ??
 		join(homedir(), '.local/share/delendai/stable')

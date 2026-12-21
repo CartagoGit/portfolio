@@ -53,7 +53,11 @@ describe('device capabilities', () => {
 	it.each(DEVICE_VIEWPORT_PRESETS)(
 		'classifies the $id viewport ($width by $height) as $id',
 		(entry) => {
-			expect(classifyViewportClass(entry.width, entry.height, entry.orientation)).toBe(
+			expect(classifyViewportClass({
+					width: entry.width,
+					height: entry.height,
+					orientation: entry.orientation,
+				})).toBe(
 				entry.id,
 			);
 		},
@@ -68,7 +72,7 @@ describe('device capabilities', () => {
 	});
 
 	it('classifies a tablet held upright as a tablet', () => {
-		const tablet = capabilitiesForPreset(preset('tablet'), 'touch', false);
+		const tablet = capabilitiesForPreset(preset('tablet'), { pointerType: 'touch', hover: false });
 		expect(tablet.viewportClass).toBe('tablet');
 		expect(tablet.interactionMode).toBe('direct');
 		expect(tablet.coarsePointer).toBe(true);
@@ -76,21 +80,21 @@ describe('device capabilities', () => {
 	});
 
 	it('classifies a tablet held sideways as tablet-landscape', () => {
-		const tablet = capabilitiesForPreset(preset('tablet-landscape'), 'touch', false);
+		const tablet = capabilitiesForPreset(preset('tablet-landscape'), { pointerType: 'touch', hover: false });
 		expect(tablet.viewportClass).toBe('tablet-landscape');
 		expect(tablet.orientation).toBe('landscape');
 		expect(tablet.interactionMode).toBe('direct');
 	});
 
 	it('classifies a 390 pixel smartphone as a smartphone', () => {
-		const phone = capabilitiesForPreset(preset('smartphone'), 'touch', false);
+		const phone = capabilitiesForPreset(preset('smartphone'), { pointerType: 'touch', hover: false });
 		expect(phone.viewportClass).toBe('smartphone');
 		expect(phone.interactionMode).toBe('direct');
 		expect(phone.comfortTarget).toBeGreaterThan(phone.touchTarget);
 	});
 
 	it('classifies a very small coarse touch viewport as small-touch', () => {
-		const small = capabilitiesForPreset(preset('small-touch'), 'touch', false);
+		const small = capabilitiesForPreset(preset('small-touch'), { pointerType: 'touch', hover: false });
 		expect(small.viewportClass).toBe('small-touch');
 		expect(small.coarsePointer).toBe(true);
 		expect(small.comfortTarget).toBe(DEVICE_COMFORT_TARGET);
@@ -138,7 +142,7 @@ describe('device capabilities', () => {
 
 	it('keeps the touch floor on every device, whatever the pointer', () => {
 		const presets = DEVICE_VIEWPORT_PRESETS.map((entry) =>
-			capabilitiesForPreset(entry, 'touch', false),
+			capabilitiesForPreset(entry, { pointerType: 'touch', hover: false }),
 		);
 		expect(presets.every((entry) => entry.touchTarget === DEVICE_TOUCH_TARGET)).toBe(true);
 	});

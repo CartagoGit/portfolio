@@ -1,31 +1,45 @@
+import { HERO_PANELS, PUBLIC_LINKS } from '../../domain/data.constant';
 import type { ITranslationMap } from '../types.interface';
+
+/**
+ * The English copy of a catalogue entry is read from the catalogue.
+ *
+ * The public catalogue owns the public facts; this file localises them.
+ * Writing the same English sentence in both places is how the two copies
+ * drift apart — and they had: the catalogue said "deliberately exhaustive
+ * test surface" where this file said "exhaustive test surface", and the
+ * catalogue called a project open source that ships a proprietary licence.
+ * One owner, one sentence, one truth.
+ */
+const projectCopy = (id: string): { detail: string; status: string } => {
+	const panel = HERO_PANELS.find((entry) => entry.id === id);
+	if (!panel) throw new Error(`Missing project copy for panel: ${id}`);
+	return { detail: panel.detail, status: panel.status };
+};
+
+const linkCopy = (label: string): string => {
+	const link = PUBLIC_LINKS.find((entry) => entry.label === label);
+	if (!link?.detail)
+		throw new Error(`Missing public link copy for: ${label}`);
+	return link.detail;
+};
 
 export const contentEn: ITranslationMap['content'] = {
 	projects: {
+		/*
+		 * DELENDAI-BLOCKED: the panel is not in the catalogue while the
+		 * repository is blocked, so its copy has no catalogue to read.
+		 */
 		overview: {
 			detail: 'A project-agnostic MCP server that exposes isolated capabilities for structured agent workflows.',
 			status: 'Open source · CLI + MCP server',
 		},
-		documents: { detail: 'Real PDFs from your language, with real CSS. One Rust core behind a C ABI, with thin adapters per language: render, merge, split and compose documents from HTML and CSS, with no server, no daemon and no template language.', status: 'Working pre-alpha · public repository' }, workflows: {
-			detail: 'Static API source discovery with exports for Postman, Bruno, Insomnia, HAR, OpenAPI and cURL.',
-			status: 'Public repository · multi-format exports',
-		},
-		quality: {
-			detail: 'SOLID modelling, transformation and validation adapters with an exhaustive test surface.',
-			status: 'Open source · tested library',
-		},
-		mobile: {
-			detail: 'A published TypeScript package for encrypting keys and environment files before delivery.',
-			status: 'Published package · public CLI',
-		},
-		tooling: {
-			detail: 'A bilingual, Zod-validated CV application with a print layout tuned for real paper.',
-			status: 'Live demo · print-ready',
-		},
-		delivery: {
-			detail: 'A local-first Tauri and SQLite desktop manager with no cloud account or telemetry.',
-			status: 'Desktop source · local-first',
-		},
+		documents: projectCopy('documents'),
+		workflows: projectCopy('workflows'),
+		quality: projectCopy('quality'),
+		mobile: projectCopy('mobile'),
+		tooling: projectCopy('tooling'),
+		delivery: projectCopy('delivery'),
 	},
 	capabilities: {
 		product: {
@@ -106,16 +120,21 @@ export const contentEn: ITranslationMap['content'] = {
 		},
 	},
 	publicLinkDetails: {
-		linkedin: 'Professional profile, product engineering background and direct contact.',
-		github: 'Public repositories, source history and delivery evidence for open-source work.',
-		'docker-hub': 'Public container images for reproducible development and deployment.',
-		npm: 'Published TypeScript packages and command-line tooling for real use.',
+		linkedin: linkCopy('LinkedIn'),
+		github: linkCopy('GitHub'),
+		'docker-hub': linkCopy('Docker Hub'),
+		npm: linkCopy('npm'),
+		/*
+		 * DELENDAI-BLOCKED: the link is not in the catalogue while the
+		 * repository is blocked, so its copy has no catalogue to read.
+		 */
 		delendai: 'MCP server and plugin system with explicit agent capabilities.',
-		yampdf: 'Real PDFs from your language, with real CSS: render, merge and compose documents, with no server and no template language.', tanit: 'Static API discovery across backend frameworks with portable exports.',
-		quickmodel: 'Typed serialization and validation around SOLID transformation adapters.',
-		'print-cv': 'Bilingual Vue CV builder with validation, tests and a deliberate paper layout.',
-		'steam-keys': 'Local-first desktop manager for private game-key records.',
-		keyer: 'Published CLI and library for encrypting secrets and environment files.',
+		yampdf: linkCopy('YamPdf'),
+		tanit: linkCopy('Tanit'),
+		quickmodel: linkCopy('QuickModel'),
+		'print-cv': linkCopy('Print CV'),
+		'steam-keys': linkCopy('Steam Keys'),
+		keyer: linkCopy('Keyer'),
 	},
 	terms: {
 		angular: 'Angular', scss: 'SCSS', 'responsive-ui': 'Responsive UI', 'angular-22': 'Angular 22', signals: 'Signals', zoneless: 'Zoneless', ionic: 'Ionic', capacitor: 'Capacitor', android: 'Android', vitest: 'Vitest', accessibility: 'Accessibility', performance: 'Performance', tokens: 'Tokens', cdk: 'CDK', storybook: 'Storybook', typescript: 'TypeScript', mcp: 'MCP', docker: 'Docker', plugins: 'Plugins', ci: 'CI', 'static-analysis': 'Static analysis', openapi: 'OpenAPI', solid: 'SOLID', npm: 'npm', cli: 'CLI', vue: 'Vue', zod: 'Zod', 'css-print': 'CSS print', 'tauri-2': 'Tauri 2', sqlite: 'SQLite', desktop: 'Desktop',

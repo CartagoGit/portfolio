@@ -93,4 +93,25 @@ describe('ContactFormComponent', () => {
 			encodeURIComponent('A sufficiently detailed project brief.'),
 		);
 	});
+
+	it('names the action plainly and puts the message icon in front of it', async () => {
+		const fixture = await createForm({ submit: vi.fn() });
+		const button = fixture.nativeElement.querySelector(
+			'button[type="submit"]',
+		) as HTMLButtonElement;
+		const icon = button.querySelector('svg.contact-form__action-icon');
+
+		expect(button.textContent?.trim()).toBe('Enviar');
+		expect(icon).not.toBeNull();
+		expect(icon?.getAttribute('aria-hidden')).toBe('true');
+		expect(button.firstElementChild).toBe(icon);
+	});
+
+	it('never names a delivery address in the view', async () => {
+		const fixture = await createForm({ submit: vi.fn() });
+		const markup = fixture.nativeElement.innerHTML as string;
+
+		expect(markup).not.toContain('@gmail.com');
+		expect(markup).not.toContain('formsubmit.co');
+	});
 });

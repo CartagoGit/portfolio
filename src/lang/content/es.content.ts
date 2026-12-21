@@ -4,7 +4,7 @@ export const contentEs: ITranslationMap['content'] = {
 	projects: {
 		overview: { detail: 'Servidor MCP agnóstico al proyecto que expone capacidades aisladas para flujos estructurados de agentes.', status: 'Código abierto · CLI + servidor MCP' },
 		documents: { detail: 'PDF reales desde tu lenguaje, con CSS real. Un núcleo Rust tras una ABI de C, con adaptadores finos por lenguaje: renderiza, une, divide y compone documentos a partir de HTML y CSS, sin servidor, sin demonio y sin lenguaje de plantillas.', status: 'Pre-alfa funcional · repositorio público' }, workflows: { detail: 'Descubrimiento estático de fuentes API con exportación a Postman, Bruno, Insomnia, HAR, OpenAPI y cURL.', status: 'Repositorio público · exportación multiformato' },
-		quality: { detail: 'Adaptadores SOLID de modelado, transformación y validación con una superficie de pruebas exhaustiva.', status: 'Código abierto · librería probada' },
+		quality: { detail: 'Adaptadores SOLID de modelado, transformación y validación con una superficie de pruebas exhaustiva.', status: 'Versión preliminar · repositorio público' },
 		mobile: { detail: 'Paquete TypeScript publicado para cifrar claves y archivos de entorno antes de la entrega.', status: 'Paquete publicado · CLI pública' },
 		tooling: { detail: 'Aplicación de CV bilingüe validada con Zod y maquetación preparada para papel real.', status: 'Demo activa · lista para imprimir' },
 		delivery: { detail: 'Gestor de escritorio local con Tauri y SQLite, sin cuenta nube ni telemetría.', status: 'Código de escritorio · local primero' },

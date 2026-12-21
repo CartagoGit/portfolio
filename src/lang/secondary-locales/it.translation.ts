@@ -590,7 +590,7 @@ export const it: ISecondaryLocalePack = {
 			projects: {
 				overview: { detail: 'Server MCP indipendente dal progetto che espone capacità isolate per flussi di agenti strutturati.', status: 'Open source · CLI + server MCP' },
 				documents: { detail: 'PDF reali dal tuo linguaggio, con CSS reale. Un nucleo Rust dietro una ABI C, con adattatori sottili per linguaggio: rendering, unione, divisione e composizione di documenti da HTML e CSS, senza server, senza demone e senza linguaggio di template.', status: 'Pre-alfa funzionante · repository pubblico' }, workflows: { detail: 'Ricerca statica di sorgenti API con esportazione per Postman, Bruno, Insomnia, HAR, OpenAPI e cURL.', status: 'Repository pubblico · esportazione multiformato' },
-				quality: { detail: 'Adattatori SOLID per modellazione, trasformazione e validazione con una superficie di test completa.', status: 'Open source · libreria testata' },
+				quality: { detail: 'Adattatori SOLID per modellazione, trasformazione e validazione con una superficie di test completa.', status: 'Prerelease · repository pubblico' },
 				mobile: { detail: 'Pacchetto TypeScript pubblicato per cifrare chiavi e file di ambiente prima della consegna.', status: 'Pacchetto pubblicato · CLI pubblica' },
 				tooling: { detail: 'Applicazione CV bilingue validata con Zod e layout di stampa preparato per la carta reale.', status: 'Demo attiva · pronta per la stampa' },
 				delivery: { detail: 'Gestore desktop locale con Tauri e SQLite, senza account cloud o telemetria.', status: 'Sorgente desktop · locale prima di tutto' },

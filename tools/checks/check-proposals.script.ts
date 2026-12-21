@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
  * was run from, so a check that used it read the wrong root and reported
  * every file as missing.
  */
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PROPOSALS = join(ROOT, 'docs/delendai/proposals');
 
 /** The folder each status lives in. */

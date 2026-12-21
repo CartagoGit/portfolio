@@ -182,11 +182,12 @@ export function classifyPointer(
  * sideways from a laptop: a wide viewport that is shorter than a laptop is a
  * tablet lying down.
  */
-export function classifyViewportClass(
-	width: number,
-	height: number,
-	orientation: IDeviceOrientation,
-): IDeviceViewportClass {
+export function classifyViewportClass(viewport: {
+	readonly width: number;
+	readonly height: number;
+	readonly orientation: IDeviceOrientation;
+}): IDeviceViewportClass {
+	const { width, height, orientation } = viewport;
 	if (width >= DESKTOP_MIN_WIDTH) return 'desktop';
 	if (width >= LAPTOP_MIN_WIDTH) {
 		return orientation === 'landscape' && height < SHORT_LANDSCAPE_MAX_HEIGHT
@@ -211,11 +212,11 @@ export function resolveDeviceCapabilities(
 ): IDeviceCapabilities {
 	const pointer = classifyPointer(input.pointerType);
 	const canHover = input.hover && pointer !== 'none';
-	const viewportClass = classifyViewportClass(
-		input.width,
-		input.height,
-		input.orientation,
-	);
+	const viewportClass = classifyViewportClass({
+		width: input.width,
+		height: input.height,
+		orientation: input.orientation,
+	});
 	const compact = DIRECT_VIEWPORT_CLASSES.includes(viewportClass);
 	const direct = pointer === 'coarse' || compact;
 	const interactionMode: IDeviceInteractionMode = direct ? 'direct' : 'precision';
@@ -253,16 +254,19 @@ export function resolveDeviceCapabilities(
  */
 export function capabilitiesForPreset(
 	preset: IDeviceViewportPreset,
-	pointerType: IDevicePointerType = 'mouse',
-	hover = pointerType !== 'touch',
-	reducedMotion = false,
+	options: {
+		readonly pointerType?: IDevicePointerType;
+		readonly hover?: boolean;
+		readonly reducedMotion?: boolean;
+	} = {},
 ): IDeviceCapabilities {
+	const pointerType = options.pointerType ?? 'mouse';
 	return resolveDeviceCapabilities({
 		pointerType,
-		hover,
+		hover: options.hover ?? pointerType !== 'touch',
 		width: preset.width,
 		height: preset.height,
 		orientation: preset.orientation,
-		reducedMotion,
+		reducedMotion: options.reducedMotion ?? false,
 	});
 }

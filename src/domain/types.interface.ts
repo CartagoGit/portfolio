@@ -165,6 +165,14 @@ export interface IPublicLink {
 	iconPath?: string;
 	color?: string;
 	destinations?: readonly IMonitorDestination[];
+      /**
+       * The canonical identity of the entry.
+       *
+       * The label of a link is copy and may be renamed; the identity is not.
+       * The registry joins the entry by its identity, so a label that changes
+       * never leaves a mark without an owner.
+       */
+      identity?: string;
 }
 
 export interface IMonitorPreview {

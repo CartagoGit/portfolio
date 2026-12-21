@@ -16,7 +16,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLUGIN = 'portfolio-content';
 /** Tool ids; the host serves each as `<core prefix>_<plugin prefix>_<id>`. */
 const TOOL_PREFIX = 'delendai_portfolio';
@@ -30,7 +30,7 @@ const EXPECTED_TOOLS = [
 const MACHINE_PATH = /(?:^|[^A-Za-z0-9_.])\/(?:home|Users)\/[A-Za-z0-9_.-]+/;
 const PATH_CHECK_EXEMPT = new Set([
 	'bun.lock',
-	'tools/check-delendai.script.ts',
+	'tools/checks/check-delendai.script.ts',
 ]);
 const TIMEOUT_MS = 60_000;
 

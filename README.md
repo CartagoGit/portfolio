@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/images/banner-portfolio.png" alt="Cartago Portfolio — Mario Cabrero Volarich">
+  <img src="./public/images/brand/cartago-banner.png" alt="Cartago Portfolio — Mario Cabrero Volarich">
 </p>
 
 # Cartago Portfolio
@@ -9,7 +9,7 @@ The public website of **Mario Cabrero Volarich** (CartagoGit): a zoneless, SSR/S
 This repository is the **front-end** of the work documented in [`CartagoGit`](https://github.com/CartagoGit). The README pins the *evidence*; this site delivers the *experience* — running, navigable, auditable.
 
 <p>
-  <a href="https://www.linkedin.com/in/mario-cabrero-volarich"><img src="./assets/linkedin-profile-badge.svg" alt="LinkedIn"></a>
+  <a href="https://www.linkedin.com/in/mario-cabrero-volarich"><img src="./public/icons/linkedin-profile-badge.svg" alt="LinkedIn"></a>
   <a href="https://github.com/CartagoGit"><img src="https://img.shields.io/badge/GitHub_CartagoGit_%E2%86%97-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub CartagoGit"></a>
   <a href="https://hub.docker.com/u/cartagodocker"><img src="https://img.shields.io/badge/Docker_Hub_%E2%86%97-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Hub"></a>
   <a href="https://www.npmjs.com/~cartago-git"><img src="https://img.shields.io/badge/npm_%E2%86%97-CB3837?style=flat-square&logo=npm&logoColor=white" alt="npm packages"></a>
