@@ -45,7 +45,7 @@ describe('DemosPageComponent', () => {
 		const arcade = element.querySelector('app-arcade-games');
 		const showcase = element.querySelector('app-demos-showcase');
 		expect(arcade).not.toBeNull();
-		expect(arcade?.querySelectorAll('[role="tab"]')).toHaveLength(6);
+		expect(arcade?.querySelectorAll('[role="tab"]')).toHaveLength(7);
 		expect(
 			Boolean(
 				arcade &&

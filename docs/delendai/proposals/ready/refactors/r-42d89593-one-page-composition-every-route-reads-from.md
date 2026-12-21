@@ -41,7 +41,7 @@ The Demos route already has the answer for an interactive surface: `app-panel-sh
 
 ### S1 — Declare the composition contract and prove it mechanically
 - **Status**: done
-- **Files**: `src/styles/composition/_index.scss`, `src/styles/composition/_page-frame.scss`, `src/styles/composition/_heading.scss`, `src/styles/composition/_section-grid.scss`, `tools/check-composition.script.ts`, `src/styles/tokens/_scale.scss`, `src/styles/tokens/_index.scss`, `src/styles.scss`, `package.json`
+- **Files**: `src/styles/composition/_index.scss`, `src/styles/composition/_page-frame.scss`, `src/styles/composition/_heading.scss`, `src/styles/composition/_section-grid.scss`, `tools/checks/check-composition.script.ts`, `src/styles/tokens/_scale.scss`, `src/styles/tokens/_index.scss`, `src/styles.scss`, `package.json`
 - **Gate**: type
 - **Decisions**: The named parameters a page may change are custom properties, so they live in the `--space-*` block of `src/styles.scss`; `src/styles/tokens/_scale.scss` keeps the SCSS variables the contract compiles from. The checker reads the parameters from the stylesheet, not from the tokens file.
 - acceptance:

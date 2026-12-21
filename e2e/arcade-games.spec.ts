@@ -33,7 +33,7 @@ const RUNNER_JUMP_TIMEOUT = 30_000;
 test('Arcade-01 six real games accept and score player actions', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await openDemos(page);
-	await expect(page.locator('.arcade-games__tabs [role="tab"]')).toHaveCount(6);
+	await expect(page.locator('.arcade-games__tabs [role="tab"]')).toHaveCount(7);
 
 	const runner = page.locator('app-runner-game');
 	await startArcadeGame(runner);

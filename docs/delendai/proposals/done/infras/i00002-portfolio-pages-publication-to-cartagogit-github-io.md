@@ -32,7 +32,7 @@ Publication is an independent delivery concern and must not block product comple
 
 ### S1 — Portable preparation and locked dependency install
 - **Status**: done
-- **Files**: `package.json`, `bun.lock`, `tools/check-file-naming.script.ts`, `tsconfig.tools.json`, `tools/check-delendai.script.ts`, `.github/workflows/portfolio-pages.yml`
+- **Files**: `package.json`, `bun.lock`, `tools/checks/check-file-naming.script.ts`, `tsconfig.tools.json`, `tools/checks/check-delendai.script.ts`, `.github/workflows/portfolio-pages.yml`
 - **Gate**: type
 - acceptance:
   - "Frozen install succeeds in GitHub Actions without machine-specific paths. — proved by `bun run lint:tools`."
@@ -46,7 +46,7 @@ Publication is an independent delivery concern and must not block product comple
 ### S2 — Gated workflow, production artifact and publication
 - **Status**: done
 - **DependsOn**: [S1]
-- **Files**: `.github/workflows/portfolio-pages.yml`, `README.md`, `docs/deployment.md`, `angular.json`, `tools/check-delendai.script.ts`, `package.json`, `bun.lock`, `public/index.html`, `public/404.html`, `tools/check-root-pages.script.ts`
+- **Files**: `.github/workflows/portfolio-pages.yml`, `README.md`, `docs/deployment.md`, `angular.json`, `tools/checks/check-delendai.script.ts`, `package.json`, `bun.lock`, `public/index.html`, `public/404.html`, `tools/checks/check-root-pages.script.ts`
 - **Gate**: e2e
 - **Decisions**: The publication goes to `gh-pages` and not to `main`: the destination repository builds its Pages site from a workflow, and an orphan push to `main` would delete that workflow together with the previous site, leaving a site nothing can update. The artifact carries its own root page and its own 404, because a static host answers `/` with `index.html` and the build prerenders 160 pages under their locale without emitting either. The root page resolves the language in the order the application resolves it (stored choice, cookie, browser list) and keeps the query and the fragment; the 404 does not redirect, because a mistyped address has to be reported as missing. The preparation job tolerates a DelendAI install that fails: the repository answers 403, so the pipeline could not run at all, and the portable gates still run while the skipped ones are named in the log.
 - shipped-evidence:

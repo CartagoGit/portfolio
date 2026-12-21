@@ -136,7 +136,7 @@ The external audit identified architecture drift between the DelendAI portfolio 
 
 ### S7 — Add security, accessibility and performance regression gates
 - **Status**: done
-- **Files**: `e2e/portfolio.spec.ts`, `e2e/quality-gates.spec.ts`, `e2e/visual-truth.spec.ts`, `playwright.config.ts`, `tools/check-public-boundary.script.ts`, `tools/check-bundle-budget.script.ts`, `package.json`
+- **Files**: `e2e/portfolio.spec.ts`, `e2e/quality-gates.spec.ts`, `e2e/visual-truth.spec.ts`, `playwright.config.ts`, `tools/checks/check-public-boundary.script.ts`, `tools/checks/check-bundle-budget.script.ts`, `package.json`
 - **Gate**: e2e
 - acceptance:
   - "External destinations use safe attributes and HTTPS where required. — proved by `bunx playwright test`."

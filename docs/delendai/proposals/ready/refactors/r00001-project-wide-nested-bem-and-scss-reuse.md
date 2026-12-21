@@ -44,7 +44,7 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 
 ### S1 — Define and enforce the SCSS architecture contract
 - **Status**: done
-- **Files**: `src/styles/**`, `tools/check-bem-boundaries.script.ts`, `tools/check-bem-boundaries.baseline.json`, `package.json`, `docs/architecture-s17.md`
+- **Files**: `src/styles/**`, `tools/checks/check-bem-boundaries.script.ts`, `tools/check-bem-boundaries.baseline.json`, `package.json`, `docs/architecture-s17.md`
 - **Gate**: type
 - acceptance:
   - "One documented nesting contract is used: app/component owner → BEM block → `&__element` / `&--modifier`; keyframes and token definitions remain root-owned."
@@ -146,7 +146,7 @@ The component or feature remains the ownership boundary. CSS nesting expresses t
 
 ### S8 — Make the debt visible and migrate what can be migrated safely
 - **Status**: done
-- **Files**: `tools/check-bem-boundaries.script.ts`, `tools/check-bem-boundaries.baseline.json`, `tools/migrate-nested-bem.script.ts`, `tools/globals.d.ts`, `src/**/*.scss`
+- **Files**: `tools/checks/check-bem-boundaries.script.ts`, `tools/check-bem-boundaries.baseline.json`, `tools/scripts/migrate-nested-bem.script.ts`, `tools/globals.d.ts`, `src/**/*.scss`
 - **Gate**: type
 - acceptance:
   - "The checker compares the selector a rule actually matches, so `.block__element` written flat and `&__element` nested inside `.block` are counted as the same rule. — proved by `bun run check:bem`."

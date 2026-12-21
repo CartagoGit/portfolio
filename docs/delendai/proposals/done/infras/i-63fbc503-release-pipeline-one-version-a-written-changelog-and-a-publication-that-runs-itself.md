@@ -37,7 +37,7 @@ What is missing is the version that ties the three together and the release that
 
 ### S1 — One version, one place, and a bump that cannot drift
 - **Status**: done
-- **Files**: `tools/release-version.script.ts`, `src/core/platform/version.constant.ts`, `src/core/platform/version.constant.spec.ts`, `package.json`
+- **Files**: `tools/scripts/release-version.script.ts`, `src/core/platform/version.constant.ts`, `src/core/platform/version.constant.spec.ts`, `package.json`
 - **Gate**: type
 - **Decisions**: `release:check` is a `package.json` script, so it belongs to this slice and not to the workflow slice. The `--check` mode compares `package.json` and `src/core/platform/version.constant.ts`; it compares the built artefact only when `dist/` exists, so it passes on a clean checkout. `lint:tools` is widened from `tools/check-*.script.ts` to `tools/*.script.ts` so the two new tools are linted.
 - shipped-evidence:
@@ -48,12 +48,12 @@ What is missing is the version that ties the three together and the release that
   - "`bun tools/release-version.script.ts --check` passes when `package.json` and `src/core/platform/version.constant.ts` agree, and fails naming the file that disagrees when one of them does not."
   - "`bun run release:version -- --bump minor` writes the new version to both sources and prints the tag it would create, without touching git."
   - "`bun run release:check` runs the version check, the changelog check and `bun run quality:full`, and fails before any tag is created when one of them does not pass."
-  - "`bun run lint:tools` lints `tools/release-version.script.ts`, so the new tool is not outside the lint."
+  - "`bun run lint:tools` lints `tools/scripts/release-version.script.ts`, so the new tool is not outside the lint."
   - "`bun run test -- --watch=false` passes with a unit test in `src/core/platform/version.constant.spec.ts` that asserts the constant and `package.json` carry the same version."
 
 ### S2 — The changelog is written from what was delivered
 - **Status**: done
-- **Files**: `tools/release-changelog.script.ts`, `CHANGELOG.md`
+- **Files**: `tools/scripts/release-changelog.script.ts`, `CHANGELOG.md`
 - **Gate**: type
 - **Decisions**: A proposal does not record the commit that delivered it, so the script reads the tag range from git and attributes each proposal to the commit that last touched its file.
 - shipped-evidence:

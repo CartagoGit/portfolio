@@ -201,7 +201,7 @@ This proposal turns the requested polish into a dependency-ordered program with 
 
 ### S14 — Regression, accessibility and responsive tests
 - **Status**: done
-- **Files**: `docs/regression-audit-s14.md`, `e2e/portfolio.spec.ts`, `e2e/quality-gates.spec.ts`, `e2e/visual-truth.spec.ts`, `e2e/arcade-games.spec.ts`, `e2e/demos-laboratory.spec.ts`, `e2e/lab-fullscreen-evidence.spec.ts`, `tools/check-public-boundary.script.ts`, `tools/check-bundle-budget.script.ts`, `plugins/portfolio-content`, `package.json`
+- **Files**: `docs/regression-audit-s14.md`, `e2e/portfolio.spec.ts`, `e2e/quality-gates.spec.ts`, `e2e/visual-truth.spec.ts`, `e2e/arcade-games.spec.ts`, `e2e/demos-laboratory.spec.ts`, `e2e/lab-fullscreen-evidence.spec.ts`, `tools/checks/check-public-boundary.script.ts`, `tools/checks/check-bundle-budget.script.ts`, `plugins/portfolio-content`, `package.json`
 - **Gate**: all tests + browser smoke suite
 - **Evidence**: `docs/regression-audit-s14.md` maps every S14 requirement to a named test; the complete Playwright run is 55/55 passing, including all routes, four responsive viewports, all eight themes, twenty deep locales, real coarse-touch taps at 320 × 568 and repeated WebGL entry.
 - **Acceptance**: regression coverage includes monitor state persistence, globe stacking/return, texture catalogue, destination metadata, footer opacity/back-to-top locale, project ordering, theme adaptation, command-palette focus, all route tabs and mobile overflow — proved by `bun run mcp:check`; browser checks produce named failure evidence rather than screenshots alone — proved by `bun run mcp:check`..
