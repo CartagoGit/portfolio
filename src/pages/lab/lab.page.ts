@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '../../lang/translate.pipe';
 import { FullscreenPanelDirective } from '../../shared/ui/fullscreen-panel.directive';
+import { PanelDeviceContextDirective } from '../../shared/ui/panel-shell/panel-device-context.directive';
 import { AccessibilityPlaygroundComponent } from './accessibility-playground/accessibility-playground.component';
 import { ConcurrencyPlaygroundComponent } from './concurrency-playground/concurrency-playground.component';
 import { DataPlaygroundComponent } from './data-playground/data-playground.component';
@@ -21,6 +22,7 @@ import { WorkflowPlaygroundComponent } from './workflow-playground/workflow-play
 		DataPlaygroundComponent,
 		FullscreenPanelDirective,
 		LabDashboardComponent,
+		PanelDeviceContextDirective,
 		MotionPlaygroundComponent,
 		ResponsivePlaygroundComponent,
 		StateMachinePlaygroundComponent,

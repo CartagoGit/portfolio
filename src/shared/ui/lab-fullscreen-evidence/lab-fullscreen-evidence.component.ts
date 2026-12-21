@@ -6,6 +6,7 @@ import {
 	ViewEncapsulation,
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
+import { PanelDeviceContextDirective } from '../panel-shell/panel-device-context.directive';
 
 export const LAB_FULLSCREEN_EVIDENCE_KINDS = [
 	'workflow',
@@ -112,6 +113,7 @@ const LAB_FULLSCREEN_EVIDENCE: Readonly<
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	encapsulation: ViewEncapsulation.None,
 	host: { '[attr.data-evidence-kind]': 'kind()' },
+	hostDirectives: [PanelDeviceContextDirective],
 })
 export class LabFullscreenEvidenceComponent {
 	readonly kind = input.required<ILabFullscreenEvidenceKind>();

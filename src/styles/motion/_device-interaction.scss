@@ -1,0 +1,234 @@
+// The device interaction primitives.
+//
+// This module carries mixins and variables only: a mixin emits no CSS of its
+// own, so a stylesheet that uses it only pays for the rules it includes.
+// The touch floor, the icon button, the action rail and its tooltip live here
+// once, so a panel, a showcase, a game and a dashboard draw the same control
+// on a desktop, a laptop, a tablet and a phone.
+//
+// The module is reached directly — `@use 'motion/device-interaction' as
+// device;` — so a stylesheet never has to change another stylesheet to pick
+// it up.
+//
+// The sizes below mirror `DEVICE_TOUCH_TARGET` and `DEVICE_COMFORT_TARGET`
+// in `src/core/platform/device-capabilities.helper.ts`: the floor is 44px on
+// every device, and a coarse pointer is offered 48px where there is room.
+
+$device-touch-target: 44px;
+$device-comfort-target: 48px;
+$device-icon-size: 20px;
+$device-rail-gap: 0.4rem;
+$device-rail-radius: 10px;
+
+/*
+ * The touch floor.
+ *
+ * Every control a finger has to reach is at least 44px wide and tall; the
+ * comfortable target is what a coarse pointer gets when the panel has room
+ * for it.
+ */
+@mixin device-touch-target($size: $device-touch-target) {
+	min-width: $size;
+	min-height: $size;
+}
+
+/*
+ * The box an icon button is drawn on.
+ *
+ * The button is a square of the touch floor, it centres a Lucide-style mark
+ * and it answers the pointer with the same border, colour and lift the rest
+ * of the portfolio uses. The focus ring is the one every theme defines.
+ */
+@mixin device-icon-button(
+	$size: $device-touch-target,
+	$radius: $device-rail-radius,
+	$icon: $device-icon-size
+) {
+	@include device-touch-target($size);
+
+	display: grid;
+	flex: 0 0 auto;
+	padding: 0;
+	place-items: center;
+	border: var(--border-thin) solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+	border-radius: $radius;
+	background: color-mix(in srgb, var(--surface) 92%, transparent);
+	color: var(--ink);
+	box-shadow: 0 8px 22px color-mix(in srgb, var(--shadow-strong) 34%, transparent);
+	transition:
+		border-color 0.2s ease,
+		background 0.2s ease,
+		color 0.2s ease,
+		transform 0.2s ease;
+
+	> svg {
+		width: $icon;
+		height: $icon;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	&:hover,
+	&:focus-visible {
+		border-color: var(--cyan);
+		background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+		color: var(--cyan);
+		transform: translateY(-2px);
+	}
+
+	&:focus-visible {
+		outline: 3px solid var(--focus-ring);
+		outline-offset: 2px;
+	}
+
+	&[disabled] {
+		opacity: 0.45;
+		pointer-events: none;
+	}
+}
+
+/*
+ * The row of actions a focus panel keeps in its top-right corner.
+ *
+ * The rail never wraps and never grows: the order is the same on every
+ * device, so the control a visitor learned on a desktop is the control they
+ * find on a phone.
+ */
+@mixin device-action-rail($gap: $device-rail-gap) {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: $gap;
+	min-width: 0;
+}
+
+/*
+ * The tooltip of a rail action.
+ *
+ * The bubble is drawn on top of the panel, it never takes part in the layout
+ * and it never widens the page: it is capped and clipped so a 320px screen
+ * cannot grow a horizontal scroll.
+ */
+@mixin device-tooltip($max-width: 15rem) {
+	position: absolute;
+	z-index: 40;
+	top: calc(100% + 0.35rem);
+	left: 50%;
+	width: max-content;
+	max-width: min($max-width, 70vw);
+	padding: 0.3rem 0.5rem;
+	border: var(--border-thin) solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--surface) 96%, transparent);
+	box-shadow: 0 10px 26px color-mix(in srgb, var(--shadow-strong) 42%, transparent);
+	color: var(--ink);
+	font: 700 0.68rem var(--font-mono, monospace);
+	line-height: 1.3;
+	letter-spacing: 0.02em;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, -4px);
+	transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+/*
+ * The rules of a device that can hover.
+ *
+ * A pointer that can hover may be offered the affordances a finger cannot
+ * reach; a device that cannot hover never depends on one.
+ */
+@mixin device-hover-capable {
+	@media (hover: hover) and (pointer: fine) {
+		@content;
+	}
+}
+
+/* The rules of a device that cannot hover. */
+@mixin device-no-hover {
+	@media (hover: none), (pointer: coarse) {
+		@content;
+	}
+}
+
+/* The rules of a coarse pointer — a finger. */
+@mixin device-coarse-pointer {
+	@media (pointer: coarse) {
+		@content;
+	}
+}
+
+/* The rules of a precise pointer — a mouse or a stylus. */
+@mixin device-fine-pointer {
+	@media (pointer: fine) {
+		@content;
+	}
+}
+
+/* The rules of a visitor who asked for reduced motion. */
+@mixin device-reduced-motion {
+	@media (prefers-reduced-motion: reduce) {
+		@content;
+	}
+}
+
+/*
+ * The rules of a device that replaced the precision affordances.
+ *
+ * The runtime writes the classification on the host, so the stylesheet and
+ * the helper agree on what the device is instead of guessing from a width.
+ * Include this mixin inside a rule.
+ */
+@mixin device-direct-mode {
+	&[data-interaction-mode='direct'] {
+		@content;
+	}
+}
+
+/* The rules of a device that kept the precision affordances. */
+@mixin device-precision-mode {
+	&[data-interaction-mode='precision'] {
+		@content;
+	}
+}
+
+/*
+ * The rules of the compact viewport classes.
+ *
+ * `tablet`, `tablet-landscape`, `smartphone` and `small-touch` share the
+ * same narrow geometry, whatever the pointer is.
+ */
+@mixin device-compact-viewport {
+	&[data-device-class='tablet'],
+	&[data-device-class='tablet-landscape'],
+	&[data-device-class='smartphone'],
+	&[data-device-class='small-touch'] {
+		@content;
+	}
+}
+
+/*
+ * The gesture capture of a fullscreen surface.
+ *
+ * The capture belongs to the fullscreen surface while it is active and to
+ * nothing else: outside it the page keeps scrolling under a finger. The
+ * surface keeps its own scroll to itself instead of handing it to the page
+ * behind it.
+ */
+@mixin device-gesture-capture {
+	overscroll-behavior: contain;
+}
+
+/*
+ * A surface that reads the finger instead of the page.
+ *
+ * A board that is dragged or rotated takes the gesture for itself, so the
+ * page never moves while the visitor plays.
+ */
+@mixin device-drag-capture {
+	touch-action: none;
+	overscroll-behavior: contain;
+}

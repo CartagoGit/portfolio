@@ -15,6 +15,7 @@
 
 	<app-lab-dashboard
 		appFullscreenPanel
+		appPanelDeviceContext
 		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
 		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
 
@@ -25,13 +26,13 @@
 			<p>{{ 'pages.lab.experimentsDetail' | translate }}</p>
 		</header>
 		<div class="lab-page__experiment-grid">
-			<app-workflow-playground appFullscreenPanel [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
-			<app-motion-playground appFullscreenPanel [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
-			<app-accessibility-playground appFullscreenPanel [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
-			<app-concurrency-playground appFullscreenPanel [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
-			<app-responsive-playground appFullscreenPanel [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
-			<app-data-playground appFullscreenPanel [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
-			<app-state-machine-playground appFullscreenPanel [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
+			<app-workflow-playground appFullscreenPanel appPanelDeviceContext [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
+			<app-motion-playground appFullscreenPanel appPanelDeviceContext [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
+			<app-accessibility-playground appFullscreenPanel appPanelDeviceContext [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
+			<app-concurrency-playground appFullscreenPanel appPanelDeviceContext [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
+			<app-responsive-playground appFullscreenPanel appPanelDeviceContext [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
+			<app-data-playground appFullscreenPanel appPanelDeviceContext [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
+			<app-state-machine-playground appFullscreenPanel appPanelDeviceContext [fullscreenLabel]="'pages.lab.labFullscreen' | translate" [fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate" />
 		</div>
 	</section>
 

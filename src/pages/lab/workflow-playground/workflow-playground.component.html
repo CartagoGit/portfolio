@@ -1,8 +1,19 @@
 <article class="workflow-playground" aria-labelledby="workflow-playground-title">
+	<app-lab-action-rail
+		[panelLabel]="'pages.lab.playgroundHeading' | translate"
+		[informationLabel]="'pages.lab.workflowEyebrow' | translate"
+		[informationOpen]="informationOpen()"
+		[resetLabel]="'pages.lab.playgroundReset' | translate"
+		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
+		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate"
+		(informationToggled)="informationOpen.set(!informationOpen())"
+		(reset)="reset()" />
 	<div class="workflow-playground__heading">
 		<p>{{ 'pages.lab.workflowEyebrow' | translate }}</p>
 		<h3 id="workflow-playground-title">{{ 'pages.lab.playgroundHeading' | translate }}</h3>
-		<p>{{ 'pages.lab.playgroundDescription' | translate }}</p>
+		@if (informationOpen()) {
+			<p>{{ 'pages.lab.playgroundDescription' | translate }}</p>
+		}
 	</div>
 	<div class="workflow-playground__board" [class.is-complete]="complete()">
 		<p aria-live="polite">

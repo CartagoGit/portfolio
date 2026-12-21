@@ -1,8 +1,22 @@
 <article class="responsive-playground">
+	<app-lab-action-rail
+		[panelLabel]="'pages.lab.layoutTitle' | translate"
+		[informationLabel]="'pages.lab.layoutEyebrow' | translate"
+		[informationOpen]="informationOpen()"
+		[toggleLabel]="'pages.lab.layoutCompact' | translate"
+		[running]="compact()"
+		[resetLabel]="'pages.lab.resetButton' | translate"
+		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
+		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate"
+		(informationToggled)="informationOpen.set(!informationOpen())"
+		(toggled)="toggle()"
+		(reset)="reset()" />
 	<header>
 		<p>{{ 'pages.lab.layoutEyebrow' | translate }}</p>
 		<h3>{{ 'pages.lab.layoutTitle' | translate }}</h3>
-		<p>{{ 'pages.lab.layoutDetail' | translate }}</p>
+		@if (informationOpen()) {
+			<p>{{ 'pages.lab.layoutDetail' | translate }}</p>
+		}
 	</header>
 	<div class="responsive-playground__controls">
 		<label>

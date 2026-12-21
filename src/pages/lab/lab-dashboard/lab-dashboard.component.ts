@@ -8,6 +8,7 @@ import {
 import type { IChartType, ITelemetryId } from '../../../domain/types.interface';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { TranslateService } from '../../../lang/translate.service';
+import { LabActionRailComponent } from '../lab-action-rail.component';
 import {
 	areaPath,
 	chartPoints,
@@ -85,7 +86,7 @@ const CHART_LABEL_KEYS: Readonly<Record<IChartType, string>> = {
 
 @Component({
 	selector: 'app-lab-dashboard',
-	imports: [TranslatePipe],
+	imports: [LabActionRailComponent, TranslatePipe],
 	templateUrl: './lab-dashboard.component.html',
 	styleUrl: './lab-dashboard.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,6 +98,8 @@ export class LabDashboardComponent {
 	readonly activeMetric = signal<ITelemetryId>('product');
 	readonly chartType = signal<IChartType>('bars');
 	readonly values = signal<readonly number[]>(PRODUCT_METRIC.bars);
+	/** Whether the explanation of the monitor is open. */
+	readonly informationOpen = signal(true);
 	readonly selectedMetric = computed(
 		() => METRICS.find(({ id }) => id === this.activeMetric()) ?? PRODUCT_METRIC,
 	);
@@ -118,6 +121,12 @@ export class LabDashboardComponent {
 
 	refresh(): void {
 		this.values.set(this.values().map(() => 35 + Math.round(Math.random() * 60)));
+	}
+
+	/** Restores the monitor to the perspective it was drawn with. */
+	reset(): void {
+		this.selectMetric('product');
+		this.chartType.set('bars');
 	}
 
 	chartLabel(type: IChartType): string {

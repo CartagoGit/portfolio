@@ -1,8 +1,22 @@
 <article class="data-playground">
+	<app-lab-action-rail
+		[panelLabel]="'pages.lab.dataTitle' | translate"
+		[informationLabel]="'pages.lab.dataEyebrow' | translate"
+		[informationOpen]="informationOpen()"
+		[toggleLabel]="'pages.lab.dataSort' | translate"
+		[running]="descending()"
+		[resetLabel]="'pages.lab.resetButton' | translate"
+		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
+		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate"
+		(informationToggled)="informationOpen.set(!informationOpen())"
+		(toggled)="toggle()"
+		(reset)="reset()" />
 	<header>
 		<p>{{ 'pages.lab.dataEyebrow' | translate }}</p>
 		<h3>{{ 'pages.lab.dataTitle' | translate }}</h3>
-		<p>{{ 'pages.lab.dataDetail' | translate }}</p>
+		@if (informationOpen()) {
+			<p>{{ 'pages.lab.dataDetail' | translate }}</p>
+		}
 	</header>
 	<div class="data-playground__controls">
 		<label>

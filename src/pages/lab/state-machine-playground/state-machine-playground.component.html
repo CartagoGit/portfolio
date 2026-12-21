@@ -1,8 +1,23 @@
 <article class="state-machine-playground" [attr.data-state]="state()">
+	<app-lab-action-rail
+		[panelLabel]="'pages.lab.stateTitle' | translate"
+		[informationLabel]="'pages.lab.stateEyebrow' | translate"
+		[informationOpen]="informationOpen()"
+		[toggleLabel]="'pages.lab.stateRun' | translate"
+		[toggleRunningLabel]="'pages.lab.cancelConcurrent' | translate"
+		[running]="running()"
+		[resetLabel]="'pages.lab.resetButton' | translate"
+		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
+		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate"
+		(informationToggled)="informationOpen.set(!informationOpen())"
+		(toggled)="toggle()"
+		(reset)="reset()" />
 	<header>
 		<p>{{ 'pages.lab.stateEyebrow' | translate }}</p>
 		<h3>{{ 'pages.lab.stateTitle' | translate }}</h3>
-		<p>{{ 'pages.lab.stateDetail' | translate }}</p>
+		@if (informationOpen()) {
+			<p>{{ 'pages.lab.stateDetail' | translate }}</p>
+		}
 	</header>
 	<div class="state-machine-playground__rail" aria-live="polite">
 		@for (item of states; track item) {

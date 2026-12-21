@@ -1,8 +1,23 @@
 <article class="motion-playground" aria-labelledby="motion-playground-title">
+	<app-lab-action-rail
+		[panelLabel]="'pages.lab.motionTitle' | translate"
+		[informationLabel]="'pages.lab.motionEyebrow' | translate"
+		[informationOpen]="informationOpen()"
+		[toggleLabel]="'pages.lab.playMotion' | translate"
+		[toggleRunningLabel]="'pages.lab.cancelConcurrent' | translate"
+		[running]="running()"
+		[resetLabel]="'pages.lab.resetButton' | translate"
+		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
+		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate"
+		(informationToggled)="informationOpen.set(!informationOpen())"
+		(toggled)="toggle()"
+		(reset)="reset()" />
 	<div class="motion-playground__heading">
 		<p>{{ 'pages.lab.motionEyebrow' | translate }}</p>
 		<h3 id="motion-playground-title">{{ 'pages.lab.motionTitle' | translate }}</h3>
-		<p>{{ 'pages.lab.motionDetail' | translate }}</p>
+		@if (informationOpen()) {
+			<p>{{ 'pages.lab.motionDetail' | translate }}</p>
+		}
 	</div>
 	<div class="motion-playground__controls">
 		<label>

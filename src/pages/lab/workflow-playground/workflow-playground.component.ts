@@ -8,6 +8,7 @@ import {
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { TranslateService } from '../../../lang/translate.service';
 import { LabFullscreenEvidenceComponent } from '../../../shared/ui/lab-fullscreen-evidence/lab-fullscreen-evidence.component';
+import { LabActionRailComponent } from '../lab-action-rail.component';
 
 type IWorkflowStepId = 'discover' | 'model' | 'build' | 'verify';
 
@@ -21,7 +22,7 @@ const STEP_COPY: Readonly<Record<IWorkflowStepId, { label: string; hint: string 
 
 @Component({
 	selector: 'app-workflow-playground',
-	imports: [LabFullscreenEvidenceComponent, TranslatePipe],
+	imports: [LabActionRailComponent, LabFullscreenEvidenceComponent, TranslatePipe],
 	templateUrl: './workflow-playground.component.html',
 	styleUrl: './workflow-playground.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +32,8 @@ export class WorkflowPlaygroundComponent {
 	readonly order = signal<readonly IWorkflowStepId[]>(WORKFLOW_ORDER);
 	readonly dragged = signal<IWorkflowStepId | null>(null);
 	readonly runs = signal(0);
+	/** Whether the explanation of the panel is open. */
+	readonly informationOpen = signal(true);
 	readonly complete = computed(() =>
 		this.order().every((step, index) => step === WORKFLOW_ORDER[index]),
 	);

@@ -1,8 +1,22 @@
 <article class="accessibility-playground" aria-labelledby="accessibility-playground-title">
+	<app-lab-action-rail
+		[panelLabel]="'pages.lab.a11yTitle' | translate"
+		[informationLabel]="'pages.lab.a11yEyebrow' | translate"
+		[informationOpen]="informationOpen()"
+		[toggleLabel]="'pages.lab.highContrast' | translate"
+		[running]="highContrast()"
+		[resetLabel]="'pages.lab.resetButton' | translate"
+		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
+		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate"
+		(informationToggled)="informationOpen.set(!informationOpen())"
+		(toggled)="toggleContrast()"
+		(reset)="reset()" />
 	<div class="accessibility-playground__heading">
 		<p>{{ 'pages.lab.a11yEyebrow' | translate }}</p>
 		<h3 id="accessibility-playground-title">{{ 'pages.lab.a11yTitle' | translate }}</h3>
-		<p>{{ 'pages.lab.a11yDetail' | translate }}</p>
+		@if (informationOpen()) {
+			<p>{{ 'pages.lab.a11yDetail' | translate }}</p>
+		}
 	</div>
 	<div class="accessibility-playground__controls">
 		<button

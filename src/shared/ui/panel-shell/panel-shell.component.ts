@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { FullscreenCoordinatorService } from '../../../core/platform/fullscreen-coordinator.service';
+import { PanelDeviceContextDirective } from './panel-device-context.directive';
 
 /**
  * Canonical panel shell.
@@ -48,6 +49,7 @@ import { FullscreenCoordinatorService } from '../../../core/platform/fullscreen-
 	`,
 	styleUrl: './panel-shell.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	hostDirectives: [PanelDeviceContextDirective],
 })
 export class PanelShellComponent {
 	readonly eyebrow = input('');

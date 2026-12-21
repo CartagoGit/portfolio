@@ -34,7 +34,7 @@ describe('LabPageComponent', () => {
 		expect(hosts).toHaveLength(7);
 		for (const host of hosts) {
 			const evidence = host.querySelector<HTMLElement>('app-lab-fullscreen-evidence');
-			const control = host.querySelector<HTMLButtonElement>(':scope > .interactive-fullscreen-control');
+			const control = host.querySelector<HTMLButtonElement>('[data-fullscreen-control="panel"]');
 			expect(evidence).not.toBeNull();
 			expect(control).not.toBeNull();
 			expect(getComputedStyle(evidence!).display).toBe('none');

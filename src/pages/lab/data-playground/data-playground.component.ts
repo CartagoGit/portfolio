@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { LabFullscreenEvidenceComponent } from '../../../shared/ui/lab-fullscreen-evidence/lab-fullscreen-evidence.component';
+import { LabActionRailComponent } from '../lab-action-rail.component';
 
 interface IDataRow { id: string; score: number; latency: number; ready: boolean; }
 
 @Component({
 	selector: 'app-data-playground',
-	imports: [LabFullscreenEvidenceComponent, TranslatePipe],
+	imports: [LabActionRailComponent, LabFullscreenEvidenceComponent, TranslatePipe],
 	templateUrl: './data-playground.component.html',
 	styleUrl: './data-playground.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +23,8 @@ export class DataPlaygroundComponent {
 	] as const satisfies readonly IDataRow[];
 	readonly query = signal('');
 	readonly descending = signal(true);
+	/** Whether the explanation of the panel is open. */
+	readonly informationOpen = signal(true);
 	readonly visibleRows = computed(() => {
 		const query = this.query().trim().toLowerCase();
 		return [...this.rows]
@@ -30,4 +33,10 @@ export class DataPlaygroundComponent {
 	});
 
 	setQuery(event: Event): void { this.query.set((event.currentTarget as HTMLInputElement).value); }
+
+	/** Sorts the rows the other way round. */
+	toggle(): void { this.descending.update((value) => !value); }
+
+	/** Restores the table the panel was drawn with. */
+	reset(): void { this.query.set(''); }
 }

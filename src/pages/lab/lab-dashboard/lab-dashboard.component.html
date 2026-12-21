@@ -1,10 +1,21 @@
 <section class="lab-dashboard" aria-labelledby="lab-dashboard-title">
+	<app-lab-action-rail
+		[panelLabel]="'pages.lab.dashboardTitle' | translate"
+		[informationLabel]="'pages.lab.demosHeading' | translate"
+		[informationOpen]="informationOpen()"
+		[resetLabel]="'pages.lab.resetButton' | translate"
+		[fullscreenLabel]="'pages.lab.labFullscreen' | translate"
+		[fullscreenExitLabel]="'pages.lab.labExitFullscreen' | translate"
+		(informationToggled)="informationOpen.set(!informationOpen())"
+		(reset)="reset()" />
 	<header class="lab-dashboard__header">
 		<div>
 			<p>{{ 'pages.lab.demosHeading' | translate }}</p>
 			<h3 id="lab-dashboard-title">{{ 'pages.lab.dashboardTitle' | translate }}</h3>
 		</div>
-		<p>{{ 'pages.lab.dashboardDetail' | translate }}</p>
+		@if (informationOpen()) {
+			<p>{{ 'pages.lab.dashboardDetail' | translate }}</p>
+		}
 	</header>
 
 	<div

@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import { LabFullscreenEvidenceComponent } from '../../../shared/ui/lab-fullscreen-evidence/lab-fullscreen-evidence.component';
+import { LabActionRailComponent } from '../lab-action-rail.component';
 
 type ITaskStatus = 'idle' | 'running' | 'done';
 
@@ -24,7 +25,7 @@ const TASKS: readonly IConcurrentTask[] = [
 
 @Component({
 	selector: 'app-concurrency-playground',
-	imports: [LabFullscreenEvidenceComponent, TranslatePipe],
+	imports: [LabActionRailComponent, LabFullscreenEvidenceComponent, TranslatePipe],
 	templateUrl: './concurrency-playground.component.html',
 	styleUrl: './concurrency-playground.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +38,8 @@ export class ConcurrencyPlaygroundComponent implements OnDestroy {
 	readonly running = computed(() =>
 		this.tasks.some(({ id }) => this.statuses()[id] === 'running'),
 	);
+	/** Whether the explanation of the panel is open. */
+	readonly informationOpen = signal(true);
 	readonly complete = computed(() =>
 		this.tasks.every(({ id }) => this.statuses()[id] === 'done'),
 	);
@@ -58,6 +61,17 @@ export class ConcurrencyPlaygroundComponent implements OnDestroy {
 		for (const timer of this._timers) clearTimeout(timer);
 		this._timers.clear();
 		this.statuses.set({ data: 'idle', assets: 'idle', checks: 'idle' });
+	}
+
+	/** Starts the parallel work, or cancels it while it runs. */
+	toggle(): void {
+		if (this.running()) this.cancel();
+		else this.run();
+	}
+
+	/** Restores the panel to the state it was drawn with. */
+	reset(): void {
+		this.cancel();
 	}
 
 	ngOnDestroy(): void {
