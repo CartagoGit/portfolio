@@ -163,8 +163,7 @@ for (const path of listProposals(PROPOSALS)) {
 					(path) =>
 						path.includes('/') &&
 						!path.includes(' ') &&
-						!path.includes('*') &&
-						/\.(ts|html|scss|md|json|mjs)$/.test(path),
+						!path.includes('*'),
 				)) {
 				const created = raw.startsWith('new:');
 				const path = raw.replace(/^new:/, '');
