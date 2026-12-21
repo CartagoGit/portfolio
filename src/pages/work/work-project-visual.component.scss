@@ -9,11 +9,40 @@
 	pointer-events: none;
 	opacity: .48;
 	transition: opacity .35s ease;
+	/* The mark is sized against the card, not against the viewport. */
+	container-type: inline-size;
 }
 
 .work-project-visual {
 	position: absolute;
 	inset: 0;
+
+	/*
+	 * The project's own mark.
+	 *
+	 * The registry resolves it, so the card and the visual always show the
+	 * same mark for the same project. It is painted as a watermark in the
+	 * figure's own zone: the mark keeps its canonical colour and gains the
+	 * token-derived halo of the adaptive-icon contract, so a very light or
+	 * very dark mark stays visible in every one of the eight themes without
+	 * being inverted or recoloured.
+	 */
+	&::before {
+		content: '';
+		position: absolute;
+		top: 13%;
+		right: 4%;
+		width: var(--project-mark-size, clamp(48px, 10cqw, 104px));
+		height: var(--project-mark-size, clamp(48px, 10cqw, 104px));
+		background-image: var(--project-mark);
+		background-position: center;
+		background-repeat: no-repeat;
+		background-size: contain;
+		opacity: .42;
+		pointer-events: none;
+
+		@include tokens.adaptive-icon('asset');
+	}
 
 	/*
 	 * YamPdf: imposition.
@@ -331,7 +360,8 @@
 }
 
 @media (max-width: 540px) {
-	:host { opacity: .3; }
+	/* The narrow card has no free strip for the mark, so it is not painted. */
+	:host { opacity: .3; --project-mark-size: 0px; }
 }
 
 /*

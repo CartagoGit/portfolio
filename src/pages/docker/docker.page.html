@@ -36,7 +36,12 @@
 		@for (image of images; track image.name; let index = $index) {
 			<article class="docker-page__image" [attr.data-image]="image.name">
 				<header>
-					<img [src]="dockerVisualSrc" [attr.alt]="'pages.docker.dockerAlt' | translate" />
+					<img
+						[src]="dockerVisualSrc"
+						[attr.alt]="'pages.docker.dockerAlt' | translate"
+						width="38"
+						height="38"
+						decoding="async" />
 					<span>0{{ index + 1 }} / {{ images.length }}</span>
 				</header>
 				<div class="docker-page__image-title">

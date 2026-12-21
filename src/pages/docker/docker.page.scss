@@ -225,8 +225,13 @@
 		}
 
 		&[data-image='angular']::after {
-			background: linear-gradient(145deg, #dd0031 0 45%, #c3002f 46% 72%, transparent 73%);
-			clip-path: polygon(50% 0, 96% 16%, 86% 78%, 50% 100%, 14% 78%, 4% 16%);
+			/*
+			 * The canonical Angular mark, not a hand-drawn imitation of it:
+			 * the artwork keeps its own gradient and its own brand colour,
+			 * and the registry is not asked to remember a second version of
+			 * a logo that already exists as an asset.
+			 */
+			background: url('/icons/angular.svg') center / contain no-repeat;
 			animation: docker-angular-turn 6s ease-in-out infinite;
 		}
 
@@ -261,12 +266,19 @@
 		gap: .65rem;
 		min-width: 0;
 
+		/*
+		 * The Docker mark keeps its canonical colour and gains the
+		 * token-derived halo of the adaptive-icon contract, so the whale
+		 * stays visible in every one of the eight themes.
+		 */
 		> img {
 			display: block;
 			width: 38px;
 			height: 38px;
 			max-width: 38px;
 			object-fit: contain;
+
+			@include tokens.adaptive-icon('asset');
 		}
 
 		> span {

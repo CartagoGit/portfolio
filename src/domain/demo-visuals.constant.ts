@@ -1,5 +1,10 @@
-import { DEMOS, PUBLIC_LINKS } from './data.constant';
+import { DEMOS } from './data.constant';
 import type { IDemo } from './types.interface';
+import {
+	demoIdentity,
+	publicLinkIdentity,
+	type IVisualIdentity,
+} from './visual-icons.constant';
 
 /**
  * The mark of a catalogue entry.
@@ -13,6 +18,9 @@ import type { IDemo } from './types.interface';
  * written out twice: once as a public project and once as a demo. A mark
  * that two places declare is a mark whose two declarations can drift apart,
  * so the registry answers for every surface at once.
+ *
+ * The registry itself lives in `visual-icons.constant.ts`: this module is
+ * the catalogue-facing view of it.
  */
 export interface IDemoVisual {
 	readonly imageSrc?: string;
@@ -28,45 +36,37 @@ export interface IDemoVisual {
  */
 export interface IDemoPresentation extends IDemo, IDemoVisual {}
 
-/**
- * The marks that only the demos own.
- *
- * The four arcade games have no public project of their own, so their
- * artwork is declared here. Every other demo is also a public project and
- * borrows that project's mark, so its path is written down once only — in
- * the public link catalogue.
- */
-const DEMO_MARKS: Readonly<Record<string, IDemoVisual>> = {
-	DeathBlitz: {
-		imageSrc: '/images/games/deathblitz.png',
-	},
-	Tetris: {
-		imageSrc: '/images/games/tetris.png',
-	},
-	Snake: {
-		imageSrc: '/images/games/snake.png',
-	},
-	Minesweeper: {
-		imageSrc: '/images/games/minesweeper.png',
-	},
-};
-
 /** The separator the localized statuses use between their parts. */
 const STATUS_SEPARATOR = '·';
+
+/**
+ * The mark of an identity, as a catalogue entry is shown with it.
+ *
+ * An identity that owns a picture is shown with that picture; an identity
+ * that owns an inline path is shown with that path. The registry decides
+ * which, so a surface cannot paint the same identity two different ways.
+ */
+function markOf(identity: IVisualIdentity): IDemoVisual {
+	return {
+		imageSrc: identity.imageSrc,
+		iconPath: identity.iconPath,
+	};
+}
 
 /**
  * The mark of a demo.
  *
  * A demo that is also a public project shows the mark of that project, so
  * the Print CV path is declared by the public catalogue and not a second
- * time here.
+ * time here. The four arcade games own their marks, because they have no
+ * public project of their own.
+ *
+ * A demo with no registered identity throws: a missing mark is a broken
+ * registry, and a broken registry fails loudly instead of painting a
+ * substitute.
  */
 export function demoVisual(title: string): IDemoVisual {
-	const mark = DEMO_MARKS[title];
-	if (mark) return mark;
-	const link = PUBLIC_LINKS.find((candidate) => candidate.label === title);
-	if (link) return { imageSrc: link.imageSrc, iconPath: link.iconPath };
-	throw new Error(`Missing canonical demo visual: ${title}`);
+	return markOf(demoIdentity(title));
 }
 
 /**
@@ -76,9 +76,7 @@ export function demoVisual(title: string): IDemoVisual {
  * mark; the registry resolves it so the three surfaces cannot disagree.
  */
 export function publicLinkVisual(label: string): IDemoVisual {
-	const link = PUBLIC_LINKS.find((candidate) => candidate.label === label);
-	if (!link) throw new Error(`Missing canonical public link: ${label}`);
-	return { imageSrc: link.imageSrc, iconPath: link.iconPath };
+	return markOf(publicLinkIdentity(label));
 }
 
 /**
