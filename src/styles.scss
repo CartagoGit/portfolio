@@ -192,10 +192,27 @@ video {
 
 .interactive-fullscreen-control {
 	@include motion.fullscreen-control;
+
+        /*
+         * The control is a touch target too: the floor of the portfolio is
+         * 44 px, so a finger reaches it as well as a mouse.
+         */
+        width: 2.75rem;
+        height: 2.75rem;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
 }
 
 .interactive-fullscreen-host {
-	position: relative;
+        position: relative;
+}
+
+/*
+ * A panel that owns the gesture of the fullscreen keeps the scroll of the
+ * page inside itself; a panel that does not own it scrolls with the page.
+ */
+[appFullscreenPanel][data-fullscreen-gesture-capture] {
+        overscroll-behavior: contain;
 }
 
 .interactive-fullscreen-host:fullscreen,
