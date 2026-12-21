@@ -189,6 +189,25 @@ async function readBox(locator: Locator): Promise<IMeasuredBox | null> {
 	});
 }
 
+/** Reads the boxes of every element a locator matches. */
+async function readBoxes(locator: Locator): Promise<IMeasuredBox[]> {
+	return locator.evaluateAll((elements) =>
+		elements.map((element) => {
+			const rect = element.getBoundingClientRect();
+			return {
+				x: rect.left,
+				y: rect.top,
+				width: rect.width,
+				height: rect.height,
+				left: rect.left,
+				right: rect.right,
+				top: rect.top,
+				bottom: rect.bottom,
+			};
+		}),
+	);
+}
+
 /**
  * Waits for the geometry of a locator to settle and returns the box.
  *
@@ -218,6 +237,101 @@ async function settledBox(locator: Locator, timeout = 15_000): Promise<IMeasured
 		)
 		.toBe(true);
 	if (!previous) throw new Error('the measured element is not in the page');
+	return previous;
+}
+
+/**
+ * Measures two elements once they have both stopped moving.
+ *
+ * The list of options and the panel beside it change together, so one of
+ * them measured on its own reads a frame of the previous option.
+ */
+async function settledPair(
+	page: Page,
+	timeout = 15_000,
+): Promise<[IMeasuredBox, IMeasuredBox]> {
+	let previous: [IMeasuredBox, IMeasuredBox] | null = null;
+	await expect
+		.poll(
+			async () => {
+				const current = await readPair(page);
+				const stable =
+					current !== null &&
+					previous !== null &&
+					current[0].height === previous[0].height &&
+					current[1].height === previous[1].height;
+				previous = current;
+				return stable;
+			},
+			{ timeout, message: 'the measured pair stops moving' },
+		)
+		.toBe(true);
+	if (!previous) throw new Error('the measured pair is not in the page');
+	return previous;
+}
+
+/** Reads the box of the option list and the box of the panel beside it. */
+async function readPair(
+	page: Page,
+): Promise<[IMeasuredBox, IMeasuredBox] | null> {
+	return page.evaluate(() => {
+		const tabs = document.querySelector('.approach-page__tabs');
+		const detail = document.querySelector('.approach-page__detail');
+		if (!(tabs instanceof HTMLElement) || !(detail instanceof HTMLElement))
+			return null;
+		const box = (element: HTMLElement) => {
+			const rect = element.getBoundingClientRect();
+			return {
+				x: rect.left,
+				y: rect.top,
+				width: rect.width,
+				height: rect.height,
+				left: rect.left,
+				right: rect.right,
+				top: rect.top,
+				bottom: rect.bottom,
+			};
+		};
+		return [box(tabs), box(detail)];
+	});
+}
+
+/**
+ * Measures a set of rows once they have all stopped moving.
+ *
+ * The rows of an arrangement change together, so measuring them one by one
+ * reads the first of them in the old arrangement and the last of them in the
+ * new one. They are measured together, and the set is only accepted when two
+ * readings in a row agree.
+ */
+async function settledBoxes(
+	locator: Locator,
+	timeout = 15_000,
+): Promise<IMeasuredBox[]> {
+	let previous: IMeasuredBox[] = [];
+	await expect
+		.poll(
+			async () => {
+				const current = await readBoxes(locator);
+				const stable =
+					current.length > 0 &&
+					previous.length === current.length &&
+					current.every((box, index) => {
+						const before = previous[index];
+						return (
+							before !== undefined &&
+							box.x === before.x &&
+							box.y === before.y &&
+							box.width === before.width &&
+							box.height === before.height
+						);
+					});
+				previous = current;
+				return stable;
+			},
+			{ timeout, message: 'the measured rows stop moving' },
+		)
+		.toBe(true);
 	return previous;
 }
 
@@ -1041,8 +1155,12 @@ test('S6-03 the two approach panels share one height for every option', async ({
 			'data-capability',
 			capability,
 		);
-		const tabs = await settledBox(page.locator('.approach-page__tabs'));
-		const detail = await settledBox(page.locator('.approach-page__detail'));
+		/*
+		 * The list and the panel are measured together: the panel grows
+		 * into its height when the option changes, and a panel measured
+		 * while it still grows reads a frame of the old option.
+		 */
+		const [tabs, detail] = await settledPair(page);
 		expect(
 			Math.abs(tabs.height - detail.height),
 			`${capability}: the option list and the panel share one height`,
@@ -1187,8 +1305,12 @@ test('S6-05 the mobile playground offers the portrait arrangement and its three 
 	await arrangement.first().click();
 	const rows = page.locator('.approach-page__playground [data-viewport]');
 	await expect(rows, 'the portrait arrangement shows three rows').toHaveCount(3);
-	const boxes: IMeasuredBox[] = [];
-	for (const row of await rows.all()) boxes.push(await settledBox(row));
+		/*
+		 * The three rows are measured together: the arrangement changes all
+		 * of them at once, so a row that is measured while the others are
+		 * still moving reads a frame of the old arrangement.
+		 */
+	const boxes: IMeasuredBox[] = await settledBoxes(rows);
 	for (const [index, box] of boxes.entries()) {
 		expect(box.width, `row ${index} has a width`).toBeGreaterThan(0);
 		expect(box.height, `row ${index} has a height`).toBeGreaterThan(0);
