@@ -144,7 +144,7 @@ array, and the home page reads the same order.
   - "The arrangement holds at 1280, 1024, 768 and 390 px, and at 768 and 390 px the single column is not centred. — proved by `e2e/portfolio.spec.ts`."
 
 ### S3 — The approach page holds one height and its playgrounds read correctly
-- **Status**: pending
+- **Status**: review
 - **Files**: `src/pages/approach/_approach-capability-system-final.scss`, `src/pages/approach/approach.page.html`, `src/pages/approach/approach.page.ts`, `src/pages/approach/approach.page.spec.ts`, `src/lang/**`
 - **Gate**: type
 - **Decisions**: Every one of the four approach defects lives in the same partial, so they are one slice rather than four that would edit the same file. The option buttons keep their geometry: the list distributes its height, the buttons do not grow.
@@ -157,6 +157,8 @@ array, and the home page reads the same order.
   - "Both arrangements are reachable with the keyboard and with a pointer, and both have an accessible name. — proved by `e2e/portfolio.spec.ts`."
   - "Each of the four professional-experience points has its own animated, interactive representation that is keyboard reachable, respects reduced motion and keeps its own accessible name. — proved by `e2e/portfolio.spec.ts`."
   - "`bun run test -- --watch=false` passes with `src/pages/approach/approach.page.spec.ts` covering the two arrangements and the four representations."
+- review-state: in_review
+- review-implementer: Urartu
 
 ### S4 — The header puts Demos between Projects and the Lab
 - **Status**: done
