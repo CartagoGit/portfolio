@@ -41,13 +41,24 @@ The preparation job installs the stable DelendAI release to run the plugin contr
 
 ## Required secret
 
-Create a fine-grained GitHub personal access token with **Contents: read and write** access to `CartagoGit/CartagoGit.github.io`. Store it in this repository as the Actions secret:
+The credential is a **write deploy key** of the site repository. Add it in
+`CartagoGit/CartagoGit.github.io` under *Settings → Deploy keys*, with
+*Allow write access* ticked, and store its private half in this repository as
+the Actions secret:
 
-- name: `PAGES_DEPLOY_TOKEN`
+- name: `PAGES_DEPLOY_SSH_KEY`
 - scope: `CartagoGit/CartagoGit.github.io`
-- permission: repository contents — read/write
+- permission: write
 
-The token is never written to this repository, a workflow file or browser output. If it is missing, the deploy job emits an actionable error before downloading or publishing an artifact.
+The key is never written to this repository, a workflow file or browser output.
+If it is missing, or if it cannot reach the site repository, the deploy job
+emits an actionable error before downloading or publishing an artifact.
+
+> The repository used to carry a `PAGES_DEPLOY_TOKEN` instead. That token was
+> created for `CartagoGit/portfolio` alone, so it could never write to the
+> site, and every release from v0.2.2 to v0.4.0 failed in the deploy job with
+> a 403. The deploy key replaced it and the secret was removed, so there is
+> one credential and one path.
 
 ## Local reproduction
 
@@ -81,11 +92,11 @@ In `CartagoGit/CartagoGit.github.io`, *Settings → Pages → Build and deployme
 has to use *Deploy from a branch* with `gh-pages` and `/`. Until that is done,
 the previous site stays live.
 
-## When the token cannot write
+## When the credential cannot write
 
-`PAGES_DEPLOY_TOKEN` has to be a fine-grained token that names
-`CartagoGit/CartagoGit.github.io` and carries *Contents: write* on it. A token
-created for `CartagoGit/portfolio` alone cannot publish to the site, and the
+A deploy key has to be added to `CartagoGit/CartagoGit.github.io` with *Allow
+write access*, and the secret has to carry its private half. A key that was
+added read-only, or to another repository, cannot publish to the site, and the
 deploy job says so before it builds anything:
 
 ```
@@ -109,34 +120,25 @@ git push --force origin HEAD:refs/heads/gh-pages
 The push happens from the temporary copy and not from the repository: the
 development guard refuses to push a branch outside the ones the project owns.
 
-### The state of the token today
+### The state of the credential today
 
-The token in `PAGES_DEPLOY_TOKEN` is present but was created for
-`CartagoGit/portfolio` alone, so it cannot write to the site. Every release
-from v0.2.2 to v0.4.0 therefore passed `preparation`, `tests` and `build` and
-failed in `deploy` with the 403 above. **v0.4.0 was published by hand with the
-procedure above**, and the live site answered `0.4.0` afterwards.
+The repository used to carry a `PAGES_DEPLOY_TOKEN` created for
+`CartagoGit/portfolio` alone, so it could never write to the site. Every
+release from v0.2.2 to v0.4.0 therefore passed `preparation`, `tests` and
+`build` and failed in `deploy` with the 403 above. **v0.4.0 was published by
+hand with the procedure above**, and the live site answered `0.4.0` afterwards.
 
-### The deploy key, the credential that works
-
-A write deploy key was added to `CartagoGit/CartagoGit.github.io` and its
+The token was replaced by a **write deploy key** of the site repository, whose
 private half is stored in this repository as `PAGES_DEPLOY_SSH_KEY`. The deploy
-job now accepts **two** credentials and prefers the token:
+job has **one** path: it installs the key, checks that it reaches the site
+repository, and publishes with it. There is no second credential and no
+fallback, because there was never a working one to fall back to.
 
-1. if the token can read the site repository, the publication goes through the
-   token;
-2. otherwise the job installs the deploy key, checks that it can read the site
-   repository, and publishes with it.
-
-The two paths publish the same thing — the browser tree of the validated
-artifact, at the root of `gh-pages`, with `.nojekyll` — so a release never
-depends on which credential happens to work.
-
-To replace the token with one of its own, create a fine-grained token that
-names `CartagoGit/CartagoGit.github.io` in *Only select repositories* and
-carries *Contents: read and write* on it, and store it as
-`PAGES_DEPLOY_TOKEN`. The deploy key can be removed from the site's repository
-settings at any time, and the release keeps working with the token.
+The secret `PAGES_DEPLOY_TOKEN` was removed, so the repository carries one
+credential and one way to publish. To replace the key with one of your own,
+add a write deploy key to `CartagoGit/CartagoGit.github.io` and store its
+private half as `PAGES_DEPLOY_SSH_KEY`; the key in use can be deleted from the
+site's repository settings at any time.
 
 ### Reading the publication back
 
