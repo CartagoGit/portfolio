@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use 'motion' as motion;
 
 /*
  * Shared geometry for every technology-lab tile.
@@ -73,9 +74,9 @@
 		flex-wrap: wrap;
 		gap: 0.5rem 0.75rem;
 		align-items: center;
-		min-height: 44px;
+		@include motion.hit-target-height;
 		button {
-			min-height: 44px;
+			@include motion.hit-target-height;
 			padding: 0 0.75rem;
 			border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
 			border-radius: 9px;
@@ -103,7 +104,7 @@
 		input[type='range'] {
 			flex: 1 1 160px;
 			min-width: 120px;
-			min-height: 44px;
+			@include motion.hit-target-height;
 			/*
 			 * The browser gives a range input a 2px margin, which made the row
 			 * of this tile 48 px tall while every other row was 44.

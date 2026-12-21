@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use 'motion' as motion;
 
 /*
  * The read-out that sits next to the game's title.
@@ -56,9 +57,8 @@
 	&__action {
 		display: inline-grid;
 		width: 44px;
-		min-width: 44px;
 		height: 44px;
-		min-height: 44px;
+		@include motion.hit-target;
 		place-items: center;
 		padding: 0;
 		border: var(--border-thin) solid

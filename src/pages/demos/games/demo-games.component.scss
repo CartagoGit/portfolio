@@ -67,9 +67,8 @@
 			top: auto;
 			right: auto;
 			width: 44px;
-			min-width: 44px;
 			height: 44px;
-			min-height: 44px;
+			@include motion.hit-target;
 			padding: 0;
 			border-radius: 10px;
 			box-shadow: 0 8px 22px

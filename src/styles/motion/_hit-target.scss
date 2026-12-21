@@ -1,0 +1,45 @@
+// The touch target of a control.
+//
+// Every interactive surface of the portfolio is reached by a finger as well
+// as by a mouse, so the geometry of a control that answers a touch is the
+// geometry of a thumb: 44 px, which is the floor the WCAG asks for and the
+// floor the helper of the device declares (`DEVICE_TOUCH_TARGET` in
+// `src/core/platform/device-capabilities.helper.ts`).
+//
+// The number has one owner. A feature that needs a different floor says so
+// with the parameter, and a page that writes `44px` by hand has a second
+// source of truth.
+@use '../tokens/durations' as tokens;
+
+/**
+ * The floor of a control a finger reaches.
+ *
+ * The ring a focused control paints around itself is part of the same
+ * primitive: a control that answers a finger has to say where the keyboard
+ * is too.
+ */
+@mixin hit-target($size: 44px) {
+        min-width: $size;
+        min-height: $size;
+
+        &:focus-visible {
+                outline: 2px solid var(--focus-ring);
+                outline-offset: 2px;
+        }
+
+        /*
+         * With the motion reduced the control still answers the pointer; it
+         * simply does not travel to do it.
+         */
+        @media (prefers-reduced-motion: reduce) {
+                transition: none;
+        }
+}
+
+/**
+ * The floor of a control that only needs a height, such as the row that
+ * carries the controls of a playfield.
+ */
+@mixin hit-target-height($size: 44px) {
+        min-height: $size;
+}

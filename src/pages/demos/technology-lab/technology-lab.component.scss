@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use 'motion' as motion;
 
 /* The shell owns the panel chrome; the lab only styles its own grid and stage. */
 .tech-lab {
@@ -36,7 +37,7 @@
 		line-height: 1.45;
 	}
 	&__retry {
-		min-height: 44px;
+		@include motion.hit-target-height;
 		padding: 0 1rem;
 		border: 1px solid color-mix(in srgb, var(--cyan) 34%, var(--line));
 		border-radius: 9px;

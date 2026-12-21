@@ -1,4 +1,5 @@
 @use 'tokens/index' as tokens;
+@use 'motion' as motion;
 
 /*
  * The primitives the laboratory and the arcade build on.
@@ -17,8 +18,8 @@
  * whether it belongs to a compact game or to the arcade.
  */
 @mixin hit-target {
-	min-width: 44px;
-	min-height: 44px;
+	@include motion.hit-target;
+
 }
 
 /*
@@ -26,7 +27,7 @@
  * that carries the controls of a playfield.
  */
 @mixin hit-target-height {
-	min-height: 44px;
+	@include motion.hit-target-height;
 }
 
 /*
@@ -308,7 +309,7 @@
 }
 @mixin game-status {
 	display: grid;
-	min-height: 44px;
+	@include motion.hit-target-height;
 	align-items: center;
 	margin: 0;
 	padding: 0.65rem 0.9rem;

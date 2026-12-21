@@ -1,5 +1,6 @@
 @use 'tokens/index' as tokens;
 @use '../demos-interaction-system' as interaction;
+@use 'motion' as motion;
 
 :host {
 	display: block;
@@ -753,9 +754,8 @@
 			top: auto;
 			right: auto;
 			width: 44px;
-			min-width: 44px;
 			height: 44px;
-			min-height: 44px;
+			@include motion.hit-target;
 			padding: 0;
 			border-radius: 10px;
 			backdrop-filter: none;
@@ -773,7 +773,7 @@
 		}
 	}
 	&__activate {
-		min-height: 44px;
+		@include motion.hit-target-height;
 	}
 	/*
 	 * The row of controls.
@@ -869,7 +869,7 @@
 	 */
 	&__pause {
 		display: inline-flex;
-		min-height: 44px;
+		@include motion.hit-target-height;
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.3rem 0.7rem;
@@ -901,7 +901,7 @@
 		display: flex;
 		grid-column: 1 / -1;
 		grid-row: 4;
-		min-height: 44px;
+		@include motion.hit-target-height;
 		align-items: center;
 		justify-content: center;
 		gap: 0.65rem;
