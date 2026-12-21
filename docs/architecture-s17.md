@@ -181,7 +181,7 @@ gates live in `tools/checks/`, the eight scripts in `tools/scripts/`, the
 generators in `tools/generators/`, and every `package.json` path names the
 owner it calls. The lint of the tools covers both directories.
 
-### F-03 — The shared layer still has one control primitive, and the hit target is a page concern
+### F-03 — The shared layer still has one control primitive, and the hit target is a page concern — CLOSED
 
 - `src/styles/motion/_index.scss` declares six mixins: `composited:15`,
   `opacity-transform-transition:21`, `neon-glow:28`, `cyan-glow:33`,
@@ -194,14 +194,22 @@ owner it calls. The lint of the tools covers both directories.
   every arcade stylesheet consumes them now. They live in a page-owned
   partial, though, so no other feature can reach them.
 
-What is missing: the 44px hit target is the geometry every interactive
-surface needs and today it exists only for the demos. Owner:
-`src/styles/motion/_index.scss` gains a `@mixin hit-target` (the 44px box, the
-focus ring and the reduced-motion rule) and `_demos-interaction-system.scss`
-keeps its own mixin as a call to it. The primitive needs a direct test — the
-style-level checks of this repository are `bun run check:composition`
-(`tools/check-composition.script.ts`, which has a `--self-test` mode) and
-`bun run check:bem` — and the test has to fail when the mixin is deleted.
+What was missing: the 44px hit target was the geometry every interactive
+surface needs and it existed only for the demos. **This is closed.** The
+shared layer now owns it: `src/styles/motion/_hit-target.scss` declares
+`hit-target` (the 44px box, the focus ring and the reduced-motion rule) and
+`hit-target-height`, and `src/styles/motion/_index.scss` forwards it, so any
+feature can consume it. The system of the games keeps its own names and calls
+the shared primitive (`src/pages/demos/_demos-interaction-system.scss`), and
+the eight stylesheets that wrote the floor by hand now consume it too.
+
+The check that guards it is `bun run check:hit-target`
+(`tools/checks/check-hit-target.script.ts`), and it is part of `check:strict`.
+It proves that the primitive declares the whole contract, that the games
+consume it instead of repeating it, and that **no** stylesheet of the demos
+writes the floor by hand. It fails when the mixin is deleted: removing
+`src/styles/motion/_hit-target.scss` makes the check exit 1 with the reason
+that the shared touch target is the owner of the floor.
 
 ### F-04 — The monitor cascade is a last-wins visual system
 
