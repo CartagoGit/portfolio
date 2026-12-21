@@ -117,10 +117,26 @@ from v0.2.2 to v0.4.0 therefore passed `preparation`, `tests` and `build` and
 failed in `deploy` with the 403 above. **v0.4.0 was published by hand with the
 procedure above**, and the live site answered `0.4.0` afterwards.
 
-To make the tag publish by itself, the token has to be replaced by one that
+### The deploy key, the credential that works
+
+A write deploy key was added to `CartagoGit/CartagoGit.github.io` and its
+private half is stored in this repository as `PAGES_DEPLOY_SSH_KEY`. The deploy
+job now accepts **two** credentials and prefers the token:
+
+1. if the token can read the site repository, the publication goes through the
+   token;
+2. otherwise the job installs the deploy key, checks that it can read the site
+   repository, and publishes with it.
+
+The two paths publish the same thing — the browser tree of the validated
+artifact, at the root of `gh-pages`, with `.nojekyll` — so a release never
+depends on which credential happens to work.
+
+To replace the token with one of its own, create a fine-grained token that
 names `CartagoGit/CartagoGit.github.io` in *Only select repositories* and
-carries *Contents: read and write* on it. Nothing else about the release
-changes: the artifact, the branch and the commit are the same.
+carries *Contents: read and write* on it, and store it as
+`PAGES_DEPLOY_TOKEN`. The deploy key can be removed from the site's repository
+settings at any time, and the release keeps working with the token.
 
 ### Reading the publication back
 

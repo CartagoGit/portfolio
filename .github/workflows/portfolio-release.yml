@@ -150,20 +150,42 @@ jobs:
       - name: Verify deployment credential
         env:
           DEPLOY_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          DEPLOY_SSH_KEY: ${{ secrets.PAGES_DEPLOY_SSH_KEY }}
         run: |
-          if [ -z "$DEPLOY_TOKEN" ]; then
-            echo "::error::Missing PAGES_DEPLOY_TOKEN. Create a fine-grained token with Contents: write on CartagoGit/CartagoGit.github.io and add it as a repository Actions secret named PAGES_DEPLOY_TOKEN."
+          # The credential is checked against the destination repository before
+          # anything is built: a credential that cannot reach
+          # CartagoGit/CartagoGit.github.io is the one failure this job cannot
+          # recover from on its own, and the message says which repository is
+          # missing.
+          #
+          # Two credentials are accepted. The token is the one the repository
+          # is configured with, and the deploy key is the one that works when
+          # the token was created for the repository of the code alone.
+          if [ -n "$DEPLOY_TOKEN" ] &&
+            git ls-remote "https://x-access-token:${DEPLOY_TOKEN}@github.com/CartagoGit/CartagoGit.github.io.git" >/dev/null 2>&1; then
+            echo "credential=token" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::error::No credential can publish to CartagoGit/CartagoGit.github.io. Create a fine-grained token with Contents: read and write on CartagoGit/CartagoGit.github.io and add it as PAGES_DEPLOY_TOKEN, or add a write deploy key as PAGES_DEPLOY_SSH_KEY."
             exit 1
           fi
-          # The token is checked against the destination repository before
-          # anything is built: a token that was created for the repository of
-          # the code and not for the repository of the site is the one failure
-          # this job cannot recover from on its own, and the message says which
-          # repository is missing.
-          if ! git ls-remote "https://x-access-token:${DEPLOY_TOKEN}@github.com/CartagoGit/CartagoGit.github.io.git" >/dev/null 2>&1; then
-            echo "::error::The PAGES_DEPLOY_TOKEN cannot read CartagoGit/CartagoGit.github.io. A fine-grained token needs that repository selected in 'Only select repositories' with Contents: read and write; a token created for CartagoGit/portfolio alone cannot publish to the site."
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' \
+            "Host github.com" \
+            "  IdentityFile ~/.ssh/deploy_key" \
+            "  IdentitiesOnly yes" \
+            "  StrictHostKeyChecking accept-new" > ~/.ssh/config
+          if ! git ls-remote "git@github.com:CartagoGit/CartagoGit.github.io.git" >/dev/null 2>&1; then
+            echo "::error::The PAGES_DEPLOY_SSH_KEY cannot read CartagoGit/CartagoGit.github.io. A deploy key needs that repository selected with write access."
             exit 1
           fi
+          echo "credential=ssh" >> "$GITHUB_ENV"
+          echo "publishing with the deploy key"
       - name: Download validated build artifact
         uses: actions/download-artifact@v4
         with:
@@ -173,6 +195,7 @@ jobs:
       # destination repository keeps the previous site there, and an orphan
       # push to `main` would delete the workflow that publishes it.
       - name: Publish browser artifact to CartagoGit.github.io
+        if: env.credential == 'token'
         uses: peaceiris/actions-gh-pages@v4
         with:
           personal_token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
@@ -182,3 +205,23 @@ jobs:
           enable_jekyll: false
           force_orphan: true
           commit_message: 'deploy(portfolio): ${{ inputs.tag || github.ref_name }}'
+      # The same publication with the deploy key, for the case where the token
+      # cannot write. The branch is orphan so the previous site stays in `main`,
+      # and the static host is told not to run Jekyll.
+      - name: Publish browser artifact with the deploy key
+        if: env.credential == 'ssh'
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p publish
+          cp -a deploy/browser/. publish/
+          touch publish/.nojekyll
+          cd publish
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name=github-actions[bot] \
+            -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -q -m "deploy(portfolio): ${TAG}"
+          git push --force "git@github.com:CartagoGit/CartagoGit.github.io.git" HEAD:refs/heads/gh-pages
+          echo "published ${TAG} to gh-pages with the deploy key"
