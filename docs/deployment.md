@@ -109,6 +109,32 @@ git push --force origin HEAD:refs/heads/gh-pages
 The push happens from the temporary copy and not from the repository: the
 development guard refuses to push a branch outside the ones the project owns.
 
+### The state of the token today
+
+The token in `PAGES_DEPLOY_TOKEN` is present but was created for
+`CartagoGit/portfolio` alone, so it cannot write to the site. Every release
+from v0.2.2 to v0.4.0 therefore passed `preparation`, `tests` and `build` and
+failed in `deploy` with the 403 above. **v0.4.0 was published by hand with the
+procedure above**, and the live site answered `0.4.0` afterwards.
+
+To make the tag publish by itself, the token has to be replaced by one that
+names `CartagoGit/CartagoGit.github.io` in *Only select repositories* and
+carries *Contents: read and write* on it. Nothing else about the release
+changes: the artifact, the branch and the commit are the same.
+
+### Reading the publication back
+
+The branch is not the site: Pages rebuilds after the push, and the live site
+answers the new version a minute or two later. The check has to ask for a
+fresh revision, or the CDN answers with the previous one and the publication
+looks like it failed:
+
+```console
+gh api repos/CartagoGit/CartagoGit.github.io/pages --jq '.status'   # building, then built
+curl -sL "https://cartagogit.github.io/en/index.html?cb=$RANDOM" \
+  | grep -o 'name="portfolio-version" content="[^"]*"'                # content="0.4.0"
+```
+
 
 ## When it publishes
 
