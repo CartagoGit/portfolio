@@ -18,12 +18,13 @@ Since `v0.3.0`.
 - `i-63fbc503` — Release pipeline: one version, a written changelog and a publication that runs itself (`efe33ea`)
 - `i00002` — Portfolio Pages publication to CartagoGit.github.io (`efe33ea`)
 - `r00001` — Project-wide nested BEM and SCSS reuse (`4a8fda6`)
-- `t-e1f087ba` — The games and the libraries are proved by playing them (`4a8fda6`)
+- `t-e1f087ba` — The games and the libraries are proved by playing them (`c0233a0`)
 
 ### Changes
 
 #### docs
 
+- `c0233a0` the review queue is marked and the file lists match
 - `4a8fda6` three proposals are delivered and live in done
 - `efe33ea` the arcade counts seven games and the records name their tools
 - `3614f72` r00001 S5 states the figures the review measured
@@ -53,6 +54,12 @@ Since `v0.3.0`.
 
 #### fix
 
+- `675b2de` the named states observe what they name
+- `35ca9a7` one identity answers with one mark, and a missing one fails
+- `30bb2c2` the pieces that change together are measured together
+- `1bf8b99` the laboratory's loading and its failure are read from a held chunk
+- `a7f9468` the specs find the controls the way the app owns them
+- `3233e18` the terms of Bun and SDK exist in every locale
 - `b25e823` the delivery spec proves the shape of the address, not the address
 - `b4ed3de` the fullscreen control keeps its touch floor in the global sheet
 - `285d7d4` the games run on a fixed step, so the machine does not decide how they end
@@ -73,6 +80,10 @@ Since `v0.3.0`.
 - `847a4bd` the contact form and the docker cards own nested BEM
 - `695856c` the lab and its playgrounds own nested BEM and one shared system
 - `dcab630` the earth, the intro, the links and the marquee own nested BEM
+
+#### release
+
+- `9bca6b4` v0.4.0 — the seventh game is real 3D, the pages compose from one contract
 
 #### test
 
