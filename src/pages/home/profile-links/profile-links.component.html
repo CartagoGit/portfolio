@@ -16,12 +16,12 @@
 					rel="noreferrer">
 					@if (link.imageSrc) {
 						<img
-							class="profile-links__icon"
+							class="profile-links__icon profile-links__icon--asset"
 							[src]="link.imageSrc"
 							alt="" />
 					} @else {
 						<svg
-							class="profile-links__icon"
+							class="profile-links__icon profile-links__icon--vector"
 							viewBox="0 0 24 24"
 							aria-hidden="true">
 							<path
@@ -52,12 +52,12 @@
 						rel="noreferrer">
 						@if (link.imageSrc) {
 							<img
-								class="profile-links__icon"
+								class="profile-links__icon profile-links__icon--asset"
 								[src]="link.imageSrc"
 								alt="" />
 						} @else {
 							<svg
-								class="profile-links__icon"
+								class="profile-links__icon profile-links__icon--vector"
 								viewBox="0 0 24 24"
 								aria-hidden="true">
 								<path

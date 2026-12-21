@@ -403,6 +403,21 @@ const TECHNOLOGY_ALIAS: Readonly<Record<string, string>> = {
 };
 
 /**
+ * The technologies that are also a canonical identity.
+ *
+ * A technology the portfolio publishes as a platform — Docker, GitHub, npm —
+ * is the same identity the registry answers for, so the technology mark is
+ * the identity mark: one identity, one mark, one colour. Without this join a
+ * technology lookup and a link lookup would answer for the same identity with
+ * two different declarations.
+ */
+const TECHNOLOGY_IDENTITY: Readonly<Record<string, IVisualIdentityId>> = {
+	Docker: 'docker',
+	GitHub: 'github',
+	npm: 'npm',
+};
+
+/**
  * The marks of the concepts that have no brand of their own.
  *
  * A concept such as a CLI or a desktop target is not an identity, so it has
@@ -466,21 +481,13 @@ const CONCEPT_MARKS: Readonly<Record<string, IVisualMark>> = {
 			'M3 4h18v16H3V4Zm2 2v12h14V6H5Zm2 3 4 3-4 3v-3Zm6 5h4v2h-4v-2Z',
 		color: 'var(--cyan)',
 	},
-};
-
-/**
- * The mark of a technology that has no brand of its own.
- *
- * It is a declared identity, not a substitute for a missing one: a
- * technology the portfolio has never heard of is shown with this shape, and
- * the shape is registered here like every other mark.
- */
-const GENERIC_TECHNOLOGY_MARK: IVisualMark = {
-	label: 'Technology',
-	medium: 'vector',
-	iconPath:
-		'M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3L17.7 7 12 9.7 6.3 7 12 4.3ZM5 8.7l6 3.3v7.2l-6-3.3V8.7Zm8 10.5V12l6-3.3v7.2l-6 3.3Z',
-	color: 'var(--cyan)',
+	sdk: {
+		label: 'SDK',
+		medium: 'vector',
+		iconPath:
+			'M8.7 6.3 3 12l5.7 5.7 1.4-1.4L5.8 12l4.3-4.3-1.4-1.4ZM15.3 6.3 21 12l-5.7 5.7-1.4-1.4 4.3-4.3-4.3-4.3 1.4-1.4Z',
+		color: 'var(--cyan)',
+	},
 };
 
 /** The identity slug of a technology name. */
@@ -494,12 +501,19 @@ function technologySlug(label: string): string {
 /**
  * The mark of a technology.
  *
- * The marquee is the owner of the technologies it declares, so a marquee
- * technology keeps its own path and its own colour. Everything else is
- * resolved here: the brands the marquee does not declare, the concepts
- * without a brand, and the names a technology is known by.
+ * An identity resolves first, so a technology the portfolio publishes as a
+ * platform is answered with the mark the registry owns for that identity.
+ * Everything else is resolved here: the technologies the marquee declares,
+ * the brands the marquee does not declare, the concepts without a brand, and
+ * the names a technology is known by.
+ *
+ * A technology the registry does not know throws: a missing mark is a broken
+ * registry, and a broken registry fails loudly instead of painting a
+ * substitute glyph.
  */
 export function technologyMark(label: string): IVisualMark {
+	const identity = TECHNOLOGY_IDENTITY[label];
+	if (identity) return visualIdentity(identity);
 	const marquee = TECHNOLOGY_MARQUEE.find(
 		(technology) => technology.label === label,
 	);
@@ -520,23 +534,5 @@ export function technologyMark(label: string): IVisualMark {
 	if (additional) return additional;
 	const concept = CONCEPT_MARKS[technologySlug(label)];
 	if (concept) return concept;
-	return GENERIC_TECHNOLOGY_MARK;
-}
-
-/**
- * The vector rendering of a brand the portfolio publishes.
- *
- * The catalogue paints GitHub and npm as inline paths; the registry keeps
- * those paths next to the identity that owns them, so a surface that paints
- * an identity inline and a surface that paints it as a picture agree.
- */
-export function brandPath(label: string): string | undefined {
-	const marquee = TECHNOLOGY_MARQUEE.find(
-		(technology) => technology.label === label,
-	);
-	if (marquee) return marquee.iconPath;
-	if (label === 'Docker') return VECTOR_MARKS.siDocker.path;
-	if (label === 'GitHub') return VECTOR_MARKS.siGithub.path;
-	if (label === 'npm') return VECTOR_MARKS.siNpm.path;
-	return undefined;
+	throw new Error(`Missing canonical technology mark: ${label}`);
 }
