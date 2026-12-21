@@ -18,16 +18,6 @@ const CATALOGUE = join('src', 'domain', 'data.constant.ts');
 const COPY = join('src', 'domain', 'catalogue-copy.constant.ts');
 const failures: string[] = [];
 
-/** The literal sentences the catalogue declares. */
-function catalogueSentences(): Map<string, string> {
-	const source = readFileSync(CATALOGUE, 'utf8');
-	const sentences = new Map<string, string>();
-	const pattern = /label: '([^']+)'[\s\S]{0,600}?detail: '((?:[^'\\]|\\.)*)'/g;
-	for (const match of source.matchAll(pattern)) {
-		sentences.set(match[1] ?? '', match[2] ?? '');
-	}
-	return sentences;
-}
 
 /** The sentences the shared module declares. */
 function sharedSentences(): Map<string, string> {

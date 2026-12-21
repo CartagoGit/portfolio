@@ -35,7 +35,7 @@ if (!existsSync(MARKS_FILE)) {
 }
 
 const declared = declaredMarks();
-const package_ = simpleIcons as unknown as Record<
+const PACKAGE = simpleIcons as unknown as Record<
 	string,
 	{ path?: string; hex?: string } | undefined
 >;
@@ -45,7 +45,7 @@ if (declared.size === 0) {
 }
 
 for (const [name, mark] of declared) {
-	const icon = package_[name];
+	const icon = PACKAGE[name];
 	if (!icon?.path) {
 		failures.push(`${name} is not a mark of the package`);
 		continue;
