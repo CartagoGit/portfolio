@@ -20,7 +20,15 @@ test('Lab fullscreen panels reveal scroll-safe evidence without changing host pr
 		const panel = evidence.locator('.lab-fullscreen-evidence__panel');
 
 		await expect(evidence).toBeHidden();
-		await host.locator(':scope > .interactive-fullscreen-control').click();
+		/*
+                 * The control is the one the canonical action rail owns: a
+                 * panel never shows two fullscreen controls, so the button is
+                 * found by what it does, not by the class it used to carry.
+                 */
+                await host
+                        .locator('[data-fullscreen-control="panel"]')
+                        .first()
+                        .click();
 		await expect(host).toHaveClass(/is-fallback-fullscreen/);
 		await expect(evidence).toBeVisible();
 		expect(await evidence.locator('[data-evidence-sample]').count()).toBeGreaterThanOrEqual(3);

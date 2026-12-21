@@ -33,9 +33,17 @@
 		 */
 		align-content: space-between;
 		gap: .42rem;
+		/*
+		 * The option list and the panel share one height: the list is as
+		 * tall as the panel beside it, so the two read as one figure and
+		 * switching the option never moves anything.
+		 */
+		height: 860px;
+
 
 		@media (max-width: 760px) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+			height: auto;
 		}
 
 		/*

@@ -58,7 +58,8 @@ const FAILING_PRESET = 'mars';
  * server and by an anonymous chunk in the production build, so the pattern
  * holds both.
  */
-const TILE_CHUNK = /(chunk-[^/]*\.js$)|(\/tiles\/[a-z0-9-]*-tile\.component)/;
+const TILE_CHUNK =
+	/(chunk-[^/]*\.js$)|(\/tiles\/[a-z0-9-]*-tile\.component)|(\/[a-z0-9-]*-tile\.component-[^/]*\.js)/;
 const CAPTURE_ROOT = '.cache/visual-audit';
 const E2E_BASE_URL = `http://localhost:${process.env['PORTFOLIO_E2E_PORT'] ?? '4410'}`;
 
@@ -571,9 +572,9 @@ test('visual truth: interactive product surfaces keep an explicit fullscreen exi
 	// experiments.
 	await expect(page.locator('.lab-page__signal-gallery')).toHaveCount(0);
 	await expect(page.locator('.lab-page__signal-card')).toHaveCount(0);
-	await expect(page.locator('.lab-page__experiment-grid > * > .interactive-fullscreen-control')).toHaveCount(7);
-	await expect(page.locator('app-lab-dashboard > .interactive-fullscreen-control')).toHaveCount(1);
-	await page.locator('.lab-page__experiment-grid > * > .interactive-fullscreen-control').first().click();
+	await expect(page.locator('.lab-page__experiment-grid > * [data-fullscreen-control="panel"]')).toHaveCount(7);
+	await expect(page.locator('app-lab-dashboard [data-fullscreen-control="panel"]')).toHaveCount(1);
+	await page.locator('.lab-page__experiment-grid > * [data-fullscreen-control="panel"]').first().click();
 	// The panel that opens is the playground itself: the directive isolates
 	// the host it is on.
 	await expectAspectRatio(
@@ -1657,11 +1658,16 @@ test('visual truth: the controls of the monitor answer the pointer and the keybo
 			message: `${key('hover')}: the pointer is visible on the control`,
 		})
 		.not.toBe(resting.background);
-	const hovered = await readControl();
-	expect(
-		hovered.border,
-		`${key('hover')}: the pointer changes the frame of the control`,
-	).not.toBe(resting.border);
+	/*
+	 * The frame of the control changes with a transition of its own, so the
+	 * border is waited for: reading it right after the background changed
+	 * reads the border of the frame the control is leaving.
+	 */
+	await expect
+		.poll(async () => (await readControl()).border, {
+			message: `${key('hover')}: the pointer changes the frame of the control`,
+		})
+		.not.toBe(resting.border);
 
 	// the keyboard: the focus has to be visible as well
 	await page.keyboard.press('Tab');
