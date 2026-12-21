@@ -125,6 +125,40 @@ test('Demos lab-02 all showcase scenes expose a changing readout and reset', asy
 	}
 });
 
+test('Demos lab-02 the flow of the showcase can be held and let go', async ({ page }) => {
+		await openDemos(page);
+		await page.locator('#showcase-tab-flow').click();
+		const flow = page.locator('.showcase__flow');
+		const pause = page.locator('.showcase__pause');
+
+		// The flow runs until the control holds it.
+		await expect(flow).not.toHaveAttribute('data-paused', 'true');
+		await expect(pause).toHaveAttribute('aria-pressed', 'false');
+		await expect(pause).toHaveText('Pausar');
+
+		await pause.click();
+		await expect(flow).toHaveAttribute('data-paused', 'true');
+		await expect(pause).toHaveAttribute('aria-pressed', 'true');
+		await expect(pause).toHaveText('Continuar');
+
+		// The motion is really held: the animation of the paths is paused.
+		const held = await flow
+			.locator('path')
+			.first()
+			.evaluate((node) => getComputedStyle(node).animationPlayState);
+		expect(held).toBe('paused');
+
+		// And it goes on again from the same place.
+		await pause.click();
+		await expect(flow).not.toHaveAttribute('data-paused', 'true');
+		await expect(pause).toHaveAttribute('aria-pressed', 'false');
+		const running = await flow
+			.locator('path')
+			.first()
+			.evaluate((node) => getComputedStyle(node).animationPlayState);
+		expect(running).toBe('running');
+});
+
 test('Demos lab-02 every showcase scene changes its own surface', async ({ page }) => {
 	test.setTimeout(180_000);
 	await openDemos(page);
