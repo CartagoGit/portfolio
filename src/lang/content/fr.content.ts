@@ -37,6 +37,8 @@ export const contentFr: ITranslationMap['content'] = {
 		linkedin: 'Profil professionnel, expérience produit et contact direct.', github: 'Dépôts publics, historique source et preuves de livraison en code libre.', 'docker-hub': 'Images publiques pour un développement et déploiement reproductibles.', npm: 'Paquets TypeScript et outils CLI publiés pour un usage réel.', delendai: 'Serveur MCP et système de plugins avec capacités explicites.', yampdf: 'De vrais PDF depuis votre langage, avec du vrai CSS : rendu, fusion et composition de documents, sans serveur ni langage de gabarit.', tanit: 'Découverte API statique avec exports portables.', quickmodel: 'Sérialisation et validation typées autour d’adaptateurs SOLID.', 'print-cv': 'CV Vue bilingue validé, testé et prêt pour le papier.', 'steam-keys': 'Gestionnaire desktop local pour clés de jeu privées.', keyer: 'CLI et bibliothèque publiques pour chiffrer secrets et environnements.',
 	},
 	terms: {
+		bun: 'Bun',
+		sdk: 'SDK',
 		angular: 'Angular', scss: 'SCSS', 'responsive-ui': 'Interface adaptable', 'angular-22': 'Angular 22', signals: 'Signaux', zoneless: 'Zoneless', ionic: 'Ionic', capacitor: 'Capacitor', android: 'Android', vitest: 'Vitest', accessibility: 'Accessibilité', performance: 'Performance', tokens: 'Jetons de design', cdk: 'CDK', storybook: 'Storybook', typescript: 'TypeScript', mcp: 'MCP', docker: 'Docker', plugins: 'Extensions', ci: 'CI', 'static-analysis': 'Analyse statique', openapi: 'OpenAPI', solid: 'SOLID', npm: 'npm', cli: 'CLI', vue: 'Vue', zod: 'Zod', 'css-print': 'Impression CSS', 'tauri-2': 'Tauri 2', sqlite: 'SQLite', desktop: 'Bureau',
 	},
 	technologies: {

@@ -504,6 +504,8 @@ export const tr: ISecondaryLocalePack = {
 				backend: 'Tanit taşınabilir API sözleşmelerini dışa aktarırken Keyer sır yönetimini küçük bir herkese açık pakette izole eder.',
 			},
 			terms: {
+				bun: 'Bun',
+				sdk: 'SDK',
 				'responsive-ui': 'Duyarlı UI', signals: 'Sinyaller', accessibility: 'Erişilebilirlik', performance: 'Performans', tokens: 'Tokenlar', plugins: 'Eklentiler', 'static-analysis': 'Statik analiz', 'css-print': 'CSS baskısı', desktop: 'Masaüstü',
 			},
 			technologies: {

@@ -46,6 +46,8 @@ export const contentEs: ITranslationMap['content'] = {
 		keyer: 'CLI y librería publicadas para cifrar secretos y archivos de entorno.',
 	},
 	terms: {
+		bun: 'Bun',
+		sdk: 'SDK',
 		angular: 'Angular', scss: 'SCSS', 'responsive-ui': 'Interfaz adaptable', 'angular-22': 'Angular 22', signals: 'Señales', zoneless: 'Zoneless', ionic: 'Ionic', capacitor: 'Capacitor', android: 'Android', vitest: 'Vitest', accessibility: 'Accesibilidad', performance: 'Rendimiento', tokens: 'Tokens de diseño', cdk: 'CDK', storybook: 'Storybook', typescript: 'TypeScript', mcp: 'MCP', docker: 'Docker', plugins: 'Complementos', ci: 'CI', 'static-analysis': 'Análisis estático', openapi: 'OpenAPI', solid: 'SOLID', npm: 'npm', cli: 'CLI', vue: 'Vue', zod: 'Zod', 'css-print': 'Impresión CSS', 'tauri-2': 'Tauri 2', sqlite: 'SQLite', desktop: 'Escritorio',
 	},
 	technologies: {

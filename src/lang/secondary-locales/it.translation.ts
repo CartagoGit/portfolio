@@ -632,6 +632,8 @@ export const it: ISecondaryLocalePack = {
 				keyer: 'CLI e libreria pubblicate per cifrare segreti e file di ambiente.',
 			},
 			terms: {
+				bun: 'Bun',
+				sdk: 'SDK',
 				'responsive-ui': 'UI responsive', signals: 'Segnali', accessibility: 'Accessibilità', performance: 'Prestazioni', tokens: 'Token', plugins: 'Plugin', 'static-analysis': 'Analisi statica', 'css-print': 'Stampa CSS', desktop: 'Applicazioni desktop',
 			},
 			technologies: {

@@ -146,6 +146,8 @@ export const contentEn: ITranslationMap['content'] = {
 		keyer: linkCopy('Keyer'),
 	},
 	terms: {
+		bun: 'Bun',
+		sdk: 'SDK',
 		angular: 'Angular', scss: 'SCSS', 'responsive-ui': 'Responsive UI', 'angular-22': 'Angular 22', signals: 'Signals', zoneless: 'Zoneless', ionic: 'Ionic', capacitor: 'Capacitor', android: 'Android', vitest: 'Vitest', accessibility: 'Accessibility', performance: 'Performance', tokens: 'Tokens', cdk: 'CDK', storybook: 'Storybook', typescript: 'TypeScript', mcp: 'MCP', docker: 'Docker', plugins: 'Plugins', ci: 'CI', 'static-analysis': 'Static analysis', openapi: 'OpenAPI', solid: 'SOLID', npm: 'npm', cli: 'CLI', vue: 'Vue', zod: 'Zod', 'css-print': 'CSS print', 'tauri-2': 'Tauri 2', sqlite: 'SQLite', desktop: 'Desktop',
 	},
 	technologies: {

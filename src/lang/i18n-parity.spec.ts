@@ -46,6 +46,11 @@ const immutablePath = (path: string): boolean =>
 	/^pages\.contact\.(eyebrow|ctaLinkedin|ctaGithub|ctaDockerHub|ctaNpm)$/.test(
 		path
 	) ||
+	/*
+	 * `Bun` and `SDK` are the name of a runtime and the name of an
+	 * interface, not a word the locale translates.
+	 */
+	/^content\.terms\.(bun|sdk)$/.test(path) ||
 	path === 'pages.lab.easingLinear' ||
 	/^pages\.demos\.eyebrow$/.test(path) ||
 	/*
@@ -306,7 +311,7 @@ describe('i18n parity', () => {
 				'zsh',
 			]);
 			expect(Object.keys(map.content.technologies)).toHaveLength(41);
-			expect(Object.keys(map.content.terms)).toHaveLength(31);
+			expect(Object.keys(map.content.terms)).toHaveLength(33);
 		}
 	);
 
