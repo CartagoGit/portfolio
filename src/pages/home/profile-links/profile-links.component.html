@@ -5,6 +5,7 @@
 			class="profile-links__list"
 			[attr.aria-label]="'pages.home.profilePlatformsAria' | translate">
 			@for (link of platformLinks(); track link.href) {
+				@let identity = linkIdentity(link);
 				<a
 					class="profile-links__badge"
 					[href]="link.href"
@@ -14,10 +15,10 @@
 					(focusout)="clearPreview()"
 					target="_blank"
 					rel="noreferrer">
-					@if (link.imageSrc) {
+					@if (identity.imageSrc; as image) {
 						<img
 							class="profile-links__icon profile-links__icon--asset"
-							[src]="link.imageSrc"
+							[src]="image"
 							alt="" />
 					} @else {
 						<svg
@@ -25,8 +26,8 @@
 							viewBox="0 0 24 24"
 							aria-hidden="true">
 							<path
-								[attr.d]="link.iconPath"
-								[attr.fill]="link.color ?? 'currentColor'" />
+								[attr.d]="identity.iconPath"
+								[attr.fill]="identity.color" />
 						</svg>
 					}
 					<span>{{ link.label }}</span>
@@ -41,6 +42,7 @@
 				class="profile-links__list"
 				[attr.aria-label]="'pages.home.profileProjectsAria' | translate">
 				@for (link of projectLinks(); track link.href) {
+					@let identity = linkIdentity(link);
 					<a
 						class="profile-links__badge"
 						[href]="link.href"
@@ -50,10 +52,10 @@
 						(focusout)="clearPreview()"
 						target="_blank"
 						rel="noreferrer">
-						@if (link.imageSrc) {
+						@if (identity.imageSrc; as image) {
 							<img
 								class="profile-links__icon profile-links__icon--asset"
-								[src]="link.imageSrc"
+								[src]="image"
 								alt="" />
 						} @else {
 							<svg
@@ -61,8 +63,8 @@
 								viewBox="0 0 24 24"
 								aria-hidden="true">
 								<path
-									[attr.d]="link.iconPath"
-									[attr.fill]="link.color ?? 'currentColor'" />
+									[attr.d]="identity.iconPath"
+									[attr.fill]="identity.color" />
 							</svg>
 						}
 						<span>{{ link.label }}</span>

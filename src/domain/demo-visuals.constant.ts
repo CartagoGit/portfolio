@@ -1,4 +1,4 @@
-import { DEMOS } from './data.constant';
+import { DEMOS, PUBLIC_LINKS } from './data.constant';
 import type { IDemo } from './types.interface';
 import {
 	demoIdentity,
@@ -70,13 +70,28 @@ export function demoVisual(title: string): IDemoVisual {
 }
 
 /**
+ * The identity of a catalogue entry, by the label the catalogue shows.
+ *
+ * The label is copy: the entry declares which identity it belongs to, so a
+ * renamed label resolves to the same mark and a label that belongs to no
+ * entry throws instead of answering with nothing.
+ */
+export function catalogueIdentity(label: string): IVisualIdentity {
+	const link = PUBLIC_LINKS.find((entry) => entry.label === label);
+	if (!link?.identity) {
+		throw new Error(`Missing canonical public link identity: ${label}`);
+	}
+	return publicLinkIdentity(link.identity);
+}
+
+/**
  * The mark of a public link.
  *
  * The footer, the work directory and the Docker cards all show the Docker
  * mark; the registry resolves it so the three surfaces cannot disagree.
  */
 export function publicLinkVisual(label: string): IDemoVisual {
-	return markOf(publicLinkIdentity(label));
+	return markOf(catalogueIdentity(label));
 }
 
 /**

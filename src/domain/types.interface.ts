@@ -1,4 +1,6 @@
 /** Shared domain contracts for the portfolio screens. */
+import type { IVisualIdentityId } from './visual-icons.constant';
+
 export type ILocale =
 	| 'en'
 	| 'es'
@@ -150,8 +152,15 @@ export interface IHeroPanel {
 
 export interface ITechnology {
 	label: string;
-	iconPath: string;
-	color: string;
+	/*
+	 * A technology is shown with the mark the registry owns for it, and the
+	 * registry answers with a picture or with an inline path — never with an
+	 * empty one. Both halves are optional here because the medium decides
+	 * which one exists.
+	 */
+	imageSrc?: string;
+	iconPath?: string;
+	color?: string;
 	detail?: string;
 	destinations?: readonly IMonitorDestination[];
 }
@@ -165,14 +174,14 @@ export interface IPublicLink {
 	iconPath?: string;
 	color?: string;
 	destinations?: readonly IMonitorDestination[];
-      /**
-       * The canonical identity of the entry.
-       *
-       * The label of a link is copy and may be renamed; the identity is not.
-       * The registry joins the entry by its identity, so a label that changes
-       * never leaves a mark without an owner.
-       */
-      identity?: string;
+	/**
+	 * The canonical identity of the entry.
+	 *
+	 * The label of a link is copy and may be renamed; the identity is not.
+	 * The registry joins the entry by its identity, so a label that changes
+	 * never leaves a mark without an owner.
+	 */
+	identity?: IVisualIdentityId;
 }
 
 export interface IMonitorPreview {

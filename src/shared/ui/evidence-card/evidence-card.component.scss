@@ -141,8 +141,23 @@
 				height: 42px;
 			}
 		}
+
+		/*
+		 * Both halves of the adaptive-icon contract, by medium: the picture
+		 * keeps its canonical colour and gains the token-derived halo, the
+		 * inline path gains the token-derived outline. The hard-coded shadow
+		 * is gone, so the two halves are one contract.
+		 */
 		& img {
-			filter: drop-shadow(0 8px 14px #0006);
+			@include tokens.adaptive-icon('asset');
+		}
+
+		& svg {
+			@include tokens.adaptive-icon('vector');
+
+			path {
+				fill: var(--ink);
+			}
 		}
 
 		@media (max-width: 540px) {

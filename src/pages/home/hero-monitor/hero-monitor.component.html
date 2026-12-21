@@ -101,10 +101,10 @@
 							target="_blank"
 							rel="noreferrer"
 							[attr.aria-label]="link.label">
-							@if (link.imageSrc) {
-								<img [src]="link.imageSrc" alt="" />
-							} @else {
-								<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.iconPath" [attr.fill]="link.color ?? 'currentColor'" /></svg>
+							@if (link.imageSrc; as image) {
+								<img [src]="image" alt="" />
+							} @else if (link.iconPath; as iconPath) {
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="iconPath" [attr.fill]="link.color" /></svg>
 							}
 						</a>
 					}
@@ -165,7 +165,11 @@
 				} @else if (activeSection() === 'technologies') {
 					@for (technology of technologies(); track technology.label) {
 						<button type="button" [class.is-active]="activePreview()?.label === technology.label" [attr.aria-pressed]="activePreview()?.label === technology.label" (click)="previewTechnology(technology, $event)">
-							<svg class="core-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="technology.iconPath" [attr.fill]="technology.color" /></svg>
+							@if (technology.imageSrc; as image) {
+								<img class="core-icon" [src]="image" alt="" />
+							} @else {
+								<svg class="core-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="technology.iconPath" [attr.fill]="technology.color" /></svg>
+							}
 							<span>{{ technology.label }}</span>
 						</button>
 					}
@@ -190,7 +194,7 @@
 											@if (item.imageSrc) {
 												<img [src]="item.imageSrc" alt="" />
 											} @else if (item.iconPath) {
-												<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.iconPath" [attr.fill]="item.color ?? 'currentColor'" /></svg>
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.iconPath" [attr.fill]="item.color ?? 'var(--ink)'" /></svg>
 											}
 										</div>
 										<h3>{{ item.label }}</h3>

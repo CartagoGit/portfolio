@@ -1,6 +1,5 @@
 import { BRAND_MARKS as VECTOR_MARKS } from './icons/brand-marks.constant';
-import { PUBLIC_LINKS, TECHNOLOGY_MARQUEE } from './data.constant';
-import type { IHeroPanelId, IPublicLink } from './types.interface';
+import type { IHeroPanelId } from './types.interface';
 
 /**
  * The canonical visual-identity registry.
@@ -182,59 +181,46 @@ const IDENTITY_METADATA: Readonly<
 };
 
 /**
- * The marks the identities own.
+ * The mark every identity owns.
  *
- * The platform and the project marks belong to the public catalogue, which
- * already publishes the asset address of every link; the catalogue stays the
- * owner of those addresses and the registry stays the owner of the identity.
- * The game marks and the brand mark have no catalogue entry, so they are
- * declared here.
+ * The registry is the only place a mark is declared: the catalogue reads the
+ * mark of an identity from here, so the rail, the footer, the directory, the
+ * cards and the marquee cannot answer the same identity with two different
+ * marks. An identity owns a picture, an inline path, or neither — and an
+ * identity that owns neither is a broken registry.
  */
-const GAME_MARKS: Readonly<Record<string, string>> = {
-	deathblitz: '/images/games/deathblitz.png',
-	tetris: '/images/games/tetris.png',
-	snake: '/images/games/snake.png',
-	minesweeper: '/images/games/minesweeper.png',
+const IDENTITY_MARKS: Readonly<
+	Record<IVisualIdentityId, { imageSrc?: string; iconPath?: string }>
+> = {
+	cartago: { imageSrc: '/icons/cartago.svg' },
+	deathblitz: { imageSrc: '/images/games/deathblitz.png' },
+	docker: { imageSrc: '/images/projects/docker.svg' },
+	github: { iconPath: VECTOR_MARKS.siGithub.path },
+	keyer: { imageSrc: '/images/projects/keyer.svg' },
+	linkedin: { imageSrc: '/icons/linkedin.svg' },
+	minesweeper: { imageSrc: '/images/games/minesweeper.png' },
+	npm: { iconPath: VECTOR_MARKS.siNpm.path },
+	'print-cv': { imageSrc: '/images/projects/print-cv.svg' },
+	quickmodel: { imageSrc: '/images/projects/quickmodel.png' },
+	snake: { imageSrc: '/images/games/snake.png' },
+	'steam-keys': { imageSrc: '/images/projects/steam-keys.svg' },
+	tanit: { imageSrc: '/images/projects/tanit.svg' },
+	tetris: { imageSrc: '/images/games/tetris.png' },
+	yampdf: { imageSrc: '/images/projects/yampdf.webp' },
 };
 
 /**
- * The marks of the identities that are drawn as an asset of the portfolio.
- */
-const ASSET_MARKS: Readonly<Record<string, string>> = {
-	cartago: '/icons/cartago.svg',
-};
-
-/**
- * The catalogue entry of every identity the public catalogue publishes.
+ * The identity of every demo the catalogue publishes.
  *
- * The catalogue label is the key: a platform or a project is named by its
- * label in the link rail, in the directory and in the footer, so the label
- * is what the surfaces ask the registry about.
+ * A demo that is also a public project — Print CV — resolves to that
+ * project's identity, so the demo and the project cannot show two marks.
  */
-const CATALOGUE_IDENTITY: Readonly<Record<string, IVisualIdentityId>> = {
-	LinkedIn: 'linkedin',
-	GitHub: 'github',
-	'Docker Hub': 'docker',
-	npm: 'npm',
-	YamPdf: 'yampdf',
-        Tanit: 'tanit',
-	QuickModel: 'quickmodel',
-	'Print CV': 'print-cv',
-	'Steam Keys': 'steam-keys',
-	Keyer: 'keyer',
-};
-
-/** The reverse of the catalogue map, so an identity finds its own entry. */
-const CATALOGUE_LABEL_BY_IDENTITY: ReadonlyMap<IVisualIdentityId, string> = new Map(
-	Object.entries(CATALOGUE_IDENTITY).map(([label, id]) => [id, label]),
-);
-
-/** The identity of every demo that is not also a public project. */
 const DEMO_IDENTITY: Readonly<Record<string, IVisualIdentityId>> = {
 	DeathBlitz: 'deathblitz',
 	Tetris: 'tetris',
 	Snake: 'snake',
 	Minesweeper: 'minesweeper',
+	'Print CV': 'print-cv',
 };
 
 /**
@@ -256,42 +242,32 @@ const WORK_PROJECT_IDENTITY: Readonly<
 	delivery: 'steam-keys',
 };
 
-/** The catalogue entry of an identity, when the catalogue publishes it. */
-function catalogueLink(id: IVisualIdentityId): IPublicLink | undefined {
-	/*
-	 * The entry declares its own identity, so the join survives a label that
-	 * is renamed: the label of a link is copy, the identity is not.
-	 */
-	const byIdentity = PUBLIC_LINKS.find((link) => link.identity === id);
-	if (byIdentity) return byIdentity;
-	const label = CATALOGUE_LABEL_BY_IDENTITY.get(id);
-	if (!label) return undefined;
-	return PUBLIC_LINKS.find((link) => link.label === label);
-}
-
 /**
  * The canonical identity.
  *
- * The metadata is the registry's; the mark is the catalogue's when the
- * catalogue publishes the identity, and the registry's own when it does not.
- * An identity without a mark is a broken registry, so it throws.
+ * The registry owns the metadata and the mark, so one identity answers with
+ * one mark, one colour and one label on every surface. An identity without a
+ * mark is a broken registry, so it throws.
+ *
+ * The medium is derived from the mark — a picture is an asset, an inline
+ * path is a vector — and the declared medium has to agree with it: a
+ * declaration that disagrees with the mark is a registry that lies about
+ * what it paints.
  */
 export function visualIdentity(id: IVisualIdentityId): IVisualIdentity {
 	const metadata = IDENTITY_METADATA[id];
 	if (!metadata) throw new Error(`Missing canonical visual identity: ${id}`);
-	const link = catalogueLink(id);
-	const imageSrc = link?.imageSrc ?? GAME_MARKS[id] ?? ASSET_MARKS[id];
-	const iconPath = link?.iconPath;
+	const mark = IDENTITY_MARKS[id];
+	const imageSrc = mark?.imageSrc;
+	const iconPath = mark?.iconPath;
 	if (!imageSrc && !iconPath) {
 		throw new Error(`Missing canonical mark for visual identity: ${id}`);
 	}
-	return {
-		...metadata,
-		id,
-		imageSrc,
-		iconPath,
-		medium: imageSrc ? 'asset' : 'vector',
-	};
+	const medium: IVisualIdentityMedium = imageSrc ? 'asset' : 'vector';
+	if (metadata.medium !== medium) {
+		throw new Error(`The declared medium of ${id} is not the medium of its mark`);
+	}
+	return { ...metadata, id, imageSrc, iconPath, medium };
 }
 
 /** Every identity the portfolio knows, in the order of the registry. */
@@ -305,24 +281,22 @@ export function visualIdentities(): readonly IVisualIdentity[] {
  * The identity of a public link.
  *
  * The footer, the work directory and the Docker cards all show the same
- * platforms; the registry resolves them so the three surfaces cannot
- * disagree about a mark.
+ * platforms; the registry resolves them by identity — never by label — so
+ * the three surfaces cannot disagree about a mark, and a renamed label
+ * cannot leave a mark without an owner.
  */
-export function publicLinkIdentity(label: string): IVisualIdentity {
-	const id = CATALOGUE_IDENTITY[label];
-	if (!id) throw new Error(`Missing canonical public link identity: ${label}`);
-	return visualIdentity(id);
+export function publicLinkIdentity(identity: IVisualIdentityId): IVisualIdentity {
+	return visualIdentity(identity);
 }
 
 /**
  * The identity of a demo.
  *
  * A demo that is also a public project shows the mark of that project, so
- * the Print CV path is declared by the public catalogue and not a second
- * time here.
+ * the Print CV mark is declared once, by the identity it belongs to.
  */
 export function demoIdentity(title: string): IVisualIdentity {
-	const id = DEMO_IDENTITY[title] ?? CATALOGUE_IDENTITY[title];
+	const id = DEMO_IDENTITY[title];
 	if (!id) throw new Error(`Missing canonical demo identity: ${title}`);
 	return visualIdentity(id);
 }
@@ -411,77 +385,156 @@ const TECHNOLOGY_ALIAS: Readonly<Record<string, string>> = {
  * technology lookup and a link lookup would answer for the same identity with
  * two different declarations.
  */
-const TECHNOLOGY_IDENTITY: Readonly<Record<string, IVisualIdentityId>> = {
+const TECHNOLOGY_IDENTITY = {
 	Docker: 'docker',
 	GitHub: 'github',
 	npm: 'npm',
-};
+} as const satisfies Readonly<Record<string, IVisualIdentityId>>;
+
+/** The path and the colour a marquee brand declares. */
+interface IMarqueeBrand {
+	readonly path: string;
+	readonly color: string;
+}
+
+/**
+ * The brands the marquee shows that are not a canonical identity.
+ *
+ * A brand that is also a platform — Docker, GitHub, npm — is deliberately
+ * absent: its mark belongs to its identity, and a second declaration here is
+ * exactly the drift this registry exists to prevent.
+ */
+const MARQUEE_MARKS = {
+	'Angular Material': { path: VECTOR_MARKS.siMaterialdesign.path, color: '#757575' },
+	Angular: { path: VECTOR_MARKS.siAngular.path, color: '#ff2d95' },
+	Bun: { path: VECTOR_MARKS.siBun.path, color: '#f9f1e1' },
+	Capacitor: { path: VECTOR_MARKS.siCapacitor.path, color: '#119eff' },
+	Claude: { path: VECTOR_MARKS.siClaude.path, color: '#d97757' },
+	ESLint: { path: VECTOR_MARKS.siEslint.path, color: '#4b32c3' },
+	Electron: { path: VECTOR_MARKS.siElectron.path, color: '#47848f' },
+	Firebase: { path: VECTOR_MARKS.siFirebase.path, color: '#dd2c00' },
+	Git: { path: VECTOR_MARKS.siGit.path, color: '#f05032' },
+	'GitHub Actions': { path: VECTOR_MARKS.siGithubactions.path, color: '#2088ff' },
+	'GitHub Copilot': { path: VECTOR_MARKS.siGithubcopilot.path, color: '#ffffff' },
+	'GitLab CI': { path: VECTOR_MARKS.siGitlab.path, color: '#fc6d26' },
+	Grok: { path: VECTOR_MARKS.siX.path, color: '#e8e8e8' },
+	Ionic: { path: VECTOR_MARKS.siIonic.path, color: '#3880ff' },
+	Jest: { path: VECTOR_MARKS.siJest.path, color: '#c21325' },
+	Kotlin: { path: VECTOR_MARKS.siKotlin.path, color: '#7f52ff' },
+	Linux: { path: VECTOR_MARKS.siLinux.path, color: '#fcc624' },
+	MiniMax: { path: VECTOR_MARKS.siMinimax.path, color: '#e8e8e8' },
+	'Model Context Protocol': {
+		path: VECTOR_MARKS.siModelcontextprotocol.path,
+		color: '#ffffff',
+	},
+	MongoDB: { path: VECTOR_MARKS.siMongodb.path, color: '#47a248' },
+	Mongoose: { path: VECTOR_MARKS.siMongoose.path, color: '#880000' },
+	NestJS: { path: VECTOR_MARKS.siNestjs.path, color: '#e0234e' },
+	'Node.js': { path: VECTOR_MARKS.siNodedotjs.path, color: '#339933' },
+	Nx: { path: VECTOR_MARKS.siNx.path, color: '#143055' },
+	OpenCode: { path: VECTOR_MARKS.siOpencode.path, color: '#e8e8e8' },
+	Prettier: { path: VECTOR_MARKS.siPrettier.path, color: '#f7b93e' },
+	PrimeNG: { path: VECTOR_MARKS.siPrimeng.path, color: '#dd0031' },
+	Prisma: { path: VECTOR_MARKS.siPrisma.path, color: '#2d3748' },
+	React: { path: VECTOR_MARKS.siReact.path, color: '#61dafb' },
+	RxJS: { path: VECTOR_MARKS.siReactivex.path, color: '#b7178c' },
+	Sass: { path: VECTOR_MARKS.siSass.path, color: '#cc6699' },
+	Storybook: { path: VECTOR_MARKS.siStorybook.path, color: '#ff4785' },
+	'Tailwind CSS': { path: VECTOR_MARKS.siTailwindcss.path, color: '#06b6d4' },
+	TypeScript: { path: VECTOR_MARKS.siTypescript.path, color: '#3178c6' },
+	Vite: { path: VECTOR_MARKS.siVite.path, color: '#646cff' },
+	Vitest: { path: VECTOR_MARKS.siVitest.path, color: '#6e9f18' },
+	Vue: { path: VECTOR_MARKS.siVuedotjs.path, color: '#4fc08d' },
+	Zod: { path: VECTOR_MARKS.siZod.path, color: '#3e67b1' },
+} as const satisfies Readonly<Record<string, IMarqueeBrand>>;
+
+/** Every technology the marquee shows. */
+export type IMarqueeTechnology =
+	| keyof typeof MARQUEE_MARKS
+	| keyof typeof TECHNOLOGY_IDENTITY;
+
+/** The labels of the technologies the marquee shows. */
+export const MARQUEE_TECHNOLOGIES: readonly IMarqueeTechnology[] = Object.freeze([
+	...(Object.keys(MARQUEE_MARKS) as Array<keyof typeof MARQUEE_MARKS>),
+	...(Object.keys(TECHNOLOGY_IDENTITY) as Array<keyof typeof TECHNOLOGY_IDENTITY>),
+]);
+
+/** The identity a technology resolves to, when it is a canonical identity. */
+function technologyIdentity(label: string): IVisualIdentityId | undefined {
+	return (TECHNOLOGY_IDENTITY as Readonly<Record<string, IVisualIdentityId>>)[label];
+}
+
+/** The mark a marquee brand declares, when the marquee declares it. */
+function marqueeMark(label: string): IMarqueeBrand | undefined {
+	return (MARQUEE_MARKS as Readonly<Record<string, IMarqueeBrand>>)[label];
+}
 
 /**
  * The marks of the concepts that have no brand of their own.
  *
  * A concept such as a CLI or a desktop target is not an identity, so it has
  * no canonical colour; it has a canonical *shape*, and the shape is declared
- * once, here.
+ * once, here. The key is the label the copy uses: a label that is not
+ * declared here does not resolve onto a concept by accident.
  */
 const CONCEPT_MARKS: Readonly<Record<string, IVisualMark>> = {
-	plugins: {
+	Plugins: {
 		label: 'Plugins',
 		medium: 'vector',
 		iconPath:
 			'M8 3h3v3H8V3Zm5 15h3v3h-3v-3ZM3 13h3v3H3v-3Zm15-5h3v3h-3V8ZM8.7 6.3l1.4 1.4L7 10.8 5.6 9.4l3.1-3.1Zm5.6 11.4-1.4-1.4 3.1-3.1 1.4 1.4-3.1 3.1Z',
 		color: 'var(--cyan)',
 	},
-	ci: {
+	CI: {
 		label: 'CI',
 		medium: 'vector',
 		iconPath:
 			'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v14h10V5H7Zm2 3h6v2H9V8Zm0 4h4v2H9v-2Z',
 		color: 'var(--lime)',
 	},
-	'static-analysis': {
+	'Static analysis': {
 		label: 'Static analysis',
 		medium: 'vector',
 		iconPath:
 			'M4 3h11l5 5v13H4V3Zm11 2.4V9h3.6L15 5.4ZM7 12v2h8v-2H7Zm0 4v2h5v-2H7Z',
 		color: 'var(--cyan)',
 	},
-	solid: {
+	SOLID: {
 		label: 'SOLID',
 		medium: 'vector',
 		iconPath:
 			'm12 2 9 5v10l-9 5-9-5V7l9-5Zm0 2.3L5.8 8 12 11.7 18.2 8 12 4.3ZM5 9.7v6.1l6 3.4v-6.1L5 9.7Zm8 9.5 6-3.4V9.7l-6 3.5v6Z',
 		color: '#7c6cff',
 	},
-	cli: {
+	CLI: {
 		label: 'CLI',
 		medium: 'vector',
 		iconPath:
 			'M3 4h18v16H3V4Zm2 2v12h14V6H5Zm2 3 4 3-4 3v-3Zm6 5h4v2h-4v-2Z',
 		color: 'var(--ink)',
 	},
-	'css-print': {
+	'CSS print': {
 		label: 'CSS print',
 		medium: 'vector',
 		iconPath:
 			'M6 2h9l3 3v7h-2V6h-2V4H8v16h6v-2h2v4H6V2Zm6 8h10v4h-2v6H10v-10h2Zm2 2v6h4v-4h-4v-2Z',
 		color: '#1572b6',
 	},
-	desktop: {
+	Desktop: {
 		label: 'Desktop',
 		medium: 'vector',
 		iconPath:
 			'M3 4h18v13H3V4Zm2 2v9h14V6H5Zm5 13h4v3h-4v-3Z',
 		color: 'var(--cyan)',
 	},
-	'docker-compose': {
+	'Docker Compose': {
 		label: 'Docker Compose',
 		medium: 'vector',
 		iconPath:
 			'M3 4h18v16H3V4Zm2 2v12h14V6H5Zm2 3 4 3-4 3v-3Zm6 5h4v2h-4v-2Z',
 		color: 'var(--cyan)',
 	},
-	sdk: {
+	SDK: {
 		label: 'SDK',
 		medium: 'vector',
 		iconPath:
@@ -490,38 +543,29 @@ const CONCEPT_MARKS: Readonly<Record<string, IVisualMark>> = {
 	},
 };
 
-/** The identity slug of a technology name. */
-function technologySlug(label: string): string {
-	return label
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '');
-}
-
 /**
  * The mark of a technology.
  *
  * An identity resolves first, so a technology the portfolio publishes as a
  * platform is answered with the mark the registry owns for that identity.
- * Everything else is resolved here: the technologies the marquee declares,
- * the brands the marquee does not declare, the concepts without a brand, and
- * the names a technology is known by.
+ * Everything else is resolved here: the brands the marquee declares, the
+ * brands the marquee does not declare, the concepts without a brand, and the
+ * names a technology is known by.
  *
  * A technology the registry does not know throws: a missing mark is a broken
  * registry, and a broken registry fails loudly instead of painting a
- * substitute glyph.
+ * substitute glyph. Nothing is normalised into a concept key — an
+ * unregistered label never paints a concept's glyph.
  */
 export function technologyMark(label: string): IVisualMark {
-	const identity = TECHNOLOGY_IDENTITY[label];
+	const identity = technologyIdentity(label);
 	if (identity) return visualIdentity(identity);
-	const marquee = TECHNOLOGY_MARQUEE.find(
-		(technology) => technology.label === label,
-	);
+	const marquee = marqueeMark(label);
 	if (marquee) {
 		return {
-			label: marquee.label,
+			label,
 			medium: 'vector',
-			iconPath: marquee.iconPath,
+			iconPath: marquee.path,
 			color: marquee.color,
 		};
 	}
@@ -532,7 +576,7 @@ export function technologyMark(label: string): IVisualMark {
 	}
 	const additional = ADDITIONAL_TECHNOLOGIES[label];
 	if (additional) return additional;
-	const concept = CONCEPT_MARKS[technologySlug(label)];
+	const concept = CONCEPT_MARKS[label];
 	if (concept) return concept;
 	throw new Error(`Missing canonical technology mark: ${label}`);
 }

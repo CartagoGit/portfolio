@@ -3,6 +3,12 @@ import {
 	linkDetail,
 	projectDetail,
 } from './catalogue-copy.constant';
+import {
+	MARQUEE_TECHNOLOGIES,
+	projectIdentity,
+	technologyMark,
+	visualIdentity,
+} from './visual-icons.constant';
 import type {
 	ICapability,
 	IDemo,
@@ -40,38 +46,44 @@ function projectPriority(label: string): number {
 	return index < 0 ? Number.MAX_SAFE_INTEGER : index;
 }
 
-const PUBLIC_LINK_ITEMS: readonly IPublicLink[] = [
+/**
+ * A catalogue entry, with the identity its mark belongs to.
+ *
+ * The entry declares the label, the address and the sentence; the identity
+ * says which mark the entry is shown with. The mark itself is not declared
+ * here: the registry owns it, so two entries cannot drift apart.
+ */
+type ICatalogueLink = Omit<IPublicLink, 'identity'> & {
+	readonly identity: NonNullable<IPublicLink['identity']>;
+};
+
+const PUBLIC_LINK_ITEMS: readonly ICatalogueLink[] = [
 	{
 		label: 'LinkedIn',
-                identity: 'linkedin',
+		identity: 'linkedin',
 		href: 'https://www.linkedin.com/in/mario-cabrero-volarich',
 		group: 'platform',
-		imageSrc: '/icons/linkedin.svg',
 		detail: linkDetail('LinkedIn'),
 	},
 	{
 		label: 'GitHub',
-                identity: 'github',
+		identity: 'github',
 		href: 'https://github.com/CartagoGit',
 		group: 'platform',
-		iconPath: BRAND_MARKS.siGithub.path,
 		detail: linkDetail('GitHub'),
 	},
 	{
 		label: 'Docker Hub',
-                identity: 'docker',
+		identity: 'docker',
 		href: 'https://hub.docker.com/u/cartagodocker',
 		group: 'platform',
-		imageSrc: '/images/projects/docker.svg',
 		detail: linkDetail('Docker Hub'),
 	},
 	{
 		label: 'npm',
-                identity: 'npm',
+		identity: 'npm',
 		href: 'https://www.npmjs.com/~cartago-git',
 		group: 'platform',
-		iconPath: BRAND_MARKS.siNpm.path,
-		color: '#cb3837',
 		detail: linkDetail('npm'),
 	},
 	/*
@@ -79,67 +91,82 @@ const PUBLIC_LINK_ITEMS: readonly IPublicLink[] = [
 	 *
 	 * {
 	 * 	label: 'DelendAI',
+	 * 	identity: 'delendai',
 	 * 	href: 'https://github.com/CartagoGit/delendai',
 	 * 	group: 'project',
-	 * 	imageSrc: '/icons/delendai.svg',
 	 * 	detail: 'MCP server and plugin system for structured agent workflows with explicit capabilities.',
 	 * },
 	 */
 	{
 		label: 'YamPdf',
-                identity: 'yampdf',
+		identity: 'yampdf',
 		href: 'https://github.com/CartagoGit/yampdf',
 		group: 'project',
-		imageSrc: '/images/projects/yampdf.webp',
 		detail: linkDetail('YamPdf'),
 	},
 	{
 		label: 'Tanit',
-                identity: 'tanit',
+		identity: 'tanit',
 		href: 'https://github.com/CartagoGit/api-source-tanit',
 		group: 'project',
-		imageSrc: '/images/projects/tanit.svg',
 		detail: linkDetail('Tanit'),
 	},
 	{
 		label: 'QuickModel',
-                identity: 'quickmodel',
+		identity: 'quickmodel',
 		href: 'https://github.com/CartagoGit/quickmodel',
 		group: 'project',
-		imageSrc: '/images/projects/quickmodel.png',
 		detail: linkDetail('QuickModel'),
 	},
 	{
 		label: 'Print CV',
-                identity: 'print-cv',
+		identity: 'print-cv',
 		href: 'https://cartagogit.github.io/print-cv/',
 		group: 'project',
-		imageSrc: '/images/projects/print-cv.svg',
 		detail: linkDetail('Print CV'),
 	},
 	{
 		label: 'Steam Keys',
-                identity: 'steam-keys',
+		identity: 'steam-keys',
 		href: 'https://github.com/CartagoGit/steam-keys',
 		group: 'project',
-		imageSrc: '/images/projects/steam-keys.svg',
 		detail: linkDetail('Steam Keys'),
 	},
 	{
 		label: 'Keyer',
-                identity: 'keyer',
+		identity: 'keyer',
 		href: 'https://github.com/CartagoGit/Keyer',
 		group: 'project',
-		imageSrc: '/images/projects/keyer.svg',
 		detail: linkDetail('Keyer'),
 	},
 ];
 
+/**
+ * The catalogue entry, with the mark the registry owns for its identity.
+ *
+ * The rail, the footer, the directory and the cards read the entry; the
+ * registry answers for the mark, the colour and the accessible label, so the
+ * four surfaces cannot disagree about one identity.
+ */
+function withCanonicalMark(link: ICatalogueLink): IPublicLink {
+	const identity = visualIdentity(link.identity);
+	return {
+		...link,
+		imageSrc: identity.imageSrc,
+		iconPath: identity.iconPath,
+		color: identity.color,
+	};
+}
+
 export const PUBLIC_LINKS: readonly IPublicLink[] = Object.freeze([
-	...PUBLIC_LINK_ITEMS.filter(({ group }) => group === 'platform'),
-	...PUBLIC_LINK_ITEMS.filter(({ group }) => group === 'project').sort(
-		(left, right) => projectPriority(left.label) - projectPriority(right.label)
+	...PUBLIC_LINK_ITEMS.filter(({ group }) => group === 'platform').map(
+		withCanonicalMark
 	),
+	...PUBLIC_LINK_ITEMS.filter(({ group }) => group === 'project')
+		.sort(
+			(left, right) => projectPriority(left.label) - projectPriority(right.label)
+		)
+		.map(withCanonicalMark),
 ]);
 
 /**
@@ -259,7 +286,6 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['TypeScript', 'SDK', 'MCP', 'Docker'],
 		iconPath: BRAND_MARKS.siTypescript.path,
 		color: '#8b5cf6',
-		iconAsset: '/images/projects/yampdf.webp',
 		href: 'https://github.com/CartagoGit/yampdf',
 	},
 	{
@@ -271,7 +297,6 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['TypeScript', 'Static analysis', 'OpenAPI'],
 		iconPath: BRAND_MARKS.siTypescript.path,
 		color: '#ffc857',
-		iconAsset: '/images/projects/tanit.svg',
 		href: 'https://github.com/CartagoGit/api-source-tanit',
 	},
 	{
@@ -283,7 +308,6 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['TypeScript', 'SOLID', 'Bun'],
 		iconPath: BRAND_MARKS.siTypescript.path,
 		color: '#7c6cff',
-		iconAsset: '/images/projects/quickmodel.png',
 		href: 'https://github.com/CartagoGit/quickmodel',
 	},
 	{
@@ -295,7 +319,6 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['TypeScript', 'npm', 'CLI'],
 		iconPath: BRAND_MARKS.siNpm.path,
 		color: '#cb3837',
-		iconAsset: '/images/projects/keyer.svg',
 		href: 'https://github.com/CartagoGit/Keyer',
 	},
 	{
@@ -307,7 +330,6 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['Vue', 'Zod', 'CSS print'],
 		iconPath: BRAND_MARKS.siVuedotjs.path,
 		color: '#42b883',
-		iconAsset: '/images/projects/print-cv.svg',
 		href: 'https://cartagogit.github.io/print-cv/',
 	},
 	{
@@ -319,79 +341,37 @@ const HERO_PANEL_ITEMS: readonly IHeroPanel[] = [
 		stack: ['Tauri 2', 'SQLite', 'Desktop'],
 		iconPath: BRAND_MARKS.siElectron.path,
 		color: '#5ea6ff',
-		iconAsset: '/images/projects/steam-keys.svg',
 		href: 'https://github.com/CartagoGit/steam-keys',
 	},
 ];
 
+/**
+ * The panels of the hero and of the Work page.
+ *
+ * The mark of a panel is the mark the registry owns for its identity, so the
+ * card and the project visual cannot show two marks for one project.
+ */
 export const HERO_PANELS: readonly IHeroPanel[] = Object.freeze(
-	[...HERO_PANEL_ITEMS].sort(
-		(left, right) => projectPriority(left.label) - projectPriority(right.label)
-	)
+	[...HERO_PANEL_ITEMS]
+		.sort(
+			(left, right) => projectPriority(left.label) - projectPriority(right.label)
+		)
+		.map((panel) => ({
+			...panel,
+			iconAsset: projectIdentity(panel.id)?.imageSrc,
+		}))
 );
 
-const TECHNOLOGY_ITEMS = [
-	{ label: 'TypeScript', iconPath: BRAND_MARKS.siTypescript.path, color: '#3178c6' },
-	{ label: 'Angular', iconPath: BRAND_MARKS.siAngular.path, color: '#ff2d95' },
-	{ label: 'RxJS', iconPath: BRAND_MARKS.siReactivex.path, color: '#b7178c' },
-	{ label: 'Ionic', iconPath: BRAND_MARKS.siIonic.path, color: '#3880ff' },
-	{ label: 'Capacitor', iconPath: BRAND_MARKS.siCapacitor.path, color: '#119eff' },
-	{
-		label: 'Angular Material',
-		iconPath: BRAND_MARKS.siMaterialdesign.path,
-		color: '#757575',
-	},
-	{ label: 'Sass', iconPath: BRAND_MARKS.siSass.path, color: '#cc6699' },
-	{ label: 'Bun', iconPath: BRAND_MARKS.siBun.path, color: '#f9f1e1' },
-	{ label: 'Node.js', iconPath: BRAND_MARKS.siNodedotjs.path, color: '#339933' },
-	{ label: 'NestJS', iconPath: BRAND_MARKS.siNestjs.path, color: '#e0234e' },
-	{ label: 'npm', iconPath: BRAND_MARKS.siNpm.path, color: '#cb3837' },
-	{ label: 'Docker', iconPath: BRAND_MARKS.siDocker.path, color: '#2496ed' },
-	{ label: 'Git', iconPath: BRAND_MARKS.siGit.path, color: '#f05032' },
-	{ label: 'GitLab CI', iconPath: BRAND_MARKS.siGitlab.path, color: '#fc6d26' },
-	{ label: 'Vitest', iconPath: BRAND_MARKS.siVitest.path, color: '#6e9f18' },
-	{ label: 'Jest', iconPath: BRAND_MARKS.siJest.path, color: '#c21325' },
-	{
-		label: 'GitHub Actions',
-		iconPath: BRAND_MARKS.siGithubactions.path,
-		color: '#2088ff',
-	},
-	{ label: 'Vue', iconPath: BRAND_MARKS.siVuedotjs.path, color: '#4fc08d' },
-	{ label: 'React', iconPath: BRAND_MARKS.siReact.path, color: '#61dafb' },
-	{ label: 'Electron', iconPath: BRAND_MARKS.siElectron.path, color: '#47848f' },
-	{ label: 'Tailwind CSS', iconPath: BRAND_MARKS.siTailwindcss.path, color: '#06b6d4' },
-	{ label: 'PrimeNG', iconPath: BRAND_MARKS.siPrimeng.path, color: '#dd0031' },
-	{ label: 'Storybook', iconPath: BRAND_MARKS.siStorybook.path, color: '#ff4785' },
-	{ label: 'Vite', iconPath: BRAND_MARKS.siVite.path, color: '#646cff' },
-	{ label: 'Nx', iconPath: BRAND_MARKS.siNx.path, color: '#143055' },
-	{ label: 'MongoDB', iconPath: BRAND_MARKS.siMongodb.path, color: '#47a248' },
-	{ label: 'Mongoose', iconPath: BRAND_MARKS.siMongoose.path, color: '#880000' },
-	{ label: 'Prisma', iconPath: BRAND_MARKS.siPrisma.path, color: '#2d3748' },
-	{ label: 'Zod', iconPath: BRAND_MARKS.siZod.path, color: '#3e67b1' },
-	{ label: 'Firebase', iconPath: BRAND_MARKS.siFirebase.path, color: '#dd2c00' },
-	{ label: 'Linux', iconPath: BRAND_MARKS.siLinux.path, color: '#fcc624' },
-	{ label: 'Kotlin', iconPath: BRAND_MARKS.siKotlin.path, color: '#7f52ff' },
-	{ label: 'Claude', iconPath: BRAND_MARKS.siClaude.path, color: '#d97757' },
-	{ label: 'MiniMax', iconPath: BRAND_MARKS.siMinimax.path, color: '#e8e8e8' },
-	{ label: 'Grok', iconPath: BRAND_MARKS.siX.path, color: '#e8e8e8' },
-	{ label: 'OpenCode', iconPath: BRAND_MARKS.siOpencode.path, color: '#e8e8e8' },
-	{
-		label: 'GitHub Copilot',
-		iconPath: BRAND_MARKS.siGithubcopilot.path,
-		color: '#ffffff',
-	},
-	{
-		label: 'Model Context Protocol',
-		iconPath: BRAND_MARKS.siModelcontextprotocol.path,
-		color: '#ffffff',
-	},
-	{ label: 'ESLint', iconPath: BRAND_MARKS.siEslint.path, color: '#4b32c3' },
-	{ label: 'Prettier', iconPath: BRAND_MARKS.siPrettier.path, color: '#f7b93e' },
-	{ label: 'GitHub', iconPath: BRAND_MARKS.siGithub.path, color: '#ffffff' },
-] as const satisfies ReadonlyArray<Omit<ITechnology, 'detail' | 'destinations'>>;
-
+/*
+ * The technologies the marquee shows.
+ *
+ * The catalogue declares which technologies exist and what each one says;
+ * the registry owns the mark, the colour and the label of every one of them.
+ * A technology the registry does not answer for is a broken registry, so the
+ * marquee cannot be built without it.
+ */
 const TECHNOLOGY_DESCRIPTIONS: Readonly<
-	Record<(typeof TECHNOLOGY_ITEMS)[number]['label'], string>
+	Record<(typeof MARQUEE_TECHNOLOGIES)[number], string>
 > = {
 	Angular: 'Framework for typed standalone applications. It structures this portfolio, its lazy routes, SSR and signal-driven interaction state.',
 	'Angular Material': 'Accessible component primitives for complex product screens. I use its design-system patterns for dense forms, tables and keyboard-ready controls.',
@@ -439,10 +419,16 @@ const TECHNOLOGY_DESCRIPTIONS: Readonly<
 };
 
 export const TECHNOLOGY_MARQUEE: readonly ITechnology[] = Object.freeze(
-	TECHNOLOGY_ITEMS.map((technology) => ({
-		...technology,
-		detail: TECHNOLOGY_DESCRIPTIONS[technology.label],
-	})).sort((left, right) =>
+	MARQUEE_TECHNOLOGIES.map((label) => {
+		const mark = technologyMark(label);
+		return {
+			label: mark.label,
+			imageSrc: mark.imageSrc,
+			iconPath: mark.iconPath,
+			color: mark.color,
+			detail: TECHNOLOGY_DESCRIPTIONS[label],
+		};
+	}).sort((left, right) =>
 		left.label.localeCompare(right.label, 'en', { sensitivity: 'base' })
 	)
 );

@@ -23,12 +23,14 @@
 					<span class="work-page__status">{{ projectStatus(project.panel) }}</span>
 				</header>
 				<div class="work-page__identity">
+					<!--
+						The mark of the project is the mark the registry owns for its
+						identity, so the card and the project visual cannot disagree.
+						A project without a registered identity has no mark, and the
+						suite proves that no card is drawn without one.
+					-->
 					@if (project.panel.iconAsset; as icon) {
 						<img [src]="icon" [alt]="project.panel.label" />
-					} @else {
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path [attr.d]="project.panel.iconPath" [attr.fill]="project.panel.color" />
-						</svg>
 					}
 					<div>
 						<span class="work-page__label">{{ project.panel.metric }}</span>
@@ -41,9 +43,13 @@
 						@for (technology of project.panel.stack; track technology) {
 							@let visual = technologyVisual(technology);
 							<li>
-								<svg viewBox="0 0 24 24" aria-hidden="true">
-									<path [attr.d]="visual.iconPath" [attr.fill]="visual.color" />
-								</svg>
+								@if (visual.imageSrc; as image) {
+									<img [src]="image" alt="" />
+								} @else {
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path [attr.d]="visual.iconPath" [attr.fill]="visual.color" />
+									</svg>
+								}
 								<span>{{ termLabel(technology) }}</span>
 							</li>
 						}
@@ -113,7 +119,7 @@
 							<img [src]="image" alt="" width="64" height="64" />
 						} @else if (link.iconPath; as iconPath) {
 							<svg viewBox="0 0 24 24">
-								<path [attr.d]="iconPath" [attr.fill]="link.color ?? 'currentColor'" />
+								<path [attr.d]="iconPath" [attr.fill]="link.color" />
 							</svg>
 						}
 					</div>

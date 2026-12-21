@@ -68,9 +68,24 @@
 		transition: width 0.25s ease;
 
 		& svg {
-			@include tokens.adaptive-icon-outline;
+			@include tokens.adaptive-icon('vector');
 			width: 22px;
 			height: 22px;
+			transition:
+				transform 0.22s ease,
+				filter 0.22s ease;
+		}
+
+		/*
+		 * The picture half of the contract: an identity whose canonical mark is
+		 * a picture — Docker — is painted as that picture, keeps its canonical
+		 * colour and gains the token-derived halo.
+		 */
+		& img {
+			@include tokens.adaptive-icon('asset');
+			width: 22px;
+			height: 22px;
+			object-fit: contain;
 			transition:
 				transform 0.22s ease,
 				filter 0.22s ease;
@@ -84,7 +99,8 @@
 		&:focus {
 			width: var(--label-width);
 
-			& svg {
+			& svg,
+			& img {
 				transform: scale(1.18);
 				filter: drop-shadow(0 0 8px var(--cyan));
 			}

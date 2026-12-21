@@ -75,6 +75,48 @@ for (const source of sources) {
 	}
 }
 
+/*
+ * The registry owns the mark of an identity, so the catalogue cannot declare
+ * one behind its back: a registry that reads the catalogue is a registry
+ * whose answer can be overwritten by a second declaration.
+ */
+const REGISTRY = join('src', 'domain', 'visual-icons.constant.ts');
+if (existsSync(REGISTRY)) {
+	const registry = readFileSync(REGISTRY, 'utf8');
+	if (registry.includes("from './data.constant'")) {
+		failures.push('the registry imports the catalogue, so the catalogue can declare a mark');
+	}
+}
+
+/*
+ * A mark is painted with the colour the registry owns for it. A surface that
+ * falls back to `currentColor` recolours a brand permanently and discards the
+ * registry, so every line that binds a mark is read and the fallback is
+ * refused.
+ */
+const MARK_SURFACES = [
+	join('src', 'pages', 'home', 'profile-links', 'profile-links.component.html'),
+	join('src', 'pages', 'home', 'hero-monitor', 'hero-monitor.component.html'),
+	join(
+		'src',
+		'pages',
+		'home',
+		'technology-marquee',
+		'technology-marquee.component.html',
+	),
+	join('src', 'pages', 'work', 'work.page.html'),
+	join('src', 'shared', 'ui', 'evidence-card', 'evidence-card.component.html'),
+];
+for (const surface of MARK_SURFACES) {
+	if (!existsSync(surface)) continue;
+	const lines = readFileSync(surface, 'utf8').split('\n');
+	for (const [index, line] of lines.entries()) {
+		if (!line.includes('currentColor')) continue;
+		if (!line.includes('iconPath') && !line.includes('imageSrc')) continue;
+		failures.push(`${surface}:${index + 1} paints a mark with currentColor`);
+	}
+}
+
 if (failures.length > 0) {
 	console.error('Icon mark check failed:');
 	for (const failure of failures) console.error(`- ${failure}`);

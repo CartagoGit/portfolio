@@ -178,12 +178,27 @@
     min-width: 0;
   }
 
-  &__identity > img,
+  /*
+   * The identity mark of the card takes the adaptive-icon contract.
+   *
+   * A picture keeps its canonical colour and gains the token-derived halo;
+   * an inline path keeps its canonical colour and gains the token-derived
+   * outline. The project accent no longer paints the silhouette, so a very
+   * light or a very dark mark stays visible in every one of the eight
+   * themes instead of disappearing into the accent of its own card.
+   */
+  &__identity > img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    @include tokens.adaptive-icon('asset');
+  }
+
   &__identity > svg {
     width: 58px;
     height: 58px;
     object-fit: contain;
-    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--project-accent) 40%, transparent));
+    @include tokens.adaptive-icon('vector');
   }
 
   &__label {
@@ -236,11 +251,25 @@
     color: var(--ink);
     font: 700 .75rem tokens.$font-mono, monospace;
 
+    /*
+     * The chips carry the contract too: a white mark — GitHub, MCP, GitHub
+     * Copilot — and a cream one — Bun — would otherwise sit unoutlined on a
+     * light palette.
+     */
+    img,
     svg {
       width: 15px;
       height: 15px;
       flex: 0 0 15px;
-      overflow: visible;
+      object-fit: contain;
+    }
+
+    img {
+      @include tokens.adaptive-icon('asset');
+    }
+
+    svg {
+      @include tokens.adaptive-icon('vector');
     }
   }
 
@@ -441,6 +470,15 @@
       width: 27px;
       height: 27px;
       object-fit: contain;
+    }
+
+    /* The directory marks take the contract, by medium. */
+    & img {
+      @include tokens.adaptive-icon('asset');
+    }
+
+    & svg {
+      @include tokens.adaptive-icon('vector');
     }
   }
 
