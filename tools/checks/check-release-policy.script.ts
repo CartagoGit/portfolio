@@ -18,7 +18,14 @@ import { join } from 'node:path';
 const ROOT = process.cwd();
 const PAGES_WORKFLOW = '.github/workflows/portfolio-pages.yml';
 const RELEASE_WORKFLOW = '.github/workflows/portfolio-release.yml';
-const SECRET = 'PAGES_DEPLOY_TOKEN';
+/*
+ * The credential the release publishes with.
+ *
+ * It is a write deploy key of the site repository: the token this repository
+ * used to carry was created for the repository of the code alone, so it could
+ * never write to the site and every release failed in the deploy job.
+ */
+const SECRET = 'PAGES_DEPLOY_SSH_KEY';
 
 function git(...args: string[]): string {
 	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
