@@ -62,7 +62,20 @@
 		"profile": "shared-direct",
 		"branches": {
 			"integration": "develop",
-			"release": "main"
+			"release": "main",
+			"rules": {
+				"main": {
+					"takesIn": "direct",
+					"promotedFrom": "develop"
+				},
+				"develop": {
+					"takesIn": "direct",
+					"follows": "main"
+				}
+			}
+		},
+		"guard": {
+			"unknownActor": "person"
 		}
 	}
 }
