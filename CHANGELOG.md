@@ -2,9 +2,9 @@
 
 This file is written by `bun tools/release-changelog.script.ts`; edit nothing here by hand.
 
-## 0.4.0 — 2026-12-21
+## 0.5.0 — 2026-12-22
 
-Since `v0.3.0`.
+Since `v0.4.0`.
 
 ### Delivered proposals
 
@@ -22,84 +22,53 @@ Since `v0.3.0`.
 
 ### Changes
 
+#### chore
+
+- `45be596` claim f00004
+- `a75593a` claim f00004
+- `eef6ea7` claim r-42d89593
+- `a128174` claim f00004
+
+#### ci
+
+- `c48b599` one credential publishes, and the record says which
+- `1b4d4fd` the tag publishes with the deploy key when the token cannot
+
 #### docs
 
-- `5516c58` the two slices name every file their correction touches
-- `ca2c311` the release records what was delivered
-- `c0233a0` the review queue is marked and the file lists match
-- `4a8fda6` three proposals are delivered and live in done
-- `efe33ea` the arcade counts seven games and the records name their tools
-- `3614f72` r00001 S5 states the figures the review measured
-- `f303ab8` the review queue is marked
-- `c941864` the arcade comments and the file list match the fixed step
-- `715df50` the file lists match what the tree holds
-- `b04a92b` the review queue is marked
-- `6e0d487` the review queue is marked
-- `6130d3a` f00008 S7 names the artifact that proves its claim
-- `d35857e` the review queue is judged and the harness gate is fixed
-- `bb29502` r00001 S5 records the real numbers and the dead CSS
-- `3a1ba9e` the review queue is judged
-- `719b9a0` three slices judged, two approved and one sent back
-- `9ab5476` r00001 S1 is approved and recorded
-- `7b3f826` two slices come back with what they got wrong
-- `ba8b2be` the records carry their own titles
+- `863ecc2` the touch target is a shared primitive with a check of its own
+- `3944b9b` the record names the tool where it lives
+- `c8faed1` the tools are organised by role, and the record says so
+- `c14dea6` the composition slice says how the browser reads the contract
+- `64a8ca4` the record carries the figures the contrast really has
+- `3e7b170` the token cannot write, so v0.4.0 was published by hand
+- `e2de2d2` the review of the approach page names what is missing
+- `79f922f` the three reviews name what is still missing
 
 #### feat
 
-- `2a3f959` the evidence, the delivery, the assets and the tools have one owner
-- `83999d1` every interaction adapts to the device it runs on
-- `6367f3a` one canonical registry for every identity
-- `7907f39` a seventh game that is a real rendered 3D experience
-- `a0838d0` the page holds one height and its playgrounds read correctly
-- `b7fd970` the composition contract is declared and checked
-- `9a0c0e3` the arcade takes the shared primitives, and the exoplanets lose the repeated phrase
+- `d5fc85d` the routes share one vocabulary of entrance, reveal and hover
+- `7400cff` the flow of the showcase can be held and let go
 
 #### fix
 
-- `b6b5712` the record names where the artefact lives, and the check looks
-- `39b2281` the checks of the new checks are clean
-- `675b2de` the named states observe what they name
-- `35ca9a7` one identity answers with one mark, and a missing one fails
-- `30bb2c2` the pieces that change together are measured together
-- `1bf8b99` the laboratory's loading and its failure are read from a held chunk
-- `a7f9468` the specs find the controls the way the app owns them
-- `3233e18` the terms of Bun and SDK exist in every locale
-- `b25e823` the delivery spec proves the shape of the address, not the address
-- `b4ed3de` the fullscreen control keeps its touch floor in the global sheet
-- `285d7d4` the games run on a fixed step, so the machine does not decide how they end
-- `f67bca5` the four responsive refinements the merge dropped are back
-- `7d6419b` the shared primitives carry mixins and nothing else
-
-#### perf
-
-- `8945817` the corpus of the locales carries only the translations
+- `70d56e9` the manifest keeps its format and names the new check
+- `53aff3f` the pause names itself the way the other parameters do
+- `a34f16f` the isolated surface keeps the picture the shell was approved with
+- `fbd99f0` the named states observe what they name
+- `c2b1121` one identity answers with one mark, and a missing one fails
 
 #### refactor
 
-- `c8459a3` the routes are composition roots and the visuals have one owner
-- `1d8e15c` home, work, knowledge and lab compose from the contract
-- `de21351` approach, docker, contact and demos compose from the contract
-- `635555b` work, approach and knowledge own nested BEM
-- `127e6b2` the route shell and the shared UI own nested BEM blocks
-- `847a4bd` the contact form and the docker cards own nested BEM
-- `695856c` the lab and its playgrounds own nested BEM and one shared system
-- `dcab630` the earth, the intro, the links and the marquee own nested BEM
+- `b002f7a` the touch target is a shared primitive with a check of its own
 
 #### release
 
-- `9bca6b4` v0.4.0 — the seventh game is real 3D, the pages compose from one contract
+- `7d9df25` v0.5.0 — the routes move, the flow is held and the identity is one mark
 
 #### test
 
-- `e943d67` the visual truth audit observes every state at every device class
-- `c37a864` the arcade waits are bounded by the state, not by the clock
-- `22fb621` the library tile spec keeps the product gate clean
-- `728d8be` the whole proposal is measured in the browser
-- `33f8f41` the memory play waits on the state the game keeps
-- `a79563a` the arcade specs wait for the state they assert
-- `dc5e987` the compact specs wait for the state they assert
-- `376bc9d` the eight library tiles prove the library is doing the work
-- `f345325` the demos route is measured in every theme and at every width
-- `b1c9545` the six arcade games are played to their end
-- `98d8261` the eight compact games are played to their end
-- `1380cd8` one harness opens, drives and reads a game or a tile
+- `ef12c4a` the colour game is read by its round, not by a fleeting message
+- `a1206c0` the whole site is measured against the composition contract
+- `a47e496` the browser proves every route draws the composition contract
+- `851ac63` the browser proves the flow of the showcase is held and let go
