@@ -3,8 +3,10 @@
 {
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
+		"composite": true,
+		"rootDir": "src",
 		"types": ["node"]
 	},
 	"include": ["src/**/*.ts"],
-	"exclude": ["src/**/*.spec.ts"]
+	"exclude": ["src/**/*.spec.ts", "node_modules", "dist", ".cache", ".angular", "out-tsc", "plugins", "coverage", "docs"]
 }

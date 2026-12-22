@@ -3,8 +3,11 @@
 {
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
+		"composite": true,
+		"rootDir": "src",
 		"outDir": "./out-tsc/spec",
-		"types": ["vitest/globals"]
+		"types": ["node", "vitest/globals"]
 	},
-	"include": ["src/**/*.d.ts", "src/**/*.spec.ts"]
+	"include": ["src/**/*.ts", "src/**/*.d.ts"],
+	"exclude": ["node_modules", "dist", ".cache", ".angular", "out-tsc", "plugins", "coverage", "docs"]
 }

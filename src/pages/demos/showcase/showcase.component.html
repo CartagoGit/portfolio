@@ -1,0 +1,348 @@
+<app-panel-shell
+	[eyebrow]="'pages.demos.showcaseEyebrow' | translate"
+	[title]="titleText()"
+	[detail]="'pages.demos.showcaseSubtitle' | translate"
+	titleId="showcase-title"
+	[utilitiesLabel]="'pages.demos.showcaseTabsAria' | translate"
+	fallbackRatio="16 / 9">
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.showcaseInteract' | translate"
+		[detail]="'pages.demos.showcaseInteractDetail' | translate"
+		[iconPath]="INTERACT_ICON"
+		(activated)="interactScene()" />
+
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.showcaseReset' | translate"
+		[detail]="'pages.demos.showcaseResetDetail' | translate"
+		[iconPath]="RESET_ICON"
+		(activated)="resetScene()" />
+
+	<app-panel-fullscreen
+		panel-utility
+		enterLabel="pages.demos.showcaseFullscreen"
+		exitLabel="pages.demos.showcaseExitFullscreen"
+		detailEnter="pages.demos.showcaseFullscreenDetail"
+		detailExit="pages.demos.showcaseExitFullscreenDetail" />
+
+	<app-tab-strip
+		panel-tabs
+		class="showcase__tabs"
+		[tabs]="tabItems()"
+		[active]="activeScene()"
+		idPrefix="showcase-tab"
+		(selected)="selectScene($event)" />
+
+	<div
+		#stage
+		class="showcase__stage"
+		[attr.data-scene]="activeScene()"
+		[attr.data-revision]="signalRevision()"
+		[style.--showcase-rx]="rotateX()"
+		[style.--showcase-ry]="rotateY()"
+		[style.--showcase-depth-gain]="depthGain()"
+		[style.--showcase-flow-rate]="flowRate()"
+		[style.--showcase-signal-level]="signalLevel()"
+		[style.--showcase-latency]="latency() + 'ms'"
+		[style.--showcase-latency-percentile]="latencyPercentile()"
+		[style.--showcase-particle-seed]="particleSeed()"
+		[style.--showcase-orbit-speed]="orbitSpeed()"
+		[style.--showcase-orbit-tilt]="orbitTilt() + 'deg'"
+		role="tabpanel"
+		tabindex="0"
+		[attr.id]="'showcase-panel-' + activeScene()"
+		[attr.aria-labelledby]="'showcase-tab-' + activeScene()"
+		aria-describedby="showcase-scene-status showcase-hint"
+		(pointerdown)="beginScene($event)"
+		(pointermove)="moveScene($event)"
+		(pointerup)="endScene($event)"
+		(pointercancel)="endScene($event)"
+		(keydown)="onStageKeydown($event)">
+		<div class="showcase__fullscreen-frame">
+			@if (activeScene() === 'depth') {
+				<div class="showcase__visual showcase__depth" aria-hidden="true">
+					<div class="showcase__orbit showcase__orbit--one"></div>
+					<div class="showcase__orbit showcase__orbit--two"></div>
+					<div class="showcase__cube">
+						<span class="showcase__cube-face showcase__cube-face--front">C</span>
+						<span class="showcase__cube-face showcase__cube-face--back">A</span>
+						<span class="showcase__cube-face showcase__cube-face--left">R</span>
+						<span class="showcase__cube-face showcase__cube-face--right">T</span>
+						<span class="showcase__cube-face showcase__cube-face--top">3D</span>
+						<span class="showcase__cube-face showcase__cube-face--bottom">GO</span>
+					</div>
+				</div>
+				<div class="showcase__copy">
+					<p>{{ 'pages.demos.showcaseDepthKicker' | translate }}</p>
+					<h4>{{ 'pages.demos.showcaseDepthTitle' | translate }}</h4>
+					<span>{{ 'pages.demos.showcaseDepthDetail' | translate }}</span>
+				</div>
+			} @else if (activeScene() === 'flow') {
+								<div class="showcase__visual showcase__flow" [attr.data-route]="flowRoute()" [attr.data-paused]="flowPaused() ? 'true' : null" aria-hidden="true">
+					<svg viewBox="0 0 720 320" preserveAspectRatio="none">
+						<path d="M72 185 C145 40 228 255 310 122 S505 245 640 88" />
+						<path d="M72 185 C180 280 245 88 365 188 S545 84 640 88" />
+					</svg>
+					@for (node of [0, 1, 2, 3, 4, 5, 6, 7]; track node) {
+						<span [style.--node-index]="node"></span>
+					}
+				</div>
+				<div class="showcase__copy">
+					<p>{{ 'pages.demos.showcaseFlowKicker' | translate }}</p>
+					<h4>{{ 'pages.demos.showcaseFlowTitle' | translate }}</h4>
+					<span>{{ 'pages.demos.showcaseFlowDetail' | translate }}</span>
+				</div>
+			} @else if (activeScene() === 'signal') {
+				<div class="showcase__visual showcase__signal" aria-hidden="true">
+					<div class="showcase__radar"><i></i><i></i><i></i><i></i></div>
+					<div class="showcase__signal-bars">
+						@for (bar of signalBars(); track $index) {
+							<span [style.--signal-value]="bar + '%'" [style.--bar-index]="$index"></span>
+						}
+					</div>
+				</div>
+				<div class="showcase__copy">
+					<p>{{ 'pages.demos.showcaseSignalKicker' | translate }}</p>
+					<h4>{{ 'pages.demos.showcaseSignalTitle' | translate }}</h4>
+					<span>{{ 'pages.demos.showcaseSignalDetail' | translate }}</span>
+				</div>
+			} @else if (activeScene() === 'latency') {
+				<div class="showcase__visual showcase__latency" aria-hidden="true">
+					<div class="showcase__latency-scale">
+						<span></span><span></span><span></span><span></span><span></span>
+					</div>
+					<div class="showcase__latency-pulse"><i></i><i></i><i></i></div>
+					<b>{{ latency() }}<small>ms</small></b>
+				</div>
+				<div class="showcase__copy">
+					<p>{{ 'pages.demos.showcaseFlowKicker' | translate }}</p>
+					<h4>{{ 'pages.demos.showcaseTabLatency' | translate }}</h4>
+					<span>{{ 'pages.demos.showcaseFlowDetail' | translate }}</span>
+				</div>
+			} @else if (activeScene() === 'particles') {
+				<div class="showcase__visual showcase__particles" aria-hidden="true" [attr.data-seed]="particleSeed()">
+					<b></b>
+					@for (particle of particleIndexes(); track particle) {
+						<i [style.--particle-index]="particle"></i>
+					}
+				</div>
+				<div class="showcase__copy">
+					<p>{{ 'pages.demos.showcaseSignalKicker' | translate }}</p>
+					<h4>{{ 'pages.demos.showcaseTabParticles' | translate }}</h4>
+					<span>{{ 'pages.demos.showcaseSignalDetail' | translate }}</span>
+				</div>
+			} @else {
+				<div class="showcase__visual showcase__orbits" aria-hidden="true">
+					<div class="showcase__orbit-stage"><i></i><i></i><i></i><b>GO</b></div>
+				</div>
+				<div class="showcase__copy">
+					<p>{{ 'pages.demos.showcaseDepthKicker' | translate }}</p>
+					<h4>{{ 'pages.demos.showcaseTabOrbits' | translate }}</h4>
+					<span>{{ 'pages.demos.showcaseDepthDetail' | translate }}</span>
+				</div>
+			}
+			<div
+				class="showcase__parameters"
+				role="group"
+				[attr.aria-label]="'pages.demos.showcaseControlsLabel' | translate">
+				@switch (activeScene()) {
+					@case ('depth') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-depth-gain">{{
+								'pages.demos.showcaseControlGain' | translate
+							}}</label>
+							<input
+								id="showcase-depth-gain"
+								class="showcase__parameter-input"
+								type="range"
+								min="0.4"
+								max="2"
+								step="0.1"
+								[value]="depthGain()"
+								(input)="setDepthGain($event)" />
+							<output class="showcase__parameter-value">{{
+								depthGain().toFixed(1)
+							}}×</output>
+						</div>
+					}
+					@case ('flow') {
+						<div class="showcase__parameter">
+							<span
+								class="showcase__parameter-name"
+								id="showcase-route-name">{{
+								'pages.demos.showcaseControlRoute' | translate
+							}}</span>
+							<div
+								class="showcase__routes"
+								role="group"
+								[attr.aria-labelledby]="'showcase-route-name'">
+								@for (route of [0, 1, 2]; track route) {
+									<button
+										type="button"
+										class="showcase__route"
+										[class.is-active]="flowRoute() === route"
+										[attr.aria-pressed]="flowRoute() === route"
+										[attr.aria-label]="
+											('pages.demos.showcaseControlRoute' | translate) +
+											' ' +
+											(route + 1)
+										"
+										(click)="selectRoute(route)">
+										{{ route + 1 }}
+									</button>
+								}
+							</div>
+						</div>
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-flow-rate">{{
+								'pages.demos.showcaseControlSpeed' | translate
+							}}</label>
+							<input
+								id="showcase-flow-rate"
+								class="showcase__parameter-input"
+								type="range"
+								min="0.5"
+								max="2"
+								step="0.1"
+								[value]="flowRate()"
+								(input)="setFlowRate($event)" />
+							<output class="showcase__parameter-value">{{
+								flowRate().toFixed(1)
+							}}×</output>
+						</div>
+						<div class="showcase__parameter">
+							<span class="showcase__parameter-name" id="showcase-pause-name">{{
+								'pages.demos.showcaseControlPause' | translate
+							}}</span>
+							<button
+								type="button"
+								class="showcase__pause"
+								[attr.aria-pressed]="flowPaused()"
+								[attr.aria-labelledby]="'showcase-pause-name'"
+								(click)="toggleFlowPaused()">
+								{{
+									(flowPaused()
+										? 'pages.demos.showcaseControlResume'
+										: 'pages.demos.showcaseControlPause') | translate
+								}}
+							</button>
+						</div>
+					}
+					@case ('signal') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-signal-level">{{
+								'pages.demos.showcaseControlLevel' | translate
+							}}</label>
+							<input
+								id="showcase-signal-level"
+								class="showcase__parameter-input"
+								type="range"
+								min="20"
+								max="100"
+								step="1"
+								[value]="signalLevel()"
+								(input)="setSignalLevel($event)" />
+							<output class="showcase__parameter-value">{{
+								signalLevel()
+							}}%</output>
+						</div>
+					}
+					@case ('latency') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-latency-percentile">{{
+								'pages.demos.showcaseControlPercentile' | translate
+							}}</label>
+							<input
+								id="showcase-latency-percentile"
+								class="showcase__parameter-input"
+								type="range"
+								min="50"
+								max="99"
+								step="1"
+								[value]="latencyPercentile()"
+								(input)="setLatencyPercentile($event)" />
+							<output class="showcase__parameter-value">p{{
+								latencyPercentile()
+							}}</output>
+						</div>
+					}
+					@case ('particles') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-particle-count">{{
+								'pages.demos.showcaseControlCount' | translate
+							}}</label>
+							<input
+								id="showcase-particle-count"
+								class="showcase__parameter-input"
+								type="range"
+								min="4"
+								max="18"
+								step="1"
+								[value]="particleCount()"
+								(input)="setParticleCount($event)" />
+							<output class="showcase__parameter-value">{{
+								particleCount()
+							}}</output>
+						</div>
+					}
+					@case ('orbits') {
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-orbit-speed">{{
+								'pages.demos.showcaseControlSpeed' | translate
+							}}</label>
+							<input
+								id="showcase-orbit-speed"
+								class="showcase__parameter-input"
+								type="range"
+								min="0.5"
+								max="2"
+								step="0.1"
+								[value]="orbitSpeed()"
+								(input)="setOrbitSpeed($event)" />
+							<output class="showcase__parameter-value">{{
+								orbitSpeed().toFixed(1)
+							}}×</output>
+						</div>
+						<div class="showcase__parameter">
+							<label
+								class="showcase__parameter-name"
+								for="showcase-orbit-tilt">{{
+								'pages.demos.showcaseControlTilt' | translate
+							}}</label>
+							<input
+								id="showcase-orbit-tilt"
+								class="showcase__parameter-input"
+								type="range"
+								min="0"
+								max="24"
+								step="1"
+								[value]="orbitTilt()"
+								(input)="setOrbitTilt($event)" />
+							<output class="showcase__parameter-value">{{
+								orbitTilt()
+							}}°</output>
+						</div>
+					}
+				}
+			</div>
+			<p class="showcase__status" id="showcase-scene-status" aria-live="polite">
+				<span>{{ sceneLabelKey() | translate }}</span>
+				<strong>{{ sceneReadout() }}</strong>
+			</p>
+			<p class="showcase__hint" id="showcase-hint">{{ 'pages.demos.showcaseHint' | translate }}</p>
+		</div>
+	</div>
+</app-panel-shell>

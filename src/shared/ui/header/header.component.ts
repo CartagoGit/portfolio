@@ -4,17 +4,21 @@ import {
 	computed,
 	input,
 	output,
+	signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { routeFor } from '../../../core/platform/routing';
+import {
+	NAVIGATION_ENTRIES,
+	routeFor,
+} from '../../../core/platform/routing.helper';
 import { TranslatePipe } from '../../../lang/translate.pipe';
 import type {
 	ILanguageOption,
 	ILocale,
 	IPageComponentId,
 	IThemeId,
-} from '../../../domain/types';
-import type { IThemeDefinition } from '../../../core/platform/theme';
+} from '../../../domain/types.interface';
+import type { IThemeDefinition } from '../../../core/platform/theme.config';
 
 /** Theme definition enriched with the localised label/detail. */
 export type IResolvedThemeDefinition = IThemeDefinition & {
@@ -28,8 +32,13 @@ export type IResolvedThemeDefinition = IThemeDefinition & {
 	templateUrl: './header.component.html',
 	styleUrl: './header.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: {
+		'(window:scroll)': '_onScroll()',
+		'[class.header-host--scrolled]': 'scrolled()',
+	},
 })
 export class HeaderComponent {
+	readonly scrolled = signal(false);
 	readonly locale = input.required<ILocale>();
 	readonly page = input.required<IPageComponentId>();
 	readonly languages = input.required<readonly ILanguageOption[]>();
@@ -41,6 +50,7 @@ export class HeaderComponent {
 	readonly themeMenuOpen = input.required<boolean>();
 	readonly themeMenuClosing = input.required<boolean>();
 	readonly navigate = output<IPageComponentId>();
+	readonly searchOpen = output<void>();
 	readonly menuToggle = output<void>();
 	readonly localeToggle = output<void>();
 	readonly localeSelect = output<ILocale>();
@@ -65,10 +75,33 @@ export class HeaderComponent {
 	readonly currentLanguage = computed<ILanguageOption | undefined>(() =>
 		this.languages().find((entry) => entry.id === this.locale())
 	);
+	readonly languageQuery = signal('');
+	readonly filteredLanguages = computed(() => {
+		const query = this.languageQuery().trim().toLocaleLowerCase();
+		if (!query) return this.languages();
+		return this.languages().filter(({ id, label, detail }) =>
+			`${id} ${label} ${detail}`.toLocaleLowerCase().includes(query)
+		);
+	});
 
+	/** The entries the navigation renders, in the order the routes declare. */
+	readonly navigation = NAVIGATION_ENTRIES;
 	readonly routeFor = (page: IPageComponentId): string[] =>
 		routeFor(page, this.locale());
 	selectPage(page: IPageComponentId): void {
 		this.navigate.emit(page);
 	}
+
+	updateLanguageQuery(event: Event): void {
+		this.languageQuery.set((event.currentTarget as HTMLInputElement).value);
+	}
+
+	selectLanguage(locale: ILocale): void {
+		this.languageQuery.set('');
+		this.localeSelect.emit(locale);
+	}
+
+	protected readonly _onScroll = (): void => {
+		this.scrolled.set(window.scrollY > 8);
+	};
 }

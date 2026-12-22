@@ -3,36 +3,120 @@
 :host {
 	display: block;
 }
+
 .profile-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-xl);
-	margin-top: var(--space-2);
-	a {
+	display: grid;
+	gap: 0.65rem;
+	margin-top: 0.65rem;
+
+	&__section {
+		display: grid;
+		gap: 0.3rem;
+	}
+
+	&__label {
+		margin: 0;
+		color: var(--muted);
+		@include tokens.mono-mixed(0.75rem);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	&__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+
+	&__badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.38rem;
-		padding: 0.38rem var(--space-2);
-		border: var(--border-thin) solid var(--line);
-		border-radius: var(--radius-lg);
-		color: var(--muted);
-		@include tokens.mono-mixed(0.58rem);
+		gap: 0.45rem;
+		padding: 0.3rem 0.68rem;
+		/*
+		 * The badge is the plate the marks of the rail are painted on, so it
+		 * carries the shared plate of the iconography contract instead of its
+		 * own copy of it: the theme's own surface with the theme's own line.
+		 */
+		@include tokens.icon-plate(var(--radius-lg));
+		backdrop-filter: blur(10px);
+		color: color-mix(in srgb, var(--ink) 82%, var(--muted));
+		@include tokens.mono-mixed(0.75rem);
+		line-height: 1;
 		text-decoration: none;
-		transition:
-			color 0.2s ease,
-			border-color 0.2s ease,
-			transform 0.2s ease;
+		transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+
+		&:hover,
+		&:focus-visible {
+			color: var(--cyan);
+			border-color: var(--cyan);
+			transform: translateY(-2px);
+		}
 	}
-	a:hover {
-		color: var(--cyan);
-		border-color: var(--cyan);
-		transform: translateY(-2px);
-	}
-	svg,
-	img {
-		width: 15px;
-		height: 15px;
+
+	&__icon {
+		width: 19px;
+		height: 19px;
 		flex: none;
 		object-fit: contain;
+	}
+
+	/*
+	 * The two halves of the adaptive-icon contract, by medium.
+	 *
+	 * A picture — a raster logo or an SVG document — cannot receive a stroke,
+	 * so it takes the token-derived halo; an inline path can receive one, so
+	 * it takes the token-derived outline. The mark keeps its canonical colour
+	 * in both, so a white mark stays visible on a light palette and a dark
+	 * mark stays visible on a dark one.
+	 */
+	&__icon--asset {
+		@include tokens.adaptive-icon('asset');
+	}
+
+	&__icon--vector {
+		@include tokens.adaptive-icon('vector');
+	}
+
+	:host(.profile-links-host--compact) & {
+		margin: 0;
+	}
+
+	:host(.profile-links-host--compact) &__section {
+		display: block;
+	}
+
+	:host(.profile-links-host--compact) &__label {
+		display: none;
+	}
+
+	:host(.profile-links-host--compact) &__list {
+		flex-wrap: nowrap;
+		gap: 0.3rem;
+	}
+
+	:host(.profile-links-host--compact) &__badge {
+		border-color: color-mix(in srgb, var(--line) 92%, transparent);
+		background: var(--surface);
+		box-shadow: 0 8px 24px var(--shadow-strong);
+	}
+
+	@media (max-width: 640px) {
+		:host(.profile-links-host--compact) &__badge {
+			width: 34px;
+			height: 34px;
+			justify-content: center;
+			padding: 0;
+			border-radius: 10px;
+
+			span {
+				display: none;
+			}
+		}
+
+		:host(.profile-links-host--compact) &__icon {
+			width: 20px;
+			height: 20px;
+		}
 	}
 }

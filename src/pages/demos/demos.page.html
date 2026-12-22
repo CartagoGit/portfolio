@@ -1,7 +1,4 @@
-<section
-	id="main-content"
-	class="demos-page"
-	aria-labelledby="demos-title">
+<section class="demos-page" aria-labelledby="demos-title">
 	<div class="demos-page__heading">
 		<p>{{ 'pages.demos.eyebrow' | translate }}</p>
 		<h2 id="demos-title">
@@ -12,40 +9,50 @@
 		</h2>
 		<p>{{ 'pages.demos.subtitle' | translate }}</p>
 	</div>
-	<div class="demos-page__links">
-		@for (demo of demos; track demo.title) {
-			<a
-				[href]="demo.url"
-				target="_blank"
-				rel="noreferrer">
-				<span>{{ demo.number }}</span>
-				<b>{{ demo.title }}</b>
-				<p>{{ demo.summary }}</p>
-				<i>{{ 'pages.demos.openDemo' | translate }}</i>
-			</a>
+
+	@defer (on immediate) {
+		<app-technology-lab />
+	} @placeholder {
+		<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
+	}
+
+	@defer (on viewport; prefetch on idle) {
+		<app-arcade-games />
+	} @placeholder {
+		<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
+	}
+
+	<section class="demos-page__laboratory" aria-labelledby="demos-laboratory-title">
+		<header class="demos-page__laboratory-heading">
+			<p>{{ 'pages.lab.experimentsEyebrow' | translate }}</p>
+			<h3 id="demos-laboratory-title">{{ 'pages.lab.experimentsTitle' | translate }}</h3>
+			<p>{{ 'pages.lab.experimentsDetail' | translate }}</p>
+		</header>
+		@defer (on viewport; prefetch on idle) {
+			<app-demos-showcase />
+		} @placeholder {
+			<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
 		}
-	</div>
-	<section class="demos-page__game">
-		<div>
-			<p>{{ 'pages.demos.gameEyebrow' | translate }}</p>
-			<h3>{{ 'pages.demos.gameHeading' | translate }}</h3>
-			<p>{{ 'pages.demos.gameDetail' | translate }}</p>
-			<b>
-				{{ score() }}
-				<small>
-					{{ 'pages.demos.gameSignalsLabel' | translate }}
-				</small>
-			</b>
-		</div>
-		<div class="demos-page__grid">
-			@for (cell of [0, 1, 2, 3, 4, 5, 6, 7, 8]; track cell) {
-				<button
-					type="button"
-					[class.is-target]="target() === cell"
-					(click)="hit(cell)">
-					<i></i>
-				</button>
-			}
-		</div>
+		@defer (on viewport; prefetch on idle) {
+			<app-demo-games />
+		} @placeholder {
+			<div class="demos-page__deferred-placeholder" aria-hidden="true"></div>
+		}
+	</section>
+
+	<section
+		class="demos-page__links"
+		[attr.aria-label]="'pages.demos.externalLinksAria' | translate">
+		@for (demo of demos; track demo.title) {
+			<app-evidence-card
+				[href]="demo.url"
+				[title]="demo.title"
+				[number]="demo.number"
+				[summary]="demo.summaryKey | translate"
+				[openLabel]="'pages.demos.openDemo' | translate"
+				[imageSrc]="demo.imageSrc"
+				[iconPath]="demo.iconPath"
+				[visualIdentity]="demo.title" />
+		}
 	</section>
 </section>

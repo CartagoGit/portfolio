@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/images/banner-portfolio.png" alt="Cartago Portfolio — Mario Cabrero Volarich">
+  <img src="./public/images/brand/cartago-banner.png" alt="Cartago Portfolio — Mario Cabrero Volarich">
 </p>
 
 # Cartago Portfolio
@@ -9,7 +9,7 @@ The public website of **Mario Cabrero Volarich** (CartagoGit): a zoneless, SSR/S
 This repository is the **front-end** of the work documented in [`CartagoGit`](https://github.com/CartagoGit). The README pins the *evidence*; this site delivers the *experience* — running, navigable, auditable.
 
 <p>
-  <a href="https://www.linkedin.com/in/mario-cabrero-volarich"><img src="./assets/linkedin-profile-badge.svg" alt="LinkedIn"></a>
+  <a href="https://www.linkedin.com/in/mario-cabrero-volarich"><img src="./public/icons/linkedin-profile-badge.svg" alt="LinkedIn"></a>
   <a href="https://github.com/CartagoGit"><img src="https://img.shields.io/badge/GitHub_CartagoGit_%E2%86%97-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub CartagoGit"></a>
   <a href="https://hub.docker.com/u/cartagodocker"><img src="https://img.shields.io/badge/Docker_Hub_%E2%86%97-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Hub"></a>
   <a href="https://www.npmjs.com/~cartago-git"><img src="https://img.shields.io/badge/npm_%E2%86%97-CB3837?style=flat-square&logo=npm&logoColor=white" alt="npm packages"></a>
@@ -83,9 +83,9 @@ These are the non-negotiable principles of the project. If a change breaks one o
 
 ### Engineering principles
 
-12. **Layered architecture visible.** `app / core / domain / features / shared / styles` is a contract, not a suggestion. The `portfolio_architecture` plugin verifies it.
-13. **Typed domain contracts.** Pages, capabilities, panels, playground steps, etc., live in `src/domain/portfolio.types.ts`. Features do not redefine types; they import them.
-14. **Single source of truth for content.** `src/domain/portfolio.data.ts` centralises copy, links, technologies, telemetry. Pages read from there.
+12. **Layered architecture visible.** `app / core / domain / features / shared / styles` is a contract, not a suggestion. The `delendai_portfolio_architecture` tool reports it.
+13. **Typed domain contracts.** Pages, capabilities, panels, playground steps, etc., live in `src/domain/portfolio.types.interface.ts`. Features do not redefine types; they import them.
+14. **Single source of truth for content.** `src/domain/portfolio.data.constant.ts` centralises copy, links, technologies, telemetry. Pages read from there.
 15. **Local MCP plugin.** The repo includes a [`DelendAI`](https://github.com/CartagoGit/DelendAI) plugin that introspects the architecture, features, contracts, and audits the public content. This makes the repo *agent-readable* and shields it from drift.
 16. **The portfolio audits itself.** If the plugin finds a forbidden term, a per-se root, a temporary image without marker, or a declared component that does not exist on disk, the build fails.
 
@@ -97,7 +97,7 @@ This is the single most important editorial rule of the project, and it now live
 
 ### Layer 1 — `forbiddenTerms` (explicit list)
 
-The audit scans every public template declared in `plugins.portfolio-content.options.contentPaths` and rejects any substring in the `forbiddenTerms` list, case-insensitive. The portfolio's current list includes:
+The audit scans every public `*.html` template found under `src/app` and `src/pages` at call time and rejects any substring in the `forbiddenTerms` list, case-insensitive. The portfolio's current list includes:
 
 - `Beateam`, `Beateamer`, `Beateams`, `Beateam Group`, `Beateam Spain`, `Beateam App`, `BeateamApp`, `BeateamGroup`, `BeateamSpain`, `beateam.es`, `beateam.io`, `beateam.com`
 - `Mazinger`
@@ -133,7 +133,7 @@ The rule is intentionally binary: no phrase, no euphemism, no anonymisation make
 
 ### Verification
 
-Every public template in `plugins.portfolio-content.options.contentPaths` is scanned. Add a path there whenever a new public page ships. The gate runs with:
+Every public `*.html` template under the content roots is discovered at call time, so a new page needs no registration (`contentRoots`, `contentIncludeGlobs` and `contentExcludeGlobs` adjust the set). The gate runs with:
 
 ```bash
 bun run mcp:check         # host boot + audit
@@ -172,8 +172,8 @@ portfolio/
 ├── plugins/portfolio-content/ ← local DelendAI plugin
 ├── docs/delendai/           ← knowledge entries and proposals
 └── tools/
-    ├── check-delendai.mjs   ← DelendAI host gate
-    └── delendai/            ← auxiliary scripts
+    ├── check-*.{mjs,ts} ← gates de integración existentes
+    └── generators/     ← generadores reproducibles de assets
 ```
 
 ### `src/` — the app in layers
@@ -183,20 +183,20 @@ The tree is mapped by `src/lib/contracts/interfaces/architecture.interface.ts`. 
 ```
 src/
 ├── app/                       ← shell, routes, page host
-│   ├── app.ts                 ← root component (3 lines)
+│   ├── app.component.ts                 ← root component (3 lines)
 │   ├── app.config.ts          ← provideRouter, provideClientHydration, view transitions
 │   ├── app.config.server.ts   ← server-only overrides
-│   ├── app.routes.ts          ← routes per locale + pageId
+│   ├── app.routes.content.ts          ← routes per locale + pageId
 │   ├── app.routes.server.ts   ← prerender plan
-│   ├── portfolio-page.ts/.html/.scss
+│   ├── portfolio-page.component.ts/.html/.scss
 │   └── app.spec.ts            ← smoke test
 ├── core/                      ← cross-cutting capabilities
 │   ├── motion/                ← animation presets
 │   ├── platform/              ← PortfolioShellFacade (shell-wide state)
 │   └── rendering/             ← paint and view-transition helpers
 ├── domain/                    ← shared contracts and data
-│   ├── portfolio.types.ts     ← public types: Locale, PortfolioPageId, Capability, …
-│   └── portfolio.data.ts      ← copy, links, telemetry, technologies
+│   ├── portfolio.types.interface.ts     ← public types: Locale, PortfolioPageId, Capability, …
+│   └── portfolio.data.constant.ts      ← copy, links, telemetry, technologies
 ├── features/                  ← each page as an isolated feature
 │   ├── home/{home-intro,hero-monitor,earth-globe,profile-links,technology-marquee}
 │   ├── work/                  ← professional projects and featured repos
@@ -281,7 +281,7 @@ The contract lives in `src/lib/contracts/interfaces/architecture.interface.ts`:
 | --- | --- | --- | --- |
 | `app` | `src/app/` | Shell, routes, page host, configuration. | `*.config.ts`, `*.routes*.ts`, `portfolio-page.*` |
 | `core` | `src/core/` | Cross-cutting capabilities reusable by features. | `motion/`, `platform/`, `rendering/` |
-| `domain` | `src/domain/` | Shared contracts and data. Single source of truth. | `portfolio.types.ts`, `portfolio.data.ts` |
+| `domain` | `src/domain/` | Shared contracts and data. Single source of truth. | `portfolio.types.interface.ts`, `portfolio.data.constant.ts` |
 | `features` | `src/features/` | Each page/domain component. Knows no other feature. | one folder per feature, no cross-imports |
 | `shared` | `src/shared/` | Reusable UI without domain logic. | `ui/portfolio-header/`, `ui/portfolio-footer/`, `ui/command-palette/` |
 | `styles` | `src/styles/` | Global tokens and motion consumed by SCSS. | `_tokens.scss`, `_motion.scss` |
@@ -293,7 +293,7 @@ The contract lives in `src/lib/contracts/interfaces/architecture.interface.ts`:
 - `core → domain` (never features or shared).
 - `app → features + shared + core + domain`.
 
-The `portfolio_architecture` plugin walks the tree and reports any violation. Any PR that breaks it does not merge.
+The `delendai_portfolio_architecture` tool walks the tree and reports any violation. Any PR that breaks it does not merge.
 
 ### Shell and shared state
 
@@ -307,16 +307,16 @@ Features do not lift their own state for things that belong to the shell. If a f
 
 ### Domain and data
 
-`src/domain/portfolio.types.ts` defines:
+`src/domain/portfolio.types.interface.ts` defines:
 
 - `Locale`, `PortfolioPageId`, `PlaygroundStep`, `CapabilityId`, `HeroPanelId`, `TelemetryId`, `ChartType`, `HeroEffect`, `HeroPalette`, `HeroPanelTransition`, `EarthDepth`.
 - Interfaces: `Capability`, `HeroPanel`, `Technology`, `PublicLink`, `PortfolioCopy`, `LanguageOption`, `PlaygroundStepDefinition`, `Telemetry`.
 
-`src/domain/portfolio.data.ts` is the only file where per-locale copy lives. Features read from there. Translating the site is a *local* operation, not a global grep.
+`src/domain/portfolio.data.constant.ts` is the only file where per-locale copy lives. Features read from there. Translating the site is a *local* operation, not a global grep.
 
 ### Server
 
-`src/server.ts` boots Express with `@angular/ssr`. `src/main.server.ts` produces the server bundle. `app.config.server.ts` adds the providers that only apply on the node. `app.routes.server.ts` declares the prerender plan so the home and the static pages are served from HTML.
+`src/server.entrypoint.ts` boots Express with `@angular/ssr`. `src/main.server.ts` produces the server bundle. `app.config.server.ts` adds the providers that only apply on the node. `app.routes.server.ts` declares the prerender plan so the home and the static pages are served from HTML.
 
 ---
 
@@ -343,7 +343,7 @@ Features do not lift their own state for things that belong to the shell. If a f
 
 ### Plugins and orchestration
 
-`delendai` (local, via `file:~/.local/share/delendai/0.3.0/packages/core`). The `portfolio-content` plugin depends on `@delendai/core` as a `peerDependency` and on `zod` to define the input/output schemas of its tools.
+`delendai` (the machine's global `delendai` command, which runs the stable channel at `~/.local/share/delendai/stable`; set `DELENDAI_PATH` to use another install). The `portfolio-content` plugin needs `@delendai/core` only for types and tests (the host supplies it at load time) and `zod` for the schemas of its tools.
 
 ### Stack decisions
 
@@ -358,10 +358,10 @@ Features do not lift their own state for things that belong to the shell. If a f
 
 ### i18n
 
-- Supported locales: `en`, `es`.
-- Routes: `/:locale/{page}`. Default redirect is `en`.
-- Per-locale copy in `src/domain/portfolio.data.ts`.
-- The locale does not pollute the shell URL (no `?lang=`, no expiring cookie): navigation is by prefix, as SSR requires.
+- Supported locales: `en`, `es`, `fr`, `de`.
+- Routes: `/:locale/{page}`. The explicit route locale wins; the default redirect is `en`.
+- Per-locale copy in `src/domain/portfolio.data.constant.ts`.
+- The locale does not pollute the shell URL (no `?lang=`): navigation is by prefix, as SSR requires.
 
 ### Accessibility
 
@@ -425,10 +425,13 @@ This repo is one of the few that **includes its own MCP plugin** inside itself. 
 
 | Tool | Type | What it returns |
 | --- | --- | --- |
-| `portfolio_architecture` | read | The layer tree (`app / core / domain / features / shared / styles`) with its sub-folders and one-line responsibility. |
-| `portfolio_features` | read | Every feature and the components it owns, grouped. |
-| `portfolio_domain` | read | The public contracts extracted from `src/domain/portfolio.types.ts`. |
-| `portfolio_public_audit` | read (with gate) | Content audit: `forbiddenTerms`, `perSeRoots`, `TODO(image)`, orphan features. |
+| `delendai_portfolio_architecture` | read | Every directory under `src` as a layer, with sub-layers and file counts, read from disk at call time. |
+| `delendai_portfolio_features` | read | Every directory under `src/pages` with its `*.page.ts` and nested `*.component.ts`. |
+| `delendai_portfolio_domain` | read | The exported unions, interfaces, types and consts parsed from `src/domain`. |
+| `delendai_portfolio_scss_audit` | read | Which directories' templates use each class selector of a stylesheet. |
+| `delendai_portfolio_public_audit` | read (with gate) | Content audit: `forbiddenTerms`, `perSeRoots`, `TODO(image)`. |
+
+Tool names are `<core prefix>_<plugin prefix>_<id>`; the ids are `architecture`, `features`, `domain`, `scss_audit` and `public_audit`. Nothing in the plugin lists pages or layers: all of it is derived from the working tree.
 
 ### Finding IDs
 
@@ -439,17 +442,15 @@ The audit emits findings with stable `id`s. The CI gate and the agent runbook ke
 | `per-se-root` | `error` | A root in `perSeRoots` (e.g. `beateam`) appeared in the template, case-insensitive, separator-collapsed. Publish blocker. |
 | `private-term` | `error` | A term in `forbiddenTerms` appeared in the template. Publish blocker. |
 | `image-todo` | `warning` | `TODO(image): …` placeholder is still in the committed HTML. |
-| `duplicated-content` | `info` | Path declared twice in `contentPaths`. |
-| `missing-content` | `info` | Declared path has no file yet. |
+| `duplicated-content` | `info` | A path was passed twice to the audit. |
+| `missing-content` | `info` | A requested path has no file. |
 | `unreadable-content` | `info` | The reader could not read the file. |
 
 ### Knowledge entries
 
-The plugin also loads procedural knowledge in `docs/delendai/knowledge/`:
+The plugin serves procedural knowledge itself:
 
-- `portfolio-architecture` — layer rules and dependencies.
-- `portfolio-features` — how to add a feature without breaking the boundary.
-- `portfolio-domain` — contract surface and hard rules.
+- `portfolio-architecture` — layer rules.
 - `portfolio-public-boundary-en` / `…-es` — bilingual publication rules.
 - `portfolio-content-runbook` — when to call each tool.
 
@@ -464,19 +465,6 @@ The plugin also loads procedural knowledge in `docs/delendai/knowledge/`:
       "path": "plugins/portfolio-content/src/index.ts",
       "prefix": "portfolio",
       "options": {
-        "contentPaths": [
-          "src/app/portfolio-page.html",
-          "src/features/contact/contact-page.component.html",
-          "src/features/docker/docker-page.component.html",
-          "src/features/demos/demos-page.component.html",
-          "src/features/approach/approach-page.component.html",
-          "src/features/work/work-page.component.html",
-          "src/features/knowledge/knowledge-page.component.html",
-          "src/features/lab/lab-page.component.html",
-          "src/features/home/home-intro/home-intro.component.html",
-          "src/features/home/hero-monitor/hero-monitor.component.html",
-          "src/features/home/earth-globe/earth-globe.component.html"
-        ],
         "forbiddenTerms": [
           "Beateam",
           "Beateamer",
@@ -511,7 +499,7 @@ bun run mcp:check         # host boot + audit
 bun run mcp:all           # all three in order
 ```
 
-`DelendAI` is not published to npm. Projects use the fixed local 0.3.0 install at `~/.local/share/delendai/0.3.0`.
+`DelendAI` is not published to npm. `.mcp.json` and `.vscode/mcp.json` start the global `delendai` command, the same on every machine, so no machine path is committed; once DelendAI is on npm, a global install provides the same command. `bun install` (the `prepare` script, or `bun run mcp:link`) links `node_modules/@delendai/core` to that stable install, so the plugin's `@delendai/core/public` imports and the config's `$schema` resolve as they will from a published package; the server hands the plugin its own core at load time. `mcp:check` starts the `delendai` command over stdio, activates the plugin, calls every tool once and fails if a committed file contains a `/home/` or `/Users/` path. GitHub Actions installs the forge's stable release (tag `stable`, else the newest `v*` tag) before `bun install`, so CI runs the same checks.
 
 ---
 
@@ -521,7 +509,7 @@ bun run mcp:all           # all three in order
 
 - **Bun ≥ 1.3.14** (declared in `packageManager`).
 - **Node.js ≥ 22** (Angular 22 peer).
-- Local checkout of `DelendAI` at `~/.local/share/delendai/0.3.0` (plugin only).
+- The stable DelendAI install at `~/.local/share/delendai/stable` (or `$DELENDAI_PATH`), never a development checkout (plugin only).
 
 ### Install and start
 
@@ -535,10 +523,12 @@ The app boots at `http://localhost:4200`. Public routes: `http://localhost:4200/
 ### Validate
 
 ```bash
-bun run check           # format:check + lint + typecheck
-bun run mcp:all         # plugin: typecheck + test + host boot
-bun run test            # ng test (Karma + jsdom)
+bun run ci:prepare      # naming + DelendAI/content gate
+bun run ci:test         # lint + types + unit + Playwright
+bun run ci:build        # production browser + SSR output
 ```
+
+The same scripts run in GitHub Actions as four ordered jobs: `preparation → tests → build → deploy`.
 
 ### Production build
 
@@ -547,14 +537,13 @@ bun run build
 bun run serve:ssr:portfolio
 ```
 
-The SSR server listens on `http://localhost:4000` by default. The output of `dist/portfolio/` is ready to upload to any Node-with-SSR host (Render, Railway, Fly.io, etc.) or to prerender to static if configured.
+The SSR server listens on `http://localhost:4000` by default. The static browser output is in `dist/portfolio/browser` and the Node/SSR output is in `dist/portfolio/server`.
 
-### Ideal deploy (not yet implemented)
+### GitHub Pages deploy
 
-1. `bun run build` → produces `dist/portfolio/server/server.mjs`.
-2. Deploy the Express server in a Docker container based on `cartagodocker/nodebun`.
-3. CDN in front for static assets.
-4. `mcp:check` as a pre-deploy hook. A `per-se-root` error blocks the deploy.
+Deploy is gated by `.github/workflows/portfolio-pages.yml`. It publishes the validated browser artifact to the `main` branch of `CartagoGit/CartagoGit.github.io`, which serves `https://cartagogit.github.io/` at the root.
+
+Add `PAGES_DEPLOY_TOKEN` as a GitHub Actions secret with write access to that external repository. Pull requests never deploy; missing credentials fail with an actionable message. See [`docs/deployment.md`](docs/deployment.md) for local reproduction, token scope and failure policy.
 
 ---
 
@@ -564,7 +553,7 @@ The SSR server listens on `http://localhost:4000` by default. The output of `dis
 
 - No stock image is allowed to stay as the final asset.
 - Every temporary image carries an HTML comment `<!-- TODO(image): ... -->`.
-- The `portfolio_public_audit` plugin enumerates all open `TODO(image)` placeholders. When a `TODO(image)` is not resolved before a release, it is documented in the associated proposal.
+- The `delendai_portfolio_public_audit` tool enumerates all open `TODO(image)` placeholders. When a `TODO(image)` is not resolved before a release, it is documented in the associated proposal.
 
 ### Current inventory
 

@@ -1,0 +1,30 @@
+// The composition contract: the three blocks every route composes from.
+//
+// A route states its distinction as a *parameter* of this contract, never as
+// a second implementation of it:
+//
+//	@use 'composition' as composition;
+//
+//	.work-page {
+//		--page-pad: clamp(3rem, 5vw, 5.5rem) 0;
+//		--heading-columns: 1fr 1.5fr 1fr;
+//		--section-gap: 1.25rem;
+//
+//		@include composition.page-frame;
+//	}
+//
+// The named parameters are custom properties, so they live in the
+// `--space-*` block of `src/styles.scss`; the SCSS variables the contract
+// compiles from live in `src/styles/tokens/_scale.scss`. The checker reads
+// the parameters from the stylesheet, not from the tokens file.
+//
+// The module is mixin-only: it carries no CSS rule of its own, so a consumer
+// never re-emits it. It introduces no literal of its own either — every
+// space it uses is a reference to the shared scale.
+//
+// A route that keeps its own heading says so with the marker comment
+// `composition: heading none`; the checker then leaves its heading columns
+// alone.
+@forward './page-frame';
+@forward './heading';
+@forward './section-grid';

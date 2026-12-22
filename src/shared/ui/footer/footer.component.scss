@@ -1,23 +1,53 @@
 @use 'tokens/index' as tokens;
 
+/*
+ * The footer is one block: the shell bar, its brand, its copyright plate,
+ * its link rail and its back-to-top action. Every element and every state
+ * lives inside the block that owns it, and the narrow viewport refines the
+ * same elements instead of restating them.
+ */
+
 :host {
+	position: fixed;
+	z-index: 140;
+	bottom: 0;
 	display: block;
+	width: 100%;
+	view-transition-name: shell-footer;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	overflow: visible;
+	isolation: isolate;
+
+	@media (max-width: 640px) {
+		background: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+}
+
+:host::before {
+	content: none;
 }
 
 .footer {
-	width: min(1380px, calc(100% - 3rem));
-	margin: auto;
-	padding: var(--space-6) 0 2.5rem;
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
-	grid-template-rows: auto auto;
+	grid-template-columns: minmax(180px, auto) minmax(0, 1fr) auto;
+	grid-template-rows: auto;
 	gap: 0.8rem;
 	align-items: center;
+	width: min(1380px, calc(100% - 3rem));
+	margin: auto;
+	padding: 0.7rem 0;
 	color: var(--muted);
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 
 	&__brand {
-		grid-row: 1 / span 2;
+		grid-row: 1;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
 		color: var(--ink);
 		font-size: 0.82rem;
 		font-weight: 800;
@@ -25,70 +55,117 @@
 	}
 
 	&__mark {
+		display: inline-grid;
+		width: 1.35rem;
+		height: 1.35rem;
+		place-items: center;
+		margin-right: 0;
 		color: var(--cyan);
-		margin-right: 0.2rem;
+
+		& img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			border-radius: 20%;
+		}
 	}
 	&__copyright {
-		grid-column: 2;
+		position: relative;
+		grid-column: 1;
+		grid-row: 1;
 		margin: 0;
+		padding: 0.5rem 0.7rem;
+		border: 0;
+		border-radius: 7px;
+		background: color-mix(in srgb, var(--surface) 96%, transparent);
+		backdrop-filter: blur(20px) saturate(135%);
+		-webkit-backdrop-filter: blur(20px) saturate(135%);
+		box-shadow: 0 8px 24px var(--shadow-strong);
+		font-size: 0.75rem;
+		line-height: 1.25;
 		text-align: center;
+
+		@media (max-width: 640px) {
+			display: block;
+			font-size: 0.75rem;
+			line-height: 1.25;
+			text-align: left;
+		}
+	}
+	/*
+	 * The build is announced, not advertised: it sits in the padding the
+	 * copyright already had, under the name, and it does not take a single
+	 * pixel from the footer.
+	 */
+	&__version {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		font-size: 0.5rem;
+		line-height: 1;
+		opacity: 0.45;
+		pointer-events: none;
 	}
 
 	&__links {
 		grid-column: 2;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.35rem;
-	}
+		grid-row: 1;
+		justify-self: center;
+		max-width: 100%;
+		overflow: visible;
 
-	&__link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.38rem;
-		padding: 0.32rem 0.45rem;
-		border: var(--border-thin) solid var(--line);
-		border-radius: 7px;
-		color: var(--muted);
-		@include tokens.mono-mixed(0.55rem);
-		text-decoration: none;
-		transition:
-			color 0.2s ease,
-			border-color 0.2s ease,
-			transform 0.2s ease;
+		app-profile-links {
+			display: block;
+		}
 
-		&:hover {
-			color: var(--cyan);
-			border-color: var(--cyan);
-			transform: translateY(-2px);
+		@media (max-width: 640px) {
+			grid-column: 2;
+			max-width: none;
+			justify-self: center;
+			overflow: visible;
 		}
 	}
 
+	&__link,
 	&__icon {
-		width: 15px;
-		height: 15px;
-		flex: none;
-		object-fit: contain;
+		display: none;
 	}
 
 	&__top {
 		grid-column: 3;
-		grid-row: 1 / span 2;
+		grid-row: 1;
+		min-height: 42px;
+		padding: 0.45rem 0.65rem;
+		border: var(--border-thin) solid var(--line);
+		border-radius: 8px;
+		background: var(--surface);
 		color: var(--ink);
+		font: inherit;
 		font-weight: 800;
+		cursor: pointer;
 		text-decoration: none;
-	}
-}
 
-@media (max-width: 640px) {
-	.footer {
-		width: min(100% - 1.5rem, 560px);
-		display: flex;
-		flex-direction: column;
-		padding: var(--space-5) 0 2rem;
+		@media (max-width: 640px) {
+			display: block;
+			grid-column: 3;
+			min-width: 44px;
+			min-height: 44px;
+			padding: 0;
+			font-size: 0;
 
-		&__links {
-			order: 2;
+			&::after {
+				content: '↑';
+				font-size: 0.82rem;
+			}
 		}
+	}
+
+	@media (max-width: 640px) {
+		grid-template-columns: minmax(96px, 1fr) auto 44px;
+		gap: 0.4rem;
+		align-items: center;
+		width: calc(100% - 1.7rem);
+		padding: 0.42rem 0;
 	}
 }

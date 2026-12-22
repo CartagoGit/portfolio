@@ -1,12 +1,12 @@
 import { computed, signal } from '@angular/core';
-import { HERO_PANELS } from '../../../domain/data';
+import { HERO_PANELS } from '../../../domain/data.constant';
 import type {
 	IChartType,
 	IHeroEffect,
 	IHeroPalette,
 	IHeroPanelId,
 	IHeroPanelTransition,
-} from '../../../domain/types';
+} from '../../../domain/types.interface';
 
 const HERO_PANEL_TRANSITIONS: readonly IHeroPanelTransition[] = [
 	'slide',
@@ -107,10 +107,19 @@ export class HeroMonitorFacade {
 	);
 	readonly chartPath = computed(() => buildChartPath(this.chartBars()));
 	private _panelTimer?: number;
+	private _panelFrame?: number;
+	private _effectTimer?: number;
+	private _destroyed = false;
 	selectPanel(panel: IHeroPanelId): void {
-		if (this.activePanel() === panel) return;
-		if (this._panelTimer !== undefined)
+		if (this._destroyed || this.activePanel() === panel) return;
+		if (this._panelFrame !== undefined) {
+			cancelAnimationFrame(this._panelFrame);
+			this._panelFrame = undefined;
+		}
+		if (this._panelTimer !== undefined) {
 			window.clearTimeout(this._panelTimer);
+			this._panelTimer = undefined;
+		}
 		this.panelTransition.set(
 			nextHeroPanelTransition(this.panelTransition())
 		);
@@ -120,10 +129,17 @@ export class HeroMonitorFacade {
 		this._panelTimer = window.setTimeout(() => {
 			this._panelTimer = undefined;
 			this.activePanel.set(panel);
-			requestAnimationFrame(() => this.panelChanging.set(false));
+			this._panelFrame = requestAnimationFrame(() => {
+				this._panelFrame = undefined;
+				this.panelChanging.set(false);
+			});
 		}, 24);
 	}
 	clearPanel(): void {
+		if (this._panelFrame !== undefined) {
+			cancelAnimationFrame(this._panelFrame);
+			this._panelFrame = undefined;
+		}
 		if (this._panelTimer !== undefined)
 			window.clearTimeout(this._panelTimer);
 		this._panelTimer = undefined;
@@ -147,8 +163,14 @@ export class HeroMonitorFacade {
 		);
 	}
 	setEffect(effect: Exclude<IHeroEffect, 'idle'>): void {
+		if (this._destroyed) return;
+		if (this._effectTimer !== undefined)
+			window.clearTimeout(this._effectTimer);
 		this.effect.set('idle');
-		window.setTimeout(() => this.effect.set(effect), 24);
+		this._effectTimer = window.setTimeout(() => {
+			this._effectTimer = undefined;
+			this.effect.set(effect);
+		}, 24);
 	}
 	setTemperature(): void {
 		this.setPalette('heat');
@@ -163,7 +185,15 @@ export class HeroMonitorFacade {
 			: PALETTE_GRADIENTS[this.palette()];
 	}
 	destroy(): void {
+		if (this._destroyed) return;
+		this._destroyed = true;
+		if (this._panelFrame !== undefined) cancelAnimationFrame(this._panelFrame);
+		this._panelFrame = undefined;
 		if (this._panelTimer !== undefined)
 			window.clearTimeout(this._panelTimer);
+		this._panelTimer = undefined;
+		if (this._effectTimer !== undefined)
+			window.clearTimeout(this._effectTimer);
+		this._effectTimer = undefined;
 	}
 }

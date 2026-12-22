@@ -1,0 +1,1060 @@
+@use 'motion' as motion;
+@use 'tokens/index' as tokens;
+
+/* Product readability, overflow handling and the always-mounted globe overlay. */
+.route-stage:has(app-hero-monitor[data-earth-front]) {
+	position: relative !important;
+	z-index: 2000 !important;
+	isolation: isolate;
+}
+
+app-hero-monitor {
+	&.app-hero-monitor--earth-front {
+		position: relative;
+		z-index: 1000;
+		isolation: isolate;
+	}
+
+	&.app-hero-monitor--fullscreen {
+		> .hero-monitor {
+			position: fixed;
+			z-index: 9999;
+			inset: 0;
+			width: 100vw;
+			height: 100dvh;
+			padding: clamp(0.5rem, 2vw, 1.5rem);
+			display: grid;
+			place-items: center;
+			background: color-mix(in srgb, var(--canvas) 96%, var(--surface));
+
+			&--expanded > .hero-monitor__interface {
+					width: 780px !important;
+					min-width: 780px !important;
+					max-width: 780px !important;
+					height: 487.5px !important;
+					min-height: 487.5px !important;
+					max-height: 487.5px !important;
+					flex: 0 0 780px !important;
+					aspect-ratio: 8 / 5 !important;
+					margin: auto !important;
+					transform: scale(var(--monitor-fullscreen-scale, 1)) !important;
+					transform-origin: 50% 50%;
+				}
+		}
+	}
+
+	.hero-monitor {
+		@extend %accessibility-monitor-block !optional;
+		/*
+		 * The band the bottom panel owns.
+		 *
+		 * The globe and the panel are two fixed boxes in two coordinate
+		 * systems, so nothing but a declared band keeps them from meeting.
+		 * The band is the height the panel can reach, and the globe is
+		 * centred and sized in the space that is left above it.
+		 */
+		--earth-panel-band: 18rem;
+		/* Geometry remains responsive before the later human-review refinements override it. */
+		@media (max-width: 900px) {
+			padding-top: 3rem;
+		}
+
+		&__interface {
+			@extend %accessibility-monitor-interface !optional;
+		}
+
+		&__selector {
+			@extend %accessibility-monitor-selector !optional;
+
+			span {
+				overflow: visible;
+				text-overflow: clip;
+				white-space: normal;
+				overflow-wrap: normal;
+				word-break: normal;
+				hyphens: none;
+				font: 700 0.75rem/1.25 tokens.$font-mono, monospace;
+			}
+
+			button {
+				animation: monitor-selector-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+			}
+
+			@media (max-width: 900px) {
+				&[data-section='projects'] {
+					grid-template-rows: repeat(6, minmax(64px, 1fr));
+					overflow-y: auto;
+				}
+
+				&[data-section='technologies'] { overflow-y: auto; }
+
+				button {
+					min-height: 54px;
+					padding: 0.42rem 0.35rem;
+				}
+
+				span {
+					font-size: 0.75rem !important;
+					line-height: 1.2;
+				}
+
+				.core-icon { width: 16px; height: 16px; }
+			}
+
+			@media (max-width: 540px) {
+				&,
+				&[data-section] {
+					grid-row: 1;
+					display: flex;
+					width: 100%;
+					height: 66px;
+					flex-direction: row;
+					gap: 0.35rem;
+					overflow-x: auto;
+					overflow-y: hidden;
+					padding: 0.35rem;
+					border: 0;
+					border-bottom: 1px solid var(--line);
+					scroll-snap-type: x proximity;
+				}
+
+				button {
+					min-width: 132px;
+					min-height: 56px !important;
+					height: 56px !important;
+					flex: 0 0 auto;
+				}
+
+				span { font-size: 0.75rem !important; }
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				button { animation: none; }
+			}
+		}
+
+		&__technology-toggle {
+			font-size: 0.75rem !important;
+			line-height: 1.15;
+			white-space: normal;
+
+			span {
+				display: block;
+				min-width: 0;
+				overflow: hidden;
+				font-size: 0.75rem;
+				text-overflow: ellipsis;
+				white-space: normal;
+				overflow-wrap: normal;
+				word-break: normal;
+				hyphens: none;
+			}
+
+			/* Human-review override stays after the responsive 540px contract. */
+			display: flex !important;
+			width: 100% !important;
+			max-width: none !important;
+			align-items: center;
+			justify-content: center;
+			gap: 0.28rem;
+			white-space: nowrap;
+
+			svg { display: block; }
+		}
+
+		&__chart-switcher {
+			display: grid;
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+			grid-template-rows: repeat(2, 34px) !important;
+			grid-auto-flow: row;
+			gap: 0.28rem;
+
+			button {
+				display: flex;
+				min-width: 0;
+				min-height: 34px !important;
+				height: 34px !important;
+				align-items: center;
+				justify-content: center;
+				flex-direction: column !important;
+				gap: 0.18rem;
+				padding: 0.14rem 0.12rem !important;
+				line-height: 1;
+				border-color: transparent;
+				background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+				color: var(--cyan);
+				transition: background 0.24s ease, color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+
+				svg {
+					width: 15px;
+					height: 15px;
+					flex: 0 0 15px;
+					overflow: visible;
+					fill: none;
+					stroke: currentColor;
+					stroke-linecap: round;
+					stroke-linejoin: round;
+					stroke-width: 1.8;
+				}
+
+				span {
+					display: block;
+					width: auto !important;
+					min-width: 0;
+					max-width: calc(100% - 16px) !important;
+					overflow: hidden;
+					font-size: 0.58rem !important;
+					line-height: 1 !important;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+					overflow-wrap: normal;
+					word-break: normal;
+					hyphens: none;
+				}
+
+				&:hover,
+				&:focus-visible {
+					border-color: transparent;
+					background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
+					color: var(--ink);
+				}
+
+				&.is-active {
+					border-color: transparent;
+					background: color-mix(in srgb, var(--cyan) 20%, var(--surface));
+					box-shadow: inset 0 -2px 0 var(--cyan);
+				}
+			}
+
+			@media (max-width: 900px) {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				grid-template-rows: none;
+				gap: 0.3rem;
+
+				button {
+					min-height: 48px !important;
+					height: auto;
+					padding: 0.3rem;
+
+					span {
+						display: block;
+						font-size: 0.75rem;
+						line-height: 1.1;
+					}
+				}
+			}
+
+			@media (max-width: 540px) {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+
+				button {
+					min-height: 44px !important;
+					padding: 0.28rem 0.2rem;
+				}
+
+				button span { font-size: 0.75rem !important; }
+			}
+		}
+
+		&__caption { font-size: 0.75rem; }
+		&__chart em { font-size: 0.75rem; }
+		&__retry { font-size: 0.75rem; }
+
+		&__canvas {
+			grid-template-columns: minmax(0, 1fr) 184px;
+
+			@media (max-width: 900px) {
+				grid-template-columns: minmax(0, 1fr);
+				grid-template-rows: minmax(0, 1fr) 132px;
+				overflow-y: hidden;
+			}
+
+			@media (max-width: 540px) {
+				grid-row: 2;
+				min-height: 580px;
+				grid-template-columns: minmax(0, 1fr);
+				grid-template-rows: minmax(420px, 1fr) 150px;
+			}
+		}
+
+		&__dashboard {
+			@media (max-width: 900px) {
+				overflow-x: hidden;
+				overflow-y: auto;
+				scrollbar-width: thin;
+			}
+		}
+
+		&__chart-workspace {
+			opacity: 1;
+			transform: translateY(0);
+			transition: opacity 0.12s ease, transform 0.12s ease, filter 0.12s ease;
+
+			&.is-chart-changing {
+				opacity: 0.28;
+				transform: translateY(6px) scale(0.99);
+				filter: blur(2px);
+			}
+
+			@media (max-width: 900px) { min-height: 150px; }
+		}
+
+		&__preview {
+			align-content: start !important;
+			animation: monitor-preview-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+			@media (prefers-reduced-motion: reduce) { animation: none; }
+		}
+
+		&__preview-meta {
+			gap: 0.4rem;
+		}
+
+		&__preview-kind { font-size: 0.62rem; }
+		&__preview-status { font-size: 0.57rem; }
+		&__preview-detail { font-size: 0.82rem; }
+
+		&__preview-stack {
+			b,
+			a,
+			> span { font-size: 0.58rem; }
+		}
+
+		&__destinations {
+			width: auto;
+			padding: 0.55rem;
+			contain: inline-size;
+			scrollbar-gutter: stable;
+			overflow-x: clip;
+			overflow-y: auto;
+
+			> header {
+				strong {
+					overflow: visible;
+					font-size: 0.76rem;
+					line-height: 1.25;
+					text-overflow: clip;
+					white-space: normal;
+					overflow-wrap: normal;
+					word-break: normal;
+					hyphens: none;
+				}
+
+				span { font-size: 0.75rem; }
+			}
+
+			@media (max-width: 900px) {
+				display: grid;
+				grid-template-rows: auto minmax(0, 1fr);
+				min-height: 0;
+				overflow: hidden;
+				padding: 0.38rem;
+
+				> header {
+					margin-bottom: 0.25rem;
+					padding-bottom: 0.25rem;
+
+					span,
+					strong { font-size: 0.75rem; }
+				}
+			}
+		}
+
+		&__destination-list {
+			@media (max-width: 900px) {
+				display: grid;
+				grid-auto-flow: column;
+				grid-auto-columns: minmax(150px, 44%);
+				gap: 0.35rem;
+				overflow-x: auto;
+				overflow-y: hidden;
+				padding-bottom: 0.2rem;
+				scroll-snap-type: x proximity;
+			}
+		}
+
+		&__destination-primary {
+			@extend %accessibility-destination-primary !optional;
+			grid-template-columns: 20px minmax(0, 1fr) 14px;
+			grid-template-rows: auto auto;
+			column-gap: 0.38rem;
+			overflow: visible;
+			padding: 0.5rem 0.42rem;
+
+			> svg {
+				grid-column: 1;
+				grid-row: 1;
+			}
+
+			> b {
+				grid-column: 2;
+				grid-row: 1;
+				min-width: 0;
+				padding: 0;
+				overflow: hidden;
+				color: var(--ink);
+				font-size: 0.75rem;
+				line-height: 1.25;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				overflow-wrap: normal;
+				word-break: normal;
+			}
+
+			> span {
+				grid-column: 2 / 4;
+				grid-row: 2;
+				min-width: 0;
+				padding: 0;
+				overflow: hidden;
+				color: var(--muted);
+				font-size: 0.75rem;
+				line-height: 1.25;
+				text-overflow: ellipsis;
+				text-transform: none;
+				white-space: nowrap;
+				letter-spacing: 0;
+				overflow-wrap: normal;
+				word-break: normal;
+				hyphens: none;
+			}
+
+			@media (max-width: 900px) {
+				scroll-snap-align: start;
+
+				> span,
+				> b { font-size: 0.75rem; }
+			}
+		}
+
+		/* The three overlay layers are permanently mounted and transition together. */
+		&__globe-scrim {
+			position: fixed !important;
+			z-index: 1000 !important;
+			inset: 0 !important;
+			width: auto !important;
+			height: 100dvh !important;
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none !important;
+			background: var(--scrim) !important;
+			backdrop-filter: blur(7px) saturate(0.68);
+			transition: opacity 0.48s ease, visibility 0s linear 0.48s;
+
+			&.is-active {
+				opacity: 1;
+				visibility: visible;
+				pointer-events: auto !important;
+				transition-delay: 0s;
+			}
+		}
+
+		&__orb--front-ready,
+		&__orb--front,
+		&__orb--out-front {
+			@extend %accessibility-orb-front-state !optional;
+		}
+
+		&__orb--one%accessibility-orb-front-state {
+			position: fixed !important;
+			z-index: 1001 !important;
+			top: calc((100dvh - var(--earth-panel-band)) / 2) !important;
+			left: 50% !important;
+			width: min(60vmin, 620px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+			height: min(60vmin, 620px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+			overflow: visible !important;
+
+			@media (max-width: 900px) {
+				top: calc((100dvh - var(--earth-panel-band)) / 2) !important;
+				width: min(84vw, 470px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+				height: min(84vw, 470px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+			}
+
+			@media (max-width: 540px) {
+				top: calc((100dvh - var(--earth-panel-band)) / 2) !important;
+				width: min(76vw, 390px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+				height: min(76vw, 390px, calc(100dvh - var(--earth-panel-band) - 1.5rem)) !important;
+			}
+		}
+
+		&__earth-controls {
+			position: fixed !important;
+			z-index: 1002 !important;
+			top: auto !important;
+			right: auto !important;
+			bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
+			left: 50% !important;
+			width: min(840px, calc(100vw - 1.5rem)) !important;
+			max-height: min(48dvh, var(--earth-panel-band));
+			grid-template-columns: minmax(0, 1fr) !important;
+			grid-template-rows: auto auto auto auto !important;
+			gap: 0.4rem 0.65rem;
+			padding: 0.5rem;
+			overflow-y: auto;
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			transform: translate(-50%, 18px) scale(0.98) !important;
+			transition: opacity 0.38s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.48s;
+
+			&.is-active {
+				opacity: 1;
+				visibility: visible;
+				pointer-events: auto;
+				transform: translate(-50%, 0) scale(1) !important;
+				transition-delay: 0s;
+			}
+
+			@media (max-width: 900px) {
+				bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+				width: min(430px, calc(100vw - 0.8rem)) !important;
+				max-height: min(48dvh, var(--earth-panel-band));
+				padding: 0.5rem;
+				grid-template-columns: minmax(0, 1fr) 86px !important;
+				overflow-y: auto;
+				opacity: 0;
+				visibility: hidden;
+				pointer-events: none;
+				transform: translate(-50%, 18px) scale(0.98) !important;
+				transition: opacity 0.38s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.48s;
+			}
+
+			@media (max-width: 540px) {
+				width: calc(100vw - 1rem) !important;
+				max-height: none !important;
+				padding: 0.45rem !important;
+				overflow: hidden !important;
+				grid-template-columns: minmax(0, 1fr) !important;
+				grid-template-rows: auto 46px 46px auto !important;
+				gap: 0.3rem !important;
+
+				%accessibility-earth-origin,
+				%accessibility-earth-drag-hint {
+					grid-column: 1 !important;
+					font-size: 0.68rem !important;
+					line-height: 1.25;
+				}
+
+				%accessibility-earth-origin { grid-row: 4 !important; }
+				%accessibility-earth-drag-hint { grid-row: 1 !important; }
+
+			}
+
+			@media (max-width: 900px) {
+				&.is-active {
+					opacity: 1 !important;
+					visibility: visible !important;
+					pointer-events: auto !important;
+					transform: translate(-50%, 0) scale(1) !important;
+				}
+			}
+		}
+
+		&__earth-categories {
+			display: grid;
+			grid-column: 1;
+			grid-row: 2;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			align-items: center;
+			gap: 0.25rem;
+
+			@media (min-width: 541px) {
+				grid-column: 1 !important;
+				grid-row: 2 !important;
+			}
+
+			/*
+			 * Below a tablet the six categories do not fit side by side, and
+			 * two columns turned them into three rows: the panel grew past
+			 * half the screen and the textures fell out of it. They travel
+			 * in one row instead, the way a phone already shows them.
+			 */
+			@media (max-width: 900px) {
+				display: grid !important;
+				height: 46px !important;
+				max-height: 46px;
+				grid-column: 1 !important;
+				grid-row: 2 !important;
+				grid-auto-flow: column !important;
+				grid-template-columns: none !important;
+				grid-auto-columns: minmax(112px, 46%) !important;
+				min-width: 0;
+				overflow-x: auto !important;
+				overflow-y: hidden !important;
+				overscroll-behavior-x: contain;
+				scroll-snap-type: x proximity;
+				touch-action: pan-x;
+			}
+		}
+
+		&__earth-textures {
+			@media (min-width: 541px) {
+				display: flex !important;
+				grid-column: 1 !important;
+				grid-row: 3 !important;
+				flex-wrap: wrap;
+				gap: 0.45rem;
+				min-width: 0;
+				overflow: visible;
+			}
+
+			@media (max-width: 540px) {
+				display: grid !important;
+				height: 46px !important;
+				max-height: 46px;
+				grid-column: 1 !important;
+				grid-row: 3 !important;
+				grid-auto-flow: column !important;
+				grid-template-columns: none !important;
+				grid-auto-columns: minmax(112px, 46%) !important;
+				min-width: 0;
+				overflow-x: auto !important;
+				overflow-y: hidden !important;
+				overscroll-behavior-x: contain;
+				scroll-snap-type: x proximity;
+				touch-action: pan-x;
+			}
+		}
+
+		&__earth-categories,
+		&__earth-textures {
+			button {
+				position: relative;
+				z-index: 1;
+				appearance: none;
+				min-height: 38px;
+				padding: 0.45rem 0.55rem;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--surface-2);
+				color: var(--ink);
+				font: 700 0.75rem/1.2 tokens.$font-mono, monospace;
+				cursor: pointer;
+				overflow: visible;
+				text-overflow: clip;
+				white-space: normal;
+				overflow-wrap: normal;
+				word-break: normal;
+				hyphens: none;
+				transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+				&:hover,
+				&:focus-visible,
+				&.is-active {
+					border-color: var(--cyan);
+					background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
+					color: var(--ink);
+					box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 24%, transparent);
+				}
+
+				&:active { transform: scale(0.96); }
+			}
+
+			@media (max-width: 900px) {
+				button {
+					min-height: 38px;
+					font-size: 0.75rem;
+				}
+			}
+
+			@media (max-width: 540px) {
+				button {
+					width: auto !important;
+					min-width: 0 !important;
+					min-height: 46px !important;
+					height: 46px !important;
+					font-size: 0.75rem !important;
+					scroll-snap-align: start;
+					white-space: normal;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				button { transition-duration: 0.01ms; }
+			}
+		}
+
+		/*
+		 * The two levels are two different things, and they look it.
+		 *
+		 * The categories are a navigation between kinds: small, pill-shaped
+		 * and close together, so the row reads as a strip. The textures are
+		 * a gallery: taller, roomier and rounder, so each entry reads as
+		 * something the visitor can choose. A visitor can tell them apart
+		 * before reading a word of either.
+		 */
+		&__earth-categories button {
+			min-height: 28px;
+			padding: 0.18rem 0.6rem;
+			border-radius: 999px;
+			font-size: 0.66rem;
+			letter-spacing: 0.04em;
+
+			/*
+			 * A phone gives both levels the same touch target, because a
+			 * strip of navigation has to be as tappable as a gallery. The
+			 * type size is what still tells them apart there.
+			 */
+			@media (max-width: 540px) {
+				font-size: 0.66rem !important;
+			}
+		}
+
+		&__earth-textures button {
+			min-height: 42px;
+			padding: 0.5rem 0.72rem;
+			border-radius: 10px;
+			font-size: 0.78rem;
+		}
+
+		/*
+		 * The selected category owns the background that travels along the
+		 * row, so the button itself carries no ring of its own. The
+		 * textures are a different control — they are a gallery, not a
+		 * strip — and they keep their own pressed state.
+		 */
+		&__earth-textures button[aria-pressed='true'] {
+			border-color: var(--cyan);
+			background: color-mix(in srgb, var(--cyan) 20%, var(--surface));
+			box-shadow: inset 0 -2px 0 var(--cyan);
+		}
+
+		&__earth-origin,
+		&__earth-drag-hint {
+			grid-column: 1;
+			margin: 0;
+			font-family: tokens.$font-mono, monospace;
+			font-size: 0.75rem !important;
+			line-height: 1.35;
+			overflow-wrap: anywhere;
+
+			@media (max-width: 900px) { font-size: 0.75rem !important; }
+		}
+
+		&__earth-origin {
+			@extend %accessibility-earth-origin !optional;
+			grid-row: 4;
+			color: var(--muted) !important;
+			font-weight: 500;
+		}
+
+		/*
+		 * The header is the line that tells the visitor what they can do, so
+		 * it is the one line of the panel that is read first.
+		 */
+		&__earth-drag-hint {
+			@extend %accessibility-earth-drag-hint !optional;
+			grid-row: 1;
+			color: var(--ink) !important;
+			font-weight: 700;
+		}
+
+		/* Distinct drawing systems for every S1 chart type. */
+		&__chart[data-chart='stacked'] {
+			background: linear-gradient(90deg, transparent 49.5%, color-mix(in srgb, var(--ink) 5%, transparent) 50%, transparent 50.5%), repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 4%, transparent) 0 1px, transparent 1px 20px), var(--surface);
+
+			> span {
+				border-radius: 4px 4px 0 0;
+				background: linear-gradient(to top, var(--chart-low) 0 34%, var(--lime) 34% 67%, var(--chart-high) 67%) !important;
+			}
+
+			svg { display: none; }
+		}
+
+		&__chart[data-chart='scatter'] {
+			background: radial-gradient(circle at 18% 26%, color-mix(in srgb, var(--ink) 7%, transparent) 0 1px, transparent 1.5px), repeating-linear-gradient(0deg, transparent 0 24px, color-mix(in srgb, var(--ink) 4%, transparent) 25px), repeating-linear-gradient(90deg, transparent 0 44px, color-mix(in srgb, var(--ink) 4%, transparent) 45px), var(--surface);
+
+			> span {
+				width: 13px !important;
+				min-width: 13px !important;
+				max-width: 13px !important;
+				height: 13px !important;
+				min-height: 13px !important;
+				border-radius: 50%;
+				background: var(--chart-high) !important;
+			}
+
+			svg { display: none; }
+		}
+
+		&__chart[data-chart='radar'] {
+			background: radial-gradient(circle, transparent 0 22%, color-mix(in srgb, var(--ink) 8%, transparent) 23% 24%, transparent 25% 48%, color-mix(in srgb, var(--ink) 7%, transparent) 49% 50%, transparent 51%), conic-gradient(from 18deg, transparent 0 19.5%, color-mix(in srgb, var(--ink) 5%, transparent) 20% 20.5%, transparent 21% 39.5%, color-mix(in srgb, var(--ink) 5%, transparent) 40% 40.5%, transparent 41% 59.5%, color-mix(in srgb, var(--ink) 5%, transparent) 60% 60.5%, transparent 61% 79.5%, color-mix(in srgb, var(--ink) 5%, transparent) 80% 80.5%, transparent 81%), var(--surface);
+
+			> span { display: none; }
+
+			&::before {
+				content: '';
+				position: absolute;
+				z-index: 1;
+				inset: 17% 26%;
+				border: 2px solid var(--chart-high);
+				background: color-mix(in srgb, var(--chart-high) 18%, transparent);
+				clip-path: polygon(50% 0, 98% 36%, 80% 100%, 20% 100%, 2% 36%);
+			}
+
+			svg { display: block; opacity: 0.44; transform: scale(0.72); }
+		}
+
+		&__chart[data-chart='donut'] {
+			background: radial-gradient(circle, var(--surface) 0 19%, color-mix(in srgb, var(--ink) 3%, transparent) 20% 61%, transparent 62%), var(--surface);
+
+			> span,
+			svg { display: none; }
+
+			&::before {
+				content: '';
+				position: absolute;
+				z-index: 1;
+				inset: 14% auto auto 50%;
+				width: 42%;
+				aspect-ratio: 1;
+				border-radius: 50%;
+				background: conic-gradient(var(--chart-high) 0 34%, var(--lime) 34% 57%, color-mix(in srgb, var(--blue) 70%, var(--cyan)) 57% 78%, var(--chart-low) 78%);
+				mask: radial-gradient(circle, transparent 0 46%, #000 47% 100%);
+				transform: translateX(-50%);
+			}
+		}
+
+		&__chart[data-chart='heatmap'] {
+			display: grid !important;
+			grid-template-columns: repeat(5, 1fr);
+			align-items: stretch;
+			gap: 0.22rem;
+			background: repeating-linear-gradient(0deg, transparent 0 18px, color-mix(in srgb, var(--ink) 4%, transparent) 19px), repeating-linear-gradient(90deg, transparent 0 18px, color-mix(in srgb, var(--ink) 4%, transparent) 19px), var(--surface);
+
+			> span {
+				align-self: stretch;
+				width: auto !important;
+				max-width: none !important;
+				height: auto !important;
+				min-height: 0 !important;
+				border-radius: 3px;
+				background: color-mix(in srgb, var(--chart-high) 42%, var(--chart-low)) !important;
+			}
+		}
+
+		&__chart[data-chart='treemap'] {
+			display: grid !important;
+			grid-template-columns: 1.5fr 0.8fr 1fr;
+			grid-template-rows: repeat(2, minmax(0, 1fr));
+			align-items: stretch;
+			gap: 0.26rem;
+			background: var(--surface);
+
+			> span {
+				width: auto !important;
+				max-width: none !important;
+				height: auto !important;
+				min-height: 0 !important;
+				border-radius: 4px;
+				background: linear-gradient(135deg, var(--chart-low), var(--chart-high)) !important;
+			}
+		}
+
+		&__chart[data-chart='stream'] {
+			background: linear-gradient(170deg, transparent 0 34%, color-mix(in srgb, var(--cyan) 10%, transparent) 35% 48%, transparent 49%), linear-gradient(8deg, color-mix(in srgb, var(--lime) 11%, transparent) 0 28%, transparent 29%), var(--surface);
+
+			> span {
+				height: 4px !important;
+				opacity: 0.22;
+				border-radius: 999px;
+			}
+
+			> span:nth-of-type(odd) { transform: translateY(-18px); }
+			svg { display: block; }
+			path {
+				fill: none !important;
+				stroke-width: 10 !important;
+				stroke-linecap: round;
+				opacity: 0.82;
+			}
+		}
+
+		/* Human-review control contract: full-height banner, readable labelled actions,
+		   border-light chart choices, animated swaps and a fullscreen monitor surface. */
+		&__fullscreen {
+			display: grid;
+			width: 30px;
+			height: 26px;
+			flex: 0 0 30px;
+			place-items: center;
+			margin-left: 0.25rem;
+			border: 0;
+			border-radius: 6px;
+			background: color-mix(in srgb, var(--cyan) 10%, transparent);
+			color: var(--muted);
+			cursor: pointer;
+
+			svg {
+				width: 16px;
+				height: 16px;
+				fill: none;
+				stroke: currentColor;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+				stroke-width: 1.8;
+			}
+
+			&:hover,
+			&:focus-visible,
+			&[aria-pressed='true'] {
+				background: color-mix(in srgb, var(--cyan) 24%, var(--surface));
+				color: var(--ink);
+			}
+
+			&.interactive-fullscreen-control {
+				@include motion.fullscreen-control;
+				top: 3px;
+				right: 6px;
+				width: 30px;
+				min-width: 30px;
+				height: 26px;
+				min-height: 26px;
+				border-radius: 6px;
+				box-shadow: none;
+
+				svg { width: 16px; height: 16px; }
+			}
+
+			@media (max-width: 540px) {
+				&.interactive-fullscreen-control {
+					width: 44px;
+					min-width: 44px;
+					height: 44px;
+					min-height: 44px;
+					top: 0;
+				}
+			}
+		}
+
+		&__platform-rail {
+			@media (max-width: 540px) {
+				grid-column: 1 / -1;
+				grid-row: 2;
+				height: 96px;
+				grid-template-rows: 44px 44px;
+			}
+		}
+
+		&__platform-row {
+			grid-template-columns: repeat(4, 34px) minmax(58px, 0.65fr) minmax(96px, 1.35fr) !important;
+
+			@media (max-width: 540px) {
+				grid-template-columns: repeat(6, minmax(44px, 1fr)) !important;
+				grid-template-rows: 44px;
+				height: 44px;
+				overflow-x: auto;
+
+				> :is(a, button) { min-height: 44px !important; height: 44px !important; }
+			}
+		}
+
+		&__console-effects {
+			@media (max-width: 540px) {
+				button { min-height: 44px !important; height: 44px; }
+			}
+		}
+
+		&__dashboard-control {
+			display: flex !important;
+			width: 100% !important;
+			max-width: none !important;
+			align-items: center;
+			justify-content: center;
+			gap: 0.28rem;
+			white-space: nowrap;
+
+			span {
+				overflow: hidden;
+				font-size: 0.75rem;
+				text-overflow: ellipsis;
+			}
+		}
+
+		&__body {
+			@media (max-width: 900px) {
+				grid-template-columns: 104px minmax(0, 1fr);
+				flex: 0 0 474px;
+				height: 474px;
+			}
+
+			@media (max-width: 540px) {
+				display: grid;
+				width: 100%;
+				height: auto;
+				min-height: 650px;
+				flex: none;
+				grid-template-columns: minmax(0, 1fr);
+				grid-template-rows: 66px minmax(0, 1fr);
+			}
+		}
+
+		@media (max-width: 900px) {
+			%accessibility-monitor-interface {
+				width: 100% !important;
+				height: auto !important;
+				min-height: 560px !important;
+				aspect-ratio: auto !important;
+				transform: none !important;
+			}
+
+			&:hover %accessibility-monitor-interface,
+			&%accessibility-monitor-expanded %accessibility-monitor-interface {
+				width: 100% !important;
+				height: auto !important;
+				min-height: 560px !important;
+				aspect-ratio: auto !important;
+				transform: none !important;
+			}
+		}
+
+		&:hover %accessibility-monitor-interface :is(button, a) { outline: 0; }
+		&:hover %accessibility-monitor-interface :is(button, a):focus-visible {
+			outline: 2px solid var(--cyan);
+			outline-offset: 2px;
+		}
+
+		&__chrome {
+			position: relative;
+			padding-right: 46px;
+		}
+
+		&:fullscreen {
+			position: fixed;
+			z-index: 9999;
+			inset: 0;
+			width: 100vw;
+			height: 100dvh;
+			padding: clamp(0.5rem, 2vw, 1.5rem);
+			display: grid;
+			place-items: center;
+			background: color-mix(in srgb, var(--canvas) 96%, var(--surface));
+
+			%accessibility-monitor-interface {
+				width: 780px !important;
+				min-width: 780px !important;
+				max-width: 780px !important;
+				height: 487.5px !important;
+				min-height: 487.5px !important;
+				max-height: 487.5px !important;
+				flex: 0 0 780px !important;
+				aspect-ratio: 8 / 5 !important;
+				margin: auto !important;
+				transform: scale(var(--monitor-fullscreen-scale, 1)) !important;
+				transform-origin: 50% 50%;
+			}
+		}
+
+		&--expanded {
+			@extend %accessibility-monitor-expanded !optional;
+		}
+	}
+}
+
+@keyframes monitor-selector-enter {
+	from { opacity: 0; transform: translateX(-8px); }
+}
+
+@keyframes monitor-preview-enter {
+	from { opacity: 0; transform: translateY(8px) scale(0.985); }
+}

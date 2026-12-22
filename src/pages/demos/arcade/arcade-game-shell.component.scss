@@ -1,0 +1,357 @@
+@use 'tokens/index' as tokens;
+@use '../demos-interaction-system' as interaction;
+
+:host {
+	display: block;
+	min-width: 0;
+	min-height: 0;
+}
+.arcade-game-shell {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-rows: auto auto minmax(0, 1fr) auto;
+	gap: 0.7rem;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	padding: clamp(0.85rem, 2.3vw, 1.35rem);
+	overflow: hidden;
+	border: var(--border-thin) solid
+		color-mix(in srgb, var(--cyan) 32%, var(--line));
+	border-radius: 18px;
+	background:
+		radial-gradient(
+			circle at 88% 7%,
+			color-mix(in srgb, var(--cyan) 14%, transparent),
+			transparent 30%
+		),
+		repeating-linear-gradient(
+			115deg,
+			transparent 0 34px,
+			color-mix(in srgb, var(--ink) 1.8%, transparent) 34px 35px
+		),
+		linear-gradient(
+			150deg,
+			color-mix(in srgb, var(--surface-2) 94%, var(--surface)),
+			var(--surface)
+		);
+	box-shadow:
+		inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent),
+		0 22px 44px color-mix(in srgb, var(--shadow-strong) 35%, transparent);
+	&::before {
+		position: absolute;
+		z-index: -1;
+		content: '';
+		pointer-events: none;
+
+		inset: 0;
+		background:
+			linear-gradient(
+				90deg,
+				transparent 49.7%,
+				color-mix(in srgb, var(--cyan) 3%, transparent) 50%,
+				transparent 50.3%
+			),
+			linear-gradient(
+				transparent 49.7%,
+				color-mix(in srgb, var(--cyan) 3%, transparent) 50%,
+				transparent 50.3%
+			);
+		background-size: 72px 72px;
+		mask-image: linear-gradient(black, transparent 72%);
+	}
+	&::after {
+		position: absolute;
+		z-index: -1;
+		content: '';
+		pointer-events: none;
+
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 1px transparent;
+		transition: box-shadow 0.3s ease;
+	}
+	/*
+	 * The title's row.
+	 *
+	 * The name of the game is at the start and the start and reset actions at
+	 * the end of the same row, so the one control a player needs is beside the
+	 * name of the game it belongs to and the row costs the board nothing.
+	 */
+	&__heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+		min-width: 0;
+	}
+	&__identity {
+		min-width: 0;
+		flex: 1 1 260px;
+		> p {
+			margin: 0;
+			color: var(--cyan);
+			font:
+				800 0.61rem tokens.$font-mono,
+				monospace;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+		}
+		h3 {
+			margin: 0.26rem 0 0.24rem;
+			color: var(--ink);
+			font-size: clamp(1.25rem, 3vw, 1.95rem);
+			line-height: 1;
+			letter-spacing: -0.04em;
+		}
+		> span {
+			display: block;
+			max-width: 66ch;
+			color: var(--muted);
+			font-size: 0.75rem;
+			line-height: 1.45;
+		}
+	}
+	&__actions {
+		display: flex;
+		flex: 0 0 auto;
+		gap: 0.5rem;
+		button {
+			@include interaction.hit-target;
+			padding: 0.62rem 0.9rem;
+			border: var(--border-thin) solid var(--line);
+			border-radius: 10px;
+			background: linear-gradient(145deg, var(--surface-2), var(--canvas));
+			color: var(--ink);
+			font:
+				800 0.69rem tokens.$font-mono,
+				monospace;
+			cursor: pointer;
+			transition:
+				border-color 0.18s ease,
+				box-shadow 0.18s ease,
+				transform 0.18s ease;
+			&:first-child {
+				border-color: color-mix(in srgb, var(--cyan) 68%, var(--line));
+				background: linear-gradient(
+					145deg,
+					color-mix(in srgb, var(--cyan) 16%, var(--surface-2)),
+					color-mix(in srgb, var(--cyan) 6%, var(--canvas))
+				);
+			}
+			&:disabled {
+				cursor: default;
+				opacity: 0.44;
+			}
+			&:hover:not(:disabled),
+			&:focus-visible:not(:disabled) {
+				border-color: var(--cyan);
+				box-shadow:
+					0 0 0 3px color-mix(in srgb, var(--cyan) 12%, transparent),
+					0 7px 18px
+						color-mix(in srgb, var(--shadow-strong) 28%, transparent);
+				transform: translateY(-1px);
+			}
+			&:active:not(:disabled) {
+				transform: translateY(0);
+			}
+		}
+	}
+	&__hud {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.42rem;
+		min-width: 0;
+		margin: 0;
+		> div {
+			position: relative;
+			display: grid;
+			gap: 0.16rem;
+			min-width: 0;
+			padding: 0.48rem 0.62rem;
+			overflow: hidden;
+			border: var(--border-thin) solid
+				color-mix(in srgb, var(--line) 88%, transparent);
+			border-radius: 10px;
+			background: linear-gradient(
+				145deg,
+				color-mix(in srgb, var(--cyan) 4%, var(--canvas)),
+				color-mix(in srgb, var(--canvas) 88%, transparent)
+			);
+			box-shadow: inset 0 1px 0
+				color-mix(in srgb, var(--ink) 5%, transparent);
+			&::after {
+				position: absolute;
+				right: 0.42rem;
+				bottom: 0.3rem;
+				width: 14px;
+				height: 2px;
+				background: color-mix(in srgb, var(--cyan) 45%, transparent);
+				content: '';
+			}
+		}
+		dt {
+			color: var(--muted);
+			font:
+				700 0.55rem tokens.$font-mono,
+				monospace;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+		}
+		dd {
+			min-width: 0;
+			margin: 0;
+			color: var(--ink);
+			font:
+				900 clamp(0.84rem, 2vw, 1.08rem) tokens.$font-mono,
+				monospace;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+	&__hud-status {
+		dd {
+			color: var(--cyan);
+			font-size: clamp(0.64rem, 1.65vw, 0.84rem);
+		}
+		&::before {
+			position: absolute;
+			z-index: 2;
+			top: 0.48rem;
+			right: 0.54rem;
+			width: 6px;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background: var(--cyan);
+			box-shadow: 0 0 9px var(--cyan);
+			content: '';
+		}
+	}
+	&__arena {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		gap: 0.58rem;
+		min-width: 0;
+		min-height: 0;
+	}
+	&__playfield {
+		display: grid;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+		border: var(--border-thin) solid
+			color-mix(in srgb, var(--cyan) 22%, var(--line));
+		border-radius: 14px;
+		background: var(--canvas);
+		box-shadow:
+			inset 0 0 30px
+				color-mix(in srgb, var(--shadow-strong) 50%, transparent),
+			0 10px 28px
+				color-mix(in srgb, var(--shadow-strong) 22%, transparent);
+	}
+	&__pad {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-width: 0;
+		@include interaction.hit-target-height;
+		padding: 0.08rem 0.15rem;
+	}
+	/*
+	 * On a short screen the pad alone is taller than the playfield it would
+	 * leave. A device with a real pointer plays from the keyboard, so the touch
+	 * affordance steps aside there and stays on any coarse pointer.
+	 */
+	@media (max-height: 840px) and (hover: hover) and (pointer: fine) {
+		&__pad {
+			display: none;
+		}
+	}
+	&__announcement {
+		margin: 0;
+		color: var(--muted);
+		font:
+			600 0.7rem tokens.$font-mono,
+			monospace;
+		line-height: 1.4;
+	}
+	&[data-phase='running']::after {
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, var(--cyan) 32%, transparent),
+			inset 0 0 34px color-mix(in srgb, var(--cyan) 7%, transparent);
+	}
+	&[data-phase='won']::after {
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, var(--lime) 55%, transparent),
+			inset 0 0 42px color-mix(in srgb, var(--lime) 9%, transparent);
+	}
+	&[data-phase='lost']::after {
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, var(--danger) 52%, transparent),
+			inset 0 0 42px color-mix(in srgb, var(--danger) 8%, transparent);
+	}
+	@include interaction.narrow-viewport {
+		/*
+		 * On a narrow screen the chrome around the board steps aside so the
+		 * playfield keeps the room it needs.
+		 */
+		gap: 0.55rem;
+		padding: 0.7rem;
+		&__identity > span {
+			display: none;
+		}
+		&__hud {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		&__actions {
+			flex: 1 1 100%;
+		}
+		&__actions button {
+			flex: 1 1 0;
+		}
+	}
+	@include interaction.landscape-viewport {
+		/*
+		 * On a short landscape screen the chrome steps aside further.
+		 */
+		gap: 0.36rem;
+		padding: 0.5rem;
+		&__identity h3 {
+			margin-block: 0.12rem;
+			font-size: 1rem;
+		}
+		&__identity > p {
+			display: none;
+		}
+		&__identity > span {
+			display: none;
+		}
+		&__announcement {
+			display: none;
+		}
+		&__hud {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+		&__hud > div {
+			padding-block: 0.28rem;
+		}
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.arcade-game-shell {
+		&::after {
+			transition: none;
+		}
+		button {
+			transition: none;
+		}
+		button:hover:not(:disabled) {
+			transform: none;
+		}
+	}
+}

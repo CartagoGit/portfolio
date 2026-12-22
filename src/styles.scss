@@ -1,29 +1,20 @@
-// Global stylesheet for the portfolio. Composition root: import design tokens
-// and keyframes from the local partials, then declare the reset and view
-// transition shell that every page relies on.
-
+// Global stylesheet. Design tokens and route motion are owned in partials;
+// this file only defines runtime scales, reset, scrollbars and accessibility.
 @use './styles/tokens/index' as tokens;
 @use './styles/keyframes/index';
+@use './styles/motion/theme-transition';
+@use './styles/motion/view-transitions';
+@use './styles/motion/index' as motion;
+@use './styles/motion/tab-selection';
+@use './styles/motion/device-interaction' as device;
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
-
-// The active palette is selected via `[data-theme="<id>"]` on `<html>`
-// (see `_themes.scss`). The declarations here cover the runtime scale
-// tokens and the page-level reset; component SCSS consumes
-// `var(--ink)` / `var(--cyan)` etc. through the theme partial.
 
 :root {
 	color-scheme: dark;
 	font-family: 'Manrope', Arial, sans-serif;
-	background: #090a12;
-	color: #eff3ff;
-	// Shared design-scale tokens. The Sass-side equivalents live in
-	// `src/styles/tokens/_scale.scss` and are re-exported through
-	// `tokens/index`; these runtime custom properties are the source
-	// of truth for component SCSS that consumes them through
-	// `var(--space-4)` etc. The values mirror the SCSS scale on a
-	// 0.25rem (4px) grid step plus a few sub-grid helpers used by
-	// label / chip layouts.
+	background: var(--canvas);
+	color: var(--ink);
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
 	--space-3: 0.75rem;
@@ -39,6 +30,13 @@
 	--space-md: 0.35rem;
 	--space-lg: 0.4rem;
 	--space-xl: 0.45rem;
+	// The composition contract's named parameters. A route states its
+	// distinction here — as a parameter of the contract — instead of
+	// declaring its own page padding, heading columns or section gap. The
+	// contract reads them from this block.
+	--page-pad: var(--space-12);
+	--heading-columns: 1fr 1fr;
+	--section-gap: var(--space-6);
 	--radius-sm: 5px;
 	--radius-md: 7px;
 	--radius-lg: 8px;
@@ -59,69 +57,128 @@
 	--line-normal: 1.55;
 	--line-relaxed: 1.6;
 	--line-loose: 1.7;
+	--motion-instant: #{tokens.$motion-instant};
+	--motion-fast: #{tokens.$motion-fast};
+	--motion-base: #{tokens.$motion-base};
+	--motion-slow: #{tokens.$motion-slow};
+	--motion-route: #{tokens.$motion-route};
+	--motion-theme: #{tokens.$motion-theme};
+	--ease-standard: #{tokens.$ease-standard};
+	--ease-emphasized: #{tokens.$ease-emphasized};
+	--ease-route: #{tokens.$ease-route};
 }
 
-* {
+*,
+*::before,
+*::after {
 	box-sizing: border-box;
 }
+
 html {
 	scroll-behavior: smooth;
+	overflow-x: clip;
+	overflow-y: scroll;
+	scrollbar-gutter: stable;
 }
+
 body {
-	margin: 0;
 	min-width: 320px;
+	margin: 0;
+	overflow-x: clip;
 	background: var(--canvas);
 	color: var(--ink);
 	transition:
-		background-color 0.35s ease,
-		color 0.35s ease;
+		background-color var(--motion-base) ease,
+		color var(--motion-base) ease;
 }
-// Per-theme `color-scheme` declarations — these keep native form
-// controls, scrollbars and the canvas appearance coherent with the
-// active palette. The list mirrors `THEMES` in
-// `src/core/platform/theme.ts`.
-:root[data-theme='dark'] {
-	color-scheme: dark;
-}
-:root[data-theme='light'] {
-	color-scheme: light;
-}
-:root[data-theme='midnight'] {
-	color-scheme: dark;
-}
-:root[data-theme='ocean'] {
-	color-scheme: dark;
-}
-:root[data-theme='forest'] {
-	color-scheme: dark;
-}
+
+:root[data-theme='dark'],
+:root[data-theme='midnight'],
+:root[data-theme='ocean'],
+:root[data-theme='forest'],
 :root[data-theme='sunset'] {
 	color-scheme: dark;
 }
-:root[data-theme='solar'] {
-	color-scheme: light;
-}
+
+:root[data-theme='light'],
+:root[data-theme='solar'],
 :root[data-theme='mono'] {
 	color-scheme: light;
 }
+
+:root {
+	--scrollbar-track: color-mix(in srgb, var(--canvas) 82%, var(--surface-2));
+	--scrollbar-thumb: color-mix(in srgb, var(--cyan) 52%, var(--line));
+	--scrollbar-thumb-hover: color-mix(in srgb, var(--cyan) 82%, var(--ink));
+}
+
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+::-webkit-scrollbar-track {
+	border-radius: var(--radius-pill);
+	background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+	border: 2px solid var(--scrollbar-track);
+	border-radius: var(--radius-pill);
+	background: linear-gradient(
+		180deg,
+		var(--scrollbar-thumb),
+		color-mix(in srgb, var(--scrollbar-thumb) 68%, var(--surface-2))
+	);
+	background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+	background: var(--scrollbar-track);
+}
+
 button,
 a,
 input,
-textarea {
+textarea,
+select {
 	font: inherit;
+	touch-action: manipulation;
 }
+
 button {
 	cursor: pointer;
 }
+
 a {
 	color: inherit;
 }
+
 :focus-visible {
-	outline: 3px solid #5ae2ff;
+	outline: 3px solid var(--focus-ring);
 	outline-offset: 4px;
 }
 
-/* Accessibility utility: hide visually but keep available to screen readers. */
+img,
+svg,
+picture,
+video {
+	max-width: 100%;
+}
+
+[hidden] {
+	display: none !important;
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;
@@ -134,47 +191,104 @@ a {
 	border: 0;
 }
 
-/* The shell (including the fixed header) remains stable; only route content moves. */
-::view-transition-old(root) {
-	animation: none;
-	opacity: 0;
+.interactive-fullscreen-control {
+	@include motion.fullscreen-control;
+
+        /*
+         * The control is a touch target too: the floor of the portfolio is
+         * 44 px, so a finger reaches it as well as a mouse.
+         */
+        width: 2.75rem;
+        height: 2.75rem;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
 }
-::view-transition-new(root) {
-	animation: none;
-	opacity: 1;
+
+/*
+ * A device that manipulates directly is offered the comfortable target, the
+ * same one the canonical action rail publishes: the floor stays at 44 px for a
+ * mouse, and a finger gets 48 px where there is room for it. The runtime
+ * publishes the mode on the shell, so the rule reads what the device is
+ * instead of guessing it from a media query.
+ */
+[data-interaction-mode='direct'] .interactive-fullscreen-control {
+        @include device.device-touch-height(device.$device-comfort-target);
+
+        width: device.$device-comfort-target;
+        min-width: device.$device-comfort-target;
 }
-::view-transition-old(route-content),
-::view-transition-new(route-content) {
-	animation-duration: 0.68s;
-	animation-timing-function: cubic-bezier(0.22, 0.9, 0.25, 1);
+
+.interactive-fullscreen-host {
+        position: relative;
 }
-::view-transition-old(route-content) {
-	z-index: 1;
+
+/*
+ * A panel that owns the gesture of the fullscreen keeps the scroll of the
+ * page inside itself; a panel that does not own it scrolls with the page.
+ */
+[appFullscreenPanel][data-fullscreen-gesture-capture] {
+        overscroll-behavior: contain;
 }
-::view-transition-new(route-content) {
-	z-index: 2;
+
+/*
+ * The isolated surface takes the biggest picture that fits.
+ *
+ * `requestFullscreen` is never called, so this fallback is the only
+ * fullscreen path there is. The surface keeps the 8:5 picture it always had —
+ * that proportion is the contract the shell was approved with — and it takes
+ * the whole width of the viewport, so the picture is as large as the device
+ * allows without being cut. The stage inside keeps the ratio the panel
+ * declares, and the copy scrolls inside the surface.
+ */
+.interactive-fullscreen-host:fullscreen,
+.interactive-fullscreen-host.is-fallback-fullscreen {
+	position: fixed !important;
+	z-index: 9999 !important;
+	inset: 0 !important;
+	width: min(100vw, 153.6dvh) !important;
+	height: auto !important;
+	min-height: 0 !important;
+	max-height: 100dvh !important;
+	aspect-ratio: 8 / 5;
+	margin: auto !important;
+	overflow-y: auto !important;
+	padding: clamp(0.75rem, 2.5vw, 1.5rem) !important;
+	border-radius: 0 !important;
+	background: var(--canvas) !important;
 }
-html[data-transition-direction='forward']::view-transition-old(route-content) {
-	animation-name: portfolio-exit-left;
+
+:root.portfolio-fullscreen-mode,
+:root.portfolio-fullscreen-mode body {
+	overflow: hidden !important;
 }
-html[data-transition-direction='forward']::view-transition-new(route-content) {
-	animation-name: portfolio-enter-right;
+
+:root.portfolio-fullscreen-mode [data-fullscreen-inert] {
+	visibility: hidden !important;
+	pointer-events: none !important;
+	user-select: none !important;
+	opacity: 0 !important;
 }
-html[data-transition-direction='backward']::view-transition-old(route-content) {
-	animation-name: portfolio-exit-right;
+
+:root.portfolio-fullscreen-mode app-shell-header,
+:root.portfolio-fullscreen-mode app-shell-footer,
+:root.portfolio-fullscreen-mode .skip-link,
+:root.portfolio-fullscreen-mode app-command-palette {
+	visibility: hidden !important;
+	pointer-events: none !important;
+	opacity: 0 !important;
 }
-html[data-transition-direction='backward']::view-transition-new(route-content) {
-	animation-name: portfolio-enter-left;
-}
-// The keyframes `portfolio-exit-left`, `portfolio-enter-right`,
-// `portfolio-exit-right` and `portfolio-enter-left` are declared in
-// `_keyframes.scss` so every SCSS partial can `@use` them.
 
 @media (prefers-reduced-motion: reduce) {
-	::view-transition-old(root),
-	::view-transition-new(root),
-	::view-transition-old(route-content),
-	::view-transition-new(route-content) {
-		animation: none;
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
 	}
 }

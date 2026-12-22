@@ -1,0 +1,11 @@
+// The heading block: the eyebrow, the title, the detail and the action rail.
+//
+// The heading is a section grid — the gap between its columns is the
+// contract's `--section-gap` — whose columns are the contract's
+// `--heading-columns`.
+@use './section-grid' as grid;
+
+@mixin heading {
+	@include grid.section-grid;
+	grid-template-columns: var(--heading-columns);
+}

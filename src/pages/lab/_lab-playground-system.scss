@@ -1,0 +1,145 @@
+@use 'tokens/index' as tokens;
+
+/*
+ * The system the laboratory page and its playgrounds build on.
+ *
+ * This module carries mixins and nothing else: a mixin emits no CSS of its
+ * own, so a stylesheet that uses it only pays for the rules it includes.
+ * The geometry of a control and of a status label lives here once, and the
+ * page, its dashboard and every playground ask for it by name instead of
+ * writing the same box again.
+ */
+
+@mixin component-host {
+	display: block;
+	min-width: 0;
+}
+
+@mixin card {
+	display: grid;
+	gap: 1rem;
+	min-width: 0;
+	padding: clamp(1.1rem, 2.4vw, 1.5rem);
+	border: var(--border-thin) solid var(--line);
+	border-radius: 16px;
+	background: var(--surface);
+	box-shadow: inset 0 1px 0 color-mix(in srgb, white 5%, transparent);
+}
+
+@mixin heading {
+	min-width: 0;
+
+	> p:first-child {
+		margin: 0;
+		color: var(--cyan);
+		font: 800 0.75rem tokens.$font-mono, monospace;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	h3 {
+		margin: 0.55rem 0 0.65rem;
+		color: var(--ink);
+		font-size: clamp(1.6rem, 3vw, 2.35rem);
+		line-height: 1;
+		letter-spacing: -0.045em;
+	}
+
+	> p:last-child {
+		max-width: 52ch;
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.82rem;
+		line-height: 1.6;
+	}
+}
+
+/*
+ * The box a control is drawn on.
+ *
+ * A field that only carries a value, such as the slider of the responsive
+ * playground, needs the box but neither the padding nor the typography.
+ */
+@mixin field($min-height: 42px, $radius: 9px, $color: var(--ink)) {
+	min-height: $min-height;
+	border: var(--border-thin) solid var(--line);
+	border-radius: $radius;
+	background: var(--surface-2);
+	color: $color;
+}
+
+/*
+ * A control that carries a value of its own: the box, the padding and the
+ * typography, without the states. A playground that keeps its own states
+ * asks for them on their own.
+ */
+@mixin control-plain(
+	$color: var(--ink),
+	$padding: 0.55rem 0.72rem,
+	$line-height: 1.2,
+	$min-height: 42px,
+	$radius: 9px
+) {
+	@include field($min-height, $radius, $color);
+	padding: $padding;
+	font: 700 0.75rem tokens.$font-mono, monospace;
+	@if $line-height != null {
+		line-height: $line-height;
+	}
+}
+
+/*
+ * The control a reader presses, and the states it shows while it is being
+ * pressed.
+ *
+ * `$active` tells whether the control acknowledges being selected, and
+ * `$glow` is the halo a selected control wears in the dashboard.
+ */
+@mixin control(
+	$color: var(--ink),
+	$padding: 0.55rem 0.72rem,
+	$line-height: 1.2,
+	$min-height: 42px,
+	$radius: 9px,
+	$glow: none,
+	$active: true
+) {
+	@include control-plain($color, $padding, $line-height, $min-height, $radius);
+
+	@if $active {
+		&:hover,
+		&:focus-visible,
+		&.is-active {
+			border-color: var(--cyan);
+			color: var(--cyan);
+			@if $glow != none {
+				box-shadow: $glow;
+			}
+		}
+	} @else {
+		&:hover,
+		&:focus-visible {
+			border-color: var(--cyan);
+			color: var(--cyan);
+			@if $glow != none {
+				box-shadow: $glow;
+			}
+		}
+	}
+}
+
+/*
+ * The muted monospace label a playground prints under a value.
+ */
+@mixin status-line($line-height: null) {
+	color: var(--muted);
+	font: 700 0.75rem tokens.$font-mono, monospace;
+	@if $line-height != null {
+		line-height: $line-height;
+	}
+}
+
+@mixin status {
+	margin: 0;
+	@include status-line(1.5);
+}

@@ -1,0 +1,83 @@
+// The adaptive-icon contract.
+//
+// A mark keeps its canonical colour. Only the silhouette around it is
+// token-derived, so a white mark stays visible on a light palette and a dark
+// mark stays visible on a dark one — and no mark is ever inverted or
+// recoloured to make it fit a theme.
+//
+// The contract has two halves, because the medium decides what a browser can
+// paint:
+//
+//   - an inline SVG path can receive a stroke, so it gets an outline;
+//   - a raster logo and an SVG document loaded through `img` cannot receive
+//     one, so they get a halo instead.
+//
+// Both halves are drawn in the theme's own ink, which every one of the eight
+// themes defines against its own surface. A mark therefore keeps its
+// canonical colour and gains a contrast that follows the theme.
+//
+// This partial carries variables and mixins only: it is `@use`d by many
+// stylesheets, so a plain rule here would be re-emitted into every consumer.
+
+/// The stroke an inline SVG path carries.
+$icon-outline-width: 0.7;
+$icon-outline-opacity: 0.72;
+
+/// The halo a picture mark carries.
+$icon-halo-core: 0.45px;
+$icon-halo-spread: 1.8px;
+$icon-halo-opacity: 34%;
+
+/// The outline of an inline SVG path.
+///
+/// The mark keeps its own fill; the outline only guarantees that the
+/// silhouette separates from the surface behind it.
+@mixin adaptive-icon-outline {
+	overflow: visible;
+
+	path {
+		stroke: var(--ink);
+		stroke-opacity: $icon-outline-opacity;
+		stroke-width: $icon-outline-width;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		paint-order: stroke fill;
+		vector-effect: non-scaling-stroke;
+	}
+}
+
+/// The halo of a picture mark.
+///
+/// Raster marks cannot receive an SVG stroke, so a token-derived double
+/// halo gives the same light/dark silhouette without rewriting the source
+/// asset.
+@mixin adaptive-raster-icon {
+	filter:
+		drop-shadow(0 0 $icon-halo-core var(--ink))
+		drop-shadow(0 0 $icon-halo-spread color-mix(in srgb, var(--ink) #{$icon-halo-opacity}, transparent));
+}
+
+/// The one contract every mark follows.
+///
+/// `asset` is a picture — a raster logo or an SVG document — and takes the
+/// halo; `vector` is an inline path and takes the outline. Both keep the
+/// canonical colour of the identity.
+@mixin adaptive-icon($medium: 'asset') {
+	@if $medium == 'vector' {
+		@include adaptive-icon-outline;
+	} @else {
+		@include adaptive-raster-icon;
+	}
+}
+
+/// The surface a mark is painted on.
+///
+/// The plate is the theme's own surface with the theme's own line, so a
+/// mark that is nearly the colour of the surface still has an edge to sit
+/// against.
+@mixin icon-plate($radius: 10px) {
+	border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+	border-radius: $radius;
+	background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+

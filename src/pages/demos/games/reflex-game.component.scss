@@ -1,0 +1,74 @@
+@use 'motion' as motion;
+@use '../demos-interaction-system' as interaction;
+
+:host {
+	@include interaction.component-host;
+}
+.reflex-game {
+	@include interaction.game-layout;
+
+	&__copy {
+		@include interaction.game-copy;
+	}
+	&__metrics {
+		@include interaction.game-metrics;
+	}
+	&__actions {
+		@include interaction.action-cluster;
+		margin-top: 1rem;
+	}
+	&__board {
+		@include interaction.game-board;
+		@include interaction.board-surface;
+	}
+	&__status {
+		@include interaction.game-status;
+		width: 100%;
+	}
+	&__grid {
+		@include interaction.choice-grid(3);
+		max-width: 390px;
+
+		button {
+			@include interaction.grid-cell;
+			aspect-ratio: 1;
+			border-radius: 14px;
+		}
+		button:hover,
+		button:focus-visible {
+			border-color: var(--cyan);
+			transform: scale(1.04);
+		}
+		button.is-target {
+			border-color: var(--cyan);
+			background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+			box-shadow: 0 0 22px
+				color-mix(in srgb, var(--cyan) 30%, transparent);
+		}
+		.is-target i {
+			display: block;
+			width: 38%;
+			height: 38%;
+			margin: auto;
+			border-radius: 50%;
+			background: var(--cyan);
+			@include motion.cyan-glow(20px);
+		}
+	}
+}
+@media (max-width: 760px) {
+	.reflex-game {
+		@include interaction.game-layout-mobile;
+
+		&__actions {
+			justify-content: center;
+		}
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.reflex-game {
+		&__grid {
+			@include interaction.reduced-motion-controls;
+		}
+	}
+}

@@ -1,0 +1,99 @@
+@use 'tokens/index' as tokens;
+
+/*
+ * The one tab strip in the portfolio.
+ *
+ * The selection is a background that belongs to the active tab. It is one
+ * filled surface — not a ring and not a glow — and when the visitor picks
+ * another tab the same mass of colour stretches across the row and settles
+ * on the new one.
+ *
+ * The host fills the width it is given and the strip wraps inside it. A panel
+ * that restyled the host would squeeze the strip into one column of its own
+ * grid — which is what made the arcade's tabs 46% of the panel, the
+ * showcase's 33% and the compact games' 24%, with one tab per row on a
+ * phone. The strip is the same in every panel because the panel cannot
+ * change it.
+ */
+
+:host {
+	display: block;
+	min-width: 0;
+}
+
+.tab-strip {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	min-width: 0;
+	gap: 0.35rem;
+	padding: 0.35rem;
+	border: var(--border-thin) solid
+		color-mix(in srgb, var(--cyan) 18%, var(--line));
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--canvas) 84%, var(--surface-2));
+
+	&.is-vertical {
+		flex-direction: column;
+		flex-wrap: nowrap;
+	}
+
+	&__tab {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		min-width: 0;
+		min-height: 44px;
+		flex: 1 1 auto;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		padding: 0.5rem 0.85rem;
+		border: var(--border-thin) solid transparent;
+		border-radius: 10px;
+		background: transparent;
+		color: var(--muted);
+		font-size: 0.74rem;
+		line-height: 1.2;
+		cursor: pointer;
+		transition:
+			color 0.22s ease,
+			transform 0.22s ease;
+
+		&:hover {
+			color: var(--ink);
+		}
+
+		&:focus-visible {
+			outline: 2px solid color-mix(in srgb, var(--cyan) 60%, transparent);
+			outline-offset: 2px;
+		}
+
+		&.is-active {
+			color: var(--ink);
+			font-weight: 600;
+		}
+
+		&:active {
+			transform: translateY(1px) scale(0.99);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition-duration: 0.01ms;
+		}
+	}
+
+	&__badge {
+		color: color-mix(in srgb, var(--cyan) 72%, var(--muted));
+		font:
+			800 0.58rem tokens.$font-mono,
+			monospace;
+	}
+
+	&__label {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}

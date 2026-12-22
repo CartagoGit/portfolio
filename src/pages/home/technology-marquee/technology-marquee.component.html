@@ -1,25 +1,43 @@
 <div
 	class="technology-marquee"
-	aria-label="Technology index from the CartagoGit profile">
+	[class.technology-marquee--reverse]="reverse()"
+	[attr.aria-label]="'pages.home.technologyIndexAria' | translate">
 	@for (duplicate of [false, true]; track duplicate) {
 		<div
 			class="technology-marquee__track"
 			[attr.aria-hidden]="duplicate || null">
-			@for (technology of technologies(); track technology.label) {
+			@for (token of tokens(); track token.label) {
 				<span
 					class="technology-marquee__token"
 					[attr.tabindex]="duplicate ? -1 : 0"
-					[style.--label-width.px]="technology.label.length * 8 + 44">
-					<svg
-						viewBox="0 0 24 24"
-						aria-hidden="true">
-						<path
-							[attr.d]="technology.iconPath"
-							[attr.fill]="technology.color" />
-					</svg>
-					<b>{{ technology.label }}</b>
+					(mouseenter)="showTooltip(token, $event)"
+					(mouseleave)="hideTooltip()"
+					(focusin)="showTooltip(token, $event)"
+					(focusout)="hideTooltip()"
+					[style.--label-width.px]="token.label.length * 8 + 44">
+					@if (token.mark.imageSrc; as image) {
+						<img [src]="image" alt="" />
+					} @else {
+						<svg
+							viewBox="0 0 24 24"
+							aria-hidden="true">
+							<path
+								[attr.d]="token.mark.iconPath"
+								[attr.fill]="token.mark.color" />
+						</svg>
+					}
+					<b>{{ token.label }}</b>
 				</span>
 			}
 		</div>
 	}
 </div>
+@if (tooltip(); as activeTooltip) {
+	<div
+		class="technology-marquee__tooltip"
+		role="tooltip"
+		[style.left.px]="tooltipX()"
+		[style.top.px]="tooltipY()">
+		{{ activeTooltip.label }}
+	</div>
+}

@@ -1,8 +1,8 @@
-<main class="portfolio">
+<main class="portfolio" appPanelDeviceContext>
 	<a
 		class="skip-link"
 		href="#main-content">
-		Skip to content
+		{{ 'chrome.skipToContent' | translate }}
 	</a>
 
 	<app-shell-header
@@ -17,58 +17,20 @@
 		[themeMenuOpen]="shell.themeMenuOpen()"
 		[themeMenuClosing]="shell.themeMenuClosing()"
 		(navigate)="shell.setTransition($event)"
+		(searchOpen)="shell.commandOpen.set(true)"
 		(menuToggle)="shell.toggleMenu()"
 		(localeToggle)="shell.toggleLocaleMenu()"
 		(localeSelect)="shell.selectLocale($event)"
 		(themeToggle)="shell.toggleThemeMenu()"
 		(themeSelect)="shell.setTheme($event)" />
-	<div class="route-stage">
-		@if (shell.page() === 'home') {
-			<section
-				id="main-content"
-				class="hero"
-				aria-labelledby="hero-title">
-				<app-home-intro
-					[locale]="shell.locale()"
-					[technologies]="shell.technologyMarquee"
-					[links]="shell.publicLinks"
-					(navigate)="shell.setTransition($event)" />
-				<app-hero-monitor />
-			</section>
-		}
-
-		@if (shell.page() === 'work') {
-			<app-work-page />
-		}
-
-		@if (shell.page() === 'approach') {
-			<app-approach-page />
-		}
-
-		@if (shell.page() === 'knowledge') {
-			<app-knowledge-page />
-		}
-
-		@if (shell.page() === 'docker') {
-			<app-docker-page />
-		}
-
-		@if (shell.page() === 'demos') {
-			<app-demos-page />
-		}
-
-		@if (shell.page() === 'lab') {
-			<app-lab-page (commandRequested)="shell.commandOpen.set(true)" />
-		}
-
-		@if (shell.page() === 'contact') {
-			<app-contact-page />
-		}
+	<div class="route-stage" id="main-content" tabindex="-1">
+		<router-outlet />
 	</div>
 
 	<app-shell-footer
 		[locale]="shell.locale()"
-		[links]="shell.publicLinks" />
+		[links]="shell.platformLinks"
+		(backToTop)="shell.scrollToTop()" />
 
 	<app-command-palette
 		[open]="shell.commandOpen()"

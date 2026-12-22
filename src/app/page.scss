@@ -9,29 +9,52 @@
 // SCSS files own their selectors end to end and never depend on a shared
 // partial for global cascade.
 //
+// Every rule here is nested under the block that owns it and every
+// responsive override lives inside the block it refines, so the shell keeps
+// one owner per selector: no page descendant is appended as a flat selector
+// pile, and the media queries refine the block they belong to.
+//
 // All token references resolve through `includePaths: ["src/styles"]`
 // declared in angular.json, so `@use 'tokens' as tokens;` reaches
 // `src/styles/tokens/_index.scss` without a relative path.
 // =============================================================================
 
+@use 'composition' as composition;
 @use 'tokens' as tokens;
 
+/*
+ * The route composes from the composition contract: the frame's padding and
+ * the heading's columns are parameters the route states, never declarations
+ * it repeats. `.portfolio` is the frame, `.hero` is the heading block.
+ */
 .portfolio {
-	@include tokens.portfolio-tokens(tokens.$portfolio-tokens-dark);
-	min-height: 100vh;
+	--page-pad: 88px 0 51px;
+
+	@include composition.page-frame;
+
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
 	overflow-x: clip;
-	padding-top: 88px;
 	background:
-		radial-gradient(circle at 80% 0, #0a2d5738, transparent 28%),
+		radial-gradient(
+			circle at 80% 0,
+			color-mix(in srgb, var(--blue) 18%, transparent),
+			transparent 28%
+		),
 		var(--canvas);
 	color: var(--ink);
 	transition:
-		background 0.35s,
-		color 0.35s;
-}
+		background var(--motion-base) var(--ease-standard),
+		color var(--motion-base) var(--ease-standard);
 
-.portfolio.light-mode {
-	@include tokens.portfolio-tokens(tokens.$portfolio-tokens-light);
+	&.light-mode {
+		color-scheme: light;
+	}
+
+	@media (max-width: 900px) {
+		--page-pad: 72px 0 62px;
+	}
 }
 
 .skip-link {
@@ -39,13 +62,101 @@
 	z-index: 30;
 	top: -60px;
 	left: var(--space-4);
-	background: var(--cyan);
-	color: #07101c;
 	padding: 0.7rem var(--space-4);
+	background: var(--cyan);
+	color: var(--on-accent);
 	font-weight: 800;
-	transition: top 0.2s;
+	transition: top var(--motion-fast) var(--ease-standard);
+
+	&:focus {
+		top: var(--space-4);
+	}
 }
 
-.skip-link:focus {
-	top: var(--space-4);
+.route-stage {
+	view-transition-name: route-content;
+	min-width: 0;
+	min-inline-size: 0;
+	flex: 1 0 auto;
+
+	&:has(.hero) {
+		min-height: 0;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--cyan);
+		outline-offset: -2px;
+	}
+}
+
+.hero {
+	--heading-columns: minmax(420px, 0.72fr) minmax(0, 1.28fr);
+	--section-gap: clamp(2rem, 4vw, 3.5rem);
+
+	@include composition.heading;
+
+	position: relative;
+	width: min(1380px, calc(100% - 3rem));
+	height: auto;
+	min-height: 0;
+	margin-inline: auto;
+	align-items: center;
+	padding: clamp(1rem, 3vh, 2.5rem) 0;
+
+	&::before {
+		position: absolute;
+		z-index: -1;
+		inset: 0 -10vw;
+		content: '';
+		pointer-events: none;
+		background:
+			radial-gradient(
+				circle at 74% 45%,
+				color-mix(in srgb, var(--blue) 16%, transparent),
+				transparent 25%
+			),
+			linear-gradient(
+				90deg,
+				transparent 49.8%,
+				color-mix(in srgb, var(--cyan) 4%, transparent) 50%,
+				transparent 50.2%
+			),
+			linear-gradient(
+				0deg,
+				transparent 49.8%,
+				color-mix(in srgb, var(--cyan) 4%, transparent) 50%,
+				transparent 50.2%
+			);
+		background-size:
+			auto,
+			80px 80px,
+			80px 80px;
+		mask-image: linear-gradient(
+			to bottom,
+			transparent,
+			#000 18%,
+			#000 82%,
+			transparent
+		);
+	}
+
+	@media (max-width: 900px) {
+		--heading-columns: minmax(0, 1fr);
+		--section-gap: 2.25rem;
+		width: min(100%, calc(100% - 1.7rem));
+		min-height: 0;
+		padding: 2.5rem 0 4rem;
+	}
+
+	@media (max-width: 1180px) and (min-width: 901px) {
+		--heading-columns: minmax(0, 1fr);
+		--section-gap: 3rem;
+		width: min(920px, calc(100% - 3rem));
+		padding-bottom: 4rem;
+
+		& > app-hero-monitor {
+			width: min(760px, 100%);
+			justify-self: center;
+		}
+	}
 }

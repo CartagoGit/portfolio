@@ -1,42 +1,20 @@
 <footer class="footer">
-	<a
-		class="footer__brand"
-		[routerLink]="['/', locale()]">
-		<span class="footer__mark">C.</span>
-		<span>Cartago</span>
-	</a>
-	<p class="footer__copyright">© 2026 Mario Cabrero Volarich.</p>
+	<p class="footer__copyright">
+		© 2026 Mario Cabrero Volarich.
+		<span class="footer__version" [attr.data-version]="version">v{{ version }}</span>
+	</p>
 	<nav
 		class="footer__links"
 		[attr.aria-label]="'chrome.footer.connectLabel' | translate">
-		@for (link of links(); track link.href) {
-			<a
-				class="footer__link"
-				[href]="link.href"
-				target="_blank"
-				rel="noreferrer">
-				@if (link.imageSrc) {
-					<img
-						class="footer__icon"
-						[src]="link.imageSrc"
-						alt="" />
-				} @else {
-					<svg
-						class="footer__icon"
-						viewBox="0 0 24 24"
-						aria-hidden="true">
-						<path
-							[attr.d]="link.iconPath"
-							[attr.fill]="link.color ?? 'currentColor'" />
-					</svg>
-				}
-				<span>{{ link.label }}</span>
-			</a>
-		}
+		<app-profile-links
+			[links]="links()"
+			[compact]="true" />
 	</nav>
-	<a
+	<button
 		class="footer__top"
-		href="#main-content">
+		type="button"
+		(click)="backToTop.emit()"
+		[attr.aria-label]="'chrome.footer.backToTop' | translate">
 		{{ 'chrome.footer.backToTop' | translate }}
-	</a>
+	</button>
 </footer>

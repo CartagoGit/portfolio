@@ -6,10 +6,14 @@ import {
 	signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import type { ILocale } from '../domain/types';
-import { en } from './en';
-import { es } from './es';
-import type { ITranslationMap } from './types';
+import type { ILocale } from '../domain/types.interface';
+import { resolveLocale } from '../core/platform/locale.helper';
+import { en } from './en.translation';
+import { es } from './es.translation';
+import { fr } from './fr.translation';
+import { de } from './de.translation';
+import { GLOBAL_TRANSLATIONS } from './global.translations';
+import type { ITranslationMap } from './types.interface';
 
 /**
  * Translation registry — keyed by locale id.
@@ -19,9 +23,12 @@ import type { ITranslationMap } from './types';
  * canonical fallback used when a key is absent from the active
  * locale.
  */
-const TRANSLATIONS: Readonly<Record<ILocale, ITranslationMap>> = {
+const TRANSLATIONS: Readonly<Partial<Record<ILocale, ITranslationMap>>> = {
 	en,
 	es,
+	fr,
+	de,
+	...GLOBAL_TRANSLATIONS,
 };
 
 /**
@@ -71,7 +78,7 @@ function interpolate(template: string, args?: Record<string, unknown>): string {
 @Injectable({ providedIn: 'root' })
 export class TranslateService {
 	private readonly _platformId = inject(PLATFORM_ID);
-	private readonly _fallback: ITranslationMap = TRANSLATIONS.en;
+	private readonly _fallback: ITranslationMap = en;
 	private readonly _localeSignal = signal<ILocale>(
 		this._detectInitialLocale()
 	);
@@ -102,6 +109,12 @@ export class TranslateService {
 		return interpolate(template, args);
 	}
 
+	/** Resolves a content-owned term while keeping literal labels truthful. */
+	instantOr(key: string, fallback: string): string {
+		const resolved = this.instant(key);
+		return resolved === key ? fallback : resolved;
+	}
+
 	/**
 	 * Updates the active locale and persists the choice. The header
 	 * dropdown is the only call site; routing is handled by the
@@ -124,20 +137,17 @@ export class TranslateService {
 		if (!isPlatformBrowser(this._platformId)) return 'en';
 		try {
 			const stored = window.localStorage.getItem('cartago-locale');
-			if (stored === 'en' || stored === 'es') return stored;
+			const storedLocale = resolveLocale(stored);
+			if (storedLocale) return storedLocale;
 		} catch {
 			/* Storage may be blocked; fall through to the cookie. */
 		}
 		const match = document.cookie.match(/(?:^|;\s*)cartago_locale=([^;]+)/);
-		const cookie = match?.[1];
-		if (cookie === 'en' || cookie === 'es') return cookie;
+		const cookieLocale = resolveLocale(match?.[1]);
+		if (cookieLocale) return cookieLocale;
 		const candidate = navigator.languages
-			.find(
-				(language) =>
-					language.toLowerCase().startsWith('es') ||
-					language.toLowerCase().startsWith('en')
-			)
-			?.slice(0, 2);
-		return candidate === 'es' ? 'es' : 'en';
+			.map(resolveLocale)
+			.find((language): language is ILocale => language !== null);
+		return candidate ?? 'en';
 	}
 }

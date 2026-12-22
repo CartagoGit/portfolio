@@ -1,0 +1,14 @@
+{
+	"mcpServers": {
+		"DelendAI:portfolio": {
+			"type": "stdio",
+			"command": "delendai",
+			"args": [
+				"mcp",
+				"--workspace=.",
+				"--config=delendai.config.json",
+				"--preset=swarm"
+			]
+		}
+	}
+}

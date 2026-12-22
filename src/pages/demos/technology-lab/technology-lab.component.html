@@ -1,0 +1,68 @@
+<app-panel-shell
+	[eyebrow]="'pages.demos.techLabEyebrow' | translate"
+	[title]="titleText()"
+	[detail]="'pages.demos.techLabSubtitle' | translate"
+	titleId="tech-lab-title"
+	[utilitiesLabel]="'pages.demos.techLabTabsAria' | translate">
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.techLabInfo' | translate"
+		[detail]="activeTile().name"
+		[iconPath]="INFO_ICON"
+		[pressed]="infoOpen()"
+		(activated)="toggleInfo()" />
+
+	<app-panel-utility
+		panel-utility
+		[label]="'pages.demos.resetButton' | translate"
+		[detail]="'pages.demos.techLabResetDetail' | translate"
+		[iconPath]="RESET_ICON"
+		(activated)="reset()" />
+
+	<app-panel-fullscreen
+		panel-utility
+		enterLabel="pages.demos.techLabFullscreen"
+		exitLabel="pages.demos.techLabExitFullscreen"
+		detailEnter="pages.demos.techLabFullscreenDetail"
+		detailExit="pages.demos.techLabExitFullscreenDetail" />
+
+	<app-tab-strip
+		panel-tabs
+		class="tech-lab__grid"
+		[tabs]="tabItems()"
+		[active]="active()"
+		idPrefix="tech-tab"
+		(selected)="select($event)"
+		(intent)="prefetch($event)" />
+
+	<div
+		#stage
+		class="tech-lab__stage"
+		role="tabpanel"
+		[attr.id]="'tech-panel-' + active()"
+		[attr.aria-labelledby]="'tech-tab-' + active()">
+		@if (infoOpen()) {
+			<p class="tech-lab__info">{{ activeTile().detailKey | translate }}</p>
+		}
+
+		@if (tileComponent(); as tile) {
+			<ng-container
+				*ngComponentOutlet="tile; inputs: { resetToken: resetToken(), locale: locale() }" />
+		} @else if (tileFailed()) {
+			<div class="tech-lab__status is-error" role="alert">
+				<p class="tech-lab__status-title">
+					{{ 'pages.demos.techLabErrorLibrary' | translate: { library: activeTile().name } }}
+				</p>
+				<button type="button" class="tech-lab__retry" (click)="reload()">
+					{{ 'pages.demos.techLabRetry' | translate }}
+				</button>
+			</div>
+		} @else {
+			<div class="tech-lab__status" role="status">
+				<p class="tech-lab__status-title">
+					{{ 'pages.demos.techLabLoadingLibrary' | translate: { library: activeTile().name } }}
+				</p>
+			</div>
+		}
+	</div>
+</app-panel-shell>

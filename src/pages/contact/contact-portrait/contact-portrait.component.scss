@@ -1,0 +1,223 @@
+@use 'tokens/index' as tokens;
+
+@property --portrait-angle {
+	syntax: '<angle>';
+	inherits: false;
+	initial-value: 0deg;
+}
+
+:host {
+	display: block;
+	min-width: 0;
+}
+
+.contact-portrait {
+	position: relative;
+	margin: 0;
+
+	&__frame {
+		position: relative;
+		z-index: 2;
+		overflow: hidden;
+		aspect-ratio: 4 / 5;
+		border: var(--border-thin) solid var(--line);
+		border-radius: 18px;
+		background: var(--surface-2);
+		box-shadow: 14px 14px 0 color-mix(in srgb, var(--cyan) 7%, transparent);
+		isolation: isolate;
+		transition: box-shadow .25s ease;
+	}
+
+	&__aura {
+		position: absolute;
+		z-index: 1;
+		inset: -1.4rem -2.1rem 2.4rem -2.1rem;
+		pointer-events: none;
+		opacity: 0;
+		color: var(--cyan);
+		transition-duration: .28s;
+	}
+
+	&__inner-aura {
+		position: absolute;
+		z-index: 2;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0;
+		mask-image: radial-gradient(ellipse at center, transparent 0 24%, rgb(0 0 0 / .3) 38%, #000 62%);
+		transition-duration: .28s;
+	}
+
+	&__frame::before {
+		position: absolute;
+		z-index: 4;
+		inset: 0;
+		padding: 5px;
+		border-radius: inherit;
+		content: '';
+		pointer-events: none;
+		background: conic-gradient(from var(--portrait-angle), transparent 0 48%, color-mix(in srgb, var(--cyan) 42%, transparent) 58%, var(--cyan) 72%, color-mix(in srgb, var(--cyan) 78%, var(--blue)) 84%, transparent 96%);
+		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		mask-composite: exclude;
+		animation: portrait-border-orbit 7s linear infinite;
+		filter: drop-shadow(0 0 13px color-mix(in srgb, var(--cyan) 58%, transparent));
+	}
+
+	&__frame::after {
+		position: absolute;
+		z-index: 3;
+		inset: 0;
+		content: '';
+		pointer-events: none;
+		background: linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--canvas) 30%, transparent));
+	}
+
+	& img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center 18%;
+		filter: saturate(.9) contrast(1.03);
+		transform: none;
+		transform-origin: center;
+		transition: filter .35s ease, transform .45s cubic-bezier(.22, 1, .36, 1);
+	}
+
+	&__aura span {
+		position: absolute;
+		font: 700 clamp(.8rem, 1.25vw, 1.05rem) tokens.$font-mono, monospace;
+		-webkit-text-stroke: .35px var(--surface);
+		text-shadow: 0 1px 0 var(--surface), 0 0 8px var(--cyan), 0 0 18px color-mix(in srgb, var(--cyan) 58%, transparent);
+		will-change: transform, opacity;
+	}
+
+	&__aura span:nth-child(1) { top: 2%; left: -1%; --symbol-rotate: -12deg; }
+	&__aura span:nth-child(2) { top: 17%; right: -1%; --symbol-rotate: 18deg; }
+	&__aura span:nth-child(3) { top: 40%; left: -3%; --symbol-rotate: 8deg; }
+	&__aura span:nth-child(4) { top: 55%; right: -2%; --symbol-rotate: -20deg; }
+	&__aura span:nth-child(5) { right: 17%; bottom: -1%; --symbol-rotate: 28deg; }
+	&__aura span:nth-child(6) { left: 15%; bottom: -2%; --symbol-rotate: -16deg; }
+	&__aura span:nth-child(7) { top: 2%; right: 21%; --symbol-rotate: 15deg; }
+	&__aura span:nth-child(8) { top: 68%; left: -4%; --symbol-rotate: -28deg; }
+
+	&__aura svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		fill: none;
+		stroke: var(--cyan);
+		stroke-width: 1.1;
+		filter: drop-shadow(0 0 7px color-mix(in srgb, var(--cyan) 45%, transparent));
+	}
+
+	&__inner-aura svg {
+		width: 100%;
+		height: 100%;
+		fill: none;
+		stroke: var(--cyan);
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-dasharray: 10 8;
+		filter: drop-shadow(0 0 9px color-mix(in srgb, var(--cyan) 55%, transparent));
+	}
+
+	&__inner-aura ellipse {
+		stroke: color-mix(in srgb, var(--cyan) 78%, var(--blue));
+		stroke-width: 1.1;
+		stroke-dasharray: 2 10;
+	}
+
+	&__inner-aura circle {
+		fill: var(--cyan);
+		stroke: color-mix(in srgb, var(--surface) 72%, transparent);
+		stroke-width: 1;
+	}
+
+	&:hover &__aura,
+	&:focus-within &__aura {
+		opacity: 1;
+	}
+
+	&:hover img,
+	&:focus-within img {
+		filter: saturate(.98) contrast(1.02);
+		transform: scale(1.015);
+	}
+
+	&:hover &__frame,
+	&:focus-within &__frame {
+		box-shadow: 14px 14px 0 color-mix(in srgb, var(--cyan) 13%, transparent), 0 18px 48px color-mix(in srgb, var(--cyan) 13%, transparent);
+	}
+
+	&:hover &__aura span,
+	&:focus-within &__aura span {
+		animation: portrait-symbol-orbit 3.8s ease-in-out infinite alternate;
+	}
+
+	&__aura span:nth-child(even) { animation-direction: alternate-reverse !important; animation-delay: -.8s !important; }
+	&__aura span:nth-child(3n) { animation-duration: 4.6s !important; animation-delay: -1.7s !important; }
+
+	&:hover &__aura svg,
+	&:focus-within &__aura svg { animation: portrait-chart-flow 7s linear infinite; }
+
+	&:hover &__inner-aura,
+	&:focus-within &__inner-aura {
+		opacity: 1;
+	}
+
+	&:hover &__inner-aura path,
+	&:focus-within &__inner-aura path {
+		animation: portrait-chart-draw .9s ease-out both, portrait-chart-flow 5.8s linear .9s infinite;
+	}
+
+	&__inner-aura path:nth-child(even) { animation-delay: .18s, 1.08s !important; }
+	&__inner-aura path:nth-child(3n) { animation-delay: .34s, 1.24s !important; }
+
+	& figcaption {
+		position: relative;
+		z-index: 3;
+		margin-top: .8rem;
+		color: var(--ink);
+		font: 700 .75rem/1.4 tokens.$font-mono, monospace;
+		text-align: center;
+	}
+
+	@media (max-width: 760px) {
+		&__frame { max-height: 360px; }
+		&__aura { inset: -.55rem -.65rem 2.4rem; }
+		&__inner-aura { opacity: 0; }
+		&__aura span { font-size: .64rem; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&__frame::before,
+		&__aura span,
+		&__aura svg,
+		&__inner-aura path,
+		&__inner-aura ellipse {
+			animation: none !important;
+		}
+	}
+}
+
+@keyframes portrait-border-orbit {
+	to { --portrait-angle: 360deg; }
+}
+
+@keyframes portrait-symbol-orbit {
+	0% { opacity: .45; transform: translate3d(-2px, 6px, 0) rotate(var(--symbol-rotate, 0deg)); }
+	55% { opacity: 1; }
+	100% { opacity: .72; transform: translate3d(7px, -9px, 0) rotate(calc(var(--symbol-rotate, 0deg) + 18deg)); }
+}
+
+@keyframes portrait-chart-draw {
+	from { stroke-dashoffset: 80; opacity: 0; }
+}
+
+@keyframes portrait-chart-flow {
+	to { stroke-dashoffset: -64; }
+}

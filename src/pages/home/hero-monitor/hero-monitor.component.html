@@ -1,40 +1,77 @@
 <div
 	class="hero-monitor"
-	aria-label="Interactive representation of Mario's core frontend technologies">
+	[class.hero-monitor--expanded]="monitorExpanded()"
+	[class.hero-monitor--earth-front]="earthBlocksMonitor()"
+	[class.earth-front]="earthBlocksMonitor()"
+	[attr.data-preview]="activePreview()?.kind ?? null"
+	(mouseenter)="enterMonitor()"
+	(mouseleave)="leaveMonitor()"
+	[attr.aria-label]="'pages.home.monitorAriaLabel' | translate">
+	<button
+		class="hero-monitor__globe-scrim"
+		[class.is-active]="earthControlsVisible()"
+		type="button"
+		[tabindex]="earthControlsVisible() ? 0 : -1"
+		[attr.aria-hidden]="earthControlsVisible() ? null : 'true'"
+		(click)="dismissEarth($event)"
+		[attr.aria-label]="closeSphereLabel()"></button>
 	<div
 		class="hero-monitor__orb hero-monitor__orb--one"
-		[class.hero-monitor--out-behind]="earthDepth() === 'out-behind'"
-		[class.hero-monitor--front-ready]="earthDepth() === 'front-ready'"
-		[class.hero-monitor--front]="earthDepth() === 'front'"
-		[class.hero-monitor--out-front]="earthDepth() === 'out-front'"
-		[class.hero-monitor--behind-ready]="earthDepth() === 'behind-ready'"
+		[attr.data-depth]="earthDepth()"
+		[class.hero-monitor__orb--out-behind]="earthDepth() === 'out-behind'"
+		[class.hero-monitor__orb--front-ready]="earthDepth() === 'front-ready'"
+		[class.hero-monitor__orb--front]="earthDepth() === 'front'"
+		[class.hero-monitor__orb--out-front]="earthDepth() === 'out-front'"
+		[class.hero-monitor__orb--behind-ready]="earthDepth() === 'behind-ready'"
+		(mouseenter)="enterOrb()"
+		(mouseleave)="leaveOrb()"
+		(focusin)="enterOrb()"
+		(focusout)="leaveOrb()"
 		(click)="handleOrbClick($event)"
-		aria-hidden="true">
+		[attr.aria-hidden]="earthDepth() === 'front' ? null : 'true'">
 		<app-earth-globe
 			#earth
-			[depth]="earthDepth()" />
+			[attr.data-texture-style]="earthTexture()"
+			[depth]="earthDepth()"
+			[preview]="earthPreview()"
+			[textureStyle]="earthTexture()"
+			[interactionLabel]="'pages.home.earthGlobeLabel' | translate" />
 	</div>
+	<app-earth-globe-controls
+		[active]="earthControlsVisible()"
+		[locale]="locale()"
+		[category]="earthTextureCategory()"
+		[textureStyle]="earthTexture()"
+		(categoryChange)="selectEarthTextureCategory($event)"
+		(textureChange)="selectEarthTexture($event)" />
 	<div class="hero-monitor__orb hero-monitor__orb--two"></div>
 	<div
 		class="hero-monitor__interface"
 		[attr.data-chart]="chartType()"
 		(click)="handleShellInteraction($event)">
 		<div
-			class="hero-monitor__chrome"
-			aria-hidden="true">
-			<span></span>
-			<span></span>
-			<span></span>
-			<i></i>
+			class="hero-monitor__chrome">
 			<b>cartago.system</b>
+			<span>{{ 'pages.home.monitorChrome' | translate }}</span>
+			<i></i>
+			<small>{{ 'pages.home.monitorLive' | translate }}</small>
+			<button
+				class="hero-monitor__fullscreen interactive-fullscreen-control"
+				type="button"
+				[attr.aria-pressed]="monitorFullscreen()"
+				[attr.aria-label]="(monitorFullscreen() ? 'pages.home.monitorExitFullscreen' : 'pages.home.monitorFullscreen') | translate"
+				(click)="toggleMonitorFullscreen($event)">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" /></svg>
+			</button>
 		</div>
 		<div class="hero-monitor__header">
 			<button
 				class="hero-monitor__motion-control"
 				type="button"
 				[attr.aria-pressed]="earthDepth() === 'front'"
+				(pointerdown)="showEarthFromPointer($event)"
 				(click)="earth.changeMotion(); showEarthInFront($event)"
-				aria-label="Change the Earth's rotation"></button>
+				[attr.aria-label]="'pages.home.earthOpen' | translate"></button>
 			<a
 				class="hero-monitor__banner-link"
 				href="https://github.com/CartagoGit"
@@ -44,164 +81,243 @@
 				[attr.tabindex]="earthBlocksMonitor() ? -1 : null"
 				[class.is-disabled]="earthBlocksMonitor()"
 				(click)="guardMonitorBanner($event)"
-				aria-label="Open CartagoGit on GitHub">
+				[attr.aria-label]="'pages.home.monitorBannerAria' | translate">
 				<img
 					class="hero-monitor__banner"
-					src="/images/cartagonova-banner-03-neon.png"
-					alt="CartagoNova banner" />
+					src="/images/brand/cartagonova-banner-monitor.webp"
+					width="1023"
+					height="300"
+					[attr.alt]="'pages.home.monitorBannerAlt' | translate" />
 			</a>
+			<nav class="hero-monitor__platform-rail" [attr.aria-label]="'pages.home.monitorPlatformsAria' | translate">
+				<div class="hero-monitor__platform-row">
+					@for (link of platformLinks; track link.href) {
+						<a
+							[href]="link.href"
+							[class.is-active]="activePreview()?.label === link.label"
+							(click)="$event.preventDefault(); showLinkPreview(link)"
+							(mouseenter)="showLinkPreview(link)"
+							(focusin)="showLinkPreview(link)"
+							target="_blank"
+							rel="noreferrer"
+							[attr.aria-label]="link.label">
+							@if (link.imageSrc; as image) {
+								<img [src]="image" alt="" />
+							} @else if (link.iconPath; as iconPath) {
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="iconPath" [attr.fill]="link.color" /></svg>
+							}
+						</a>
+					}
+					<button
+						class="hero-monitor__dashboard-control"
+						type="button"
+						[class.is-active]="!activePreview()"
+						(click)="showDashboard()"
+						[attr.aria-label]="'pages.home.monitorCharts' | translate">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 19V11h3v8H4Zm6 0V5h3v14h-3Zm6 0V8h3v11h-3Z" fill="currentColor" />
+						</svg>
+						<span>{{ 'pages.home.monitorCharts' | translate }}</span>
+					</button>
+					<button
+						class="hero-monitor__technology-toggle"
+						type="button"
+						[class.is-active]="activeSection() === 'technologies'"
+						[attr.aria-pressed]="activeSection() === 'technologies'"
+						aria-controls="hero-monitor-selector"
+						[attr.aria-label]="(activeSection() === 'technologies' ? 'pages.home.monitorProjects' : 'pages.home.monitorTechnologies') | translate"
+						(click)="selectSection(activeSection() === 'technologies' ? 'projects' : 'technologies')">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 6.3 3 12l5.7 5.7 1.4-1.4L5.8 12l4.3-4.3-1.4-1.4Zm6.6 0-1.4 1.4 4.3 4.3-4.3 4.3 1.4 1.4L21 12l-5.7-5.7ZM13.6 3l-5 18h2.1l5-18h-2.1Z" fill="currentColor" /></svg>
+						<span>{{ (activeSection() === 'technologies' ? 'pages.home.monitorProjects' : 'pages.home.monitorTechnologies') | translate }}</span>
+					</button>
+				</div>
+				<div class="hero-monitor__console-effects" [attr.aria-label]="'pages.home.monitorEffectsAria' | translate">
+					@for (consoleEffectOption of consoleEffects; track consoleEffectOption.id) {
+						<button
+							type="button"
+							[class.is-active]="consoleEffect() === consoleEffectOption.id"
+							[attr.aria-pressed]="consoleEffect() === consoleEffectOption.id"
+							(click)="triggerConsoleEffect(consoleEffectOption.id)"
+							[attr.aria-label]="consoleEffectOption.labelKey | translate">
+							{{ consoleEffectOption.symbol }}
+						</button>
+					}
+				</div>
+			</nav>
 		</div>
 		<div class="hero-monitor__body">
 			<div
+				id="hero-monitor-selector"
 				class="hero-monitor__selector"
-				aria-label="Core technologies">
-				@for (panel of panels; track panel.id) {
-					<button
-						type="button"
-						[class.is-active]="activePanel() === panel.id"
-						(click)="hero.selectPanel(panel.id)">
-						@if (panel.iconAsset) {
-							<img
-								class="core-icon"
-								[src]="panel.iconAsset"
-								alt="" />
-						} @else {
-							<svg
-								class="core-icon"
-								viewBox="0 0 24 24"
-								aria-hidden="true">
-								<path
-									[attr.d]="panel.iconPath"
-									[attr.fill]="panel.color" />
-							</svg>
-						}
-						<span>{{ panel.label }}</span>
-					</button>
+				[attr.data-section]="activeSection()"
+				[attr.aria-label]="'pages.home.monitorSelectorAria' | translate">
+				@if (activeSection() === 'projects') {
+					@for (panel of panels; track panel.id) {
+						<button type="button" [class.is-active]="activePreview()?.label === panel.label" [attr.aria-pressed]="activePreview()?.label === panel.label" (click)="previewProject(panel.id)">
+							@if (panel.iconAsset) {
+								<img class="core-icon" [src]="panel.iconAsset" alt="" />
+							} @else {
+								<svg class="core-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="panel.iconPath" [attr.fill]="panel.color" /></svg>
+							}
+							<span>{{ panel.label }}</span>
+						</button>
+					}
+				} @else if (activeSection() === 'technologies') {
+					@for (technology of technologies(); track technology.label) {
+						<button type="button" [class.is-active]="activePreview()?.label === technology.label" [attr.aria-pressed]="activePreview()?.label === technology.label" (click)="previewTechnology(technology, $event)">
+							@if (technology.imageSrc; as image) {
+								<img class="core-icon" [src]="image" alt="" />
+							} @else {
+								<svg class="core-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="technology.iconPath" [attr.fill]="technology.color" /></svg>
+							}
+							<span>{{ technology.label }}</span>
+						</button>
+					}
 				}
 			</div>
-			<div class="hero-monitor__canvas">
-				<section
-					class="hero-monitor__dashboard"
-					[class.panel-hidden]="selectedPanel() || panelChanging()"
-					[class.swap-hidden]="panelChanging()">
-					<div class="hero-monitor__heading">
-						<span>
-							<i></i>
-							CartagoNova / system telemetry
-						</span>
-						<small>LIVE</small>
-					</div>
-					<div
-						class="hero-monitor__chart-switcher"
-						aria-label="Dashboard chart type">
-						@for (chart of chartOptions; track chart.id) {
-							<button
-								type="button"
-								[class.is-active]="chartType() === chart.id"
-								(click)="hero.setChart(chart.id)">
-								{{ chart.label }}
-							</button>
+			<div class="hero-monitor__canvas" [attr.data-console-effect]="consoleEffect()">
+				<div class="hero-monitor__screen">
+					@if (activePreview(); as contextualPreview) {
+						@for (item of previewItems(); track item.label) {
+							<article
+								class="hero-monitor__preview"
+								[attr.data-effect]="effect()"
+								[attr.data-kind]="item.kind"
+								[style.--preview-accent]="item.color ?? 'var(--cyan)'">
+								<div class="hero-monitor__preview-copy">
+									<div class="hero-monitor__preview-meta">
+										<p class="hero-monitor__preview-kind">{{ previewKindLabel(item.kind) }}</p>
+										<span class="hero-monitor__preview-status">{{ item.status }}</span>
+									</div>
+									<div class="hero-monitor__preview-title">
+										<div class="hero-monitor__preview-icon">
+											@if (item.imageSrc) {
+												<img [src]="item.imageSrc" alt="" />
+											} @else if (item.iconPath) {
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.iconPath" [attr.fill]="item.color ?? 'var(--ink)'" /></svg>
+											}
+										</div>
+										<h3>{{ item.label }}</h3>
+									</div>
+									<p class="hero-monitor__preview-detail">{{ item.detail }}</p>
+									<div class="hero-monitor__preview-stack" [attr.aria-label]="'pages.home.monitorRelatedLinks' | translate">
+										@for (technology of item.stack; track technology) {
+											@if (technologyHref(technology); as href) {
+												<a [href]="href" target="_blank" rel="noreferrer">{{ termLabel(technology) }} ↗</a>
+											} @else {
+												<span>{{ termLabel(technology) }}</span>
+											}
+										}
+									</div>
+								</div>
+							</article>
+						}
+					} @else {
+						<section
+							class="hero-monitor__dashboard"
+							[class.panel-hidden]="selectedPanel() || panelChanging()"
+							[class.swap-hidden]="panelChanging()">
+							<div
+								class="hero-monitor__chart-switcher"
+								[attr.aria-label]="'pages.home.monitorChartTypesAria' | translate">
+								@for (chart of chartOptions; track chart.id) {
+									<button
+										type="button"
+										[class.is-active]="chartType() === chart.id"
+										[attr.aria-label]="chartLabel(chart.id)"
+										[attr.title]="chartLabel(chart.id)"
+										[attr.aria-pressed]="chartType() === chart.id"
+										(click)="selectChart(chart.id)">
+										<svg viewBox="0 0 24 24" aria-hidden="true">
+											<path [attr.d]="chart.iconPath" />
+										</svg>
+										<span>{{ chartLabel(chart.id) }}</span>
+									</button>
+								}
+							</div>
+							<p class="hero-monitor__caption">
+								{{ 'pages.home.monitorChoose' | translate }}
+							</p>
+							<div class="hero-monitor__chart-workspace" [class.is-chart-changing]="chartChanging()">
+								<div
+									class="hero-monitor__chart"
+									[attr.data-chart]="chartType()"
+									[attr.data-palette]="palette()">
+									@for (bar of chartBars(); track $index) {
+										<span [style.height.%]="bar"></span>
+									}
+									<svg viewBox="0 0 360 120" preserveAspectRatio="none" [attr.aria-label]="'pages.home.monitorChartAria' | translate">
+										<path [attr.d]="chartPath()" />
+									</svg>
+									<em>{{ 'pages.home.monitorChartSignal' | translate }}</em>
+								</div>
+								<div class="hero-monitor__chart-symbols" [attr.aria-label]="'pages.home.monitorVisualControlsAria' | translate">
+									@for (symbol of ['⌁', '◌', '✦']; track symbol) {
+										<button
+											type="button"
+											(click)="hero.randomizeChart()"
+											[attr.aria-label]="'pages.home.monitorRandomizeAria' | translate">
+											{{ symbol }}
+										</button>
+									}
+									<button
+										class="hero-monitor__temperature"
+										type="button"
+										[class.is-active]="palette() === 'heat'"
+										(click)="hero.setTemperature()"
+										[attr.aria-label]="'pages.home.monitorHeatAria' | translate">◉</button>
+								</div>
+							</div>
+						</section>
+					}
+					@if (selectedPanel(); as panel) {
+						<article class="hero-monitor__detail" [attr.data-effect]="effect()" [attr.data-transition]="panelTransition()">
+							<div>
+								@if (panel.iconAsset) {
+									<img class="core-icon" [src]="panel.iconAsset" alt="" />
+								} @else {
+									<svg class="core-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="panel.iconPath" [attr.fill]="panel.color" /></svg>
+								}
+								<h3>{{ panel.label }}</h3>
+								<p class="hero-monitor__project-status">{{ projectStatus(panel.id) }}</p>
+								<p>{{ projectDetail(panel.id) }}</p>
+								<div class="hero-monitor__stack" [attr.aria-label]="'pages.home.monitorProjectTechnologiesAria' | translate">
+									@for (technology of panel.stack; track technology) { <span>{{ termLabel(technology) }}</span> }
+								</div>
+							</div>
+							<button class="hero-monitor__retry" type="button" (click)="hero.clearPanel()">{{ 'pages.home.monitorRetry' | translate }}</button>
+						</article>
+					}
+				</div>
+				<aside class="hero-monitor__destinations" [attr.aria-label]="'pages.home.monitorDestinations' | translate">
+					<header>
+						<span>{{ 'pages.home.monitorDestinations' | translate }}</span>
+						<strong>{{ activePreview()?.label ?? ('pages.home.monitorPublicDestinations' | translate) }}</strong>
+					</header>
+					<div class="hero-monitor__destination-list">
+						@for (destination of activeDestinations(); track destination.href) {
+							<a
+								class="hero-monitor__destination-primary"
+								[attr.data-kind]="destination.kind"
+								[href]="destination.href"
+								target="_blank"
+								rel="noreferrer"
+								[attr.aria-label]="destinationDisplayLabel(destination) + ' · ' + destinationLocationLabel(destination)"
+								[attr.title]="destinationDisplayLabel(destination) + ' · ' + destinationLocationLabel(destination)">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="destinationIconPath(destination.kind)" fill="currentColor" /></svg>
+								<b>{{ destinationDisplayLabel(destination) }}</b>
+								<span>{{ destinationLocationLabel(destination) }}</span>
+								<i aria-hidden="true">↗</i>
+							</a>
 						}
 					</div>
-					<p class="hero-monitor__caption">
-						Choose a technology on the left to see its role. These
-						controls change the visualisation only.
-					</p>
-					<div class="hero-monitor__chart-workspace">
-						<div
-							class="hero-monitor__chart"
-							[attr.data-chart]="chartType()"
-							[attr.data-palette]="palette()">
-							@for (bar of chartBars(); track $index) {
-								<span
-									[style.height.%]="bar"
-									[style.background]="
-										hero.gradient(bar)
-									"></span>
-							}
-							<svg
-								viewBox="0 0 360 120"
-								preserveAspectRatio="none"
-								aria-label="Portfolio dashboard chart">
-								<path [attr.d]="chartPath()" />
-							</svg>
-							<em>product signal / 2026</em>
-						</div>
-						<div
-							class="hero-monitor__chart-symbols"
-							aria-label="Randomise chart values">
-							@for (symbol of ['⌁', '◌', '✦']; track symbol) {
-								<button
-									type="button"
-									(click)="hero.randomizeChart()"
-									aria-label="Refresh chart values">
-									{{ symbol }}
-								</button>
-							}
-							<button
-								class="hero-monitor__temperature"
-								type="button"
-								[class.is-active]="palette() === 'heat'"
-								(click)="hero.setTemperature()"
-								aria-label="Random temperature colours">
-								◉
-							</button>
-						</div>
-					</div>
-				</section>
-				@if (selectedPanel(); as panel) {
-					<article
-						class="hero-monitor__detail"
-						[attr.data-effect]="effect()"
-						[attr.data-transition]="panelTransition()">
-						<div>
-							@if (panel.iconAsset) {
-								<img
-									class="core-icon"
-									[src]="panel.iconAsset"
-									alt="" />
-							} @else {
-								<svg
-									class="core-icon"
-									viewBox="0 0 24 24"
-									aria-hidden="true">
-									<path
-										[attr.d]="panel.iconPath"
-										[attr.fill]="panel.color" />
-								</svg>
-							}
-							<h3>{{ panel.label }}</h3>
-							<p>{{ panel.detail }}</p>
-						</div>
-						<div
-							class="hero-monitor__effects"
-							aria-label="Technology description effects">
-							@for (
-								effectOption of effectOptions;
-								track effectOption.id
-							) {
-								<button
-									type="button"
-									(click)="hero.setEffect(effectOption.id)"
-									[attr.aria-label]="effectOption.id">
-									{{ effectOption.symbol }}
-								</button>
-							}
-						</div>
-						<button
-							class="hero-monitor__retry"
-							type="button"
-							(click)="hero.clearPanel()">
-							Retry ↻
-						</button>
-					</article>
-				}
+				</aside>
 			</div>
 		</div>
 	</div>
 	<p class="hero-monitor__note">
-		Built with explicit state,
+		{{ 'pages.home.monitorNoteLead' | translate }}
 		<br />
-		progressive enhancement and care.
+		{{ 'pages.home.monitorNoteTail' | translate }}
 	</p>
 </div>

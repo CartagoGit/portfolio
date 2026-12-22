@@ -1,0 +1,121 @@
+@use 'motion/device-interaction' as device;
+@use 'tokens/index' as tokens;
+
+/*
+ * The utility chip owns its own geometry: every panel action — informative or
+ * interactive — renders through this one component, so the visual language
+ * cannot drift between panels.
+ *
+ * The chip is one element of the panel shell block and the narrow viewport
+ * refines that same element instead of restating it. Its touch floor comes
+ * from the shared device primitives, like every other control.
+ */
+:host {
+	display: inline-flex;
+	align-self: flex-end;
+
+	@media (max-width: 760px) {
+		align-self: auto;
+	}
+}
+
+.panel-shell {
+	&__utility {
+		display: inline-flex;
+		min-width: 112px;
+
+		@include device.device-touch-height;
+
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.36rem 0.52rem;
+		border: var(--border-thin) solid
+			color-mix(in srgb, var(--line) 82%, transparent);
+		border-radius: 10px;
+		background: linear-gradient(
+			145deg,
+			color-mix(in srgb, var(--cyan) 5%, var(--surface-2)),
+			color-mix(in srgb, var(--canvas) 82%, transparent)
+		);
+		color: var(--muted);
+		box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+		cursor: pointer;
+		transition:
+			border-color 0.2s ease,
+			background 0.2s ease,
+			color 0.2s ease,
+			transform 0.2s ease;
+
+		svg {
+			flex: 0 0 20px;
+			width: 20px;
+			height: 20px;
+			fill: none;
+			stroke: var(--cyan);
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-width: 1.55;
+		}
+
+		> span {
+			display: grid;
+			gap: 0.08rem;
+			min-width: 0;
+			line-height: 1;
+		}
+
+		b,
+		small {
+			font-family: tokens.$font-mono, monospace;
+			letter-spacing: 0.05em;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		b {
+			color: var(--ink);
+			font-size: 0.54rem;
+		}
+		small {
+			color: var(--muted);
+			font-size: 0.42rem;
+		}
+
+		/*
+		 * The lift is a precision affordance: a pointer that can hover is
+		 * offered it, and a pointer that cannot reads the pressed state of the
+		 * chip instead of waiting for a pointer that will never rest on it.
+		 */
+		@include device.device-hover-capable {
+			&:hover {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 13%, var(--surface-2));
+				box-shadow: 0 0 20px
+					color-mix(in srgb, var(--cyan) 14%, transparent);
+				transform: translateY(-1px);
+			}
+		}
+
+		&:focus-visible,
+		&[aria-pressed='true'] {
+			border-color: var(--cyan);
+			background: color-mix(in srgb, var(--cyan) 13%, var(--surface-2));
+			box-shadow: 0 0 20px color-mix(in srgb, var(--cyan) 14%, transparent);
+			transform: translateY(-1px);
+		}
+
+		/*
+		 * A device that manipulates directly gets the comfortable target the
+		 * helper asks for, published by the runtime on the shell instead of
+		 * guessed from a media query.
+		 */
+		@include device.device-direct-mode-ancestor {
+			@include device.device-touch-height(device.$device-comfort-target);
+		}
+
+		@media (max-width: 760px) {
+			min-width: 0;
+		}
+	}
+}

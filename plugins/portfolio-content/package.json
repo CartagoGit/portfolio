@@ -1,9 +1,9 @@
 {
 	"name": "@portfolio/delendai-portfolio-content",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"type": "module",
 	"private": true,
-	"description": "Local delendai plugin for the public portfolio. Provides architectural introspection (layers, features, domain contracts) and a public-content audit. Read-only.",
+	"description": "Project-local delendai plugin for the public portfolio. Read-only introspection derived from the working tree at call time, plus a public-content audit.",
 	"main": "./src/index.ts",
 	"module": "./src/index.ts",
 	"types": "./src/index.ts",
@@ -19,16 +19,11 @@
 	},
 	"files": [
 		"src",
-		"README.md",
-		"tsconfig.json",
-		"vitest.config.ts"
+		"README.md"
 	],
 	"scripts": {
 		"typecheck": "tsc --noEmit -p tsconfig.json",
 		"test": "vitest run"
-	},
-	"peerDependencies": {
-		"@delendai/core": "*"
 	},
 	"dependencies": {
 		"zod": "^4.4.3"

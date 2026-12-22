@@ -1,520 +1,130 @@
-/**
- * Plugin tests. Each suite exercises one slice of the contract
- * (registration shape, architecture, features, domain, audit,
- * SCSS audit) so a regression in any of the five tools stays
- * self-evident.
- */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import plugin, { OptionsSchema } from '../src/index';
-import { buildArchitectureMap } from '../src/lib/services/architecture';
-import { buildFeatureMap } from '../src/lib/services/features';
-import { buildDomainMap, parseDomainSource } from '../src/lib/services/domain';
-import { runPublicAudit } from '../src/lib/services/audit';
-import type { IPublicAuditReader } from '../src/lib/services/audit';
-import { runScssAudit } from '../src/lib/services/scss-audit';
-import { buildInMemoryFs } from './helpers/in-memory-fs';
-import { captureHandlers, makeFakeContext } from './helpers/fake-context';
+import plugin from '../src/index';
+import { OptionsSchema } from '../src/lib/services/options.service';
+import { captureHandlers, makeFakeContext, type ToolHandler } from './helpers/fake-context.helper';
 
-const inMemoryFs = (
-	dirs: Record<string, readonly string[]> = {},
-	files: Record<string, string> = {},
-) => buildInMemoryFs({ dirs, files });
+const PREFIX = 'delendai_portfolio';
+const TOOLS = ['architecture', 'features', 'domain', 'scss_audit', 'public_audit', 'query'];
 
-describe('@portfolio/delendai-portfolio-content', () => {
-	describe('options schema', () => {
-		it('accepts the canonical host shape with defaults', () => {
-			const result = OptionsSchema.safeParse({});
-			expect(result.success).toBe(true);
-			if (!result.success) return;
-			expect(result.data.locale).toBe('en');
-			expect(result.data.contentPaths.length).toBeGreaterThan(0);
-			expect(result.data.forbiddenTerms).toEqual([]);
-			expect(result.data.perSeRoots).toEqual([]);
-			expect(result.data.scssAuditSourcePath).toBe('src/app/page.scss');
-		});
+let root: string;
 
-		it('accepts perSeRoots as a list of strings', () => {
-			const result = OptionsSchema.safeParse({
-				perSeRoots: ['beateam'],
-			});
-			expect(result.success).toBe(true);
-			if (!result.success) return;
-			expect(result.data.perSeRoots).toEqual(['beateam']);
-		});
+const write = (relative: string, text: string): void => {
+	const file = join(root, relative);
+	mkdirSync(dirname(file), { recursive: true });
+	writeFileSync(file, text);
+};
 
-		it('rejects unknown locales', () => {
-			const result = OptionsSchema.safeParse({ locale: 'fr' });
-			expect(result.success).toBe(false);
-		});
+const register = async (options: Record<string, unknown> = {}): Promise<Map<string, ToolHandler>> => {
+	const ctx = makeFakeContext(OptionsSchema.parse(options), PREFIX);
+	const workspace = { root, resolve: (p: string) => join(root, p) };
+	const { handlers } = await captureHandlers(plugin, { ...ctx, workspace } as typeof ctx);
+	return handlers;
+};
+
+const call = async (handlers: Map<string, ToolHandler>, tool: string, args: Record<string, unknown> = {}) => {
+	const handler = handlers.get(`${PREFIX}_${tool}`);
+	if (!handler) throw new Error(`tool ${tool} not registered`);
+	const result = await handler(args);
+	return result.structuredContent ?? JSON.parse(result.content[0]?.text ?? '{}');
+};
+
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), 'portfolio-content-'));
+	write('src/app/app.component.ts', 'export class App {}');
+	write('src/app/page.scss', '.hero { color: red; }\n.unused { color: blue; }\n');
+	write('src/app/app.component.html', '<section class="hero">Hello</section>');
+	write('src/pages/home/home.page.ts', 'export class HomePage {}');
+	write('src/pages/home/home.page.html', '<p>Built for Acme Corp</p>');
+	write('src/domain/profile.model.ts', 'export interface IProfile { readonly name: string }');
+});
+
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+describe('portfolio-content plugin', () => {
+	it('registers every tool under the namespace prefix', async () => {
+		const handlers = await register();
+		expect([...handlers.keys()].sort()).toEqual(TOOLS.map((t) => `${PREFIX}_${t}`).sort());
 	});
 
-	describe('registration', () => {
-		it('registers five tools + six knowledge entries', async () => {
-			const ctx = makeFakeContext();
-			const { toolIds, knowledgeIds, handlers } = await captureHandlers(
-				plugin,
-				ctx,
-			);
-			expect(toolIds).toEqual([
-				'portfolio_architecture',
-				'portfolio_features',
-				'portfolio_domain',
-				'portfolio_scss_audit',
-				'portfolio_public_audit',
-			]);
-			expect(knowledgeIds).toEqual([
-				'portfolio-architecture',
-				'portfolio-features',
-				'portfolio-domain',
-				'portfolio-public-boundary-en',
-				'portfolio-public-boundary-es',
-				'portfolio-content-runbook',
-			]);
-			expect([...handlers.keys()].sort()).toEqual([
-				'portfolio_architecture',
-				'portfolio_domain',
-				'portfolio_features',
-				'portfolio_public_audit',
-				'portfolio_scss_audit',
-			]);
-		});
+	it('answers every tool with an empty argument object', async () => {
+		const handlers = await register();
+		for (const tool of TOOLS) {
+			const result = await call(handlers, tool, tool === 'query' ? { section: 'features' } : {});
+			expect(result, tool).toBeTypeOf('object');
+		}
 	});
 
-	describe('architecture engine', () => {
-		it('returns the canonical six layers when the tree is partial', async () => {
-			const fs = inMemoryFs({
-				'src/app': [],
-				'src/core': ['motion', 'platform', 'rendering'],
-				'src/domain': [],
-				'src/features': ['home', 'work'],
-				'src/shared': ['ui'],
-				'src/styles': [],
-			});
-			const map = await buildArchitectureMap({ workspaceRoot: '.', fs });
-			expect(map.layers.map((l) => l.id)).toEqual([
-				'app',
-				'core',
-				'domain',
-				'features',
-				'shared',
-				'styles',
-			]);
-			const core = map.layers.find((l) => l.id === 'core');
-			expect(core?.subLayers).toEqual(['motion', 'platform', 'rendering']);
-		});
-
-		it('marks a missing layer without throwing', async () => {
-			const fs = inMemoryFs({});
-			const map = await buildArchitectureMap({ workspaceRoot: '.', fs });
-			expect(map.layers.length).toBe(6);
-			expect(map.layers.every((l) => l.subLayers.length === 0)).toBe(true);
-		});
-
-		it('filters layers when `only` is provided', async () => {
-			const fs = inMemoryFs({});
-			const map = await buildArchitectureMap(
-				{ workspaceRoot: '.', fs },
-				{ only: ['core', 'domain'] },
-			);
-			expect(map.layers.map((l) => l.id)).toEqual(['core', 'domain']);
-		});
+	it('reads the tree at call time, so a new page needs no plugin change', async () => {
+		const handlers = await register();
+		const before = JSON.stringify(await call(handlers, 'features'));
+		expect(before).toContain('home');
+		expect(before).not.toContain('contact');
+		write('src/pages/contact/contact.page.ts', 'export class ContactPage {}');
+		expect(JSON.stringify(await call(handlers, 'features'))).toContain('contact');
 	});
 
-	describe('features engine', () => {
-		it('groups every component under its feature', async () => {
-			const fs = inMemoryFs({
-				'src/features/home': [
-					'home-intro',
-					'hero-monitor',
-					'earth-globe',
-					'profile-links',
-					'technology-marquee',
-				],
-			'src/features/home/hero-monitor': ['hero-monitor.component.ts'],
-			'src/features/home/home-intro': ['home-intro.component.ts'],
-			'src/features/home/earth-globe': ['earth-globe.component.ts'],
-			'src/features/home/profile-links': ['profile-links.component.ts'],
-			'src/features/home/technology-marquee': ['technology-marquee.component.ts'],
-			'src/features/work': ['work-page.component.ts'],
-			'src/features/contact': ['contact-page.component.ts'],
-			});
-			const map = await buildFeatureMap(fs);
-			const home = map.features.find((f) => f.id === 'home');
-			expect(home?.components.length).toBe(5);
-			expect(home?.components.every((c) => c.subFeature)).toBe(true);
-			const work = map.features.find((f) => f.id === 'work');
-			expect(work?.components.map((c) => c.name)).toEqual([
-				'work-page.component',
-			]);
-		});
-
-		it('returns a single feature when `featureId` is provided', async () => {
-			const fs = inMemoryFs({
-				'src/features/lab': ['lab-page.component.ts'],
-			});
-			const map = await buildFeatureMap(fs, { featureId: 'lab' });
-			expect(map.features.length).toBe(1);
-			expect(map.features[0]?.id).toBe('lab');
-		});
+	it('maps the source directories as layers', async () => {
+		const map = JSON.stringify(await call(await register(), 'architecture'));
+		for (const layer of ['app', 'pages', 'domain']) expect(map).toContain(layer);
 	});
 
-	describe('domain engine', () => {
-		it('parses unions, interfaces, types and consts', () => {
-			const source = `
-export type ILocale = 'en' | 'es';
-export type IPortfolioPageId = 'home' | 'work' | 'contact';
-export interface ICapability { id: string; }
-export type IHeroPanelId = 'overview' | 'workflows';
-export const PORTFOLIO_COPY = {};
-`;
-			const contracts = parseDomainSource(source, 'src/domain/portfolio.types.ts');
-			expect(contracts.map((c) => c.name)).toEqual([
-				'ILocale',
-				'IPortfolioPageId',
-				'ICapability',
-				'IHeroPanelId',
-				'PORTFOLIO_COPY',
-			]);
-			const unions = contracts.filter((c) => c.kind === 'union');
-			expect(unions[0]?.members).toEqual(['en', 'es']);
-			expect(contracts.find((c) => c.name === 'ICapability')?.kind).toBe(
-				'interface',
-			);
-			expect(contracts.find((c) => c.name === 'PORTFOLIO_COPY')?.kind).toBe(
-				'const',
-			);
-		});
-
-		it('returns an empty map when the source file is missing', async () => {
-			const fs = inMemoryFs({});
-			const map = await buildDomainMap(fs);
-			expect(map.contracts).toEqual([]);
-		});
+	it('flags a forbidden term in a public template', async () => {
+		const handlers = await register({ forbiddenTerms: ['Acme Corp'] });
+		expect(JSON.stringify(await call(handlers, 'public_audit'))).toContain('Acme Corp');
 	});
 
-	describe('audit engine', () => {
-		const reader: IPublicAuditReader = {
-			readText: async (path) => {
-				if (path === '/page.html') {
-					return '<!-- TODO(image): replace with my portrait --><p>Beateam and MDM Platform.</p>';
-				}
-				return '';
-			},
-			exists: async (path) => path === '/page.html',
-		};
-
-		it('flags forbidden terms as `error` and image TODOs as `warning`', async () => {
-			const report = await runPublicAudit({
-				contentPaths: ['/page.html'],
-				forbiddenTerms: ['Beateam', 'MDM Platform'],
-				locale: 'en',
-				reader,
-			});
-			expect(report.ok).toBe(false);
-			expect(report.severity.errors).toBe(2);
-			expect(report.severity.warnings).toBe(1);
-			expect(report.nextAction).toBe(
-				'Remove private-work references before publishing.',
-			);
-		});
-
-		it('emits Spanish remediation when configured with `locale: "es"`', async () => {
-			const report = await runPublicAudit({
-				contentPaths: ['/page.html'],
-				forbiddenTerms: [],
-				locale: 'es',
-				reader,
-			});
-			expect(report.severity.warnings).toBe(1);
-			expect(report.nextAction).toBe(
-				'Sustituye los marcadores TODO(image) por imágenes públicas aprobadas.',
-			);
-		});
-
-		describe('forbidden terms co-existence', () => {
-			it('co-exists with TODO(image) (both layers fire)', async () => {
-				const report = await runPublicAudit({
-					contentPaths: ['/page.html'],
-					forbiddenTerms: ['MDM Platform'],
-					locale: 'en',
-					reader,
-				});
-				const ids = report.findings.map((f) => f.id);
-				expect(ids).toContain('private-term');
-				expect(ids).toContain('image-todo');
-				expect(report.severity.errors).toBe(1);
-				expect(report.severity.warnings).toBe(1);
-			});
-		});
-
-		describe('per-se forbidden roots', () => {
-			const rootReader = (raw: string): IPublicAuditReader => ({
-				readText: async () => raw,
-				exists: async () => true,
-			});
-
-			it('flags every form of a per-se root, case-insensitive', async () => {
-				const report = await runPublicAudit({
-					contentPaths: ['/page.html'],
-					forbiddenTerms: [],
-					perSeRoots: ['beateam'],
-					locale: 'en',
-					reader: rootReader(
-						'Beateam, BEATEAM, beateam, Beateam.es, BeateamSpain, bea-team',
-					),
-				});
-				expect(report.ok).toBe(false);
-				const perSe = report.findings.filter((f) => f.id === 'per-se-root');
-				expect(perSe.length).toBeGreaterThan(0);
-				expect(report.severity.errors).toBe(perSe.length);
-				expect(report.nextAction).toBe(
-					'Remove private-work references before publishing.',
-				);
-			});
-
-			it('reports per-se findings with bilingual remediation', async () => {
-				const report = await runPublicAudit({
-					contentPaths: ['/page.html'],
-					forbiddenTerms: [],
-					perSeRoots: ['beateam'],
-					locale: 'es',
-					reader: rootReader('beateam-dev'),
-				});
-				const perSe = report.findings.find((f) => f.id === 'per-se-root');
-				expect(perSe?.message).toContain('beateam');
-				expect(perSe?.remediation).toMatch(
-					/Ning[uú]n derivado.*est[aá] permitido/,
-				);
-			});
-
-			it('does not emit per-se findings when the root is absent', async () => {
-				const report = await runPublicAudit({
-					contentPaths: ['/page.html'],
-					forbiddenTerms: [],
-					perSeRoots: ['beateam'],
-					locale: 'en',
-					reader: rootReader('a clean page with no roots'),
-				});
-				expect(report.severity.errors).toBe(0);
-				expect(report.severity.warnings).toBe(0);
-				expect(report.ok).toBe(true);
-			});
-
-			it('co-exists with forbiddenTerms (both layers fire)', async () => {
-				const report = await runPublicAudit({
-					contentPaths: ['/page.html'],
-					forbiddenTerms: ['MDM Platform'],
-					perSeRoots: ['beateam'],
-					locale: 'en',
-					reader: rootReader('Beateam and MDM Platform'),
-				});
-				const ids = report.findings.map((f) => f.id);
-				expect(ids).toContain('per-se-root');
-				expect(ids).toContain('private-term');
-				expect(report.severity.errors).toBe(2);
-			});
-		});
+	it('projects bounded query evidence and reuses unchanged indexed files', async () => {
+		const handlers = await register();
+		const first = await call(handlers, 'query', { section: 'features', fields: ['id'], limit: 1, tokenBudget: 400 });
+		const second = await call(handlers, 'query', { section: 'features', fields: ['id'], limit: 1, tokenBudget: 400 });
+		expect(first.items[0]).toHaveProperty('id');
+		expect(Object.keys(first.items[0] ?? {})).toEqual(['id']);
+		expect(first.tokenEstimate).toBeLessThanOrEqual(400);
+		expect(second.cache.reusedFiles).toBeGreaterThan(0);
 	});
 
-	describe('introspection tools via the registered handlers', () => {
-		it('portfolio_architecture returns the canonical layered shape', async () => {
-			const fs = inMemoryFs({
-				'src/app': [],
-				'src/core': ['motion', 'platform', 'rendering'],
-				'src/domain': [],
-				'src/features': ['home'],
-				'src/shared': ['ui'],
-				'src/styles': [],
-			});
-			const map = await buildArchitectureMap({ workspaceRoot: '.', fs });
-			expect(map.layers.length).toBe(6);
-			expect(map.layers.find((l) => l.id === 'core')?.subLayers).toEqual([
-				'motion',
-				'platform',
-				'rendering',
-			]);
-		});
-
-		it('portfolio_features handles empty workspace', async () => {
-			const fs = inMemoryFs({});
-			const map = await buildFeatureMap(fs);
-			expect(map.features.length).toBe(0);
-			expect(map.generatedAt).toMatch(/Z$/);
-		});
-
-		it('portfolio_domain reads the source file directly', async () => {
-			const fs = inMemoryFs(
-				{},
-				{
-					'src/domain/portfolio.types.ts':
-						"export type ILocale = 'en' | 'es';\n",
-				},
-			);
-			const map = await buildDomainMap(fs);
-			expect(map.contracts).toHaveLength(1);
-			expect(map.contracts[0]?.name).toBe('ILocale');
-		});
+	it('projects every direct tool response with the same bounded pagination contract', async () => {
+		const handlers = await register({ forbiddenTerms: ['Acme Corp'] });
+		const cases = [
+			['architecture', 'layers', 'id'],
+			['features', 'pages', 'id'],
+			['domain', 'contracts', 'name'],
+			['scss_audit', 'entries', 'selector'],
+			['public_audit', 'findings', 'id'],
+		] as const;
+		for (const [tool, collection, field] of cases) {
+			const result = await call(handlers, tool, { fields: [field], limit: 1, tokenBudget: 400 });
+			expect(result[collection], tool).toHaveLength(1);
+			expect(Object.keys(result[collection][0] ?? {})).toEqual([field]);
+			expect(result.count, tool).toBe(1);
+			expect(result.total, tool).toBeGreaterThanOrEqual(1);
+			expect(result.tokenEstimate, tool).toBeLessThanOrEqual(400);
+			expect(result).toHaveProperty('offset', 0);
+			expect(result).toHaveProperty('truncated');
+		}
 	});
 
-	describe('integration via plugin.register()', () => {
-		it('binds the configured contentPaths to the audit tool', async () => {
-			const ctx = makeFakeContext({
-				contentPaths: ['/one.html', '/two.html'],
-				forbiddenTerms: ['Beateam'],
-			});
-			const { handlers } = await captureHandlers(plugin, ctx);
-			// Each handler is bound at register-time; calling it without
-			// args falls back to the configured paths.
-			const handler = handlers.get('portfolio_public_audit');
-			expect(handler).toBeDefined();
+	it('keeps valid findings when public-audit input contains an escaped path', async () => {
+		const handlers = await register({ forbiddenTerms: ['Acme Corp'] });
+		const result = await call(handlers, 'public_audit', {
+			contentPaths: ['src/pages/home/home.page.html', '../secret.html'],
 		});
+		expect(result['ok']).toBe(false);
+		expect(result['coverage']).toMatchObject({ requested: 2, read: 1, invalid: 1 });
+		expect((result['findings'] as Array<{ id: string }>).map(({ id }) => id))
+			.toEqual(expect.arrayContaining(['private-term', 'path-escape']));
 	});
 
-	describe('scss audit engine', () => {
-		const SHELL_SCSS = [
-			`.portfolio {
-				--ink: #fff;
-			}`,
-			`.route-stage {
-				min-height: 100vh;
-			}`,
-			`.hero {
-				display: grid;
-			}`,
-			`.orb {
-				position: absolute;
-			}`,
-			`.orb-one {
-				width: 250px;
-			}`,
-			`.interface-shell {
-				width: 600px;
-			}`,
-			`.canvas-chart {
-				height: 150px;
-			}`,
-			`.layer-list {
-				display: flex;
-			}`,
-			`.home-directory {
-				display: grid;
-			}`,
-			`.directory-grid {
-				display: grid;
-			}`,
-			`.explore-banner {
-				padding: 2rem;
-			}`,
-			`.proof-strip {
-				padding: 1.25rem;
-			}`,
-			`.case-grid {
-				display: grid;
-			}`,
-			`.case-card {
-				min-height: 500px;
-			}`,
-			`.work-page__hero {
-				padding: 2rem;
-			}`,
-			`.lab-page__heading {
-				display: grid;
-			}`,
-			`.contact-page__form {
-				padding: 1rem;
-			}`,
-			`.knowledge-page {
-				padding: 2rem;
-			}`,
-			`.approach-page {
-				padding: 2rem;
-			}`,
-			`.docker-page {
-				padding: 2rem;
-			}`,
-			`.demos-page {
-				padding: 2rem;
-			}`,
-			`.header {
-				padding: 1rem;
-			}`,
-			`.command-palette {
-				padding: 0.5rem;
-			}`,
-			`.profile-links {
-				display: flex;
-			}`,
-			`.mystery-selector {
-				opacity: 0;
-			}`,
-		].join('\n');
-
-		it('classifies every selector into a feature', async () => {
-			const fs = inMemoryFs(
-				{},
-				{ 'src/app/portfolio-page.scss': SHELL_SCSS },
-			);
-			const report = await runScssAudit({
-				sourcePath: 'src/app/portfolio-page.scss',
-				fs,
-			});
-			expect(report.totalSelectors).toBeGreaterThan(15);
-			expect(report.ownershipCounts['home/hero-monitor']).toBeGreaterThanOrEqual(4);
-			expect(report.ownershipCounts['home/home-intro']).toBeGreaterThanOrEqual(4);
-			expect(report.ownershipCounts.work).toBeGreaterThanOrEqual(2);
-			expect(report.ownershipCounts.lab).toBe(1);
-			expect(report.ownershipCounts.contact).toBe(1);
-			expect(report.ownershipCounts.knowledge).toBe(1);
-			expect(report.ownershipCounts.approach).toBe(1);
-			expect(report.ownershipCounts.docker).toBe(1);
-			expect(report.ownershipCounts.demos).toBe(1);
-			expect(report.ownershipCounts['shared/ui']).toBeGreaterThanOrEqual(1);
-			expect(report.ownershipCounts.shell).toBeGreaterThanOrEqual(2);
-		});
-
-		it('flags unmapped selectors when no pattern matches', async () => {
-			const fs = inMemoryFs(
-				{},
-				{ 'src/app/portfolio-page.scss': '.mystery-selector { opacity: 0; }' },
-			);
-			const report = await runScssAudit({
-				sourcePath: 'src/app/portfolio-page.scss',
-				fs,
-			});
-			expect(report.unmapped.length).toBe(1);
-			expect(report.unmapped[0]?.name).toBe('mystery-selector');
-			expect(report.nextAction).toMatch(/unmapped/i);
-		});
-
-		it('returns an empty report when the source is missing', async () => {
-			const fs = inMemoryFs({}, {});
-			const report = await runScssAudit({
-				sourcePath: 'src/app/portfolio-page.scss',
-				fs,
-			});
-			expect(report.totalSelectors).toBe(0);
-			expect(report.entries).toEqual([]);
-		});
-
-		it('keeps each entry sorted by source line', async () => {
-			const fs = inMemoryFs(
-				{},
-				{
-					'src/app/portfolio-page.scss': `
-.hello { color: red; }
-.world { color: blue; }
-`,
-				},
-			);
-			const report = await runScssAudit(
-				{ sourcePath: 'src/app/portfolio-page.scss', fs },
-			);
-			// `.hello` and `.world` are both `unmapped` so the rationale
-			// contains the resolver warning — we just check sort order.
-			const lines = report.entries.map((e) => e.line);
-			expect(lines).toEqual([...lines].sort((a, b) => a - b));
-		});
+	it('fails closed when public-audit discovery receives an escaped root', async () => {
+		const handlers = await register({ contentRoots: ['../outside'] });
+		const result = await call(handlers, 'public_audit');
+		expect(result['ok']).toBe(false);
+		expect(result['coverage']).toMatchObject({ requested: 1, read: 0, invalid: 1 });
+		expect((result['findings'] as Array<{ id: string }>).map(({ id }) => id)).toEqual(['path-escape']);
 	});
 });

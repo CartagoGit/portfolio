@@ -1,0 +1,296 @@
+@use 'tokens/index' as tokens;
+
+/*
+ * The evidence card is one block: the card frame, its art plate, its logo
+ * tile and the copy it carries. The hover, focus and per-demo states refine
+ * the same elements instead of restating them.
+ */
+:host {
+	display: block;
+	min-width: 0;
+}
+
+.evidence-card {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	min-width: 0;
+	min-height: 190px;
+	height: 100%;
+	grid-template-columns: 64px minmax(0, 1fr) auto;
+	grid-template-rows: auto auto 1fr auto;
+	gap: 0.32rem 0.85rem;
+	overflow: hidden;
+	padding: 1.15rem;
+	border: var(--border-thin) solid var(--line);
+	border-radius: 15px;
+	background: var(--surface);
+	color: var(--ink);
+	text-decoration: none;
+	transition:
+		transform 0.28s tokens.$ease-standard,
+		border-color 0.25s ease,
+		box-shadow 0.28s ease;
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-duration: 0.01ms;
+	}
+
+	&::before {
+		position: absolute;
+		z-index: -1;
+		inset: -50%;
+		content: '';
+		opacity: 0.42;
+		pointer-events: none;
+		background: conic-gradient(
+			from 90deg,
+			transparent,
+			color-mix(in srgb, var(--cyan) 18%, transparent),
+			transparent 32%
+		);
+		animation: evidence-orbit 12s linear infinite;
+
+		@media (prefers-reduced-motion: reduce) {
+			animation: none !important;
+		}
+	}
+
+	&:hover,
+	&:focus-visible {
+		border-color: var(--cyan);
+		box-shadow: 0 20px 52px var(--shadow-strong);
+		transform: translateY(-5px);
+		outline: none;
+	}
+
+	& > span {
+		grid-column: 2;
+		color: var(--cyan);
+		font:
+			800 0.75rem tokens.$font-mono,
+			monospace;
+		letter-spacing: 0.08em;
+	}
+
+	& h3 {
+		grid-column: 2 / -1;
+		margin: 0;
+		font-size: 1.18rem;
+		line-height: 1.15;
+		letter-spacing: -0.025em;
+	}
+
+	& p {
+		grid-column: 2 / -1;
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.8rem;
+		line-height: 1.52;
+	}
+
+	& > i {
+		grid-column: 2 / -1;
+		align-self: end;
+		color: var(--cyan);
+		font-size: 0.75rem;
+		font-style: normal;
+		font-weight: 800;
+		transition: letter-spacing 0.25s ease;
+
+		& b {
+			font-style: normal;
+		}
+	}
+
+	&:hover > i,
+	&:focus-visible > i {
+		letter-spacing: 0.04em;
+	}
+
+	&__art {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		opacity: 0.2;
+		pointer-events: none;
+	}
+
+	&__logo {
+		grid-column: 1;
+		grid-row: 1 / 5;
+		display: grid;
+		width: 64px;
+		height: 64px;
+		place-items: center;
+		align-self: start;
+		border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+		border-radius: 16px;
+		background: color-mix(in srgb, var(--cyan) 9%, var(--surface-2));
+		box-shadow: 0 10px 28px #0004;
+		transition: transform 0.35s tokens.$ease-standard;
+
+		& img,
+		& svg {
+			width: 48px;
+			height: 48px;
+			object-fit: contain;
+
+			@media (max-width: 540px) {
+				width: 42px;
+				height: 42px;
+			}
+		}
+
+		/*
+		 * Both halves of the adaptive-icon contract, by medium: the picture
+		 * keeps its canonical colour and gains the token-derived halo, the
+		 * inline path gains the token-derived outline. The hard-coded shadow
+		 * is gone, so the two halves are one contract.
+		 */
+		& img {
+			@include tokens.adaptive-icon('asset');
+		}
+
+		& svg {
+			@include tokens.adaptive-icon('vector');
+
+			path {
+				fill: var(--ink);
+			}
+		}
+
+		@media (max-width: 540px) {
+			width: 56px;
+			height: 56px;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition-duration: 0.01ms;
+		}
+	}
+
+	&:hover &__logo,
+	&:focus-visible &__logo {
+		transform: rotate(-3deg) scale(1.06);
+	}
+
+	&[data-demo='DeathBlitz']::before {
+		background:
+			radial-gradient(circle at 20% 40%, #ff5a5a40, transparent 28%),
+			repeating-linear-gradient(
+				125deg,
+				transparent 0 30px,
+				#ff5a5a20 31px 33px
+			);
+		animation-name: evidence-alert;
+		animation-duration: 4s;
+	}
+	&[data-demo='Tetris']::before {
+		background:
+			linear-gradient(
+				135deg,
+				transparent 0 44%,
+				#42d9ff28 45% 51%,
+				transparent 52%
+			),
+			linear-gradient(
+				45deg,
+				transparent 0 44%,
+				#b56cff24 45% 51%,
+				transparent 52%
+			);
+		background-size: 42px 42px;
+		animation-name: evidence-grid;
+		animation-duration: 7s;
+	}
+	&[data-demo='Snake']::before {
+		background:
+			radial-gradient(
+				circle at 24% 24%,
+				#8cff5540 0 2%,
+				transparent 2.7%
+			),
+			radial-gradient(circle at 70% 72%, #31d88734 0 3%, transparent 3.7%);
+		background-size: 64px 64px;
+		animation-name: evidence-snake;
+		animation-duration: 5s;
+	}
+	&[data-demo='Minesweeper']::before {
+		background:
+			repeating-linear-gradient(
+				0deg,
+				#ffffff10 0 1px,
+				transparent 1px 22px
+			),
+			repeating-linear-gradient(
+				90deg,
+				#ffffff10 0 1px,
+				transparent 1px 22px
+			);
+		animation-name: evidence-scan;
+		animation-duration: 4s;
+	}
+	&[data-demo='Print CV']::before {
+		background: linear-gradient(
+			90deg,
+			transparent,
+			#ffffff20 49.5%,
+			transparent 50%
+		);
+		background-size: 28px 100%;
+		animation-name: evidence-paper;
+		animation-duration: 8s;
+	}
+
+	@media (max-width: 540px) {
+		grid-template-columns: 56px minmax(0, 1fr);
+		padding: 1rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&:hover,
+		&:focus-visible,
+		&:hover &__logo,
+		&:focus-visible &__logo {
+			transform: none;
+		}
+	}
+}
+
+@keyframes evidence-orbit {
+	to {
+		transform: rotate(1turn);
+	}
+}
+@keyframes evidence-alert {
+	50% {
+		opacity: 0.9;
+		transform: translate(2%, -2%) scale(1.03);
+	}
+}
+@keyframes evidence-grid {
+	to {
+		background-position:
+			84px 42px,
+			-42px 84px;
+	}
+}
+@keyframes evidence-snake {
+	to {
+		background-position:
+			64px 0,
+			-64px 64px;
+	}
+}
+@keyframes evidence-scan {
+	50% {
+		transform: translateY(4%);
+		opacity: 0.85;
+	}
+}
+@keyframes evidence-paper {
+	to {
+		background-position: 112px 0;
+	}
+}

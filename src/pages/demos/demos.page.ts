@@ -1,23 +1,35 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { DEMOS } from '../../domain/data';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+	demoPresentations,
+	type IDemoPresentation,
+} from '../../domain/demo-visuals.constant';
 import { TranslatePipe } from '../../lang/translate.pipe';
+import { ArcadeGamesComponent } from './arcade/arcade-games.component';
+import { DemoGamesComponent } from './games/demo-games.component';
+import { ShowcaseComponent } from './showcase/showcase.component';
+import { TechnologyLabComponent } from './technology-lab/technology-lab.component';
+import { EvidenceCardComponent } from '../../shared/ui/evidence-card/evidence-card.component';
 
 @Component({
 	selector: 'app-demos-page',
-	imports: [TranslatePipe],
+	imports: [
+		ArcadeGamesComponent,
+		DemoGamesComponent,
+		ShowcaseComponent,
+		TechnologyLabComponent,
+		TranslatePipe,
+		EvidenceCardComponent,
+	],
 	templateUrl: './demos.page.html',
 	styleUrl: './demos.page.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DemosPageComponent {
-	readonly demos = DEMOS;
-	readonly score = signal(0);
-	readonly target = signal(4);
-
-	hit(index: number): void {
-		if (index !== this.target()) return;
-		const score = this.score() + 1;
-		this.score.set(score);
-		this.target.set((index + 2 + score * 3) % 9);
-	}
+	/**
+	 * The external demo catalogue.
+	 *
+	 * The registry owns which mark an entry is shown with, so the route only
+	 * asks for the catalogue and renders it.
+	 */
+	readonly demos: readonly IDemoPresentation[] = demoPresentations();
 }

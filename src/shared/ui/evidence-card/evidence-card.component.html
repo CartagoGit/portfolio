@@ -1,0 +1,27 @@
+<a
+	class="evidence-card"
+	[href]="href()"
+	target="_blank"
+	rel="noreferrer"
+	[attr.data-demo]="visualIdentity()"
+	[attr.aria-label]="title() + ' — ' + openLabel()">
+	<div class="evidence-card__art" aria-hidden="true"></div>
+	<div class="evidence-card__logo" aria-hidden="true">
+		<!--
+			The card paints the mark of the identity it was given. Every identity
+			the registry answers for here owns a picture, so the picture keeps
+			its canonical brand colour; the vector half exists for a glyph that
+			is not a brand mark and is painted in the theme's own ink — never in
+			currentColor, which would recolour a brand permanently.
+		-->
+		@if (imageSrc(); as image) {
+			<img [src]="image" alt="" width="64" height="64" />
+		} @else if (iconPath(); as path) {
+			<svg viewBox="0 0 24 24"><path [attr.d]="path" /></svg>
+		}
+	</div>
+	<span>{{ number() }}</span>
+	<h3>{{ title() }}</h3>
+	<p>{{ summary() }}</p>
+	<i>{{ openLabel() }} <b aria-hidden="true">↗</b></i>
+</a>

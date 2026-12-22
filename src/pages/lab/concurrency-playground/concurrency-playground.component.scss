@@ -1,0 +1,94 @@
+@use '../lab-playground-system' as playground;
+
+:host {
+	@include playground.component-host;
+}
+
+.concurrency-playground {
+	@include playground.card;
+
+	&__heading {
+		@include playground.heading;
+	}
+
+	&__tasks {
+		display: grid;
+		gap: 0.65rem;
+
+		& > div {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0.35rem 0.75rem;
+			padding: 0.75rem;
+			border: var(--border-thin) solid var(--line);
+			border-radius: 9px;
+			background: var(--surface-2);
+		}
+
+		& span {
+			font-weight: 700;
+		}
+
+		& strong {
+			color: var(--muted);
+			font-size: 0.75rem;
+		}
+
+		& i {
+			grid-column: 1 / -1;
+			display: block;
+			height: 5px;
+			overflow: hidden;
+			border-radius: 999px;
+			background: var(--line);
+		}
+
+		& [data-status='running'] i {
+			background: linear-gradient(90deg, var(--cyan), var(--blue));
+			animation: task-progress 1.1s ease-in-out infinite alternate;
+		}
+
+		& [data-status='done'] i {
+			background: var(--lime);
+		}
+	}
+
+	& footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		align-items: center;
+
+		& button {
+			@include playground.control;
+
+			&:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+		}
+
+		& p {
+			flex-basis: 100%;
+			@include playground.status;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&__tasks [data-status='running'] i {
+			animation: none;
+		}
+	}
+}
+
+@keyframes task-progress {
+	from {
+		opacity: 0.35;
+		transform: scaleX(0.2);
+	}
+
+	to {
+		opacity: 1;
+		transform: scaleX(1);
+	}
+}

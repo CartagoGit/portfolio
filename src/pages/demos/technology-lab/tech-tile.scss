@@ -1,0 +1,405 @@
+@use 'tokens/index' as tokens;
+@use 'motion' as motion;
+
+/*
+ * Shared geometry for every technology-lab tile.
+ *
+ * The tile owns a definite height, so the viewport row has one and a canvas
+ * that fills it resolves `height: 100%` instead of falling back to its own
+ * intrinsic size — which is how one tile ended up 240 px taller than the
+ * seven beside it.
+ */
+.tech-tile {
+	position: relative;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	gap: 0.5rem;
+	height: clamp(420px, 70vh, 660px);
+	min-height: 420px;
+	&__viewport {
+		position: relative;
+		display: grid;
+		min-height: 0;
+		overflow: hidden;
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--canvas) 70%, var(--surface-2));
+	}
+	&__canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		touch-action: none;
+		&--below {
+			position: absolute;
+			inset: 0;
+		}
+	}
+	&__status {
+		position: absolute;
+		z-index: 2;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		margin: 0;
+		padding: 1rem;
+		color: var(--muted);
+		font-size: 0.8rem;
+		text-align: center;
+		&.is-error {
+			color: var(--danger);
+		}
+	}
+	&__hint {
+		margin: 0;
+		min-width: 0;
+		color: var(--muted);
+		@include tokens.mono(0.62rem);
+		&.is-error {
+			color: var(--danger);
+		}
+	}
+	/*
+	 * The control row of a tile.
+	 *
+	 * One row, one button, one hint at its end. Every tile used to compose this
+	 * row its own way — a loose button here, a choices group with a button of
+	 * its own there — which is why the eight panels showed three button shapes
+	 * and rows of 44, 95 and 139 px. The row is the same in all of them now:
+	 * the groups sit at the start, the hint is pushed to the end, and the row
+	 * wraps as a whole.
+	 */
+	&__controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		align-items: center;
+		@include motion.hit-target-height;
+		button {
+			@include motion.hit-target-height;
+			padding: 0 0.75rem;
+			border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line));
+			border-radius: 9px;
+			background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+			color: var(--muted);
+			font-size: 0.74rem;
+			white-space: nowrap;
+			cursor: pointer;
+			transition:
+				border-color 0.2s ease,
+				background 0.2s ease,
+				color 0.2s ease;
+			&:hover,
+			&:focus-visible {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+				color: var(--ink);
+			}
+			&[aria-pressed='true'] {
+				border-color: var(--cyan);
+				background: color-mix(in srgb, var(--cyan) 16%, var(--surface));
+				color: var(--ink);
+			}
+		}
+		input[type='range'] {
+			flex: 1 1 160px;
+			min-width: 120px;
+			@include motion.hit-target-height;
+			/*
+			 * The browser gives a range input a 2px margin, which made the row
+			 * of this tile 48 px tall while every other row was 44.
+			 */
+			margin: 0;
+			accent-color: var(--cyan);
+		}
+		> *:last-child {
+			margin-inline-start: auto;
+			flex: 0 1 auto;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+	&__hud {
+		display: flex;
+		gap: 0.9rem;
+		align-items: center;
+		color: var(--ink);
+		@include tokens.mono(0.7rem);
+	}
+	&__editor {
+		min-height: 340px;
+		border-radius: 10px;
+		overflow: hidden;
+	}
+    /*
+     * The motion scene.
+     *
+     * The scene is composed in its final state, so the stage is never
+     * empty: the title, the chart and the cards are all there before the
+     * timeline touches them.
+     */
+    &__scene {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            gap: 1rem;
+            padding: 1.4rem 1.6rem;
+            overflow: hidden;
+            background:
+                    radial-gradient(
+                            circle at 18% 8%,
+                            color-mix(in srgb, var(--cyan) 16%, transparent),
+                            transparent 46%
+                    ),
+                    color-mix(in srgb, var(--canvas) 82%, var(--surface-2));
+    }
+    /*
+     * The head is the mask: the lines travel inside it and are revealed
+     * as they rise. The lines themselves keep their own overflow, or the
+     * mask would cut the ascenders of the text.
+     */
+    &__scene-head {
+            display: grid;
+            gap: 0.35rem;
+            padding-block: 0.2rem;
+            overflow: hidden;
+    }
+    &__scene-kicker {
+            margin: 0;
+            color: var(--cyan);
+            @include tokens.mono(0.6rem);
+            letter-spacing: 0.14em;
+            line-height: 1.4;
+            text-transform: uppercase;
+    }
+    &__scene-title {
+            margin: 0;
+            max-width: 18ch;
+            font-size: clamp(1.35rem, 3.2vw, 2.1rem);
+            font-weight: 700;
+            line-height: 1.25;
+    }
+    &__scene-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            min-height: 0;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+            i {
+                    flex: 1 1 0;
+                    height: var(--bar-height, 50%);
+                    min-height: 8px;
+                    border-radius: 6px 6px 0 0;
+                    background: linear-gradient(
+                            to top,
+                            color-mix(in srgb, var(--cyan) 26%, var(--surface-2)),
+                            var(--cyan)
+                    );
+                    transform-origin: 50% 100%;
+            }
+    }
+    &__scene-cards {
+            display: grid;
+            gap: 0.5rem;
+    }
+    &__scene-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            width: var(--card-width, 100%);
+            padding: 0.55rem 0.8rem;
+            border: 1px solid color-mix(in srgb, var(--cyan) 34%, var(--line));
+            border-radius: 9px;
+            background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+            b {
+                    font-size: 0.76rem;
+                    font-weight: 600;
+            }
+            span {
+                    color: var(--muted);
+                    @include tokens.mono(0.62rem);
+            }
+    }
+    /* The chapters of the timeline, shown next to the scrub control. */
+    &__chapters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+    }
+    &__chapter {
+            padding: 0.28rem 0.5rem;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            color: var(--muted);
+            @include tokens.mono(0.56rem);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            transition:
+                    border-color 0.2s ease,
+                    color 0.2s ease;
+            &.is-current {
+                    border-color: color-mix(in srgb, var(--cyan) 46%, transparent);
+                    color: var(--ink);
+            }
+    }
+	&__split {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+		gap: 0.6rem;
+	}
+	&__preview {
+		display: grid;
+		place-items: center;
+		padding: 0.8rem;
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--canvas) 70%, var(--surface-2));
+	}
+	/* The choices of the editor tile: the sample and the theme. */
+	/* The distribution chart sits beside the comparison. */
+	&__distribution {
+		min-height: 340px;
+	}
+	/*
+	 * A group of choices inside the control row.
+	 *
+	 * The group holds the row's own buttons together, so a group never breaks
+	 * in two while the hint moves to the next line.
+	 */
+	&__choices {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	/* The fields a typed sample declares. */
+	&__fields {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		li {
+			padding: 0.15rem 0.4rem;
+			border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+			border-radius: 5px;
+			color: var(--muted);
+			@include tokens.mono(0.58rem);
+		}
+	}
+	/*
+	 * The style sample: the rule the visitor is editing, painted in front of
+	 * them. The preview is what makes the editor worth looking at — change a
+	 * colour and the box changes with it.
+	 */
+	&__style {
+		display: grid;
+		gap: 0.85rem;
+		justify-items: start;
+		align-content: start;
+	}
+	&__style-preview {
+		min-width: 48px;
+		min-height: 48px;
+		background: var(--cyan);
+		transition:
+			background-color 0.18s ease,
+			border-radius 0.18s ease,
+			width 0.18s ease,
+			height 0.18s ease;
+	}
+	/* The statistics of a plain text. */
+	&__stats {
+		display: grid;
+		gap: 0.3rem;
+		width: min(100%, 240px);
+		padding: 0.9rem;
+		border: 1px solid color-mix(in srgb, var(--cyan) 40%, var(--line));
+		background: var(--surface);
+		color: var(--ink);
+		h4 {
+			margin: 0 0 0.3rem;
+			font-size: 0.95rem;
+		}
+		dl {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			gap: 0.2rem 0.6rem;
+			margin: 0;
+		}
+		dt {
+			color: var(--muted);
+			@include tokens.mono(0.58rem);
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+		}
+		dd {
+			margin: 0;
+			text-align: right;
+			@include tokens.mono(0.78rem, 700);
+		}
+	}
+	&__card {
+		display: grid;
+		gap: 0.45rem;
+		width: min(100%, 240px);
+		padding: 0.9rem;
+		border: 1px solid var(--cyan);
+		background: var(--surface);
+		color: var(--ink);
+		transition:
+			border-radius 0.2s ease,
+			border-color 0.2s ease;
+		&[data-accent='lime'] {
+			border-color: var(--lime);
+		}
+		h4 {
+			margin: 0;
+			font-size: 1rem;
+		}
+		ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.3rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		li {
+			padding: 0.2rem 0.45rem;
+			border-radius: 999px;
+			background: color-mix(in srgb, var(--cyan) 14%, var(--surface-2));
+			font-size: 0.68rem;
+		}
+	}
+	&__canvas-host {
+		position: absolute;
+		inset: 0;
+	}
+	/*
+	 * A 3D demo owns its stage: the surface behind the geometry does not
+	 * follow the page theme, so the figure reads in every one of them.
+	 */
+	/*
+	 * A modifier and an element do not concatenate: the stage reaches the
+	 * elements of the block it modifies as a descendant.
+	 */
+	&--stage &__viewport,
+	&--stage &__canvas {
+		background: #0a0f18;
+	}
+	&__figure-tabs {
+		width: 100%;
+	}
+}
+
+@media (max-width: 760px) {
+	.tech-tile {
+		&__split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}

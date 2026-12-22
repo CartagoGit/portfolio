@@ -1,13 +1,7 @@
 <section
-	id="main-content"
 	class="contact-page"
 	aria-labelledby="contact-title">
-	<div class="contact-page__image">
-		<!-- TODO(image): replace with a professional portrait of Mario, preferably editorial, dark-background, vertical 4:5. -->
-		<img
-			src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85"
-			alt="Temporary portrait placeholder to be replaced with a professional photo of Mario" />
-	</div>
+	<app-contact-portrait />
 	<div class="contact-page__content">
 		<p class="contact-page__eyebrow">
 			{{ 'pages.contact.eyebrow' | translate }}
@@ -18,62 +12,24 @@
 			{{ 'pages.contact.titleTail' | translate }}
 		</h2>
 		<p>{{ 'pages.contact.subtitle' | translate }}</p>
-		<div class="contact-page__links">
-			<a
-				href="https://github.com/CartagoGit"
-				target="_blank"
-				rel="noreferrer">
-				{{ 'pages.contact.ctaGithub' | translate }}
-				<span>↗</span>
-			</a>
-			<a
-				href="https://www.linkedin.com/in/mario-cabrero-volarich"
-				target="_blank"
-				rel="noreferrer">
-				{{ 'pages.contact.ctaLinkedin' | translate }}
-				<span>↗</span>
-			</a>
-			<a
-				href="https://hub.docker.com/u/cartagodocker"
-				target="_blank"
-				rel="noreferrer">
-				{{ 'pages.contact.ctaDockerHub' | translate }}
-				<span>↗</span>
-			</a>
-		</div>
-		<form
-			(submit)="submit($event)"
-			[attr.aria-label]="'pages.contact.formAria' | translate">
-			<label>
-				{{ 'pages.contact.formEmailLabel' | translate }}
-				<input
-					type="email"
-					autocomplete="email"
-					[attr.placeholder]="
-						'pages.contact.formEmailPlaceholder' | translate
-					"
-					required />
-			</label>
-			<label>
-				{{ 'pages.contact.formMessageLabel' | translate }}
-				<textarea
-					rows="3"
-					[attr.placeholder]="
-						'pages.contact.formMessagePlaceholder' | translate
-					"
-					required></textarea>
-			</label>
-			<button type="submit">
-				{{ 'pages.contact.formSubmit' | translate }}
-				<span>↗</span>
-			</button>
-			@if (sent()) {
-				<p
-					class="contact-page__feedback"
-					role="status">
-					{{ 'pages.contact.formFeedback' | translate }}
-				</p>
+		<nav
+			class="contact-page__links"
+			[attr.aria-label]="'pages.contact.channelsAria' | translate">
+			@for (channel of channels; track channel.href) {
+				<a
+					[href]="channel.href"
+					[attr.target]="channel.external ? '_blank' : null"
+					[attr.rel]="channel.external ? 'noreferrer' : null">
+					@if (channel.imageSrc; as image) {
+						<img [src]="image" alt="" />
+					} @else if (channel.iconPath; as iconPath) {
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="iconPath" [attr.fill]="channel.color ?? 'currentColor'" /></svg>
+					}
+					{{ channel.labelKey | translate }}
+					<span aria-hidden="true">↗</span>
+				</a>
 			}
-		</form>
+		</nav>
+		<app-contact-form />
 	</div>
 </section>
